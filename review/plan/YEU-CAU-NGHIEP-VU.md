@@ -111,4 +111,15 @@ Quy tắc đọc/ghi:
   - AC3: tổng thư mục data < 5MB, mỗi file < 1MB (0.14); không API trả phí, không credential.
 - **Non-goals**: không viết code backtest; không thu tin tức lịch sử (GDELT) trong WP này.
 - **Giả định & câu hỏi mở**: Yahoo cho phép tải lịch sử qua endpoint chart không chính thức; nếu một ticker lỗi thì ghi rõ vào README và nộp phần còn lại.
+- **Ưu tiên**: P1 — **Trạng thái**: DUYỆT (theo Q01) — **HOÀN THÀNH qua B3-N04 (gộp `69997ab`); VN-Index/VN30 chỉ được ~1 năm do CafeF ghim → tiếp nối bằng R08**
+
+### R08 — Nguồn VN-Index/VN30 lịch sử ≥3 năm cho backtest GRI
+
+- **Nguồn**: B3-N04 — CafeF ghim ~248 phiên gần nhất cho chỉ số dù StartDate=2020; backtest GRI trụ Thị trường (overlay VN) cần VN-Index sâu hơn.
+- **Vấn đề/Bối cảnh**: dataset hiện có VIX/USD-VND/vàng ~3,8 năm nhưng VN-Index/VN30 chỉ ~1 năm — backtest trụ Thị trường cho thị trường VN chưa đủ sâu.
+- **User story**: Là dev GRI, tôi muốn chuỗi VN-Index/VN30 ≥3 năm, để backtest overlay VN đủ độ tin cậy.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: ≥1 nguồn công khai cho VN-Index và VN30 lịch sử ≥3 năm, thử gọi thật thành công (Yahoo `^VNINDEX`/`^VN30` nếu có, VNDirect finfo API (lần trước timeout — thử lại), SSI dchart, nguồn khác); bổ sung `vnindex.csv`/`vn30.csv` ≥3 năm vào `research/data/` (giữ đúng cột chuẩn, ghi nguồn mới vào README).
+  - AC2: nếu không nguồn công khai nào cho đủ 3 năm → ghi rõ bảng thử (nguồn × kết quả) + đề xuất phương án (hợp đồng dữ liệu / chấp nhận 1 năm cho MVP) vào README + post KET kèm đề xuất.
+  - AC3: ràng buộc như R07 (không API trả phí, không credential, file <1MB).
 - **Ưu tiên**: P1 — **Trạng thái**: DUYỆT (theo Q01)

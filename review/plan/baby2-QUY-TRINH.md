@@ -35,3 +35,20 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC2: `tsc -b`, eslint, vitest xanh trên ≥1 test mỗi app.
   - AC3: cấu trúc `apps/web`, `apps/api`, `packages/shared` rõ ràng; file mới <800 dòng; không đụng `docs/`, `review/plan/` (trừ file của WP).
 - **Nghiệm thu**: review code = worker rảnh; BA nghiệm thu theo AC.
+
+### B2-N03 — Mô hình dữ liệu lõi Module A (nguồn R04; phụ thuộc B2-N02 đã gộp)
+
+- **Loại**: B (dựng container dev `si-postgres` — **slot ĐƯỢC** đã cấp trong `MACHINE-SLOTS.md`).
+- **Mục tiêu**: migrations + CRUD có test cho bảng lõi Module A, nền cho mọi tính năng định giá/dashboard.
+- **Việc làm**:
+  1. Worktree `.claude/worktrees/baby2-b2n03`, nhánh `fix/baby2-b2n03` rẽ từ develop mới nhất (`git merge --ff-only develop`).
+  2. Sửa nhỏ từ B2-N02: đổi **default port API 3000 → 3001** (cổng 3000 bên IPv6 `::1` đã có dịch vụ khác trên máy) — `apps/api/src/server.ts` + `apps/web/vite.config.ts` (proxy) + README; thêm test nếu cần.
+  3. Thêm `apps/api` Drizzle ORM + drizzle-kit; dựng container `si-postgres` đúng slot (Postgres 16-alpine, cổng 5533, volume riêng, password local không dùng mật khẩu thật; KHÔNG đụng container có sẵn).
+  4. Migrations tạo bảng lõi đúng plan v0.2 mục 5: `AssetClass`, `AssetGroup`, `AssetItem`, `Transaction` (type gồm `revaluation`), `PriceSnapshot` (partition theo tháng nếu drizzle-kit hỗ trợ, không thì ghi chú); seed 10 asset class chuẩn (mục 4.1).
+  5. CRUD repository + test trên DB test riêng `si_test` (tạo từ container, chạy test, **xóa DB test sau khi xong** — luật 0.10); toàn bộ vitest xanh.
+- **AC (BA nghiệm thu)**:
+  - AC1: migrations chạy sạch từ đầu trên DB trống; seed 10 asset class có mặt.
+  - AC2: CRUD test xanh trên DB test riêng (không skip — "skip = chưa đạt"); DB test xóa sau khi xong.
+  - AC3: API default port là 3001; `GET /health` vẫn trả JSON qua `127.0.0.1:3001`.
+  - AC4: migration đã commit thì bất biến (không sửa file migration cũ); không đụng container/stack có sẵn của sếp.
+- **Nghiệm thu**: review code = baby3 hoặc Cô cô; BA nghiệm thu theo AC.

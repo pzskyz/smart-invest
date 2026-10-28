@@ -69,3 +69,13 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC2: README nguồn/URL/ngày/license đầy đủ, reviewer tái hiện được cách lấy.
   - AC3: tổng data < 5MB, mỗi file < 1MB (0.14); không API trả phí, không credential vào repo/log.
 - **Nghiệm thu**: review = worker rảnh hoặc Cô cô; BA nghiệm thu theo AC.
+
+### B3-N05 — Nguồn VN-Index/VN30 lịch sử ≥3 năm (nguồn R08; nối tiếp B3-N04)
+
+- **Loại**: A (không cần slot).
+- **Mục tiêu**: vá chỗ hụt của B3-N04 — CafeF ghim ~248 phiên cho chỉ số; backtest overlay VN cần sâu hơn.
+- **Việc làm**: theo đúng AC của R08 (xem `git show develop:review/plan/YEU-CAU-NGHIEP-VU.md | sed -n '/^### R08/,$p'`): thử Yahoo `^VNINDEX`/`^VN30`, VNDirect finfo (lần trước timeout — thử lại/sửa UA), SSI dchart; gọi thật, bổ sung CSV ≥3 năm vào `research/data/` + README; nếu không nguồn nào đủ → bảng thử + đề xuất vào README + post `KET B3-N05` kèm đề xuất (không ngồi treo).
+- **AC**: như R08 (AC1–AC3).
+- **Nghiệm thu**: BA trực tiếp.
+
+### NHẬT KÝ (nối tiếp dưới đây)
