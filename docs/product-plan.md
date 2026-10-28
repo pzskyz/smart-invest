@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | v0.2 — cập nhật sau lượt soát QA B3-N01 (nhật ký ở mục 14) |
+| Phiên bản | v0.3 — sửa mục 1/10 sau kiểm chứng B3-N03 (nhật ký ở mục 14) |
 | Ngày | 2026-10-29 |
 | Trạng thái | Baseline làm việc — duyệt theo ủy quyền Q01/Q03 (`review/plan/QUYET-DINH.md`); sếp giữ quyền phủ |
 | Cơ chế cập nhật | Cron nghiên cứu hằng ngày nối đề xuất vào **mục 13**; nhật ký đầy đủ ở [research-log.md](research-log.md). Quy tắc: **chỉ nối, không sửa nội dung cũ** (giữ vết lịch sử như khung `review/plan/`). |
@@ -16,7 +16,7 @@
 3. **Đề xuất cá nhân hoá** — dựa trên kỳ vọng riêng của từng người (lợi suất mục tiêu, mức sụt giảm chấp nhận, thời hạn, thanh khoản, ràng buộc) kết hợp GRI hiện tại → gợi ý phân bổ và hành động cụ thể.
 4. **Khám phá & phân tích sâu** — tìm kiếm kênh đầu tư phù hợp, screener và báo cáo deep-dive từng sản phẩm/mã cổ phiếu.
 
-**Điểm khác biệt:** đối thủ hiện có hoặc chỉ theo dõi tài sản (Kubera, Monarch), hoặc chỉ phân tích chứng khoán (FireAnt, SSI iBoard), hoặc chỉ gợi ý phân bổ. Theo khảo sát nội bộ ngày 2026-10-28 (chưa kiểm chứng đầy đủ — xác nhận sau deep-dive R01 và khảo sát ≥5 sản phẩm VN, xem Q03), **chưa thấy sản phẩm nào cho người dùng Việt Nam kết hợp cả 4 trụ** — đặc biệt là điểm rủi ro địa chính trị/thế giới "quan sát được" gắn với danh mục của chính người dùng.
+**Điểm khác biệt:** đối thủ hiện có hoặc chỉ theo dõi tài sản (Kubera, Monarch), hoặc chỉ phân tích chứng khoán (FireAnt, SSI iBoard), hoặc chỉ gợi ý phân bổ. Theo khảo sát công khai ngày 2026-10-29 trên 6 sản phẩm VN phổ biến (kiểm chứng B3-N03 — `research-log.md`), **chưa thấy sản phẩm nào kết hợp cả 4 trụ**, đặc biệt không ai có điểm rủi ro toàn cầu "quan sát được" (B: 0/6) gắn với danh mục của chính người dùng.
 
 ## 2. Vấn đề & cơ hội
 
@@ -150,7 +150,7 @@ Thang **0–100** (0 = rất an toàn → 100 = khủng hoảng), 5 trụ cột:
 | FireAnt | VN | Phân tích CK + cộng đồng | Deep-dive mã, community (D) |
 | SSI iBoard | VN | Giao dịch + tài sản & hiệu suất | Quản lý tài sản trong app CTCK |
 | TCBS, Investify, Finstock | VN | Phân tích/AI research/tín hiệu | AI research, tín hiệu |
-| Misa, MoneyKeeper | VN | Quản lý tài chính cá nhân | Nhập liệu, phân loại chi tiêu |
+| MISA MoneyKeeper *(v0.2 ghi nhầm thành 2 đối thủ "Misa" + "MoneyKeeper" — thực tế là 1 sản phẩm, B3-N03)* | VN | Quản lý thu chi cá nhân | Nhập liệu nhanh, phân loại chi tiêu (benchmark A2 cho P3) |
 
 ## 11. Rủi ro sản phẩm & câu hỏi mở
 
@@ -175,5 +175,6 @@ Thang **0–100** (0 = rất an toàn → 100 = khủng hoảng), 5 trụ cột:
 
 ## 14. Nhật ký phiên bản (append-only)
 
+- **v0.3 (2026-10-29)** — sau kiểm chứng B3-N03 (khảo sát 6 sản phẩm VN, evidence `research-log.md`): mục 1 đổi wording thành "theo khảo sát công khai 2026-10-29 trên 6 sản phẩm VN" (không khẳng định tuyệt đối); mục 10 gộp "Misa, MoneyKeeper" thành MISA MoneyKeeper (1 sản phẩm). Kết luận: 0/6 có đủ 4 trụ; trụ B = 0/6 — differentiator giữ nguyên.
 - **v0.2 (2026-10-29)** — sau lượt soát QA B3-N01 (evidence `review/plan/evidence/`) và phản hồi 15 câu hỏi trong Q03 `review/plan/QUYET-DINH.md`: sửa wording khảo sát (mục 1, 13); gắn nhãn beta + quy tắc chuẩn hoá 3 trụ GRI (mục 4.2); nhãn "ước tính tham khảo" cho template (C2); bỏ `asset_class` và bổ 3 field `InvestorProfile` (mục 5); POC nguồn giá tuần 1–2 + phương án cắt trễ (mục 7); "Rủi ro của TÔI" + thanh toán + analytics nội bộ vào Phase 1; mốc review pháp lý/NĐ 13/2023 trước user thật (mục 7); sửa lỗi đánh máy (mục 10); BA có quyền phát hành v0.x (mục 12).
 - **v0.1 (2026-10-28)** — bản đầu do BA soạn.

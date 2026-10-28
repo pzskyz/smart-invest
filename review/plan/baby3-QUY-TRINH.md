@@ -54,3 +54,18 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC2: có kết luận kiểm chứng rõ ràng (nếu bằng chứng không đủ thì nói rõ "không đủ bằng chứng" và lý do).
   - AC3: chỉ nối thêm cuối research-log; diff không có dòng xóa.
 - **Nghiệm thu**: BA trực tiếp.
+
+### B3-N04 — Dataset lịch sử phục vụ backtest GRI (nguồn R07)
+
+- **Loại**: A (không cần slot).
+- **Mục tiêu**: chuẩn bị dữ liệu thật để backtest trọng số GRI (rủi ro R2) — thu trước để lúc code GRI không phụ thuộc API.
+- **Việc làm**:
+  1. Lấy CSV lịch sử hàng ngày ≥3 năm cho 4 chuỗi: VN-Index (+VN30 nếu cùng nguồn cho), VIX (`^VIX`), USD/VND (`VND=X`), vàng thế giới (`GC=F` hoặc XAU) — từ CafeF (endpoint đã POC ở B3-N02) và Yahoo Finance chart.
+  2. Lưu vào `research/data/` trên nhánh `fix/baby3-b3n04` rẽ từ develop mới nhất: mỗi chuỗi 1 file CSV, cột chuẩn `date,ticker,close[,open,high,low,volume]`.
+  3. Viết `research/data/README.md`: nguồn từng file + URL/lệnh lấy + ngày lấy + license/điều khoản nguồn + ghi chú ticker lỗi (nếu có).
+  4. Commit (chỉ `research/data/`), post `CHO-REVIEW B3-N04` kèm hash + kích thước tổng thư mục.
+- **AC (BA nghiệm thu)**:
+  - AC1: đủ 4 chuỗi × ≥3 năm dữ liệu hàng ngày (nếu 1 ticker lỗi thì nộp phần còn lại + ghi rõ lý do trong README).
+  - AC2: README nguồn/URL/ngày/license đầy đủ, reviewer tái hiện được cách lấy.
+  - AC3: tổng data < 5MB, mỗi file < 1MB (0.14); không API trả phí, không credential vào repo/log.
+- **Nghiệm thu**: review = worker rảnh hoặc Cô cô; BA nghiệm thu theo AC.

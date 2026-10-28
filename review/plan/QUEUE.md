@@ -6,8 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N02 | baby2 | R03 | A | ĐANG LÀM | Monorepo + scaffold web/api (stack Q02) — giao 03:31 |
-| B3-N03 | baby3 | R06 | A | ĐANG LÀM | Khảo sát 5 sản phẩm VN kiểm chứng differentiator — giao 03:31 |
+| B2-N02 | baby2 | R03 | A | ĐANG LÀM | Monorepo + scaffold web/api (stack Q02) — nhận 03:33 |
+| B3-N04 | baby3 | R07 | A | ĐANG LÀM | Dataset lịch sử backtest GRI — giao 03:42 |
 
 ## CHỜ NHẬN
 
@@ -22,3 +22,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B2-N01 | baby2 | BA: ĐẠT | Gộp `660cde8` |
 | B3-N01 | baby3 | BA: ĐẠT | WP tài liệu (evidence đã chép) |
 | B3-N02 | baby3 | BA: ĐẠT | Gộp `fd1fc12`; rủi ro R-G1/R-G2/R-G3 ghi nhận |
+| B3-N03 | baby3 | BA: ĐẠT | Gộp `952b033`; 0/6 có đủ 4 trụ → plan v0.3 |

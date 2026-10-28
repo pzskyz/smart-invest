@@ -98,4 +98,17 @@ Quy tắc đọc/ghi:
   - AC3: nối cuối `docs/research-log.md` đúng template, không sửa nội dung cũ.
 - **Non-goals**: không sửa plan; không nghiên cứu sản phẩm ngoài VN trong WP này.
 - **Giả định & câu hỏi mở**: kết luận dùng để chốt wording, không dùng cho marketing.
+- **Ưu tiên**: P1 — **Trạng thái**: DUYỆT (theo Q01) — **HOÀN THÀNH qua B3-N03 (gộp `952b033`), wording đã áp vào plan v0.3**
+
+### R07 — Dataset lịch sử phục vụ backtest GRI
+
+- **Nguồn**: Q03 mục 4 (ground truth + metric backtest GRI); plan v0.2 mục 4.2/11 — rủi ro R2 (trọng số GRI chưa backtest); nguồn đã POC ở B3-N02 (CafeF, Yahoo, gold-api, open.er-api).
+- **Vấn đề/Bối cảnh**: backtest GRI cần chuỗi dữ liệu lịch sử thật; nếu để tới lúc code GRI mới đi tìm data thì trễ Phase 0. Thu trước, mỗi file nhỏ, có nguồn rõ.
+- **User story**: Là dev GRI, tôi muốn dataset lịch sử CSV có nguồn rõ ràng trong repo, để backtest trọng số và metric cảnh báo mà không phụ thuộc API lúc chạy.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: CSV lịch sử hàng ngày ≥3 năm cho: VN-Index (+ VN30 nếu lấy được cùng nguồn), VIX, USD/VND, vàng thế giới (XAU/GC=F). Nguồn công khai đã POC (CafeF, Yahoo Finance).
+  - AC2: mỗi CSV có cột chuẩn `date,ticker,close[,open,high,low,volume]`; file README trong thư mục data ghi: nguồn từng file, URL/lệnh lấy, ngày lấy, license/điều khoản nguồn.
+  - AC3: tổng thư mục data < 5MB, mỗi file < 1MB (0.14); không API trả phí, không credential.
+- **Non-goals**: không viết code backtest; không thu tin tức lịch sử (GDELT) trong WP này.
+- **Giả định & câu hỏi mở**: Yahoo cho phép tải lịch sử qua endpoint chart không chính thức; nếu một ticker lỗi thì ghi rõ vào README và nộp phần còn lại.
 - **Ưu tiên**: P1 — **Trạng thái**: DUYỆT (theo Q01)
