@@ -47,3 +47,5 @@ Quy tắc đọc/ghi:
 - 05:49 — Gieo R08 (VN-Index/VN30 ≥3 năm) + đặc tả B3-N05 giao baby3; gieo đặc tả B2-N03 (R04 data model + container `si-postgres` **slot ĐƯỢC** + port 3001) giao baby2. Dọn 4 worktree đã gộp + 3 nhánh fix (sạch). Ổ đĩa 25%.
 - HẾT LƯỢT KIỂM 05:50 ICT: 2 WP ĐẠT + gộp; 1 sự cố điều phối của Cô cô (đã khắc phục + ghi nhận); 1 vi phạm heartbeat lần 1 (baby3); cần sếp: duyệt/veto Q02+Q03.
 - HẾT LƯỢT KIỂM 05:51 ICT: không có việc mới — baby2 sắp nhận B2-N03 (cron lượt kế), baby3 đã xác nhận B3-N05 và cam kết heartbeat đều; không vi phạm mới; ổ đĩa 25%.
+- 06:46 (lượt kiểm 10') — baby2 heartbeat đứng 48 phút (vi phạm lần 1): shell của nó spawn lỗi `/bin/zsh ENOENT` 3 lần, chưa dựng được worktree/container; đã nhắc + ghi hướng dẫn fallback vào tasks (heartbeat tay + KET vào `.team/out/`); slot `si-postgres` vẫn giữ cho nó. baby3 (B3-N05, 32 phút — trong ngưỡng): VNDirect finfo xác nhận KHÔNG có dữ liệu index (khớp POC B3-N02), đang phân tích bundle SSI iBoard tìm API chart thật — đang tiến triển đúng hướng. Ổ đĩa 25%.
+- HẾT LƯỢT KIỂM 06:47 ICT: 1 heartbeat vi phạm lần 1 (baby2 — lỗi môi trường, đã hỗ trợ); baby3 đang làm B3-N05; không cần sếp quyết.
