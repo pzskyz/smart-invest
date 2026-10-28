@@ -38,3 +38,19 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC2: khuyến nghị nguồn chính + ≥2 fallback cho mỗi loại, ghi rõ phí/license/rate limit.
   - AC3: **KHÔNG chi tiền, KHÔNG đăng ký gói trả phí, KHÔNG lưu credential vào repo/log.** Cần tài khoản free thì ghi hướng dẫn và chờ Manager duyệt trước khi tạo.
 - **Nghiệm thu**: BA trực tiếp.
+
+### B3-N03 — Khảo sát ≥5 sản phẩm Việt Nam kiểm chứng differentiator (nguồn R06)
+
+- **Loại**: A (không cần slot).
+- **Mục tiêu**: kiểm chứng nhận định "chưa thấy sản phẩm VN nào kết hợp cả 4 trụ" — nền của differentiator (Q03 mục 2) — để BA chốt wording plan mục 1.
+- **Việc làm**:
+  1. Deep-dive 5 sản phẩm VN chưa có entry: **Finhay, TCBS, SSI iBoard, Misa (quản lý tài chính cá nhân), MoneyKeeper** (FireAnt đã có entry 2026-10-28; Investify đã có B2-N01).
+  2. Với mỗi sản phẩm: định vị, tính năng đối chiếu 4 trụ (A quản lý tài sản đa loại / B điểm rủi ro toàn cầu quan sát được / C đề xuất theo hồ sơ kỳ vọng / D khám phá & phân tích sâu), giá nếu công khai, điểm mạnh/yếu, nguồn link.
+  3. Nối vào **cuối** `docs/research-log.md` (mỗi sản phẩm 1 entry, hoặc 1 entry tổng hợp có bảng so sánh 4 trụ × 5 sản phẩm) — đúng template, KHÔNG sửa nội dung cũ.
+  4. Kết thúc bằng mục "KẾT LUẬN KIỂM CHỨNG 4 TRỤ": có/không sản phẩm nào kết hợp cả 4 trụ, kèm bằng chứng cụ thể.
+  5. Commit lên nhánh `fix/baby3-b3n03` rẽ từ develop mới nhất (chỉ `docs/research-log.md`), post `CHO-REVIEW B3-N03` kèm hash.
+- **AC (BA nghiệm thu)**:
+  - AC1: đủ 5 sản phẩm, mỗi cái có nhận xét theo 4 trụ + nguồn link.
+  - AC2: có kết luận kiểm chứng rõ ràng (nếu bằng chứng không đủ thì nói rõ "không đủ bằng chứng" và lý do).
+  - AC3: chỉ nối thêm cuối research-log; diff không có dòng xóa.
+- **Nghiệm thu**: BA trực tiếp.

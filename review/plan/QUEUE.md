@@ -6,12 +6,19 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N01 | baby2 | R01 | A | ĐANG LÀM | Nghiên cứu Investify — chưa có heartbeat sau 03:05, Cô cô theo dõi |
-| B3-N02 | baby3 | R05 | A | ĐANG LÀM | POC nguồn dữ liệu giá — giao 03:2x |
+| B2-N02 | baby2 | R03 | A | ĐANG LÀM | Monorepo + scaffold web/api (stack Q02) — giao 03:31 |
+| B3-N03 | baby3 | R06 | A | ĐANG LÀM | Khảo sát 5 sản phẩm VN kiểm chứng differentiator — giao 03:31 |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P0 | B2-N02 | Khởi tạo monorepo + scaffold web/api (R03, stack Q02) | baby2 (sau B2-N01) | Chờ đặc tả trên develop |
-| P0 | (WP kế) | Mô hình dữ liệu lõi Module A (R04) — lập đặc tả sau khi B2-N02 gộp | — | Chờ R03 gộp |
+| P0 | (WP R04) | Mô hình dữ liệu lõi Module A — lập đặc tả sau khi B2-N02 gộp | — | Chờ R03 gộp |
+
+## HOÀN THÀNH (lưu vết)
+
+| WP | Worker | Review | Kết quả |
+| --- | --- | --- | --- |
+| B2-N01 | baby2 | BA: ĐẠT | Gộp `660cde8` |
+| B3-N01 | baby3 | BA: ĐẠT | WP tài liệu (evidence đã chép) |
+| B3-N02 | baby3 | BA: ĐẠT | Gộp `fd1fc12`; rủi ro R-G1/R-G2/R-G3 ghi nhận |

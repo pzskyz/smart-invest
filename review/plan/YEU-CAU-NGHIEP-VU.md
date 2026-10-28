@@ -86,3 +86,16 @@ Quy tắc đọc/ghi:
 - **Non-goals**: không viết code nghiệp vụ; không mua license.
 - **Giả định & câu hỏi mở**: API không xác thực đủ cho POC; cần đăng ký (free) thì ghi hướng dẫn, để Manager duyệt trước khi tạo tài khoản.
 - **Ưu tiên**: P0 — **Trạng thái**: DUYỆT (theo Q01)
+
+### R06 — Khảo sát ≥5 sản phẩm Việt Nam kiểm chứng nhận định khác biệt
+
+- **Nguồn**: Q03 mục 2 (wording "theo khảo sát nội bộ ngày 2026-10-28" cần kiểm chứng); plan v0.2 mục 1 + bảng mục 10; câu hỏi 2 trong B3-N01.
+- **Vấn đề/Bối cảnh**: nhận định "chưa thấy sản phẩm VN nào kết hợp cả 4 trụ" là nền của differentiator nhưng mới dựa trên khảo sát ban đầu 1 ngày; cần deep-dive các sản phẩm VN chưa nghiên cứu kỹ để trả wording gốc hoặc giữ wording có bằng chứng.
+- **User story**: Là BA, tôi muốn có deep-dive ≥5 sản phẩm VN chưa khảo sát kỹ, để chốt wording differentiator của plan trên bằng chứng.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: ≥5 sản phẩm VN trong danh mục mục 10 nhưng chưa deep-dive (gợi ý: Finhay, TCBS, SSI iBoard, Misa, MoneyKeeper — FireAnt đã có entry 2026-10-28, Investify đã có B2-N01) mỗi sản phẩm có entry deep-dive hoặc gộp 1 entry tổng hợp có bảng so sánh theo 4 trụ (A quản lý tài sản / B điểm rủi ro quan sát được / C đề xuất theo hồ sơ / D phân tích sâu).
+  - AC2: kết luận rõ: có hay không sản phẩm nào kết hợp cả 4 trụ, kèm bằng chứng (tính năng cụ thể + nguồn).
+  - AC3: nối cuối `docs/research-log.md` đúng template, không sửa nội dung cũ.
+- **Non-goals**: không sửa plan; không nghiên cứu sản phẩm ngoài VN trong WP này.
+- **Giả định & câu hỏi mở**: kết luận dùng để chốt wording, không dùng cho marketing.
+- **Ưu tiên**: P1 — **Trạng thái**: DUYỆT (theo Q01)
