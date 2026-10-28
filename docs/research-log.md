@@ -72,3 +72,110 @@ Tài liệu này do **cron nghiên cứu hằng ngày** nối thêm entry vào c
 - **Bài học minh bạch:** login wall + thiếu review độc lập làm giảm niềm tin từ bên ngoài; smart-invest nên công khai mẫu báo cáo D3 và chủ động khuyến khích review độc lập từ sớm.
 
 ---
+
+## 2026-10-29 — Finhay (khảo sát 5 sản phẩm VN, 1/5)
+
+**Phát hiện chính**
+
+- **Định vị:** "Daily Financial App" — tài chính cá nhân tất-cả-trong-một, ra mắt 2017, tự công bố ~3 triệu người dùng trên Google Play; có app iOS/Android.
+- **Tính năng hiện tại:** giao dịch cổ phiếu qua CTCK Finhay (FHSC) ngay trên app; tích lũy HayBond (trái phiếu, bắt đầu từ số tiền nhỏ); tích lũy/tiết kiệm tự động (từng công bố phí quản lý ~0,12%/số dư/tháng — mức cũ, cần xác minh lại); thanh toán/chi tiêu hằng ngày; bảo hiểm tích hợp trong hệ sinh thái.
+- **Giá:** app miễn phí; phí nằm ở từng sản phẩm (phí giao dịch CK, phí quản lý tích lũy) — công bố rời rạc theo sản phẩm, không có trang giá hợp nhất công khai.
+- **Đối chiếu 4 trụ:** A = **một phần** (chỉ tài sản tài chính trong hệ Finhay; không có BĐS/vàng/crypto/cho vay-nợ ngoài hệ); B = **không** (không có điểm rủi ro nào); C = **một phần** (tích lũy tự động theo mục tiêu; chưa thấy đề xuất phân bổ theo hồ sơ kỳ vọng đầy đủ); D = **không** (không screener/deep-dive mã ngoài giới thiệu sản phẩm nhà).
+- **Điểm mạnh/yếu:** mạnh ở onboarding người mới (khớp persona P3) và hệ sinh thái chi tiêu-đầu tư hằng ngày; yếu ở phạm vi tài sản giới hạn trong hệ, không theo dõi được tài sản ròng ngoài hệ, không có phân tích sâu.
+
+**Nguồn**
+
+- [Finhay trên Google Play](https://play.google.com/store/apps/details?id=vn.finhay.finhay); [fanpage chính thức Finhay](https://www.facebook.com/Finhay.OfficialFanpage) (đã kiểm tra ngày 2026-10-29).
+
+**Hàm ý cho smart-invest**
+
+- Finhay chiếm persona P3 ("bắt đầu từ đâu") bằng tích lũy tự động — smart-invest cần thắng ở **độ phủ tài sản** (A toàn-địa) và **C theo hồ sơ kỳ vọng**, không cần chém vào mảng thanh toán.
+- Thiếu B (rủi ro) và D (phân tích) ở Finhay xác nhận khoảng trống differentiator.
+
+---
+
+## 2026-10-29 — TCBS: TCInvest + TCWealth (khảo sát 5 sản phẩm VN, 2/5)
+
+**Phát hiện chính**
+
+- **Định vị:** TCBS (Techcom Securities) đưa **TCInvest** làm nền tảng "một điểm chạm" cho giao dịch đầu tư và sản phẩm tài chính: cổ phiếu, trái phiếu, quỹ mở; tự giới thiệu là ứng dụng "đầu tư và quản lý tài sản tài chính toàn diện" (ngôn ngữ marketing của hãng).
+- **TCWealth:** công cụ quản lý tài sản số — lập kế hoạch tài chính cho cả gia đình, đầu tư tự động, cá nhân hóa mục tiêu dài hạn. Đây là tính năng gần trụ C nhất trong toàn bộ 5 sản phẩm khảo sát.
+- **Hồ sơ nhà đầu tư:** mở hồ sơ online qua tcinvest.tcbs.com.vn/app — quy trình chuẩn chứng khoán.
+- **Giá:** app miễn phí; phí giao dịch + phí quản lý quỹ công bố theo sản phẩm; mức phí TCWealth không thấy công khai rõ.
+- **Đối chiếu 4 trụ:** A = **một phần** (tài sản tài chính trong hệ TCBS + CK; không BĐS/vàng/crypto/nợ); B = **không**; C = **có** (kế hoạch tài chính gia đình + đầu tư tự động theo mục tiêu — nhưng neo vào sản phẩm TCBS); D = **một phần** (phân tích CK cơ bản trong app, chưa thấy deep-dive toàn diện).
+
+**Nguồn**
+
+- [What is TCInvest? — TCBS Help](https://help.tcbs.com.vn/en/ufaq/what-is-tcinvest); [TCInvest trên Google Play](https://play.google.com/store/apps/details?id=com.fss.tcbs.mobiletrading); [bài giới thiệu TCInvest](https://www.facebook.com/techcomsecurities/posts/2314755108777573) và [TCWealth](https://www.facebook.com/techcomsecurities/posts/1279739804311162) (fanpage TCBS, đã kiểm tra ngày 2026-10-29).
+
+**Hàm ý cho smart-invest**
+
+- TCBS là **đối thủ đáng chú ý nhất cho trụ C**: TCWealth đã làm kế hoạch gia đình + mục tiêu dài hạn. Khác biệt của smart-invest phải là: (1) C mở cho **mọi kênh** chứ không neo sản phẩm nhà; (2) A đa tài sản thật sự; (3) B — GRI mà TCBS không có.
+- Bài học mô tả: họ định vị "quản lý tài sản tài chính toàn diện" nhưng thực chất là tài sản **trong hệ TCBS** — smart-invest cần nhấn mạnh "mọi loại tài sản, mọi nơi giữ" khi so sánh.
+
+---
+
+## 2026-10-29 — SSI iBoard Pro (khảo sát 5 sản phẩm VN, 3/5)
+
+**Phát hiện chính**
+
+- **Định vị:** iBoard/iBoard Pro — nền tảng giao dịch + quản lý tài khoản CK của SSI; có app (Google Play, cập nhật 10/2026) và web.
+- **Tính năng quan sát được:** đặt lệnh nhanh (Fast Order), theo dõi lời/lỗ từng mã, tổng danh mục + tỷ trọng tài sản; mua quỹ mở SSIAM tự động định kỳ (SSI Easy, khuyến cáo phù hợp mục tiêu 1–3 năm); bảng giá được nâng cấp liên tục.
+- **Giá:** iBoard miễn phí cho khách hàng có tài khoản SSI; chưa thấy mức phí công bố riêng cho iBoard Pro (trước đây từng có điều kiện đủ tư cách dùng Pro — cần xác minh hiện hành).
+- **Đối chiếu 4 trụ:** A = **một phần** (danh mục CK tại SSI; không đa tài sản); B = **không**; C = **không/yếu** (SSIAM Easy là sản phẩm quỹ theo mục tiêu, không phải đề xuất phân bổ theo hồ sơ kỳ vọng); D = **một phần** (bộ công cụ phân tích/bảng giá mạnh, chưa thấy báo cáo deep-dive tự sinh kiểu D3).
+
+**Nguồn**
+
+- [S-BONDS/iBoard PRO — ssi.com.vn](https://www.ssi.com.vn/khach-hang-ca-nhan/sbonds-iboard-pro); [SSI iBoard Pro trên Google Play](https://play.google.com/store/apps/details?id=org.ssi.iBoardSSI.Pro); [hướng dẫn sử dụng iBoard Pro — chungkhoan360.vn (12/2025)](https://chungkhoan360.vn/huong-dan-su-dung-ssi-iboard-pro) (đã kiểm tra ngày 2026-10-29).
+
+**Hàm ý cho smart-invest**
+
+- SSI mạnh ở **executive** (giao dịch, bảng giá) chứ không phải quản trị gia sản — smart-invest đừng cạnh tranh lệnh; ở D cần "báo cáo gắn rủi ro GRI" mà họ không có.
+- "Tài sản & hiệu suất" của họ chỉ tính tài sản đang lưu ký tại SSI — đúng khoảng trống A toàn-địa mà plan nhắm.
+
+---
+
+## 2026-10-29 — MISA MoneyKeeper (khảo sát 5 sản phẩm VN, 4/5 — gộp "Misa" + "MoneyKeeper")
+
+**Phát hiện chính**
+
+- **Phát hiện quan trọng — "Misa" và "MoneyKeeper" là MỘT sản phẩm:** app quản lý tài chính cá nhân của MISA tên chính thức **"Sổ Thu Chi MISA" / "MISA MoneyKeeper"** (moneykeeper.misa.vn). Mục 10 của product-plan đang liệt kê "Misa, MoneyKeeper" như 2 đối thủ → **đếm trùng**, BA cần sửa mục 10 khi nâng version (không sửa trong WP này).
+- **Tính năng:** ghi thu chi theo danh mục (lương, thưởng, lãi đầu tư / ăn uống, hóa đơn…), quản lý ngân sách (giới hạn chi từng danh mục + cảnh báo vượt hạn mức), quản lý vay nợ, nhiều tài khoản (tiền mặt/ngân hàng/ví điện tử), phân tích biểu đồ theo ngày/tuần/tháng, khuyến khích xây quỹ dự phòng; Money Keeper 2.0 ra mắt 2018.
+- **Giá:** miễn phí + bản Premium trả phí (mức giá không công khai trên web, hiện trong app); được Tinhte/Glints/Jobsgo xếp trong nhóm app quản lý chi tiêu phổ biến VN.
+- **Đối chiếu 4 trụ:** A = **một phần rất nhỏ** (thu chi + vay nợ; không có đầu tư/định giá tài sản); B = **không**; C = **không** (ngân sách chi tiêu ≠ đề xuất phân bổ đầu tư); D = **không**.
+
+**Nguồn**
+
+- [Sổ Thu Chi MISA](https://sothuchi.misa.vn/dang-nhap); [MoneyKeeper — MISA](https://moneykeeper.misa.vn); [bài giới thiệu tính năng — SME MISA](https://sme.misa.vn/37664/misa-cung-cap-mien-phi-ung-dung-quan-ly-chi-tieu-ca-nhan-gia-dinh); đánh giá bên thứ ba: [Glints](https://glints.com/vn/blog/5-app-quan-ly-chi-tieu-ca-nhan), [Tinhte (top 6 app miễn phí)](https://tinhte.vn) (đã kiểm tra ngày 2026-10-29).
+
+**Hàm ý cho smart-invest**
+
+- MISA MoneyKeeper là benchmark cho **A2 nhập liệu** (nhập nhanh, phân loại, tài khoản đa dạng) — pattern nhập liệu tốt cho persona P3, nhưng họ dừng ở chi tiêu, không đi vào gia sản/đầu tư.
+- Khác biệt rõ: smart-invest nối chi tiêu → tài sản ròng → đề xuất đầu tư; MoneyKeeper không có đoạn này.
+
+---
+
+## 2026-10-29 — Tổng hợp khảo sát 5 sản phẩm VN: so sánh 4 trụ (5/5)
+
+Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKeeper ("Misa" và "MoneyKeeper" trong mục 10 plan là **một** sản phẩm → 5 tên = 4 sản phẩm riêng biệt; FireAnt đã có entry 2026-10-28, Investify đã có entry deep-dive 2026-10-29 nên không lặp lại). Đối chiếu dựa trên **mô tả công khai** (app store, trang chính, báo chí hướng dẫn) — chưa đăng ký dùng thử từng app, nhiều tính năng nằm sau login.
+
+| Sản phẩm | A — quản lý tài sản đa loại | B — điểm rủi ro toàn cầu quan sát được | C — đề xuất theo hồ sơ kỳ vọng | D — khám phá & phân tích sâu |
+|---|---|---|---|---|
+| Finhay | Phần — tài sản tài chính trong hệ Finhay (CK, trái phiếu, tiết kiệm); không BĐS/vàng/crypto/nợ | **Không** | Phần — tích lũy tự động theo mục tiêu | Không |
+| TCBS (TCInvest/TCWealth) | Phần — tài sản tài chính trong hệ TCBS | **Không** | **Có** — TCWealth: kế hoạch tài chính gia đình, đầu tư tự động theo mục tiêu dài hạn | Phần — phân tích CK cơ bản |
+| SSI iBoard Pro | Phần — danh mục CK tại SSI | **Không** | Không/yếu — SSIAM Easy là sản phẩm quỹ | Phần — bảng giá + công cụ phân tích |
+| MISA MoneyKeeper | Phần rất nhỏ — thu chi + vay nợ, không đầu tư | **Không** | Không | Không |
+| (tham chiếu) FireAnt | Không (phân tích CK) | **Không** | Không | Phần — deep-dive mã + community |
+| (tham chiếu) Investify | Không | **Không** | Không | Phần mạnh — AI stock research (benchmark D3) |
+
+### KẾT LUẬN KIỂM CHỨNG 4 TRỤ
+
+1. **Không có sản phẩm nào trong phạm vi khảo sát kết hợp cả 4 trụ** — 0/4 sản phẩm riêng biệt (và 0/6 nếu tính cả FireAnt, Investify ở hai entry trước).
+2. **Trụ B (GRI quan sát được): 0/6** — không một sản phẩm VN nào trong khảo sát có điểm rủi ro toàn cầu giải thích được. Đây là differentiator mạnh nhất, chưa ai chạm.
+3. **Trụ A "toàn-địa" (BĐS/vàng/crypto/nợ + tài sản tài chính trong một nguồn sự thật): 0/6** — CTCK giới hạn trong tài sản lưu ký tại hệ của họ; app chi tiêu dừng ở thu chi.
+4. **Trụ C**: chỉ TCBS TCWealth có dạng đầy đủ nhất (kế hoạch gia đình + đầu tư tự động theo mục tiêu) nhưng neo sản phẩm nhà — smart-invest khác biệt ở C mở cho mọi kênh + gắn GRI (C3).
+5. **Trụ D**: FireAnt/SSI/TCBS có công cụ phân tích, Investify là benchmark AI-research; chưa ai có deep-dive **gắn rủi ro thị trường/GRI** như D3 của plan.
+6. **Giới hạn bằng chứng (AC2)**: đối chiếu chỉ dựa trên mô tả công khai ngày 2026-10-29, chưa có tài khoản dùng thử (nhiều tính năng sau login). Khuyến nghị wording mục 1 plan v0.3: *"theo khảo sát công khai ngày 2026-10-29 trên 6 sản phẩm VN phổ biến, chưa thấy sản phẩm nào kết hợp cả 4 trụ"* — không khẳng định tuyệt đối; nếu BA muốn nói tuyệt đối thì cần lượt dùng thử thật từng app.
+7. **Việc phát sinh cho BA**: sửa mục 10 plan (gộp "Misa, MoneyKeeper" thành một dòng) và cân nhắc thêm Money Lover/Spendee nếu muốn bao trùm nhóm app chi tiêu.
+
+---
