@@ -21,6 +21,8 @@ Quy tắc đọc/ghi:
 - **0.16 — Review:** giao worker đang rảnh, không phải tác giả; chỉ gộp develop khi có `REVIEW <tên>: ĐẠT`.
 - **0.17 — Tự nhận việc:** worker rảnh tự nhận mục trong `QUEUE.md` hoặc VIỆC MỞ dưới đây (ghi tên, commit develop), hoặc ghi "XIN VIỆC".
 - **0.18 — Không kill:** không ai được dừng/kill ứng dụng, phiên hay tiến trình của worker khác; job sai slot thì ghi nhận (lệnh, PID, worktree, trạng thái slot) và báo sếp.
+- **0.19 — R trước WP:** WP chỉ được lập từ yêu cầu R ở trạng thái DUYỆT trong `YEU-CAU-NGHIEP-VU.md` (việc phụ kỹ thuật: Manager lập trực tiếp, ghi rõ "KHÔNG CẦN R — lý do").
+- **0.20 — BA nghiệm thu:** WP có tác động nghiệp vụ/UI chỉ gọi là HOÀN THÀNH sau khi BA nghiệm thu theo từng AC và ghi `BA NGHIỆM THU (Nxx): ĐẠT`; WP thuần kỹ thuật ghi "KHÔNG CẦN BA" trong đặc tả.
 
 ## VIỆC MỞ
 
