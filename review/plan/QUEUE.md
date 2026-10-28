@@ -6,11 +6,12 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N01 | baby2 | R01 | A | ĐANG LÀM | Nghiên cứu deep-dive Investify |
-| B3-N01 | baby3 | R02 | A | ĐANG LÀM | Soát product-plan v0.1 |
+| B2-N01 | baby2 | R01 | A | ĐANG LÀM | Nghiên cứu Investify — chưa có heartbeat sau 03:05, Cô cô theo dõi |
+| B3-N02 | baby3 | R05 | A | ĐANG LÀM | POC nguồn dữ liệu giá — giao 03:2x |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| — | — | (trống — Manager lập WP mới sau khi Q02 chốt stack) | — | — |
+| P0 | B2-N02 | Khởi tạo monorepo + scaffold web/api (R03, stack Q02) | baby2 (sau B2-N01) | Chờ đặc tả trên develop |
+| P0 | (WP kế) | Mô hình dữ liệu lõi Module A (R04) — lập đặc tả sau khi B2-N02 gộp | — | Chờ R03 gộp |

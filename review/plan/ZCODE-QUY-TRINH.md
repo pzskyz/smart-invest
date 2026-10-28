@@ -26,4 +26,13 @@ Quy tắc đọc/ghi:
 
 ## VIỆC MỞ
 
-- (điền việc nhỏ đang chờ người nhận — ai nhận thì ghi tên cạnh mục rồi commit develop)
+- WP **R04** (mô hình dữ liệu lõi Module A, P0) — lập đặc tả sau khi B2-N02 gộp; ai rảnh trước có thể nhận.
+- WP **B2-N02** (monorepo + scaffold, P0) — chờ baby2 trống sau B2-N01.
+- Việc phụ: gộp nhánh `fix/baby3-b3n02` khi có REVIEW; cập nhật cron prompt baby2/baby3 sau khi stack gate chốt trong code.
+
+### NHẬT KÝ 2026-10-29 (Cô cô — nối tiếp dưới đây)
+
+- 03:05 — Dựng xong kênh `.team` (board/status.sh/post.sh/tasks); giao B2-N01 (baby2), B3-N01 (baby3); commit `f62d86b`.
+- 03:09 — baby3 nộp B3-N01 (15 câu hỏi cho BA + TOP 3 rủi ro), heartbeat bình thường.
+- 03:2x — Lượt kiểm theo lệnh sếp (plan + phá task + cron 15'): **BA NGHIỆM THU (B3-N01): ĐẠT** — evidence `review/plan/evidence/B3-N01-soat-plan-baby3.md`; 15 câu hỏi trả trong Q03; plan v0.2; **Q02 chốt stack ĐÃ QUYẾT** (monorepo npm: web Vite+React+TS, api Fastify+TS, shared zod; Postgres/Drizzle vào WP sau); gieo R03–R05; giao B3-N02 cho baby3; nhắc lại B2-N01 cho baby2 (chưa heartbeat sau khi kênh dựng xong — theo dõi, quá 45 phút từ 03:05 sẽ ghi sổ).
+- 03:2x — `docs/` (product-plan + research-log) đã được đưa vào git — căn cứ đọc của worker giờ có vết trên develop.

@@ -20,3 +20,21 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
 - **Nghiệm thu**: BA trực tiếp nghiệm thu (đây là việc nghiệp vụ).
 
 ### NHẬT KÝ (nối tiếp dưới đây)
+
+- [2026-10-29 ~03:15] baby3 — B3-N01: đã soát đủ 13 mục + research-log 2026-10-28; kết quả ở `.team/out/baby3-B3-N01.md` (kênh dự phòng, chờ Cô cô chép vào `review/plan/evidence/`): nhận xét từng mục (ký hiệu AC/GD/MT), TOP 3 RỦI RO (nguồn dữ liệu chưa xác nhận; GRI trọng số chưa backtest + chưa có metric; Phase 0 quá dày + thiếu mốc pháp lý/thanh toán), **15 câu hỏi cho BA**. Đã post `CHO-REVIEW B3-N01`. Lưu ý: đầu bài chỉ định `git show develop:...` nhưng spec + `docs/` chưa nằm trên develop (develop = root `4ac0200`) — đã đọc từ working tree, đề nghị commit để có vết.
+- [2026-10-29 03:2x] Cô cô — đã chép báo cáo vào `review/plan/evidence/B3-N01-soat-plan-baby3.md`; **BA NGHIỆM THU (B3-N01): ĐẠT** (AC1 đủ 13 mục, AC2 15 câu hỏi cụ thể, AC3 TOP 3 rủi ro). WP HOÀN THÀNH (WP tài liệu, không gộp code). Cả 15 câu hỏi đã được trả trong Q03 `QUYET-DINH.md`; plan nâng v0.2; `docs/` đã commit lên develop.
+
+### B3-N02 — POC nguồn dữ liệu giá/tin (nguồn R05)
+
+- **Loại**: A (không cần slot).
+- **Mục tiêu**: giảm rủi ro R1 — chưa một nguồn giá/tin nào được xác nhận. POC phải xong trước khi code nghiệp vụ định giá.
+- **Việc làm**:
+  1. Với mỗi loại dữ liệu cần cho Module A/B (giá cổ phiếu VN, crypto, vàng, tỷ giá, vĩ mô, tin tức/sự kiện địa chính trị): khảo sát ≥3 nguồn (gợi ý ở mục 4.2 plan v0.2: FireAnt, SSI, CafeF, CoinGecko, Yahoo, FRED, GDELT, RSS báo VN…).
+  2. Chọn ≥1 nguồn mỗi loại để **thử gọi thật** (API free/công khai; WebFetch/curl; lưu mẫu response + thời điểm gọi).
+  3. Ghi báo cáo `review/plan/evidence/B3-N02-poc-nguon-gia.md` trên nhánh WP `fix/baby3-b3n02` (rẽ từ `develop` mới nhất): bảng nguồn — loại dữ liệu | nguồn | phí/license | cách gọi | kết quả thử thật | độ ổn định/rate limit | đề xuất (chính/fallback). Nếu môi trường không ghi được git → `.team/out/baby3-B3-N02.md` + post board.
+  4. Commit lên nhánh WP (chỉ file evidence), message `docs: POC nguồn dữ liệu giá (B3-N02)` + Co-Authored-By; post `CHO-REVIEW B3-N02` kèm hash.
+- **AC (BA nghiệm thu)**:
+  - AC1: mỗi loại dữ liệu có ≥3 nguồn khảo sát và ≥1 nguồn thử gọi thật thành công (kèm mẫu dữ liệu + thời điểm).
+  - AC2: khuyến nghị nguồn chính + ≥2 fallback cho mỗi loại, ghi rõ phí/license/rate limit.
+  - AC3: **KHÔNG chi tiền, KHÔNG đăng ký gói trả phí, KHÔNG lưu credential vào repo/log.** Cần tài khoản free thì ghi hướng dẫn và chờ Manager duyệt trước khi tạo.
+- **Nghiệm thu**: BA trực tiếp.

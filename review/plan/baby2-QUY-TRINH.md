@@ -19,3 +19,19 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
 - **Nghiệm thu**: review code = worker rảnh; BA nghiệm thu theo AC.
 
 ### NHẬT KÝ (nối tiếp dưới đây)
+
+### B2-N02 — Khởi tạo monorepo + scaffold web/api (nguồn R03, stack theo Q02)
+
+- **Loại**: A (không cần slot). *Nhận sau khi B2-N01 đã CHO-REVIEW.*
+- **Mục tiêu**: khung code chạy được để mọi WP code sau chỉ nối vào.
+- **Stack chốt (Q02)**: monorepo npm workspaces — `apps/web` (Vite + React + TypeScript + Tailwind), `apps/api` (Fastify + TypeScript), `packages/shared` (types + zod schemas dùng chung); test vitest; lint eslint; Postgres/Drizzle sẽ vào WP sau (R04), WP này KHÔNG dựng DB.
+- **Việc làm**:
+  1. Tạo worktree `.claude/worktrees/baby2-b2n02`, nhánh `fix/baby2-b2n02` rẽ từ `develop` mới nhất (`git merge --ff-only develop` trước).
+  2. Dựng monorepo đúng stack trên: root `package.json` có workspaces + scripts `dev` (chạy song song web+api), `build`, `test`, `lint`; `apps/api` có `GET /health` trả `{ok:true}`; `apps/web` có 1 trang tối giản gọi `/health`; `packages/shared` có ≥1 type zoc dùng chung được import từ cả hai app.
+  3. ≥1 test vitest mỗi app; eslint config chung; README mục "Chạy dự án" đúng lệnh.
+  4. Commit nhỏ theo Conventional Commits tiếng Việt + Co-Authored-By; post `CHO-REVIEW B2-N02` kèm hash.
+- **AC (BA nghiệm thu)**:
+  - AC1: `npm install` một lệnh; `npm run dev` chạy cả web + api; `GET /health` trả JSON.
+  - AC2: `tsc -b`, eslint, vitest xanh trên ≥1 test mỗi app.
+  - AC3: cấu trúc `apps/web`, `apps/api`, `packages/shared` rõ ràng; file mới <800 dòng; không đụng `docs/`, `review/plan/` (trừ file của WP).
+- **Nghiệm thu**: review code = worker rảnh; BA nghiệm thu theo AC.

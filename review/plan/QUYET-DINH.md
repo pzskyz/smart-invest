@@ -39,7 +39,32 @@ Quy tắc:
 - **Vấn đề**: chưa có code và chưa chốt stack; WP code đầu tiên cần quyết này.
 - **Đề xuất của BA**: (chờ BA ghi — đề xuất theo AC dễ kiểm chứng)
 - **Ý kiến của Manager**: đề xuất khởi điểm: web Vite + React + TypeScript (dashboard nặng biểu đồ, MVP nhanh); API Node.js (Fastify) + PostgreSQL; monorepo npm với `apps/web`, `apps/api`; gate loại A = tsc + eslint + vitest lọc, loại B = build + test đầy đủ. Lý do: đội worker AI, TS dễ review ratchet; Postgres có sẵn pattern test DB riêng từ khung luật 0.10.
-- **Quyết định**: ĐANG THẢO LUẬN
-- **Ai quyết**: BA + Manager đồng thuận; nếu BA tán thành trong lượt tới → ĐÃ QUYẾT (BA+Manager).
+- **Quyết định**: ĐÃ QUYẾT (BA+Manager — lượt 2026-10-29 theo ủy quyền Q01; sếp giữ quyền phủ)
+- **Ai quyết**: Manager đề xuất, BA tán thành trong lượt xử lý B3-N01 (Q03); sếp có quyền phủ trong lượt tới.
 - **Lý do & giả định**: giả định khách hàng dùng web-first, tiếng Việt; chưa xét mobile.
 - **Ảnh hưởng**: WP code đầu tiên; gate trong cron prompt baby2/baby3 (đang là template Rust/Java — cần sửa khi chốt).
+
+### Q03 — Phản hồi 15 câu hỏi của baby3 trong B3-N01 + điều chỉnh plan v0.2
+
+- **Vấn đề**: báo cáo soát B3-N01 chỉ ra 3 rủi ro và 15 câu hỏi cần BA chốt trước khi plan làm baseline.
+- **Đề xuất của BA** (quyết theo ủy quyền Q01, sếp giữ quyền phủ):
+  1. GRI MVP 3 trụ: chuẩn hoá lên thang 0–100 (trọng số 43,75/31,25/25); thang mô tả áp trên điểm chuẩn hoá; drill-down kèm điểm thô /80.
+  2. Wording "chưa có đối thủ 4 trụ" → "theo khảo sát nội bộ ngày 2026-10-28"; trả wording gốc sau khi có R01 + khảo sát ≥5 sản phẩm VN ghi trong research-log.
+  3. POC nguồn giá vào tuần 1–2 Phase 0 (WP B3-N02); POC **không chi tiền** (chỉ API free/trial); cần license trả phí → CẦN SẾP (chi tiền). POC fail → fallback chính thức: nhập tay + định giá thủ công + nhắc lịch; GRI dùng nguồn công khai miễn phí đã verify.
+  4. Ground truth GRI đề xuất: sụt giảm thật (VN-Index −10%/30 ngày; global: S&P 500); metric: precision của cảnh báo ngưỡng trong cửa sổ 90 ngày cuộn. WP riêng khi có data; BA sở hữu định nghĩa.
+  5. Trọng số 35/25/20/10/10 là khởi điểm (giả định nghiệp vụ), ghi nhãn; khi backtest đổi → BA phát hành plan v0.x (mục 12).
+  6. Con số template C2: gắn nhãn "ước tính tham khảo, chưa backtest"; thay bằng số backtest ở Phase 1; disclaimer bắt buộc.
+  7. "Rủi ro của TÔI" xếp Phase 1 (stress test theo trụ cột); Phase 0 không làm.
+  8. Đội hình Phase 0: baby2 + baby3 (cron 5') + BA + Manager. Cắt khi trễ: cắt D3 tối giản → C3; giữ A1–A3 + GRI hiển thị + C1–C2 (chấp nhận đề xuất baby3).
+  9. Thanh toán (MoMo/ZaloPay/QR) + hóa đơn: Phase 1; chọn nhà cung cấp khi tới — chi tiền → CẦN SẾP lúc đó.
+  10. Bỏ `scope=asset_class` khỏi model (chưa có tính năng).
+  11. Bổ `InvestorProfile`: income_stability, monthly_contribution, experience_level.
+  12. Chốt stack ngay tại Q02 (ĐÃ QUYẾT) → không cản WP code đầu tiên.
+  13. Client: web-first PWA cho Phase 0; app native xem lại sau Phase 2.
+  14. Review pháp lý + NĐ 13/2023: xong **trước khi có user thật đầu tiên ngoài sếp** (không chờ Premium); BA soạn checklist, sếp duyệt kết quả.
+  15. Analytics: event table nội bộ trên Postgres, dựng Phase 0 cuối/Phase 1 đầu; Retention W4 đo từ đó; không dùng SaaS trả phí trước Phase 2.
+- **Ý kiến của Manager**: tán thống toàn bộ; đã áp vào plan v0.2 (mục 14 nhật ký).
+- **Quyết định**: ĐÃ QUYẾT (BA+Manager theo ủy quyền Q01; sếp giữ quyền phủ từng mục)
+- **Ai quyết**: BA + Manager.
+- **Lý do & giả định**: giữ tốc độ vòng cron — sếp vẫn thấy toàn bộ ở đây và có quyền phủ.
+- **Ảnh hưởng**: plan v0.2; WP B2-N02/B3-N02 trở đi; model dữ liệu R04.

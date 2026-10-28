@@ -47,3 +47,42 @@ Quy tắc đọc/ghi:
 - **Non-goals**: không sửa product-plan trong WP này; không chốt stack kỹ thuật (đó là Q02).
 - **Giả định & câu hỏi mở**: người soát độc lập với người soạn plan.
 - **Ưu tiên**: P0 — **Trạng thái**: DUYỆT (BA quyết tạm theo ủy quyền Q01; sếp giữ quyền phủ)
+
+### R03 — Khởi tạo monorepo + scaffold web/api (stack theo Q02)
+
+- **Nguồn**: plan v0.2 mục 6–7 (Phase 0 tuần 1); Q02 chốt stack 2026-10-29.
+- **Vấn đề/Bối cảnh**: chưa có khung code — mọi WP code sau đều cần monorepo + công cụ chạy được.
+- **User story**: Là dev, tôi muốn `npm install` một lệnh và chạy được web + api, để làm tính năng mà không dựng hạ tầng lặp lại.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: `npm install` một lệnh cho cả monorepo; `npm run dev` chạy web (Vite, cổng dev) và api (Fastify, `GET /health` trả `{ok:true}`).
+  - AC2: `tsc -b`, eslint, vitest xanh trên ≥1 test ví dụ mỗi app.
+  - AC3: cấu trúc `apps/web`, `apps/api`, `packages/shared` (types zod dùng chung); README có phần "chạy dự án" đúng lệnh.
+- **Non-goals**: chưa nối DB, chưa dựng UI nghiệp vụ (R04/R sau).
+- **Giả định & câu hỏi mở**: Node LTS có sẵn trên máy; không cần docker trong WP này.
+- **Ưu tiên**: P0 — **Trạng thái**: DUYỆT (theo Q01)
+
+### R04 — Mô hình dữ liệu lõi Module A
+
+- **Nguồn**: plan v0.2 mục 5, Module A (A1–A3); phụ thuộc R03.
+- **Vấn đề/Bối cảnh**: định giá + dashboard cần bảng tài sản/giao dịch/giá chuẩn hoá ngay từ đầu, migration sạch (0.18 cấm sửa migration cũ).
+- **User story**: Là dev, tôi muốn migrations tạo bảng lõi Module A + CRUD có test, để tính năng sau chỉ nối vào.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: migrations tạo `AssetClass`, `AssetGroup`, `AssetItem`, `Transaction`, `PriceSnapshot` đúng mục 5 plan v0.2 (bỏ `asset_class` ở RiskScoreSnapshot — bảng đó WP sau).
+  - AC2: seed 10 asset class chuẩn (mục 4.1).
+  - AC3: test CRUD chạy trên DB test riêng, xóa DB sau khi xong; toàn bộ test xanh.
+- **Non-goals**: chưa làm UI nhập liệu, chưa nối nguồn giá thật.
+- **Giả định & câu hỏi mở**: dùng Drizzle ORM + drizzle-kit (migrations SQL đọc được) — ghi trong WP đặc tả.
+- **Ưu tiên**: P0 — **Trạng thái**: DUYỆT (theo Q01); lập WP sau khi B2-N02 gộp
+
+### R05 — POC nguồn dữ liệu giá/tin (giảm rủi ro R1)
+
+- **Nguồn**: plan v0.2 mục 7 Phase 0 (tuần 1–2 bắt buộc), rủi ro R1 trong B3-N01; mục 4.2 bảng nguồn.
+- **Vấn đề/Bối cảnh**: chưa một nguồn giá/tin nào được xác nhận — đe doạ A3, GRI, D3. POC phải chạy trước khi code nghiệp vụ định giá.
+- **User story**: Là BA, tôi muốn bảng so sánh nguồn đã thử gọi thật, để chốt nguồn chính + fallback mà không tự gây rủi ro license/chi phí.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: mỗi loại dữ liệu cần cho Module A/B (giá CK VN, crypto, vàng, tỷ giá, vĩ mô, tin tức/sự kiện) có ≥3 nguồn khảo sát và ≥1 nguồn thử gọi thật thành công (kèm mẫu dữ liệu + thời điểm).
+  - AC2: khuyến nghị nguồn chính + ≥2 fallback cho mỗi loại, ghi điều kiện dùng (phí/license/rate limit).
+  - AC3: KHÔNG chi tiền, KHÔNG đăng ký gói trả phí, KHÔNG lưu credential vào repo/log.
+- **Non-goals**: không viết code nghiệp vụ; không mua license.
+- **Giả định & câu hỏi mở**: API không xác thực đủ cho POC; cần đăng ký (free) thì ghi hướng dẫn, để Manager duyệt trước khi tạo tài khoản.
+- **Ưu tiên**: P0 — **Trạng thái**: DUYỆT (theo Q01)

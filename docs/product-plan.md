@@ -1,0 +1,179 @@
+# SMART INVEST — Kế hoạch Sản phẩm (Product Plan)
+
+| | |
+|---|---|
+| Phiên bản | v0.2 — cập nhật sau lượt soát QA B3-N01 (nhật ký ở mục 14) |
+| Ngày | 2026-10-29 |
+| Trạng thái | Baseline làm việc — duyệt theo ủy quyền Q01/Q03 (`review/plan/QUYET-DINH.md`); sếp giữ quyền phủ |
+| Cơ chế cập nhật | Cron nghiên cứu hằng ngày nối đề xuất vào **mục 13**; nhật ký đầy đủ ở [research-log.md](research-log.md). Quy tắc: **chỉ nối, không sửa nội dung cũ** (giữ vết lịch sử như khung `review/plan/`). |
+
+## 1. Tóm tắt
+
+**Smart Invest** là nền tảng quản lý gia sản & trợ lý đầu tư cá nhân với 4 trụ cột:
+
+1. **Quản lý tài sản toàn-dịa** — ghi nhận, nhóm, theo dõi MỌI loại tài sản (ngân hàng, chứng khoán, quỹ, crypto, vàng, bất động sản, xe, bảo hiểm, nợ…) trong một nguồn sự thật duy nhất, có định giá tự động và lịch sử tài sản ròng.
+2. **Điểm rủi ro toàn cầu quan sát được (GRI — Global Risk Index)** — hợp nhất tin tức thị trường, vĩ mô và địa chính trị thành thang điểm 0–100, trong đó **mỗi điểm số đều giải thích được**: bấm vào là thấy yếu tố đầu vào, trọng số, xu hướng và nguồn.
+3. **Đề xuất cá nhân hoá** — dựa trên kỳ vọng riêng của từng người (lợi suất mục tiêu, mức sụt giảm chấp nhận, thời hạn, thanh khoản, ràng buộc) kết hợp GRI hiện tại → gợi ý phân bổ và hành động cụ thể.
+4. **Khám phá & phân tích sâu** — tìm kiếm kênh đầu tư phù hợp, screener và báo cáo deep-dive từng sản phẩm/mã cổ phiếu.
+
+**Điểm khác biệt:** đối thủ hiện có hoặc chỉ theo dõi tài sản (Kubera, Monarch), hoặc chỉ phân tích chứng khoán (FireAnt, SSI iBoard), hoặc chỉ gợi ý phân bổ. Theo khảo sát nội bộ ngày 2026-10-28 (chưa kiểm chứng đầy đủ — xác nhận sau deep-dive R01 và khảo sát ≥5 sản phẩm VN, xem Q03), **chưa thấy sản phẩm nào cho người dùng Việt Nam kết hợp cả 4 trụ** — đặc biệt là điểm rủi ro địa chính trị/thế giới "quan sát được" gắn với danh mục của chính người dùng.
+
+## 2. Vấn đề & cơ hội
+
+Vấn đề của người dùng:
+
+- Tài sản nằm rải rác: nhiều ngân hàng, nhiều app chứng khoán, vàng/bất động sản/crypto không có nơi nào gộp lại → không biết **tổng tài sản ròng** và nó biến động thế nào theo thời gian.
+- Tin tức thị trường và địa chính trị quá nhiều, nhưng không ai chuyển hoá thành câu hỏi "điều này ảnh hưởng thế nào đến **túi tiền của tôi**, và tôi nên làm gì bây giờ?"
+- Người mới không biết bắt đầu đầu tư vào đâu với mức chấp nhận rủi ro của mình; người có kinh nghiệm thiếu công cụ đối chiếu danh mục thực tế với mục tiêu ban đầu.
+
+Cơ hội:
+
+- Wealthtech AI đang lên xu hướng; ETF/quỹ mở và đầu tư ra nước ngoài của người Việt tăng trưởng.
+- GRI là tính năng "dễ kể chuyện" (dễ marketing) nhưng khó copy (cần pipeline dữ liệu + mô hình chấm điểm) → hào phòng cạnh tranh.
+
+## 3. Người dùng mục tiêu (Personas)
+
+| Persona | Chân dung | Nỗi đau chính | Tính năng đón đầu |
+|---|---|---|---|
+| P1 — Đầu tư bán chuyên | 28–45, có danh mục CK/crypto/vàng, soi số liệu hằng tuần | Không có nơi gộp; cảnh báo rủi ro phân tán | A (tracking tự động), B (GRI + alert), D (deep-dive, screener) |
+| P2 — Quản gia sản gia đình | 35–55, tài sản đa dạng gồm BĐS, cho vay, bảo hiểm | Không thấy bức tranh tổng; chia sẻ thông tin cho người thân khó | A (hộ gia đình, tài sản phi thanh khoản), C (kế hoạch dài hạn) |
+| P3 — Người mới | 22–30, ít vốn, sợ mất tiền | Không biết bắt đầu từ đâu, sợ chọn sai | C (questionnaire + template an toàn), D (kênh phù hợp với tôi) |
+
+## 4. Phạm vi tính năng
+
+### 4.1 Module A — Quản lý tài sản (Asset Registry & Tracking)
+
+Mục tiêu: **một nguồn sự thật** cho toàn bộ tài sản và nợ của cá nhân/hộ gia đình.
+
+- **A1 — Cấu trúc phân cấp:** Loại tài sản (asset class chuẩn) → Nhóm (group, người dùng tự tạo, ví dụ "Đất nền Long An") → Khoản mục (item). Class chuẩn: Tiền mặt/tiết kiệm · Chứng khoán (cổ phiếu, trái phiếu, chứng chỉ quỹ/ETF) · Crypto · Vàng/kim khí quý · Bất động sản · Phương tiện · Bảo hiểm · Khoản cho vay/phải thu · Nợ phải trả (thẻ, vay) · Khác.
+- **A2 — Nhập liệu:** form nhanh + template + import CSV/Excel. Sau MVP: OCR sao kê/hoá đơn, kết nối nguồn dữ liệu bên thứ ba.
+- **A3 — Định giá:** tự động hằng ngày cho tài sản thanh khoản (giá cổ phiếu VN, NAV quỹ, giá vàng SJC/nhẫn trơn, giá crypto, tỷ giá); thủ công cho BĐS/tài sản khác kèm **nhắc định giá lại định kỳ**. Mọi snapshot ghi rõ nguồn.
+- **A4 — Giao dịch & dòng tiền:** mua/bán/nạp/rút/lãi/cổ tức/thu nhập cho thuê → cost basis, lãi/lỗ thực hiện & chưa thực hiện, tỷ suất sinh lời (TWR/MWR).
+- **A5 — Dashboard:** tài sản ròng theo thời gian, phân bổ theo class/nhóm/tiền tệ (sunburst), so với mục tiêu.
+- **A6 — Đa tiền tệ, đa tài khoản, hộ gia đình** (phân quyền xem/sửa từng nhóm).
+- **A7 — Xuất dữ liệu + audit log** mọi thao tác ghi.
+
+### 4.2 Module B — Điểm rủi ro toàn cầu quan sát được (GRI)
+
+Nguyên tắc thiết kế số 1: **không có hộp đen.** Mỗi điểm số lưu đầy đủ các yếu tố thành phần để UI drill-down từng lớp.
+
+Thang **0–100** (0 = rất an toàn → 100 = khủng hoảng), 5 trụ cột:
+
+| Trụ cột | Trọng số | Chỉ báo ví dụ | Nguồn dữ liệu | Tần suất |
+|---|---|---|---|---|
+| Thị trường | 35% | VIX; độ sâu drawdown VN-Index/S&P 500; spread trái phiếu DN; percentile định giá P/E; funding rate crypto | API thị trường (VN: FireAnt/SSI/CafeF; Global: Yahoo/Polygon; Crypto: CoinGecko) | Hằng ngày sau đóng cửa + intraday khi biến động lớn |
+| Vĩ mô | 25% | CPI Mỹ/VN, lãi suất điều hành Fed/SBV, DXY, dầu thô, đường cong lợi suất | FRED, IMF, SBV, GSO | Hằng ngày |
+| Địa chính trị | 20% | Sự kiện xung đột/bầu cử/áp thuế/cấm vận, chấm severity theo trọng số | GDELT/ACLED, RSS báo lớn, nguồn sự kiện có cấu trúc | Hằng ngày + **event-driven tức thời** khi sự kiện lớn |
+| Tâm lý/tin tức | 10% | News sentiment tổng hợp (LLM scoring), Fear & Greed, dòng khối ngoại VN | RSS + LLM | Hằng ngày |
+| Tín dụng/thanh khoản | 10% | SOFR–OIS spread, margin balance, thanh khoản HOSE | FRED, HOSE | Hằng ngày/tuần |
+
+- **Overlay Việt Nam:** sub-score riêng cho VN (định giá VN-Index, khối ngoại, chính sách SBV, VND/USD) hiển thị song song GRI toàn cầu.
+- **Quan sát được:** mỗi lần chấm lưu `RiskScoreSnapshot` gồm `factors[]` (tên, giá trị, z-score chuẩn hoá, trọng số, nguồn, timestamp) → UI hiển thị lớp từng trụ cột, sparkline 30/90/365 ngày, và log thay đổi tự sinh: *"GRI +6 hôm nay vì: xung đột Biển Đỏ (+4), VIX +3 điểm (+2)"*.
+- **Thang mô tả người dùng:** 0–25 An toàn · 26–50 Cảnh giác · 51–75 Nguy cơ cao · 76–100 Khủng hoảng. Cảnh báo khi vượt ngưỡng **hoặc** bước nhảy Δ ≥ 10 điểm/24h, Δ ≥ 20 điểm/7 ngày *(ngưỡng khởi điểm, chờ hiệu chỉnh sau backtest — Q03)*.
+- **Chuẩn hoá MVP 3 trụ (Q03):** trọng số 3 trụ còn lại chia lại lên đủ 100 (43,75/31,25/25); thang mô tả áp trên điểm đã chuẩn hoá; drill-down hiển thị cả điểm thô trên 80.
+- **Nhãn bắt buộc:** mọi nơi hiển thị GRI ở MVP gắn "beta — mô hình tham khảo, chưa backtest"; trọng số 35/25/20/10/10 là khởi điểm theo đánh giá nghiệp vụ, chỉ cập nhật qua phiên bản plan mới (mục 12).
+- **"Rủi ro của TÔI":** map GRI + sub-score lên danh mục thật (danh mục nhiều cổ phiếu → nhạy với trụ Thị trường; nhiều vàng → nhạy với DXY/lãi suất thật) — đây là câu trả lời cho "tin này ảnh hưởng gì đến túi tiền tôi?".
+
+### 4.3 Module C — Đề xuất cá nhân hoá theo kỳ vọng
+
+- **C1 — Hồ sơ nhà đầu tư (onboarding):** mục tiêu tài chính, thời hạn, lợi suất kỳ vọng, mức sụt giảm tối đa chấp nhận, nhu cầu thanh khoản, độ ổn định thu nhập, số tiền đầu tư định kỳ, kinh nghiệm, ràng buộc cá nhân (không crypto, không ngành X, ưu tiên ESG…).
+- **C2 — Template phân bổ** theo 5 hồ sơ: Bảo thủ / Thận trọng / Cân bằng / Tăng trưởng / Chủ động — dải % cho từng asset class, **kèm kỳ vọng lợi suất và mức sụt giảm tối đa ước tính của chính template** (nhãn bắt buộc: "ước tính tham khảo, chưa backtest" — Q03).
+- **C3 — Quy tắc điều chỉnh theo GRI** (mỗi quy tắc hiển thị lý do và tắt được): ví dụ GRI 51–75 → hạ dải cổ phiếu 5–10 điểm %, tăng vàng/tiền mặt; GRI ≥ 76 → cảnh báo phòng thủ + gợi ý danh mục phòng vệ.
+- **C4 — Gap analysis & hành động:** so danh mục thực tế vs mục tiêu → đề xuất bước cụ thể ("cần tăng 4% quỹ trái phiếu ≈ 40 triệu"); gợi ý tái cân bằng khi lệch quá ngưỡng.
+- **C5 — Mô phỏng kịch bản:** what-if trên danh mục thật (crash −30%, lạm phát 8%, VND mất giá…); Monte Carlo đơn giản cho xác suất đạt mục tiêu.
+- **C6 — Minh bạch & tuân thủ:** mỗi đề xuất kèm mục "Vì sao" + disclaimer *"tham khảo, không phải tư vấn đầu tư"*; người dùng tự quyết và tự thực hiện giao dịch ngoài app.
+
+### 4.4 Module D — Khám phá & phân tích sâu
+
+- **D1 — Vũ trụ sản phẩm:** cổ phiếu VN (HOSE/HNX/UPCOM, ưu tiên nhóm thanh khoản cao VN30/LVN30) trước; sau đó quỹ mở/ETF, tiền gửi ngân hàng (so sánh lãi suất), trái phiếu, crypto, cổ phiếu US.
+- **D2 — Screener:** lọc theo định giá, tăng trưởng, cổ tức, ngành, vốn hoá, beta, và filter đặc trưng **"phù hợp với hồ sơ của tôi"** (nối C1).
+- **D3 — Báo cáo deep-dive từng mã:** tổng quan DN · tài chính 5 năm (P/E, P/B, ROE, ROIC, tăng trưởng DT/LNST, cơ cấu nợ) · định giá nhanh (P/E so ngành, DCF đơn giản) · kỹ thuật (xu hướng, MA, RSI) · tin tức liên quan · **rủi ro gắn với GRI** · so sánh đồng hạng · checklist thuận lợi/nguy cơ. Báo cáo do pipeline tự động sinh (dữ liệu + LLM tổng hợp có trích nguồn), gắn nhãn ngày cập nhật.
+- **D4 — Watchlist + cảnh báo** giá/sự kiện/tin tức.
+- **D5 — "Kênh nào phù hợp với tôi":** đề xuất loại kênh (tiết kiệm vs quỹ vs cổ phiếu vs vàng) theo hồ sơ kỳ vọng + GRI hiện tại, thay vì chỉ đưa danh mã.
+
+## 5. Mô hình dữ liệu (phác thảo)
+
+- `User`, `Household(members[])`
+- `AssetClass`, `AssetGroup(user_id, name)`, `AssetItem(class, group_id, name, currency, valuation_mode[auto|manual], meta jsonb)`
+- `Transaction(item_id, type, qty, price, fee, date, note)` — bao gồm loại `revaluation` cho định giá lại BĐS
+- `PriceSnapshot(symbol, ts, price, source)` — partition theo tháng
+- `Instrument(symbol, market, type, name, sector, meta)` và `InstrumentAnalysis(instrument_id, generated_at, fundamentals jsonb, technicals jsonb, summary, sources[])`
+- `RiskFactorDefinition(key, pillar, weight, direction, source)`
+- `RiskScoreSnapshot(scope[global|vn], score, pillars jsonb, factors jsonb, generated_at)` *(bỏ `asset_class` — chưa có tính năng dùng, Q03)*
+- `InvestorProfile(user_id, horizon, target_return, max_drawdown, liquidity, income_stability, monthly_contribution, experience_level, constraints[], updated_at)` *(bổ sung 3 field để khớp C1 — Q03)*
+- `AllocationTemplate(tier, bands jsonb, expected_return, est_max_drawdown)`
+- `Recommendation(user_id, kind, payload jsonb, rationale, status[pending|accepted|dismissed], created_at)`
+- `Alert(user_id, type, payload, read_at)`
+
+## 6. Kiến trúc gợi ý
+
+- **Client:** mobile-first (PWA hoặc Flutter/RN) + web dashboard.
+- **Backend:** monolith modular (NestJS hoặc Go) + **worker tách riêng** cho job định giá, chấm điểm GRI, sinh báo cáo.
+- **DB:** Postgres (bảng trên; `PriceSnapshot`/`RiskScoreSnapshot` partition theo tháng) + Redis cache giá.
+- **Nguồn giá:** luôn có provider fallback; ghi nguồn vào từng snapshot ("quan sát được" áp dụng cả cho dữ liệu đầu vào).
+- **AI/LLM:** tóm tắt tin tức, sentiment, sinh báo cáo deep-dive — mọi output bắt buộc kèm trích nguồn và validate theo schema.
+- **Scheduler:** job hằng ngày (chấm điểm, cập nhật giá, sinh đề xuất) + listener event-driven cho GRI.
+
+## 7. Lộ trình
+
+| Phase | Thời gian | Phạm vi | Điều kiện hoàn thành |
+|---|---|---|---|
+| **0 — MVP** | 6–8 tuần | A1–A5 (nhập liệu + giá tự động cơ bản); B (GRI 3 trụ chính: Thị trường/Vĩ mô/Địa chính trị + drill-down); C1–C3 (questionnaire + template + quy tắc GRI); D3 tối giản (deep-dive cổ phiếu VN thanh khoản cao). **Tuần 1–2 bắt buộc: POC nguồn dữ liệu giá — exit: bảng nguồn (chi phí/license/độ ổn định) + ≥2 fallback; POC fail → chế độ nhập tay + nhắc định giá.** Phương án cắt khi trễ: cắt D3 tối giản → C3; giữ A1–A3 + GRI hiển thị + C1–C2 (Q03) | Người dùng mới thiết lập danh mục đầu tiên < 15 phút và nhìn thấy tổng tài sản + GRI + gợi ý phân bổ |
+| **1** | Tháng 3–4 | D2 screener, D4 watchlist/alert, A6 hộ gia đình, import CSV, C5 mô phỏng kịch bản, đa tiền tệ đầy đủ, **"Rủi ro của TÔI" (stress test theo trụ cột), hạ tầng thanh toán + analytics nội bộ (event table — đo Retention W4 từ đây, Q03)** | Retention 4 tuần ≥ 30% |
+| **2** | Tháng 5–7 | Mở rộng D (quỹ/ETF/tiền gửi/US), GRI event-driven realtime, báo cáo PDF định kỳ | **Review pháp lý + NĐ 13/2023/NĐ-CP xong trước khi có user thật ngoài sếp**; Premium ra mắt |
+| **3** | Tháng 8+ | AI copilot hội thoại ("tài sản của tôi có an toàn không?"), kết nối CTCK khi có API/licensed aggregator, kế hoạch kế thừa gia sản | — |
+
+## 8. Bảo mật, riêng tư & tuân thủ
+
+- Dữ liệu tài sản là dữ liệu nhạy cảm nhất của người dùng: mã hoá at rest (per-user key), TLS, 2FA, quản lý session thiết bị, audit log toàn bộ thao tác ghi.
+- **Không lưu credential** ngân hàng/CTCK; kết nối chỉ qua aggregator được cấp phép hoặc do người dùng chủ động import.
+- Pháp lý VN: định vị là **công cụ quản lý & tham khảo**, không thực hiện dịch vụ tư vấn đầu tư chứng khoán có thù lao → disclaimer bắt buộc ở mọi đề xuất; cần review pháp lý trước public launch; dữ liệu giá phải dùng nguồn có quyền sử dụng.
+- Riêng tư: xuất/xoá dữ liệu mọi lúc, không bán dữ liệu người dùng, telemetry opt-in.
+
+## 9. KPI & mô hình kinh doanh
+
+- **North star:** số tài sản đang được định giá tự động mỗi người dùng hoạt động.
+- KPI phụ: thời gian thiết lập danh mục đầu tiên, % user hoàn thành hồ sơ kỳ vọng (C1), CTR đề xuất, tỷ lệ mở alert.
+- **Kinh doanh — freemium:** Free (nhập tay, 50 khoản mục, GRI hằng ngày, 1 hồ sơ) · Premium ~99–149k/tháng (không giới hạn, hộ gia đình, deep-dive & cảnh báo, mô phỏng) · dài hạn B2B2C qua CTCK/ngân hàng.
+
+## 10. Đối thủ cần theo dõi (cron xoay vòng hằng ngày)
+
+| Sản phẩm | Thị trường | Định vị | Điểm cần học |
+|---|---|---|---|
+| Kubera | Global | Theo dõi mọi loại tài sản kể cả crypto/BĐS | Trải nghiệm ghi nhận tài sản đa dạng (A) |
+| Monarch Money | Global (Mỹ) | Budget + net worth, kết nối ngân hàng | Onboarding & đồng bộ tài khoản |
+| Empower | Global (Mỹ) | Dashboard đầu tư miễn phí | Dashboard tài sản ròng & kế hoạch hưu trí |
+| Quicken Simplifi, TrackWorth, Origin Financial | Global | Budget/net-worth, privacy-first | Định vị free tier, riêng tư |
+| Portfolio Performance, Sharesight, getquin | Global | Portfolio tracking/analytics cho nhà đầu tư | Đo hiệu suất TWR/MWR, so benchmark |
+| Delta, CoinStats | Global | Crypto portfolio | Theo dõi crypto & alert |
+| Finhay | VN | Tài chính số cá nhân (tiết kiệm, quỹ) | Đơn giản hoá cho người mới (P3) |
+| FireAnt | VN | Phân tích CK + cộng đồng | Deep-dive mã, community (D) |
+| SSI iBoard | VN | Giao dịch + tài sản & hiệu suất | Quản lý tài sản trong app CTCK |
+| TCBS, Investify, Finstock | VN | Phân tích/AI research/tín hiệu | AI research, tín hiệu |
+| Misa, MoneyKeeper | VN | Quản lý tài chính cá nhân | Nhập liệu, phân loại chi tiêu |
+
+## 11. Rủi ro sản phẩm & câu hỏi mở
+
+- **Nguồn giá VN** có phí/bị chặn → cần POC nguồn dữ liệu sớm nhất có thể (license FireAnt vs nguồn thay thế).
+- **Độ chính xác GRI** → phải backtest trên 2–3 năm dữ liệu lịch sử để hiệu chỉnh trọng số trước khi tin dùng; luôn hiển thị "đây là mô hình tham khảo".
+- **Rủi ro pháp lý** khi tính năng "đề xuất" bị coi là tư vấn đầu tư → chốt wording với pháp chế trước public launch.
+- Câu hỏi mở: web-first hay app-native? Ngưỡng free 50 khoản mục hợp lý chưa? Tên thương hiệu và hệ màu?
+
+## 12. Quy tắc bảo trì tài liệu này
+
+- Cron nghiên cứu hằng ngày **chỉ nối vào cuối mục 13** và cuối `research-log.md`; không sửa các mục 1–12 (chỉ sếp/BA sửa khi ra phiên bản mới v0.x).
+- Mỗi 2–4 tuần, BA/PM rà backlog mục 13, thăng hạng các đề xuất P0 vào lộ trình mục 7 và tăng phiên bản tài liệu.
+- BA có quyền phát hành v0.x mỗi lần rà backlog hoặc khi backtest/GRI thay đổi kết luận; mỗi thay đổi ghi vào mục 14 (Q03).
+
+## 13. Backlog động — cập nhật từ nghiên cứu
+
+> Cron nối đề xuất mới vào **cuối mục này**, mỗi dòng một đề xuất: `- [YYYY-MM-DD] (P0|P1|P2) <đề xuất> — <nguồn/lý do>`. Không sửa/xoá dòng cũ.
+
+- [2026-10-28] (P0) Ưu tiên GRI "quan sát được" làm tính năng flagship của MVP — khảo sát ban đầu xác nhận không đối thủ nào ở VN có điểm rủi ro địa chính trị/thế giới giải thích được — `research-log.md` 2026-10-28
+- [2026-10-28] (P1) Học mô hình "theo dõi mọi thứ bạn sở hữu" của Kubera cho Module A (đang thiếu chuẩn tham chiếu cho tài sản phi truyền thống) — kubera.com
+- [2026-10-28] (P2) Theo dõi Investify (AI research VN) — đối thủ trực tiếp gần nhất cho Module D, cần so sánh chi tiết trong 1–2 lượt nghiên cứu tới — investify.vn
+
+## 14. Nhật ký phiên bản (append-only)
+
+- **v0.2 (2026-10-29)** — sau lượt soát QA B3-N01 (evidence `review/plan/evidence/`) và phản hồi 15 câu hỏi trong Q03 `review/plan/QUYET-DINH.md`: sửa wording khảo sát (mục 1, 13); gắn nhãn beta + quy tắc chuẩn hoá 3 trụ GRI (mục 4.2); nhãn "ước tính tham khảo" cho template (C2); bỏ `asset_class` và bổ 3 field `InvestorProfile` (mục 5); POC nguồn giá tuần 1–2 + phương án cắt trễ (mục 7); "Rủi ro của TÔI" + thanh toán + analytics nội bộ vào Phase 1; mốc review pháp lý/NĐ 13/2023 trước user thật (mục 7); sửa lỗi đánh máy (mục 10); BA có quyền phát hành v0.x (mục 12).
+- **v0.1 (2026-10-28)** — bản đầu do BA soạn.
