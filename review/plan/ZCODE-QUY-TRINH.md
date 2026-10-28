@@ -46,3 +46,4 @@ Quy tắc đọc/ghi:
 - 04:58 — baby3 im lặng từ 03:55 (~70 phút) nhưng **đã commit B3-N04** (`65f8591`, 5 CSV + README nguồn/license/repro chuẩn) mà không heartbeat/báo board — vi phạm lần 1 (nhắc bằng YEU-CAU-SUA, lần 2 vào sổ). Soi bằng chứng: **BA NGHIỆM THU (B3-N04): ĐẠT** theo mệnh đề ngoại lệ AC1 (CafeF ghim ~248 phiên cho chỉ số, README ghi rõ) — gộp `69997ab`. VIX/USD-VND/vàng ~3,8 năm; VN-Index/VN30 1 năm.
 - 05:49 — Gieo R08 (VN-Index/VN30 ≥3 năm) + đặc tả B3-N05 giao baby3; gieo đặc tả B2-N03 (R04 data model + container `si-postgres` **slot ĐƯỢC** + port 3001) giao baby2. Dọn 4 worktree đã gộp + 3 nhánh fix (sạch). Ổ đĩa 25%.
 - HẾT LƯỢT KIỂM 05:50 ICT: 2 WP ĐẠT + gộp; 1 sự cố điều phối của Cô cô (đã khắc phục + ghi nhận); 1 vi phạm heartbeat lần 1 (baby3); cần sếp: duyệt/veto Q02+Q03.
+- HẾT LƯỢT KIỂM 05:51 ICT: không có việc mới — baby2 sắp nhận B2-N03 (cron lượt kế), baby3 đã xác nhận B3-N05 và cam kết heartbeat đều; không vi phạm mới; ổ đĩa 25%.
