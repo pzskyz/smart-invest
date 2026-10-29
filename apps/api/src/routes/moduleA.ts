@@ -151,7 +151,7 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
       qty: b.value.qty,
       price: b.value.price,
       fee: b.value.fee,
-      date: new Date(),
+      date: b.value.date ? new Date(b.value.date) : new Date(),
       note: b.value.note,
     });
     return reply.code(201).send(tx);
@@ -175,12 +175,15 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
         type: z.string().optional(),
         qty: z.string().optional(),
         price: z.string().optional(),
+        date: z.string().optional(),
         note: z.string().nullable().optional(),
       }),
       req,
     );
     if (!b.ok) return error400(reply, b.error);
-    const updated = await updateTransaction(db, p.value.id, b.value);
+    const { date: dateStr, ...rest } = b.value;
+    const patch = { ...rest, date: dateStr ? new Date(dateStr) : undefined };
+    const updated = await updateTransaction(db, p.value.id, patch);
     if (!updated) return reply.code(404).send({ error: "giao dịch không tồn tại" });
     return updated;
   });

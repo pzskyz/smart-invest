@@ -3,7 +3,7 @@ import {
   api,
   type AssetClass,
   type AssetGroup,
-  type AssetItem,
+  type AssetItemWithPrice,
   type Transaction,
 } from "./api";
 
@@ -29,7 +29,7 @@ const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
 });
 
 type ItemWithTransactions = {
-  item: AssetItem;
+  item: AssetItemWithPrice;
   txs: Transaction[];
   showTxForm: boolean;
   editing: boolean;
@@ -207,7 +207,7 @@ export default function App() {
 
                   {editing && <EditForm item={item} onDone={() => { loadItems(group.id); showToast("Đã cập nhật"); }} />}
                   {showTxForm && (
-                    <TransactionForm itemId={item.id} onCreated={() => { loadItems(group.id); showToast("Đã thêm giao dịch"); }} />
+                    <TransactionForm item={item} onCreated={() => { loadItems(group.id); showToast("Đã thêm giao dịch"); }} />
                   )}
 
                   {txs.length > 0 && (
@@ -357,7 +357,7 @@ function ItemForm({
   );
 }
 
-function EditForm({ item, onDone }: { item: AssetItem; onDone: () => void }) {
+function EditForm({ item, onDone }: { item: AssetItemWithPrice; onDone: () => void }) {
   const [name, setName] = useState(item.name);
   const [unit, setUnit] = useState(item.unit ?? "");
   const [currency, setCurrency] = useState(item.currency);
@@ -403,12 +403,23 @@ function EditForm({ item, onDone }: { item: AssetItem; onDone: () => void }) {
   );
 }
 
-function TransactionForm({ itemId, onCreated }: { itemId: number; onCreated: () => void }) {
+function TransactionForm({ item, onCreated }: { item: AssetItemWithPrice; onCreated: () => void }) {
   const [type, setType] = useState<string>("buy");
   const [price, setPrice] = useState("");
   const [qty, setQty] = useState("");
+  const today = new Date().toISOString().slice(0, 10);
+  const [date, setDate] = useState(today);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
+  const [fetchingPrice, setFetchingPrice] = useState(false);
+
+  // Auto-fill price khi item valuationMode = "auto" và có latestPrice
+  useEffect(() => {
+    if (item.valuationMode === "auto" && item.latestPrice) {
+      setPrice(item.latestPrice);
+    }
+  }, [item.latestPrice, item.valuationMode]);
+
   return (
     <form
       className="mt-3 rounded-lg bg-slate-700/50 p-3 text-sm"
@@ -416,16 +427,18 @@ function TransactionForm({ itemId, onCreated }: { itemId: number; onCreated: () 
         e.preventDefault();
         setSaving(true);
         try {
-          await api.createTransaction(itemId, {
+          await api.createTransaction(item.id, {
             type: type as Transaction["type"],
             price: price || undefined,
             qty: qty || undefined,
+            date: date ? new Date(date).toISOString() : undefined,
             note: note || undefined,
           });
           setPrice("");
           setQty("");
           setNote("");
           setType("buy");
+          setDate(today);
           onCreated();
         } catch (err) {
           alert(err instanceof Error ? err.message : String(err));
@@ -448,6 +461,13 @@ function TransactionForm({ itemId, onCreated }: { itemId: number; onCreated: () 
           ))}
         </select>
         <input
+          type="date"
+          className="rounded bg-slate-800 px-2 py-1"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          aria-label="transaction date"
+        />
+        <input
           className="w-24 rounded bg-slate-800 px-2 py-1"
           placeholder="Số lượng"
           value={qty}
@@ -456,12 +476,36 @@ function TransactionForm({ itemId, onCreated }: { itemId: number; onCreated: () 
         />
         <span className="text-slate-500">×</span>
         <input
-          className="w-32 rounded bg-slate-800 px-2 py-1"
+          className="w-36 rounded bg-slate-800 px-2 py-1"
           placeholder="Đơn giá"
           value={price}
           onChange={(e) => setPrice(e.target.value)}
           aria-label="price"
         />
+        {item.valuationMode === "auto" && (
+          <button
+            type="button"
+            className="rounded bg-slate-600 px-2 py-1 text-xs hover:bg-slate-500"
+            onClick={async () => {
+              setFetchingPrice(true);
+              try {
+                const items = await api.listAssetItems(item.groupId);
+                const updated = items.find((i) => i.id === item.id);
+                if (updated?.latestPrice) {
+                  setPrice(updated.latestPrice);
+                } else {
+                  alert("Chưa có giá snapshot cho tài sản này");
+                }
+              } catch (err) {
+                alert(err instanceof Error ? err.message : String(err));
+              } finally {
+                setFetchingPrice(false);
+              }
+            }}
+          >
+            {fetchingPrice ? "…" : "↻ Giá"}
+          </button>
+        )}
         <input
           className="flex-1 rounded bg-slate-800 px-2 py-1"
           placeholder="Ghi chú (tuỳ chọn)"
@@ -480,6 +524,7 @@ function TxEditForm({ tx, onDone, onCancel }: { tx: Transaction; onDone: () => v
   const [type, setType] = useState(tx.type);
   const [price, setPrice] = useState(tx.price ?? "");
   const [qty, setQty] = useState(tx.qty ?? "");
+  const [date, setDate] = useState(tx.date.slice(0, 10));
   const [note, setNote] = useState(tx.note ?? "");
   const [saving, setSaving] = useState(false);
   return (
@@ -493,6 +538,7 @@ function TxEditForm({ tx, onDone, onCancel }: { tx: Transaction; onDone: () => v
             type,
             price: price || undefined,
             qty: qty || undefined,
+            date: date ? new Date(date).toISOString() : undefined,
             note: note || null,
           });
           onDone();
@@ -515,6 +561,13 @@ function TxEditForm({ tx, onDone, onCancel }: { tx: Transaction; onDone: () => v
           </option>
         ))}
       </select>
+      <input
+        type="date"
+        className="rounded bg-slate-800 px-2 py-1"
+        value={date}
+        onChange={(e) => setDate(e.target.value)}
+        aria-label="transaction date"
+      />
       <input
         className="w-24 rounded bg-slate-800 px-2 py-1"
         placeholder="Số lượng"

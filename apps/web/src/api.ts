@@ -78,7 +78,7 @@ export const api = {
     }),
 
   listAssetItems: (groupId: number) =>
-    http<AssetItem[]>(`${API_BASE_URL}/api/asset-items?groupId=${groupId}`),
+    http<AssetItemWithPrice[]>(`${API_BASE_URL}/api/asset-items?groupId=${groupId}`),
 
   // Lấy tất cả item của user 1 lần, kèm latestPrice (endpoint B2-N07).
   listAssetItemsByUser: (userId: string) =>
@@ -118,6 +118,7 @@ export const api = {
     type: string;
     qty?: string;
     price?: string;
+    date?: string;
     note?: string;
   }) =>
     http<Transaction>(`${API_BASE_URL}/api/asset-items/${itemId}/transactions`, {
@@ -129,6 +130,7 @@ export const api = {
     type?: string;
     qty?: string;
     price?: string;
+    date?: string;
     note?: string | null;
   }) =>
     http<Transaction>(`${API_BASE_URL}/api/transactions/${id}`, {

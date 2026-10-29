@@ -57,6 +57,7 @@ export const CreateTransactionSchema = z.object({
   qty: z.string().optional(), // numeric dạng string (zod không parse decimal trực tiếp)
   price: z.string().optional(),
   fee: z.string().optional(),
+  date: z.string().optional(), // ISO datetime — optional, default = now (route xử lý)
   note: z.string().max(500).optional(),
 });
 export type CreateTransaction = z.infer<typeof CreateTransactionSchema>;
