@@ -9,18 +9,24 @@ import {
 
 const DEFAULT_USER_ID = "65804a08-9165-4d0a-a64a-920e1570493a";
 
-const TRANSACTION_TYPES = [
-  "buy",
-  "sell",
-  "deposit",
-  "withdraw",
-  "interest",
-  "dividend",
-  "rental_income",
-  "revaluation",
-  "fee",
-  "other",
-] as const;
+const TRANSACTION_TYPES: Record<string, string> = {
+  buy: "Mua",
+  sell: "Bán",
+  deposit: "Nạp",
+  withdraw: "Rút",
+  interest: "Lãi",
+  dividend: "Cổ tức",
+  rental_income: "Thuê",
+  revaluation: "Định giá lại",
+  fee: "Phí",
+  other: "Khác",
+};
+
+const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
+  style: "currency",
+  currency: "VND",
+  maximumFractionDigits: 0,
+});
 
 type ItemWithTransactions = {
   item: AssetItem;
@@ -35,7 +41,13 @@ export default function App() {
   const [groups, setGroups] = useState<AssetGroup[]>([]);
   const [items, setItems] = useState<Record<number, ItemWithTransactions[]>>({});
   const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [newGroupName, setNewGroupName] = useState("");
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2500);
+  };
 
   const loadClasses = useCallback(async () => {
     setClasses(await api.listAssetClasses());
@@ -66,8 +78,22 @@ export default function App() {
     loadGroups().catch((e: unknown) => setError(String(e)));
   }, [loadGroups]);
 
+  useEffect(() => {
+    groups.forEach((g) => {
+      loadItems(g.id).catch((e: unknown) => setError(String(e)));
+    });
+  }, [groups, loadItems]);
+
+  const className = (classId: number) =>
+    classes.find((c) => c.id === classId)?.name ?? "?";
+
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100">
+      {toast && (
+        <div className="fixed right-4 top-4 z-50 rounded-lg bg-emerald-600 px-4 py-2 text-sm shadow-lg">
+          {toast}
+        </div>
+      )}
       <header className="mx-auto mb-6 max-w-4xl">
         <h1 className="text-3xl font-bold tracking-tight">Quản lý tài sản — Module A</h1>
         <p className="mt-1 text-sm text-slate-400">
@@ -84,7 +110,6 @@ export default function App() {
       </header>
 
       <section className="mx-auto max-w-4xl space-y-6">
-        {/* Form thêm nhóm tài sản */}
         <div className="rounded-lg bg-slate-900 p-4">
           <h2 className="mb-3 text-lg font-semibold">Thêm nhóm tài sản</h2>
           <form
@@ -95,6 +120,7 @@ export default function App() {
                 await api.createAssetGroup(userId, newGroupName.trim());
                 setNewGroupName("");
                 await loadGroups();
+                showToast("Đã thêm nhóm");
               } catch (err) {
                 setError(err instanceof Error ? err.message : String(err));
               }
@@ -113,39 +139,34 @@ export default function App() {
           </form>
         </div>
 
-        {/* Danh sách nhóm + items */}
         {groups.map((group) => (
           <div key={group.id} className="rounded-lg bg-slate-900 p-4">
-            <h3 className="mb-3 flex items-center justify-between text-lg font-semibold">
-              <span>{group.name}</span>
-              <button
-                className="text-sm text-slate-400 hover:text-slate-200"
-                onClick={() => loadItems(group.id)}
-              >
-                ↻ tải items
-              </button>
+            <h3 className="mb-3 text-lg font-semibold">
+              {group.name}
             </h3>
 
-            <ItemForm groupId={group.id} classes={classes} onCreated={() => loadItems(group.id)} />
+            <ItemForm groupId={group.id} classes={classes} onCreated={() => { loadItems(group.id); showToast("Đã thêm tài sản"); }} />
 
             <ul className="mt-4 space-y-3">
               {(items[group.id] ?? []).map(({ item, txs, showTxForm, editing }) => (
-                <li key={item.id} className="rounded bg-slate-800 p-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="font-medium">{item.name}</span>
-                      <span className="ml-2 text-xs text-slate-400">
-                        {classes.find((c) => c.id === item.classId)?.code ?? "?"} · {item.currency} ·{" "}
-                        {item.valuationMode}
-                      </span>
+                <li key={item.id} className="rounded-lg bg-slate-800 p-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <span className="text-lg font-medium">{item.name}</span>
+                      {item.unit && (
+                        <span className="ml-1 text-sm text-slate-400">({item.unit})</span>
+                      )}
+                      <div className="mt-0.5 text-xs text-slate-400">
+                        {className(item.classId)} · {item.currency}
+                      </div>
                     </div>
                     <div className="flex gap-2 text-sm">
                       <button
-                        className="rounded bg-slate-700 px-2 py-1 hover:bg-slate-600"
+                        className="rounded bg-slate-700 px-3 py-1 hover:bg-slate-600"
                         data-testid={`edit-${item.id}`}
                         onClick={() => {
                           const next = (items[group.id] ?? []).map((it) =>
-                            it.item.id === item.id ? { ...it, editing: !it.editing } : it,
+                            it.item.id === item.id ? { ...it, editing: !it.editing, showTxForm: false } : it,
                           );
                           setItems((p) => ({ ...p, [group.id]: next }));
                         }}
@@ -153,54 +174,67 @@ export default function App() {
                         {editing ? "Hủy" : "Sửa"}
                       </button>
                       <button
-                        className="rounded bg-rose-700 px-2 py-1 hover:bg-rose-600"
+                        className="rounded bg-rose-700 px-3 py-1 hover:bg-rose-600"
                         data-testid={`del-${item.id}`}
                         onClick={async () => {
-                          if (!confirm(`Xóa "${item.name}"?`)) return;
+                          if (!confirm(`Xóa "${item.name}"? Hành động này không thể hoàn tác.`)) return;
                           await api.deleteAssetItem(item.id);
                           await loadItems(group.id);
+                          showToast("Đã xóa tài sản");
                         }}
                       >
                         Xóa
                       </button>
                       <button
-                        className="rounded bg-indigo-700 px-2 py-1 hover:bg-indigo-600"
+                        className="rounded bg-indigo-700 px-3 py-1 hover:bg-indigo-600"
                         data-testid={`tx-${item.id}`}
                         onClick={() => {
                           const next = (items[group.id] ?? []).map((it) =>
-                            it.item.id === item.id ? { ...it, showTxForm: !it.showTxForm } : it,
+                            it.item.id === item.id ? { ...it, showTxForm: !it.showTxForm, editing: false } : it,
                           );
                           setItems((p) => ({ ...p, [group.id]: next }));
                         }}
                       >
-                        {showTxForm ? "Đóng GD" : "Giao dịch"}
+                        {showTxForm ? "Đóng" : "+ Giao dịch"}
                       </button>
                     </div>
                   </div>
 
-                  {editing && <EditForm item={item} onDone={() => loadItems(group.id)} />}
+                  {editing && <EditForm item={item} onDone={() => { loadItems(group.id); showToast("Đã cập nhật"); }} />}
                   {showTxForm && (
-                    <TransactionForm itemId={item.id} onCreated={() => loadItems(group.id)} />
+                    <TransactionForm itemId={item.id} onCreated={() => { loadItems(group.id); showToast("Đã thêm giao dịch"); }} />
                   )}
 
                   {txs.length > 0 && (
-                    <ul className="mt-3 space-y-1 text-sm text-slate-300">
-                      {txs.map((t) => (
-                        <li key={t.id} className="flex gap-3">
-                          <span className="font-mono text-xs text-slate-400">
-                            {new Date(t.date).toLocaleDateString("vi-VN")}
-                          </span>
-                          <span>{t.type}</span>
-                          {t.price && <span>price {t.price}</span>}
-                          {t.note && <span className="italic">“{t.note}”</span>}
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="mt-3 border-t border-slate-700 pt-2">
+                      <div className="mb-1 text-xs font-medium text-slate-400">Lịch sử giao dịch</div>
+                      <ul className="space-y-1 text-sm text-slate-300">
+                        {txs.map((t) => {
+                          const val = Number(t.price ?? 0) * Number(t.qty ?? 0);
+                          return (
+                            <li key={t.id} className="flex items-center gap-3">
+                              <span className="font-mono text-xs text-slate-500">
+                                {new Date(t.date).toLocaleDateString("vi-VN")}
+                              </span>
+                              <span className="min-w-[80px] font-medium" style={{ color: ["buy", "deposit", "interest", "dividend", "rental_income"].includes(t.type) ? "#34d399" : "#f87171" }}>
+                                {TRANSACTION_TYPES[t.type] ?? t.type}
+                              </span>
+                              {t.qty && <span className="text-slate-400">{t.qty}</span>}
+                              {t.price && <span>@ {Number(t.price).toLocaleString("vi-VN")}</span>}
+                              {val > 0 && <span className="font-medium">{FORMAT_VND.format(val)}</span>}
+                              {t.note && <span className="italic text-slate-500">“{t.note}”</span>}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
                   )}
                 </li>
               ))}
               {(items[group.id]?.length ?? 0) === 0 && (
-                <li className="text-sm text-slate-500">Chưa có tài sản. Thêm ở trên.</li>
+                <li className="rounded-lg border border-dashed border-slate-700 p-6 text-center text-sm text-slate-500">
+                  Chưa có tài sản trong nhóm này. Thêm ở trên.
+                </li>
               )}
             </ul>
           </div>
@@ -221,16 +255,26 @@ function ItemForm({
 }) {
   const [name, setName] = useState("");
   const [classCode, setClassCode] = useState("");
+  const [unit, setUnit] = useState("");
+  const [saving, setSaving] = useState(false);
   return (
     <form
       className="mt-2 flex flex-wrap gap-2"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!name || !classCode) return;
-        await api.createAssetItem({ groupId, assetClassCode: classCode, name });
-        setName("");
-        setClassCode("");
-        onCreated();
+        if (!name.trim() || !classCode) return;
+        setSaving(true);
+        try {
+          await api.createAssetItem({ groupId, assetClassCode: classCode, name: name.trim(), unit: unit.trim() || undefined });
+          setName("");
+          setClassCode("");
+          setUnit("");
+          onCreated();
+        } catch (err) {
+          alert(err instanceof Error ? err.message : String(err));
+        } finally {
+          setSaving(false);
+        }
       }}
     >
       <select
@@ -253,90 +297,135 @@ function ItemForm({
         onChange={(e) => setName(e.target.value)}
         aria-label="tên tài sản"
       />
-      <button className="rounded bg-emerald-600 px-3 py-1.5 hover:bg-emerald-500">+ Tài sản</button>
+      <input
+        className="w-28 rounded bg-slate-800 px-3 py-1.5"
+        placeholder="Đơn vị (vd: chỉ, m²)"
+        value={unit}
+        onChange={(e) => setUnit(e.target.value)}
+        aria-label="đơn vị"
+      />
+      <button disabled={saving} className="rounded bg-emerald-600 px-3 py-1.5 hover:bg-emerald-500 disabled:opacity-50">
+        {saving ? "Đang thêm…" : "+ Tài sản"}
+      </button>
     </form>
   );
 }
 
 function EditForm({ item, onDone }: { item: AssetItem; onDone: () => void }) {
   const [name, setName] = useState(item.name);
+  const [unit, setUnit] = useState(item.unit ?? "");
+  const [currency, setCurrency] = useState(item.currency);
   const [mode, setMode] = useState(item.valuationMode);
+  const [saving, setSaving] = useState(false);
   return (
     <form
-      className="mt-2 flex gap-2 text-sm"
+      className="mt-3 rounded-lg bg-slate-700/50 p-3 text-sm"
       onSubmit={async (e) => {
         e.preventDefault();
-        await api.updateAssetItem(item.id, { name, valuationMode: mode });
-        onDone();
+        setSaving(true);
+        try {
+          await api.updateAssetItem(item.id, { name, unit: unit || undefined, currency, valuationMode: mode });
+          onDone();
+        } catch (err) {
+          alert(err instanceof Error ? err.message : String(err));
+        } finally {
+          setSaving(false);
+        }
       }}
     >
-      <input className="rounded bg-slate-700 px-2 py-1" value={name} onChange={(e) => setName(e.target.value)} />
-      <select
-        className="rounded bg-slate-700 px-2 py-1"
-        value={mode}
-        onChange={(e) => setMode(e.target.value as "auto" | "manual")}
-      >
-        <option value="manual">manual</option>
-        <option value="auto">auto</option>
-      </select>
-      <button className="rounded bg-emerald-600 px-3 py-1">Lưu</button>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="text-xs text-slate-400">Tên</label>
+        <input className="rounded bg-slate-800 px-2 py-1" value={name} onChange={(e) => setName(e.target.value)} />
+        <label className="text-xs text-slate-400">Đơn vị</label>
+        <input className="w-24 rounded bg-slate-800 px-2 py-1" placeholder="(mặc định)" value={unit} onChange={(e) => setUnit(e.target.value)} />
+        <label className="text-xs text-slate-400">Tiền tệ</label>
+        <input className="w-16 rounded bg-slate-800 px-2 py-1" value={currency} onChange={(e) => setCurrency(e.target.value)} />
+        <label className="text-xs text-slate-400">Định giá</label>
+        <select
+          className="rounded bg-slate-800 px-2 py-1"
+          value={mode}
+          onChange={(e) => setMode(e.target.value as "auto" | "manual")}
+        >
+          <option value="manual">Thủ công</option>
+          <option value="auto">Tự động</option>
+        </select>
+        <button disabled={saving} className="rounded bg-emerald-600 px-3 py-1 disabled:opacity-50">
+          {saving ? "Đang lưu…" : "Lưu"}
+        </button>
+      </div>
     </form>
   );
 }
 
 function TransactionForm({ itemId, onCreated }: { itemId: number; onCreated: () => void }) {
-  const [type, setType] = useState<(typeof TRANSACTION_TYPES)[number]>("buy");
+  const [type, setType] = useState<string>("buy");
   const [price, setPrice] = useState("");
   const [qty, setQty] = useState("");
   const [note, setNote] = useState("");
+  const [saving, setSaving] = useState(false);
   return (
     <form
-      className="mt-2 flex flex-wrap gap-2 text-sm"
+      className="mt-3 rounded-lg bg-slate-700/50 p-3 text-sm"
       onSubmit={async (e) => {
         e.preventDefault();
-        await api.createTransaction(itemId, {
-          type,
-          price: price || undefined,
-          qty: qty || undefined,
-          note: note || undefined,
-        });
-        setPrice("");
-        setQty("");
-        setNote("");
-        onCreated();
+        setSaving(true);
+        try {
+          await api.createTransaction(itemId, {
+            type: type as Transaction["type"],
+            price: price || undefined,
+            qty: qty || undefined,
+            note: note || undefined,
+          });
+          setPrice("");
+          setQty("");
+          setNote("");
+          setType("buy");
+          onCreated();
+        } catch (err) {
+          alert(err instanceof Error ? err.message : String(err));
+        } finally {
+          setSaving(false);
+        }
       }}
     >
-      <select
-        className="rounded bg-slate-700 px-2 py-1"
-        value={type}
-        onChange={(e) => setType(e.target.value as (typeof TRANSACTION_TYPES)[number])}
-        aria-label="transaction type"
-      >
-        {TRANSACTION_TYPES.map((t) => (
-          <option key={t} value={t}>
-            {t}
-          </option>
-        ))}
-      </select>
-      <input
-        className="w-20 rounded bg-slate-700 px-2 py-1"
-        placeholder="qty"
-        value={qty}
-        onChange={(e) => setQty(e.target.value)}
-      />
-      <input
-        className="w-24 rounded bg-slate-700 px-2 py-1"
-        placeholder="price"
-        value={price}
-        onChange={(e) => setPrice(e.target.value)}
-      />
-      <input
-        className="flex-1 rounded bg-slate-700 px-2 py-1"
-        placeholder="ghi chú"
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-      />
-      <button className="rounded bg-indigo-600 px-3 py-1">+ Giao dịch</button>
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          className="rounded bg-slate-800 px-2 py-1"
+          value={type}
+          onChange={(e) => setType(e.target.value)}
+          aria-label="transaction type"
+        >
+          {Object.entries(TRANSACTION_TYPES).map(([val, label]) => (
+            <option key={val} value={val}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <input
+          className="w-24 rounded bg-slate-800 px-2 py-1"
+          placeholder="Số lượng"
+          value={qty}
+          onChange={(e) => setQty(e.target.value)}
+          aria-label="quantity"
+        />
+        <span className="text-slate-500">×</span>
+        <input
+          className="w-32 rounded bg-slate-800 px-2 py-1"
+          placeholder="Đơn giá"
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          aria-label="price"
+        />
+        <input
+          className="flex-1 rounded bg-slate-800 px-2 py-1"
+          placeholder="Ghi chú (tuỳ chọn)"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+        <button disabled={saving} className="rounded bg-indigo-600 px-3 py-1 disabled:opacity-50">
+          {saving ? "Đang thêm…" : "+ Giao dịch"}
+        </button>
+      </div>
     </form>
   );
 }

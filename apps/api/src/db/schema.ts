@@ -48,6 +48,7 @@ export const assetItem = pgTable(
       .references(() => assetGroup.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     currency: text("currency").notNull().default("VND"),
+    unit: text("unit"), // đơn vị tính: "chỉ", "lượng", "gram", "cổ phiếu", "m²", "_USD"… — null = mặc định theo loại tài sản
     valuationMode: text("valuation_mode").notNull().default("manual"),
     meta: jsonb("meta").$type<Record<string, unknown>>(),
     createdAt: timestamp("created_at", { withTimezone: true })

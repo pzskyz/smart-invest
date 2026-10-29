@@ -22,6 +22,7 @@ export const CreateAssetItemSchema = z.object({
   assetClassCode: z.string().min(1).max(40),
   name: z.string().min(1).max(200),
   currency: z.string().min(3).max(3).optional(),
+  unit: z.string().max(50).optional(),
   valuationMode: z.enum(["auto", "manual"]).optional(),
   meta: z.record(z.string(), z.unknown()).optional(),
 });
@@ -31,6 +32,7 @@ export const UpdateAssetItemSchema = z
   .object({
     name: z.string().min(1).max(200).optional(),
     currency: z.string().min(3).max(3).optional(),
+    unit: z.string().max(50).optional(),
     valuationMode: z.enum(["auto", "manual"]).optional(),
     meta: z.record(z.string(), z.unknown()).optional(),
   })

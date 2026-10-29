@@ -77,6 +77,7 @@ export async function createAssetItem(
     groupId: number;
     name: string;
     currency?: string;
+    unit?: string;
     valuationMode?: "auto" | "manual";
     meta?: Record<string, unknown>;
   },
@@ -88,6 +89,7 @@ export async function createAssetItem(
       groupId: input.groupId,
       name: input.name,
       currency: input.currency ?? "VND",
+      unit: input.unit,
       valuationMode: input.valuationMode ?? "manual",
       meta: input.meta,
     })
@@ -189,7 +191,7 @@ export async function listAssetItemsByGroup(
 export async function updateAssetItem(
   db: Db,
   id: number,
-  patch: Partial<Pick<AssetItem, "name" | "currency" | "valuationMode" | "meta">>,
+  patch: Partial<Pick<AssetItem, "name" | "currency" | "unit" | "valuationMode" | "meta">>,
 ): Promise<AssetItem | null> {
   const [row] = await db.update(assetItem).set(patch).where(eq(assetItem.id, id)).returning();
   return row ?? null;

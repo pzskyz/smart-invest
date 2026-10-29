@@ -25,6 +25,7 @@ export type AssetItem = {
   groupId: number;
   name: string;
   currency: string;
+  unit?: string | null;
   valuationMode: "auto" | "manual";
   meta: Record<string, unknown> | null;
   createdAt: string;
@@ -90,6 +91,7 @@ export const api = {
     assetClassCode: string;
     name: string;
     currency?: string;
+    unit?: string;
     valuationMode?: "auto" | "manual";
   }) =>
     http<AssetItem>(`${API_BASE_URL}/api/asset-items`, {
@@ -99,7 +101,7 @@ export const api = {
 
   updateAssetItem: (
     id: number,
-    patch: Partial<Pick<AssetItem, "name" | "currency" | "valuationMode">>,
+    patch: Partial<Pick<AssetItem, "name" | "currency" | "unit" | "valuationMode">>,
   ) =>
     http<AssetItem>(`${API_BASE_URL}/api/asset-items/${id}`, {
       method: "PATCH",

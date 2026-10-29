@@ -88,6 +88,7 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
       groupId: b.value.groupId,
       name: b.value.name,
       currency: b.value.currency,
+      unit: b.value.unit,
       valuationMode: b.value.valuationMode,
       meta: b.value.meta,
     });
