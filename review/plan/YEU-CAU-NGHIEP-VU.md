@@ -197,3 +197,16 @@ Quy tắc đọc/ghi:
 - **Non-goals**: không phân tích nhân quả定量 (không đo "sự kiện X gây sập bao nhiêu %"); không tự động giao dịch theo sự kiện; không thu tin tức real-time (chỉ lịch sử).
 - **Giả định & câu hỏi mở**: nguồn sự kiện — GDELT (B3-N02 đã thử bị 429), RSS VN (đã có POC), Wikipedia timeline (công khai), báo VN ( CafeF/VnExpress). Phase 0: thu thủ công/tập trung 20 sự kiện quan trọng nhất → đủ minh hoạ. Sau này: tự động thu + phân loại NLP.
 - **Ưu tiên**: P2 (làm sau backtest engine + data giá) — **Trạng thái**: CHỜ SẾP DUYỆT MỞ R (việc thu sự kiện là scope mới, sếp cần duyệt trước khi lập WP)
+
+### R15 — Bổ sung chỉ số Mỹ + kim loại + crypto cho correlation matrix (Q06 chỉ đạo sếp 2026-10-29)
+
+- **Nguồn**: Q06 — sếp chỉ đạo: "theo toán học xác suất thì bộ chỉ số liên quan đến nhau càng đa dạng ta càng xây dựng ra mô hình chuẩn xác". Sếp nêu cụ thể: giá kim loại quý, CPI, lãi suất, thị trường Mỹ.
+- **Vấn đề/Bối cảnh**: hiện có 8 chỉ số (VN-Index, VN30, VN-Index, USD/VND, VIX, DXY, Gold, Brent, WTI). Thiếu: chỉ số Mỹ (S&P 500, Dow, Nasdaq — thị trường ảnh hưởng lớn nhất VN), lãi suất Mỹ (Treasury 10Y, T-bill — định hướng dòng tiền toàn cầu), CPI (Mỹ + VN — lạm phát kỳ vọng), kim loại công nghiệp (Copper — chỉ báo kinh tế), crypto (BTC — rủi ro risk-on/off). Correlation matrix đa chiều giữa 16+ chỉ số → mô hình phân bổ rủi ro/phục hồi tin cậy hơn.
+- **User story**: Là người dùng Model Lab, tôi muốn backtest trên bộ chỉ số 16+ chuỗi (VN + Mỹ + vĩ mô + kim loại + crypto) để thấy correlation giữa các thị trường — biết khi VN-Index sập thì S&P 500 + VIX + vàng phản ứng thế nào, Treasury có phải safe haven không, Copper có tiên phong chỉ báo suy thoái không.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: thu ≥8 chỉ số mới 5 năm (2020-2025) daily: S&P 500 (`^GSPC`), Dow (`^DJI`), Nasdaq (`^IXIC`), Treasury 10Y (`^TNX`), T-bill 13W (`^IRX`), Copper (`HG=F`), BTC (`BTC-USD`), CPI Mỹ (FRED `CPIAUCSL` tháng — nếu FRED blocked thì thử alternative). Mỗi file CSV chuẩn `date,ticker,close[,open,high,low,volume]`.
+  - AC2: README đầy đủ nguồn/ticker/ngày/license; tổng data < 5MB; không chi tiền, không credential.
+  - AC3: không đụng code engine/R10 — chỉ dataset; ghi correlation note ngắn trong README (ngoài phạm vi WP: tính correlation là việc engine).
+- **Non-goals**: không tính correlation (engine R10 làm); không phân tích nhân quả; không thu sự kiện (R14); không thu lãi suất SBV (GSO/SBV blocked — thay bằng CPI + Treasury Mỹ).
+- **Giả định & câu hỏi mở**: Yahoo Finance cho 7/8 chỉ số (đã dò HTTP 200); CPI Mỹ cần FRED key (B3-N06 đã dùng FRED cho DXY → baby3 biết cách lấy); CPI VN GSO blocked → có thể thay bằng CPI Mỹ (VN-Index bị ảnh hưởng bởiFed/kinh tế Mỹ nhiều hơn CPI VN). Phase 0: 16 chỉ số đủ cho correlation matrix MVP.
+- **Ưu tiên**: P1 (làm song song B3-N08b — cùng Yahoo/FireAnt, cùng format CSV) — **Trạng thái**: DUYỆT (sếp chỉ đạo trực tiếp, nối tiếp Q06)
