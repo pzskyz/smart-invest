@@ -100,3 +100,42 @@ Tổng thư mục ~209 KB (< 5MB); `vn30-etf-proxy.csv` 47 KB (< 1MB). Không AP
 ---
 *baby3 — WP B3-N05, loại A, nhánh `fix/baby3-b3n05`, base develop `79d1bb2`.*
 
+---
+
+# Cập nhật B3-N06 — dataset vĩ mô tần suất cao (2026-10-29, ~07:20–07:35 ICT)
+
+## File bổ sung (3 chuỗi Yahoo, daily, ≥3 năm — 2/3 thuộc nhóm dầu + DXY trong AC1 của R09)
+
+| File | Chuỗi | Phạm vi | Nguồn (gọi thật 2026-10-29 ~07:21 ICT, HTTP 200) |
+|---|---|---|---|
+| `dxy.csv` | DXY (chỉ số USD) | 2023-01-03 → 2026-10-29, 961 phiên | Yahoo `DX-Y.NYB`, 5y daily, lọc ≥2023-01-01 |
+| `brent_bz.csv` | Dầu Brent | 2023-01-03 → 2026-10-29, 962 phiên | Yahoo `BZ=F` |
+| `wti_cl.csv` | Dầu WTI | 2023-01-03 → 2026-10-29, 961 phiên | Yahoo `CL=F` |
+
+Số liệu kiểm chứng nhanh: DXY 104.52, Brent 82.1, WTI 76.93 ngày 2023-01-03 — đúng mặt bằng lịch sử. Lệnh tái hiện: `curl -A "Mozilla/5.0" "https://query1.finance.yahoo.com/v8/finance/chart/<TICKER-URL-ENCODED>?range=5y&interval=1d"` (giống B3-N04).
+
+## Bảng thử cho 2 chuỗi còn lại của R09 (CPI VN tháng + lãi suất SBV) — CHƯA CÓ nguồn công khai truy cập được từ mạng này
+
+| Nguồn | Lệnh/gọi | Kết quả |
+|---|---|---|
+| GSO `data.gso.gov.vn` + `www.gso.gov.vn` | curl | ✗ **DNS không phân giải** từ mạng hiện tại — GSO unreachable (không phải trang chặn, là mạng) |
+| OECD SDMX `DSD_PRICES@DF_PRICES_ALL` key `VN.M.N.CPI.IX._T.N.` | curl (sửa format `csv` thường) | ✗ `NoRecordsFound` — OECD MEI không phủ Việt Nam |
+| IMF SDMX mới `api.imf.org/external/sdmx/2.1/data/IFS/...` | curl | ✗ `No such dataflow found` — IFS chưa đăng ký trên gateway này (flow key cần agency/version khác; cần tra dataflow list) |
+| FRED `VNXCPIALLAINMEI` (CPI VN **tháng**, nguồn OECD/IMF) | curl | ✗ fred.stlouisfed.org không truy cập được từ mạng này (đã chốt ở B3-N04) — **tồn tại thật**, chỉ cần chạy từ network khác |
+| SBV `sbv.gov.vn/TinTucDuLieu/LaiSuat` | curl | ✗ **WAF chặn** ("Request Rejected", support ID 4409962095893045818) |
+| World Bank API (CPI VN) | curl (đã POC B3-N04) | ⚠️ chỉ hàng năm — không đạt tần suất R09 yêu cầu |
+
+## Đề xuất cho BA/Cô cô (để hoàn thiện CPI tháng + lãi suất SBV)
+
+1. **FRED monthly VN CPI** (`VNXCPIALLAINMEI`, tháng, ≥3 năm) chạy từ một network khác (máy cá nhân/VPN) — không key, không phí; worker có thể nối CSV nếu Sếp/Cô cô chạy lệnh hộ 1 lần.
+2. **GSO** từ môi trường phân giải được DNS — nếu GSO có file tải được thì worker parse và nộp (R09 đã ghi sẵn giả định này).
+3. **Lãi suất SBV**: dữ liệu dạng bậc thang (đổi vài lần/năm) — phương án: OCR/parse từ trang SBV qua trình duyệt thật, hoặc dùng IFS policy rate khi tìm đúng flow IMF, hoặc ghi tay series từ thông cáo SBV (≤10 giá trị/3 năm, audit được bằng thông cáo).
+
+## Kích thước sau cập nhật
+
+Tổng thư mục **355 KB** (< 5MB); file mới lớn nhất 46 KB (< 1MB). Không API trả phí, không credential (AC3).
+
+---
+*baby3 — WP B3-N06, loại A, nhánh `fix/baby3-b3n06`, base develop `2eb7548`.*
+
+
