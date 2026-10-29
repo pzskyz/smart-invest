@@ -1,0 +1,110 @@
+// Client API đơn giản cho Module A — dùng fetch, baseURL từ env hoặc mặc định port 3001.
+// KHÔNG thêm thư viện state management (useState/useEffect đủ cho MVP).
+
+export const API_BASE_URL =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ??
+  "http://127.0.0.1:3001";
+
+export type AssetClass = {
+  id: number;
+  code: string;
+  name: string;
+  sortOrder: number;
+};
+
+export type AssetGroup = {
+  id: number;
+  userId: string;
+  name: string;
+  createdAt: string;
+};
+
+export type AssetItem = {
+  id: number;
+  classId: number;
+  groupId: number;
+  name: string;
+  currency: string;
+  valuationMode: "auto" | "manual";
+  meta: Record<string, unknown> | null;
+  createdAt: string;
+};
+
+export type Transaction = {
+  id: number;
+  itemId: number;
+  type: string;
+  qty: string | null;
+  price: string | null;
+  fee: string;
+  date: string;
+  note: string | null;
+};
+
+async function http<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, {
+    ...init,
+    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+  });
+  if (res.status === 204) return undefined as T;
+  const body = (await res.json()) as T;
+  if (!res.ok) {
+    const err = body as { error?: string };
+    throw new Error(err.error ?? `HTTP ${res.status}`);
+  }
+  return body;
+}
+
+export const api = {
+  listAssetClasses: () => http<AssetClass[]>(`${API_BASE_URL}/api/asset-classes`),
+
+  listAssetGroups: (userId: string) =>
+    http<AssetGroup[]>(`${API_BASE_URL}/api/asset-groups?userId=${encodeURIComponent(userId)}`),
+
+  createAssetGroup: (userId: string, name: string) =>
+    http<AssetGroup>(`${API_BASE_URL}/api/asset-groups`, {
+      method: "POST",
+      body: JSON.stringify({ userId, name }),
+    }),
+
+  listAssetItems: (groupId: number) =>
+    http<AssetItem[]>(`${API_BASE_URL}/api/asset-items?groupId=${groupId}`),
+
+  createAssetItem: (input: {
+    groupId: number;
+    assetClassCode: string;
+    name: string;
+    currency?: string;
+    valuationMode?: "auto" | "manual";
+  }) =>
+    http<AssetItem>(`${API_BASE_URL}/api/asset-items`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
+  updateAssetItem: (
+    id: number,
+    patch: Partial<Pick<AssetItem, "name" | "currency" | "valuationMode">>,
+  ) =>
+    http<AssetItem>(`${API_BASE_URL}/api/asset-items/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    }),
+
+  deleteAssetItem: (id: number) =>
+    http<void>(`${API_BASE_URL}/api/asset-items/${id}`, { method: "DELETE" }),
+
+  listTransactions: (itemId: number) =>
+    http<Transaction[]>(`${API_BASE_URL}/api/asset-items/${itemId}/transactions`),
+
+  createTransaction: (itemId: number, input: {
+    type: string;
+    qty?: string;
+    price?: string;
+    note?: string;
+  }) =>
+    http<Transaction>(`${API_BASE_URL}/api/asset-items/${itemId}/transactions`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+};
