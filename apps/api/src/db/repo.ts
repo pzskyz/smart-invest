@@ -42,6 +42,18 @@ export function listAssetClasses(db: Db): Promise<AssetClass[]> {
   return db.select().from(assetClass).orderBy(assetClass.sortOrder);
 }
 
+export async function getAssetClassByCode(
+  db: Db,
+  code: string,
+): Promise<AssetClass | null> {
+  const [row] = await db
+    .select()
+    .from(assetClass)
+    .where(eq(assetClass.code, code))
+    .limit(1);
+  return row ?? null;
+}
+
 export async function createAssetGroup(
   db: Db,
   input: { userId: string; name: string },
