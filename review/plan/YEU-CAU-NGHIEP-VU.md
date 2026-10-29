@@ -196,7 +196,7 @@ Quy tắc đọc/ghi:
   - AC3: không đụng code engine (R10) — đây chỉ là dataset; gắn sự kiện vào engine là WP riêng sau.
 - **Non-goals**: không phân tích nhân quả定量 (không đo "sự kiện X gây sập bao nhiêu %"); không tự động giao dịch theo sự kiện; không thu tin tức real-time (chỉ lịch sử).
 - **Giả định & câu hỏi mở**: nguồn sự kiện — GDELT (B3-N02 đã thử bị 429), RSS VN (đã có POC), Wikipedia timeline (công khai), báo VN ( CafeF/VnExpress). Phase 0: thu thủ công/tập trung 20 sự kiện quan trọng nhất → đủ minh hoạ. Sau này: tự động thu + phân loại NLP.
-- **Ưu tiên**: P2 (làm sau backtest engine + data giá) — **Trạng thái**: CHỜ SẾP DUYỆT MỞ R (việc thu sự kiện là scope mới, sếp cần duyệt trước khi lập WP)
+- **Ưu tiên**: P1 (kéo lên — sếp duyệt mở R14 2026-10-29: "ok làm luôn đi") — **Trạng thái**: DUYỆT (sếp chỉ đạo trực tiếp; phục vụ kép: trụ Địa chính trị GRI + neo bối cảnh Model Lab R10 AC5)
 
 ### R15 — Bổ sung chỉ số Mỹ + kim loại + crypto cho correlation matrix (Q06 chỉ đạo sếp 2026-10-29)
 
@@ -210,3 +210,31 @@ Quy tắc đọc/ghi:
 - **Non-goals**: không tính correlation (engine R10 làm); không phân tích nhân quả; không thu sự kiện (R14); không thu lãi suất SBV (GSO/SBV blocked — thay bằng CPI + Treasury Mỹ).
 - **Giả định & câu hỏi mở**: Yahoo Finance cho 7/8 chỉ số (đã dò HTTP 200); CPI Mỹ cần FRED key (B3-N06 đã dùng FRED cho DXY → baby3 biết cách lấy); CPI VN GSO blocked → có thể thay bằng CPI Mỹ (VN-Index bị ảnh hưởng bởiFed/kinh tế Mỹ nhiều hơn CPI VN). Phase 0: 16 chỉ số đủ cho correlation matrix MVP.
 - **Ưu tiên**: P1 (làm song song B3-N08b — cùng Yahoo/FireAnt, cùng format CSV) — **Trạng thái**: DUYỆT (sếp chỉ đạo trực tiếp, nối tiếp Q06)
+
+### R16 — Backtest trọng số GRI khớp sụt giảm thật (BA mở 2026-10-29)
+
+- **Nguồn**: BA phân tích bộ chỉ số 2026-10-29 (`review/ba-analysis-2026-10-29.md` mục 2.2 điểm 3 + 4): trọng số GRI 35/25/20/10/10 là "khởi điểm nghiệp vụ" (Q03) nhưng chưa có WP cụ thể nào backtest để khớp với sụt giảm thật → dễ bị quên vì R10/R11 đang tập trung Model Lab. Ground truth đã chốt ở Q03(4): VN-Index −10%/30 ngày, S&P 500; metric precision trong cửa sổ 90 ngày cuộn.
+- **Vấn đề/Bối cảnh**: GRI là flagship (B = 0/6 đối thủ) nhưng nếu trọng số không được kiểm chứng bằng dữ liệu, cảnh báo GRI có thể sai lệch → mất niềm tin ngay từ MVP. Q03 đã ghi "khi backtest đổi → BA phát hành plan v0.x" nhưng chưa có việc cụ thể. Đây là R đó.
+- **User story**: Là BA, tôi muốn chạy backtest trọng số 5 trụ (và 3 trụ MVP) trên dữ liệu lịch sử để đo precision của cảnh báo GRI (% cảnh báo đúng trước sụt giảm ≥10% trong 30 ngày), để cập nhật trọng số từ bằng chứng thay vì cảm tính nghiệp vụ.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: pipeline TypeScript thuần (dùng dataset `research/data/` + FireAnt 5 năm khi B3-N08b gộp) chấm GRI hằng ngày theo trọng số khởi điểm, so với ground truth (sụt giảm ≥10%/30 ngày VN-Index + S&P 500), tính precision + recall trong cửa sổ 90 ngày cuộn.
+  - AC2: output bảng: (trọng số × precision × recall) cho ít nhất 3 bộ trọng số ứng viên (35/25/20/10/10 khởi điểm; 3-trụ MVP 43,75/31,25/25; một bộ BA đề xuất sau khi thấy data) → BA chốt bộ tối ưu + đề xuất cập nhật plan v0.x.
+  - AC3: tái lập được (test snapshot), không lookahead, test xanh (vitest); nếu đụng Postgres thì DB test riêng (0.10).
+  - AC4: nhãn bắt buộc trong output: "backtest trên dữ liệu lịch sử 2020-2025 — không đảm bảo cho tương lai; trọng số tối ưu có thể đổi khi thêm data".
+- **Non-goals**: không làm GRI realtime (đó là WP sản phẩm); không thu data mới (dùng dataset có sẵn + FireAnt B3-N08b); không làm UI (chỉ CLI/script).
+- **Giả định & câu hỏi mở**: phụ thuộc B3-N08b gộp (VN-Index 5 năm thật) — nếu B3-N08b trễ, chạy tạm với proxy ETF `vn30-etf-proxy` (3,3 năm) + ghi rõ hạn chế. Trụ Địa chính trị cần R14 (sự kiện) để chấm — nếu R14 chưa xong, backtest trụ Địa chính trị = 0/nhãn "chưa data", BA quyết có giữ 3 trụ hay tạm 2 trụ (BA-3).
+- **Ưu tiên**: P0 (chốt trước khi GRI cảnh báo ra user thật) — **Trạng thái**: DUYỆT (BA quyết tạm theo ủy quyền Q01; sếp giữ quyền phủ)
+- **Tiền đề**: B3-N08b (FireAnt index 5 năm) phải gộp trước khi chạy R16 — BA chờ rồi giao WP (đã báo sếp "việc kia chờ rồi tiếp tục").
+
+### R17 — Sentiment/tin tức cho trụ Tâm lý GRI (BA mở 2026-10-29)
+
+- **Nguồn**: BA phân tích mục 2.2 điểm 5 — trụ Tâm lý/tin tức (10%) hiện không có data định lượng; Q03 GRI 3 trụ MVP cắt trụ này ra nhưng Phase 1 cần đưa vào; Q06 (sếp) nhấn data phải có bối cảnh.
+- **Vấn đề/Bối cảnh**: trụ Tâm lý GRI cần chỉ báo định lượng (news sentiment tổng hợp LLM scoring, Fear & Greed, dòng khối ngoại VN) — hiện chưa thu source nào. Phase 1 phải có.
+- **User story**: Là người dùng, tôi muốn thấy "hôm nay tin tức thị trường tích cực/tiêu cực mức nào, khối ngoại mua/bán bao nhiêu" trên GRI drill-down, để hiểu vì sao trụ Tâm lý chấm điểm đó.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: pipeline thu ≥2 nguồn tin tức VN (RSS CafeF/VnExpress) + ghi dòng khối ngoại HOSE hằng ngày → LLM sentiment scoring (0–1) → chuỗi thời gian `sentiment.csv` + `foreignflow.csv` ≥2 năm.
+  - AC2: README nguồn/license/ngày lấy; không credential; trừ nguồn API trả phí.
+  - AC3: test xanh; output kèm trích nguồn từng mẫu tin (giữ tinh thần "quan sát được").
+- **Non-goals**: không chấm điểm GRI trong WP này (chỉ thu + scoring); không làm UI.
+- **Giả định & câu hỏi mở**: LLM scoring cần prompt chuẩn hoá + test chéo; chi phí LLM tính vào chi phí vận hành (CẦN SẾP nếu vượt ngưỡng). Phase 0 không làm — xếp Phase 1.
+- **Ưu tiên**: P2 (Phase 1) — **Trạng thái**: NHÁP (BA soạn, chờ đủ	data giá + R14 xong rồi duyệt)
