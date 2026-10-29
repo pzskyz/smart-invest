@@ -6,16 +6,15 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| R14-WP | baby3 | R14 | A | ĐANG LÀM — 특 tả trên develop, baby3 nhận | Timeline sự kiện kinh tế-địa chính trị 5 năm — R14 DUYỆT, sếp gật "làm luôn" |
-| (baby2 rảnh) | baby2 | — | — | RẢNH — chờ B3-N10 (R16) | B3-N08b + B2-N09 đã gộp → ĐỦ DATA cho R16, BA sẽ giao WP |
+| B2-N10 | baby2 | R16 | A | ĐANG LÀM — BA đặc tả 5aa318c, baby2 nhận | Backtest trọng số GRI khớp sụt giảm thật; dataset sẵn sàng |
+| (baby3 rảnh) | baby3 | — | — | RẢNH — chờ B3-N09 (UI Model Lab) đặc tả | R14-WP đã gộp xong |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P0 | B3-N10 (R16) | Backtest trọng số GRI khớp sụt giảm thật — **B3-N08b + B2-N09 đã gộp → ĐỦ DATA, BA giao WP** | baby2 | R16 đã DUYỆT; dataset VN 5 năm + 7 chỉ số Mỹ sẵn sàng — chờ BA đặc tả |
-| P1 | B3-N09 | UI Model Lab — chạy backtest + so sánh mô hình trên web | — | Chờ R14 xong + UI spec |
-| P2 | R17 | Sentiment/tin tức trụ Tâm lý GRI (NHÁP, Phase 1) | — | Chờ R14 xong |
+| P1 | B3-N09 | UI Model Lab — chạy backtest + so sánh mô hình trên web | baby3 | Chờ đặc tả |
+| P2 | R17 | Sentiment/tin tức trụ Tâm lý GRI (NHÁP, Phase 1) | — | Chờ R14 xong → R14 đã gộp, có thể giao |
 | CẦN SẾP | Q04(3) | Hợp đồng dữ liệu (chi tiền — chỉ cần trước public launch) | — | Đã nêu trong báo cáo |
 | CẦN SẾP | Q04(4) | Cron tích lũy CafeF (dự phòng — có thể bỏ, FireAnt đủ sâu) | — | fireAnt API đủ 5 năm |
 
@@ -42,3 +41,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B2-N08 | baby2 | BA: ĐẠT | Gộp `46818e3`; Dashboard ?userId + latestPrice, 4 test, gate xanh |
 | B3-N08b | baby3 | BA: ĐẠT | Gộp `3f52878`; FireAnt VN-Index/VN30 5 năm (1454 phiên 2020-2025), token từ env |
 | B2-N09 | baby2 | BA: ĐẠT (mệnh đề ngoại lệ AC1 — CPI FRED blocked) | Gộp `3f52878`; 7/8 chỉ số Mỹ+crypto 5 năm (S&P500/Dow/Nasdaq/Treas10Y/T-bill/Copper/BTC), tổng 1.5MB
+| R14-WP | baby3 | BA: ĐẠT | Gộp `9896f48`; 38 sự kiện kinh tế-địa chính trị 5 năm, 6 cột, 6 region |
