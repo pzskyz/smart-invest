@@ -159,3 +159,31 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: chỉ đụng `apps/web/src/api.ts` + `Dashboard.tsx` + `Dashboard.test.tsx`; không thêm dependency.
   - AC4: file <800 dòng.
 - **Nghiệm thu**: review code = baby3 (khi rảnh) hoặc Cô cô; BA nghiệm thu theo AC.
+
+### B2-N09 — Thu 8 chỉ số Mỹ + kim loại + crypto 5 năm (R15 DUYỆT; sếp chỉ đạo)
+
+- **Loại**: A (không cần slot — chỉ curl Yahoo + ghi CSV + README).
+- **Mục tiêu**: bổ sung 8 chỉ số cho correlation matrix đa chiều (sếp: "bộ chỉ số càng đa dạng → mô hình chuẩn xác"). Hiện có 8 chỉ số VN + vĩ mô; thêm 8 chỉ số Mỹ/kim loại/crypto → tổng 16.
+- **Việc làm**:
+  1. Worktree `fix/baby2-b2n09`, nhánh `fix/baby2-b2n09` rẽ từ develop mới nhất.
+  2. Thu 8 chuỗi daily 5 năm (2020-01-01→2025-10-29) từ Yahoo Finance (cùng phương pháp B3-N04: `curl -A "Mozilla/5.0" "https://query1.finance.yahoo.com/v8/finance/chart/<TICKER>?range=5y&interval=1d"`):
+     | File | Ticker | Tên |
+     | --- | --- | --- |
+     | sp500.csv | ^GSPC | S&P 500 |
+     | dow_jones.csv | ^DJI | Dow Jones |
+     | nasdaq.csv | ^IXIC | Nasdaq Composite |
+     | treasury_10y.csv | ^TNX | US Treasury 10Y yield |
+     | t_bill_13w.csv | ^IRX | US T-bill 13-week yield |
+     | copper_hg.csv | HG=F | Copper futures |
+     | btc_usd.csv | BTC-USD | Bitcoin |
+     | cpi_us.csv | (FRED) | CPI Mỹ tháng — nếu FRED blocked thì ghi bảng thử + đề xuất |
+  3. Mỗi file CSV chuẩn `date,ticker,close[,open,high,low,volume]` (khớp B3-N04 format). Lưu vào `research/data/`.
+  4. Cập nhật `research/data/README.md`: nguồn Yahoo (ticker + URL + lệnh curl) + ngày lấy + license (Yahoo ToS — dùng nội bộ); CPI Mỹ nếu lấy được thì ghi FRED nguồn. Tên file ghi rõ chỉ số.
+  5. **KHÔNG commit credential**; không đụng `apps/`, `packages/`, `docs/` (ngoài `research/data/`); mỗi file < 1MB, tổng < 5MB.
+  6. Nếu CPI Mỹ FRED bị block (như B3-N06 before) → nộp 7/8 + bảng thử + đề xuất (mệnh đề ngoại lệ).
+  7. Commit `research/data/*.csv` + README. Post `CHO-REVIEW B2-N09` kèm số dòng + range mỗi file.
+- **AC (BA nghiệm thu)**:
+  - AC1: ≥7/8 chỉ số 5 năm daily (≥1000 phiên mỗi chuỗi); cột chuẩn `date,ticker,close,...`; nếu 1 nguồn blocked → ghi bảng thử + đề xuất.
+  - AC2: README đầy đủ nguồn/ticker/ngày/license; tổng < 5MB; mỗi file < 1MB.
+  - AC3: không credential; không API trả phí; không đụng code engine/packages/apps.
+- **Nghiệm thu**: BA trực tiếp; review code = baby3 hoặc Cô cô.
