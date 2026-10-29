@@ -1,0 +1,100 @@
+import { sql } from "drizzle-orm";
+import {
+  check,
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  primaryKey,
+  serial,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+// Bảng lõi Module A theo plan v0.2 mục 5 (product-plan.md).
+// `user_id` hiện chưa có bảng User tham chiếu — FK sẽ thêm ở WP dựng bảng User.
+
+export const assetClass = pgTable("asset_class", {
+  id: serial("id").primaryKey(),
+  code: text("code").notNull().unique(),
+  name: text("name").notNull(),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const assetGroup = pgTable(
+  "asset_group",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id").notNull(),
+    name: text("name").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [unique("asset_group_user_name_uq").on(t.userId, t.name)],
+);
+
+export const assetItem = pgTable(
+  "asset_item",
+  {
+    id: serial("id").primaryKey(),
+    classId: integer("class_id")
+      .notNull()
+      .references(() => assetClass.id),
+    groupId: integer("group_id")
+      .notNull()
+      .references(() => assetGroup.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    currency: text("currency").notNull().default("VND"),
+    valuationMode: text("valuation_mode").notNull().default("manual"),
+    meta: jsonb("meta").$type<Record<string, unknown>>(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [check("asset_item_valuation_mode_ck", sql`${t.valuationMode} in ('auto', 'manual')`)],
+);
+
+export const transaction = pgTable(
+  "transaction",
+  {
+    id: serial("id").primaryKey(),
+    itemId: integer("item_id")
+      .notNull()
+      .references(() => assetItem.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    qty: numeric("qty", { precision: 24, scale: 8 }),
+    price: numeric("price", { precision: 24, scale: 4 }),
+    fee: numeric("fee", { precision: 24, scale: 4 }).notNull().default("0"),
+    date: timestamp("date", { withTimezone: true }).notNull(),
+    note: text("note"),
+  },
+  (t) => [
+    check(
+      "transaction_type_ck",
+      sql`${t.type} in ('buy', 'sell', 'deposit', 'withdraw', 'interest', 'dividend', 'rental_income', 'revaluation', 'fee', 'other')`,
+    ),
+  ],
+);
+
+// Partition theo tháng: bảng khai báo PARTITION BY RANGE (ts) qua SQL migration
+// (drizzle-kit chưa hỗ trợ khai báo partition); partition mặc định bắt mọi khoảng,
+// job định giá sẽ tạo partition tháng khi cần — xem drizzle/0000_*.sql.
+export const priceSnapshot = pgTable(
+  "price_snapshot",
+  {
+    symbol: text("symbol").notNull(),
+    ts: timestamp("ts", { withTimezone: true }).notNull(),
+    price: numeric("price", { precision: 24, scale: 8 }).notNull(),
+    source: text("source").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.symbol, t.ts] })],
+);
+
+export type AssetClass = typeof assetClass.$inferSelect;
+export type AssetGroup = typeof assetGroup.$inferSelect;
+export type AssetItem = typeof assetItem.$inferSelect;
+export type Transaction = typeof transaction.$inferSelect;
+export type PriceSnapshot = typeof priceSnapshot.$inferSelect;
