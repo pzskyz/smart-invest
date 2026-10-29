@@ -54,3 +54,49 @@ Tổng thư mục **161 KB** (< 5MB); file lớn nhất `gold_gc.csv` 53 KB (< 1
 
 ---
 *baby3 — WP B3-N04, loại A, nhánh `fix/baby3-b3n04`, base develop `cae835f`.*
+
+---
+
+# Cập nhật B3-N05 — săn nguồn VN-Index/VN30 ≥3 năm (2026-10-29, ~05:51–06:10 ICT)
+
+## Kết quả: **KHÔNG tìm được nguồn công khai nào cho index VN thật ≥3 năm** (AC2 → bảng thử + đề xuất bên dưới). Đã bổ sung kèm **1 file proxy VN30 đủ 3,28 năm dày** để BA quyết.
+
+## Bảng thử (nguồn × kết quả — tất cả đã gọi thật, không key, không credential)
+
+| # | Nguồn | Lệnh/gọi | Kết quả | Ghi chú |
+|---|---|---|---|---|
+| 1 | Yahoo `^VNINDEX`, `^VN30`, `^VNI`, `VNINDEX.VN`, `VN30.VN` | curl chart API | ✗ 404 "No data found" | Yahoo **không có** index VN |
+| 2 | Yahoo symbol-search `VN30`, `VN-Index` | curl | ✗ chỉ ra ETF/ETN, không index | ETF VN30 có: E1VFVN30.VN, FUESSV30.VN |
+| 3 | VNDirect `finfo-api` (host cũ) | curl 25s ×2 lượt | ✗ timeout | Host chết/treo từ B3-N04 |
+| 4 | VNDirect `api-finfo.vndirect.com.vn` (host mới, tìm ra lần này) | curl | ⚠️ API sống, dữ liệu OHLC **cổ phiếu thật** (VCB close 55.8 ngày 20/10) nhưng `stock_prices` **không chứa index** (VNINDEX/VN30/HNXINDEX đều 0 dòng); `/v4/indices` không tồn tại | Tham số `sort=-date` gây ES exception — phải bỏ sort |
+| 5 | SSI `iboard.ssi.com.vn/dchart/api/history` | curl | ✗ trả HTML SPA | — |
+| 6 | SSI `iboard-query.ssi.com.vn` — soi bundle web tìm được `STOCK_QUERY_ENDPOINT` + route: `/charts/history`, `/stock/history`, `/stock/prices-est`… | curl | `/charts/history` → `ERR_SQ_0001 Request not found`; `/stock/history` (mọi biến thể symbol VNINDEX/VN30INDEX/VCB, resolution D/1D/1, from/to giây/ms/ngày-chuỗi) → `SUCCESS` nhưng **`data:null`**; `/stock/prices-est` → `ERR_SQ_0000` | Route server có thật nhưng không trả data không auth — cần bắt request thật từ trình duyệt (F12) mới thấy format gọi đúng |
+| 7 | CafeF history (endpoint B3-N04) | curl 9 trang × 2 chỉ số | ⚠️ chỉ ~248 phiên gần nhất | Đã ghim, không mở rộng được |
+| 8 | stooq `^vnindex` | curl | ✗ JS challenge (chống bot) | — |
+| 9 | MarketWatch downloader `index/vni` | curl | ✗ 401 DataDome captcha | — |
+| 10 | DNSE `api.dnse.com.vn/chart-api/v2/...` | curl | ✗ 404 (đoán path) | Cần bắt request thật từ app DNSE |
+| 11 | TCBS `api.tcbs.com.vn` | curl | ✗ Connection reset | Host chặn ngoài |
+| 12 | FireAnt `api.fireant.vn` | curl | ⚠️ server sống, route sai; API chính thức **cần JWT từ tài khoản** | Đăng ký free → **cần Manager duyệt** (AC3) |
+| 13 | investing.com api search | curl | ✗ Connection reset | — |
+
+## File bổ sung: `vn30-etf-proxy.csv` (PROXY — không phải index)
+
+- **Nguồn**: Yahoo chart `FUESSV30.VN` (SSIAM VN30 ETF, HOSE) — gọi thật thành công 2026-10-29 ~06:05 ICT, HTTP 200.
+- **Phạm vi**: 2023-07-17 → 2026-10-28, **808 phiên, dày đầy đủ (không lỗ), ~3,28 năm** — cột chuẩn `date,ticker,close,open,high,low,volume`, ticker = `FUESSV30`.
+- **Đây là ETF theo dõi VN30, KHÔNG phải VN30-Index**: giá ETF = NAV × lệch giá thị trường, có thể sai khác index vài % điểm một số phiên. Chỉ dùng làm **proxy backtest** nếu BA chấp nhận, không dùng làm dữ liệu sản phẩm.
+- Phụ: `E1VFVN30.VN` (DCVFM VN30 ETF) cũng hoạt động, sâu hơn (từ 2021-10) nhưng **thưa** trước 2025 (chỉ 724/1.240 phiên có giá) — không nộp file, chỉ ghi nhận.
+
+## Đề xuất cho BA/Cô cô (chọn 1 hoặc kết hợp)
+
+1. **MVP backtest**: dùng `vn30-etf-proxy.csv` (3,28 năm dày) làm proxy VN30 + ghi rõ hạn chế; VN-Index giữ 1 năm từ CafeF. Chi phí 0, làm được ngay.
+2. **Duyệt đăng ký key free**: FireAnt API (tài khoản fireant.vn free) hoặc Alpha Vantage — có key là lấy được index thật ≥3 năm; AC3 chờ Manager ghi ĐƯỢC rồi worker mới tạo tài khoản.
+3. **Hợp đồng dữ liệu** (CafeF/FireAnt/SSI) nếu cần index thật chính thức cho sản phẩm — thuộc R-G3.
+4. **Tích lũy dần**: cron hằng ngày nối 248 phiên mới từ CafeF — sau ~2 năm là đủ sâu, chi phí 0.
+
+## Kích thước sau cập nhật
+
+Tổng thư mục ~209 KB (< 5MB); `vn30-etf-proxy.csv` 47 KB (< 1MB). Không API trả phí, không credential nào trong repo/log (AC3).
+
+---
+*baby3 — WP B3-N05, loại A, nhánh `fix/baby3-b3n05`, base develop `79d1bb2`.*
+
