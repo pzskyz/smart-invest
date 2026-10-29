@@ -6,8 +6,11 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N08b | baby3 | R08 | A | SẮP NHẬN — R08 (sau B3-N08 gộp `b6bcfbd`) | FireAnt API: lấy VN-Index/VN30 thật **5 năm** (2020-01-01→2025-10-29, limit=1500) + CSV, token đọc từ env var. Q04(2) đóng, sếp chỉ 3-5 năm |
-| B2-N08 | baby2 | — | A | ĐÃ GỘP `46818e3` (BA nghiệm thu ĐẠT) | Dashboard ?userId + latestPrice |
+| B3-N08b | baby3 | R08 | A | ĐANG LÀM — giao 15:15 | FireAnt API: lấy VN-Index/VN30 thật **5 năm** (2020-01-01→2025-10-29, limit=1500) + CSV, token từ env var |
+| B2-N09 | baby2 | — | — | CHỜ ĐẶC TẢ — baby2 rảnh | Chờ Cô cô lập WP kế sau khi gộp B2-N08 `46818e3` |
+
+**B2-N08 ĐÃ GỘP** `46818e3` (BA nghiệm thu ĐẠT — Dashboard ?userId + latestPrice, gate xanh).
+**B3-N08 ĐÃ GỘP** `b6bcfbd` (BA nghiệm thu ĐẠT — goal-plan.ts Monte Carlo 29/29 test, cherry-pick 4 file).
 
 ## CHỜ NHẬN
 
