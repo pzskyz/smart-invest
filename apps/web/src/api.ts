@@ -52,10 +52,13 @@ export type Transaction = {
 };
 
 async function http<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
-  });
+  // Chỉ gửi Content-Type: application/json khi có body (POST/PATCH).
+  // DELETE không có body → KHÔNG gửi header, tránh Fastify reject "body cannot be empty".
+  const headers: Record<string, string> = {};
+  if (init?.body) headers["Content-Type"] = "application/json";
+  if (init?.headers) Object.assign(headers, init.headers);
+
+  const res = await fetch(url, { ...init, headers });
   if (res.status === 204) return undefined as T;
   const body = (await res.json()) as T;
   if (!res.ok) {
