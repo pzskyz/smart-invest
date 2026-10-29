@@ -11,3 +11,15 @@ export {
   GOAL_DISCLAIMER,
   type MonteCarloPath,
 } from "./goal-plan.js";
+export {
+  runGriBacktest,
+  CANDIDATE_WEIGHTS,
+  GRI_THRESHOLDS,
+  factorForPillar,
+  scoreDaily,
+  MARKET_TICKERS,
+  MACRO_TICKERS,
+  type GriWeights,
+  type GriBacktestRow,
+  type GriBacktestResult,
+} from "./gri-backtest.js";

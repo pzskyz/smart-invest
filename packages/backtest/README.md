@@ -91,3 +91,61 @@ npm run test -w @smart-invest/backtest
 - Lookahead: thay đổi giá tương lai → kết quả cũ không đổi.
 - 60/40: CAGR dương, drawdown < 10%, Sharpe dương cho data tăng đều.
 - Walk-forward: ≥2 cửa sổ chồng lượt, mỗi window có đầy đủ metrics.
+
+---
+
+## B2-N10 — Backtest trọng số GRI khớp sụt giảm thật (R16)
+
+`runGriBacktest` chấm Global Risk Index (GRI 0–100) hằng ngày theo ≥3 bộ trọng số
+ứng viên, đo precision/recall của cảnh báo (GRI vượt ngưỡng 26/51/76) so với
+ground truth "sụt giảm ≥10%/30 ngày" trên dataset 5 năm (VN-Index FireAnt 1454
+phiên + S&P 500 1715 phiên).
+
+### Bộ trọng số ứng viên
+
+| Label | market | macro | geopolitical | sentiment | credit |
+|---|---|---|---|---|---|
+| khởi điểm 35/25/10/10/10 | 35 | 25 | 10 | 10 | 10 |
+| 3-trụ MVP 43,75/31,25/25/0/0 | 43.75 | 31.25 | 0 | 0 | 25 |
+| R16 ngoại lệ 50/35/0/0/15 | 50 | 35 | 0 | 0 | 15 |
+| 100% market (sanity baseline) | 100 | 0 | 0 | 0 | 0 |
+
+### Factor pipeline
+
+- Market pool: VN-Index, VN30, S&P 500, Dow, Nasdaq (VIX nằm pool Market, không
+  phải Sentiment — đúng mệnh đề R16).
+- Macro pool: DXY, gold (GC), WTI (CL), Brent (BZ), Copper (HG), Treasury 10Y
+  (TNX), T-bill 13W (IRX).
+- Mỗi factor = z-score của `-daily_return` (return âm mạnh → z dương → factor
+  cao = rủi ro) qua rolling window 63 phiên (~3 tháng), cutoff **tại t** (không
+  lookahead) → normalize về [0,100] = clamp(50 + z × 25).
+- GRI = Σ(weight × factor) / 100.
+
+### Ground truth
+
+- "Sụt giảm" = `close(t+30)/close(t) - 1 ≤ -10%` trên reference asset (mặc định
+  `VNINDEX`).
+- Cảnh báo = GRI > threshold; cửa sổ cảnh báo 90 phiên trước mỗi sự kiện.
+- Sự kiện/group cảnh báo gần nhau (< 30 phiên) gom 1 cluster.
+
+### Mệnh đề ngoại lệ R16 (cập nhật khi R14/R17 xong)
+
+- Trụ **Sentiment = 0** và **Geopolitical = 0** (chưa dữ liệu riêng, có thể dùng
+  `events_geopolitical.csv` khi R14 đầy đủ). VIX vẫn dùng trong pool Market.
+- Trụ **Credit = 0** (chưa credit-spread data); bộ trọng số ứng viên có thể đặt
+  credit > 0 nhưng factor luôn = 50 → không đóng góp phân hóa.
+
+### Tái lập & lookahead
+
+- Snapshot: cùng dataset + cùng weights → cùng output (test `gri-backtest.test.ts`).
+- Không lookahead: test chứng minh factor tại date `t` không đổi dù giá các
+  phiên sau `t` bị sửa (rolling window cutoff tại `t`).
+
+### Chạy CLI
+
+```bash
+npx tsx packages/backtest/src/gri-backtest.ts
+```
+
+> **Backtest 2020-2025, KHÔNG đảm bảo tương lai.** Mệnh đề ngoại lệ R16: trụ
+> Sentiment + Geopolitical = 0 (chưa data, cập nhật khi R14/R17 xong).
