@@ -172,6 +172,134 @@ describe("asset-items", () => {
   });
 });
 
+// B2-N07: GET /api/asset-items?userId= song song ?groupId= — group riêng để không
+// ảnh hưởng các test khác dùng ?groupId=toHaveLength(1).
+describe("asset-items GET ?userId / ?groupId (B2-N07)", () => {
+  let b2n07GroupId: number;
+  let withSnapshotId: number;
+  let noSnapshotId: number;
+
+  beforeAll(async () => {
+    const r = await app.inject({
+      method: "POST",
+      url: "/api/asset-groups",
+      payload: { userId, name: "B2-N07 suite" },
+    });
+    b2n07GroupId = r.json().id;
+
+    const a = await app.inject({
+      method: "POST",
+      url: "/api/asset-items",
+      payload: {
+        groupId: b2n07GroupId,
+        assetClassCode: "securities",
+        name: "VIC",
+        meta: { symbol: "VIC-B2N07" },
+      },
+    });
+    withSnapshotId = a.json().id;
+
+    const b = await app.inject({
+      method: "POST",
+      url: "/api/asset-items",
+      payload: {
+        groupId: b2n07GroupId,
+        assetClassCode: "cash",
+        name: "Sổ tiết kiệm (không giá)",
+        meta: { term: 12 },
+      },
+    });
+    noSnapshotId = b.json().id;
+
+    // 2 snapshot cho symbol "VIC-B2N07" — latest phải là ts mới hơn.
+    await app.inject({
+      method: "POST",
+      url: "/api/price-snapshots",
+      payload: {
+        symbol: "VIC-B2N07",
+        price: "45000",
+        source: "test",
+        capturedAt: "2026-10-20T08:00:00+07:00",
+      },
+    });
+    await app.inject({
+      method: "POST",
+      url: "/api/price-snapshots",
+      payload: {
+        symbol: "VIC-B2N07",
+        price: "52000",
+        source: "test",
+        capturedAt: "2026-10-21T08:00:00+07:00",
+      },
+    });
+  });
+
+  it("?userId trả items kèm groupName + assetClassName + latestPrice gần nhất", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/asset-items?userId=${userId}`,
+    });
+    expect(res.statusCode).toBe(200);
+    const items = res.json() as Array<{
+      id: number;
+      name: string;
+      groupName: string;
+      assetClassCode: string;
+      assetClassName: string;
+      latestPrice: string | null;
+    }>;
+    const vic = items.find((i) => i.id === withSnapshotId);
+    expect(vic).toBeDefined();
+    expect(vic!.groupName).toBe("B2-N07 suite");
+    expect(vic!.assetClassCode).toBe("securities");
+    expect(vic!.assetClassName).toMatch(/Chứng khoán/);
+    expect(Number(vic!.latestPrice)).toBe(52000);
+  });
+
+  it("?userId trả latestPrice null cho item chưa có snapshot", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/asset-items?userId=${userId}`,
+    });
+    const items = res.json() as Array<{ id: number; latestPrice: string | null }>;
+    const target = items.find((i) => i.id === noSnapshotId);
+    expect(target).toBeDefined();
+    expect(target!.latestPrice).toBeNull();
+  });
+
+  it("?groupId vẫn dùng backward compat (trả cùng shape mới)", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/asset-items?groupId=${b2n07GroupId}`,
+    });
+    expect(res.statusCode).toBe(200);
+    const items = res.json() as Array<{
+      id: number;
+      groupName: string;
+      latestPrice: string | null;
+    }>;
+    const vic = items.find((i) => i.id === withSnapshotId);
+    expect(vic).toBeDefined();
+    expect(vic!.groupName).toBe("B2-N07 suite");
+    expect(Number(vic!.latestPrice)).toBe(52000);
+  });
+
+  it("thiếu cả userId và groupId → 400", async () => {
+    const res = await app.inject({ method: "GET", url: "/api/asset-items" });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error).toMatch(/userId|groupId/i);
+  });
+
+  it("userId sai định dạng → 400", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/asset-items?userId=khong-phai-uuid",
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error).toMatch(/uuid/i);
+  });
+});
+
 describe("asset-items/:id/transactions", () => {
   let itemId: number;
 

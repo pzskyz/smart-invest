@@ -17,7 +17,8 @@ import {
   insertPriceSnapshot,
   listAssetClasses,
   listAssetGroups,
-  listAssetItems,
+  listAssetItemsByGroup,
+  listAssetItemsByUser,
   listPriceSnapshots,
   listTransactions,
   updateAssetItem,
@@ -46,7 +47,16 @@ const parseBody = <T,>(schema: z.ZodType<T>, req: FastifyRequest) =>
 const IdParamsSchema = z.object({ id: z.coerce.number().int().positive() });
 const ItemIdParamsSchema = z.object({ id: z.coerce.number().int().positive() });
 const ListGroupsQuerySchema = z.object({ userId: z.string().uuid() });
-const ListItemsQuerySchema = z.object({ groupId: z.coerce.number().int().positive() });
+// Hỗ trợ ?userId (bắt buộc uuid) hoặc ?groupId (số dương). Hai query song song;
+// người gọi phải truyền ít nhất một, ưu tiên userId nếu cả hai cùng có.
+const ListItemsQuerySchema = z
+  .object({
+    userId: z.string().uuid().optional(),
+    groupId: z.coerce.number().int().positive().optional(),
+  })
+  .refine((q) => q.userId !== undefined || q.groupId !== undefined, {
+    message: "phải có userId hoặc groupId",
+  });
 const ListSnapshotsQuerySchema = z.object({ symbol: z.string().min(1) });
 
 export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
@@ -84,11 +94,15 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
     return reply.code(201).send(item);
   });
 
-  // 5. GET /api/asset-items?groupId=
+  // 5. GET /api/asset-items?userId=|?groupId= (song song)
   app.get("/api/asset-items", async (req, reply) => {
     const q = parseQuery(ListItemsQuerySchema, req);
     if (!q.ok) return error400(reply, q.error);
-    return listAssetItems(db, q.value.groupId);
+    if (q.value.userId !== undefined) {
+      return listAssetItemsByUser(db, q.value.userId);
+    }
+    // groupId bắt buộc ở đây vì refine đã đảm bảo có userId HOẶC groupId.
+    return listAssetItemsByGroup(db, q.value.groupId as number);
   });
 
   // 6. GET /api/asset-items/:id

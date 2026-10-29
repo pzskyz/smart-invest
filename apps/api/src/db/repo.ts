@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import {
@@ -104,6 +104,86 @@ export function listAssetItems(db: Db, groupId?: number): Promise<AssetItem[]> {
   const base = db.select().from(assetItem);
   const query = groupId === undefined ? base : base.where(eq(assetItem.groupId, groupId));
   return query.orderBy(assetItem.id);
+}
+
+// Item mở rộng cho Dashboard: kèm group name, asset class name/code, và latestPrice
+// (price snapshot gần nhất theo symbol trong meta). B2-N07.
+export type AssetItemWithMeta = AssetItem & {
+  groupName: string;
+  assetClassCode: string;
+  assetClassName: string;
+  latestPrice: string | null;
+};
+
+// Lấy tất cả asset items theo user (thuộc mọi group của user), kèm group + class
+// + giá snapshot gần nhất (NULL nếu chưa có). Route gọi hàm này, không SQL trực tiếp.
+export async function listAssetItemsByUser(
+  db: Db,
+  userId: string,
+): Promise<AssetItemWithMeta[]> {
+  const latestPriceSq = db
+    .select({ price: priceSnapshot.price })
+    .from(priceSnapshot)
+    .where(sql`${priceSnapshot.symbol} = ${assetItem.meta}->>'symbol'`)
+    .orderBy(desc(priceSnapshot.ts))
+    .limit(1);
+
+  const rows = await db
+    .select({
+      item: assetItem,
+      groupName: assetGroup.name,
+      assetClassCode: assetClass.code,
+      assetClassName: assetClass.name,
+      latestPrice: sql<string | null>`${latestPriceSq}`,
+    })
+    .from(assetItem)
+    .innerJoin(assetGroup, eq(assetItem.groupId, assetGroup.id))
+    .innerJoin(assetClass, eq(assetItem.classId, assetClass.id))
+    .where(eq(assetGroup.userId, userId))
+    .orderBy(assetItem.id);
+
+  return rows.map((r) => ({
+    ...r.item,
+    groupName: r.groupName,
+    assetClassCode: r.assetClassCode,
+    assetClassName: r.assetClassName,
+    latestPrice: r.latestPrice,
+  }));
+}
+
+// Lấy items theo group, cũng kèm group + class + latestPrice (cho Dashboard theo group nếu cần).
+export async function listAssetItemsByGroup(
+  db: Db,
+  groupId: number,
+): Promise<AssetItemWithMeta[]> {
+  const latestPriceSq = db
+    .select({ price: priceSnapshot.price })
+    .from(priceSnapshot)
+    .where(sql`${priceSnapshot.symbol} = ${assetItem.meta}->>'symbol'`)
+    .orderBy(desc(priceSnapshot.ts))
+    .limit(1);
+
+  const rows = await db
+    .select({
+      item: assetItem,
+      groupName: assetGroup.name,
+      assetClassCode: assetClass.code,
+      assetClassName: assetClass.name,
+      latestPrice: sql<string | null>`${latestPriceSq}`,
+    })
+    .from(assetItem)
+    .innerJoin(assetGroup, eq(assetItem.groupId, assetGroup.id))
+    .innerJoin(assetClass, eq(assetItem.classId, assetClass.id))
+    .where(eq(assetItem.groupId, groupId))
+    .orderBy(assetItem.id);
+
+  return rows.map((r) => ({
+    ...r.item,
+    groupName: r.groupName,
+    assetClassCode: r.assetClassCode,
+    assetClassName: r.assetClassName,
+    latestPrice: r.latestPrice,
+  }));
 }
 
 export async function updateAssetItem(
