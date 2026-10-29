@@ -19,6 +19,34 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: đã post `CHO-REVIEW B3-N01` kèm đường dẫn file.
 - **Nghiệm thu**: BA trực tiếp nghiệm thu (đây là việc nghiệp vụ).
 
+### B3-N08b — FireAnt API lấy VN-Index/VN30 ≥3 năm (Q04(2) giải pháp; sếp cấp tài khoản 2026-10-29)
+
+- **Loại**: A (không cần slot — chỉ gọi API + ghi CSV + cập nhật README).
+- **Mục tiêu**: dùng FireAnt web API (đã dò thành công bởi Cô cô) lấy VN-Index + VN30 lịch sử ≥3 năm, thay thế proxy ETF FUESSV30 — backtest GRI dùng index thật.
+- **Bối cảnh**: Cô cô đã dò FireAnt API bằng browser-use (đăng nhập tài khoản sếp cấp) và tìm thấy endpoint hoạt động:
+  - **Host**: `restv2.fireant.vn` (hoặc `betarest.fireant.vn` — cùng endpoint, restv2 chính).
+  - **Endpoint**: `GET /symbols/{SYMBOL}/historical-quotes?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD&limit=1000`
+  - **Tham số bắt buộc**: `startDate` + `endDate` (định dạng `YYYY-MM-DD`); nếu thiếu → 404. `limit` mặc định 20 (chỉ ~1 tháng) — phải truyền `limit=1000` hoặc cao hơn.
+  - **Auth**: Bearer JWT token lấy từ `GET https://fireant.vn/api/auth/session` (NextAuth session endpoint — trả `accessToken` field). Token do IdentityServer `accounts.fireant.vn` phát hành, `client_id: fireant.web`, hết hạn ~2036 (long-lived access token).
+  - **Kết quả đã verify**: VNINDEX 2.701 phiên (2015-01-05→2025-10-29, limit=10000); VN30 952 phiên (2022-01-04→2025-10-29, limit=1000) — đủ ≥3 năm. Mỗi row có full OHLC + volume + foreign trading.
+  - **CORS**: gọi trực tiếp `api.fireant.vn` từ code server (Node.js/curl) KHÔNG bị CORS — CORS chỉ chặn từ browser cross-origin. Server-side gọi thoải mái.
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n08b` rẽ từ develop mới nhất.
+  2. Viết script `scripts/fetch-fireant.ts` (hoặc `.js` — kệ worker chọn, thuần TypeScript tốt hơn): nhận Bearer token qua **biến môi trường** `FIREANT_TOKEN` (KHÔNG hardcode token, KHÔNG commit token), gọi `restv2.fireant.vn/symbols/VNINDEX/historical-quotes?startDate=2022-01-01&endDate=2025-10-29&limit=1000` + `.../VN30/...` cùng params.
+  3. Parse JSON response → CSV chuẩn `date,ticker,close,open,high,low,volume` (cột khớp B3-N04 format). Lưu vào `research/data/vnindex.csv` (thay file cũ 248 phiên) + `research/data/vn30.csv` (thay proxy ETF nếu số liệu đủ).
+  4. Cập nhật `research/data/README.md`: nguồn FireAnt `restv2.fireant.vn`, ngày lấy, endpoint + params, cách tái hiện (lưu ý: cần tài khoản FireAnt + NextAuth session → Bearer token; token expire ~2036 nhưng NextAuth session cần refresh khi hết hạn; điều khoản sử dụng FireAnt — kiểm tra có cấm automated access không; ghi rõ "dùng cho backtest nội bộ").
+  5. **KHÔNG commit token/credential** vào repo. Script đọc token từ `process.env.FIREANT_TOKEN` — nếu thiếu → in hướng dẫn rồi thoát. Thêm `.env` vào `.gitignore` (nếu chưa có).
+  6. Gate: tsc + eslint + vitest (script không cần test riêng — chỉ chạy thật lấy data; nếu viết helper parse thì test helper). File CSV < 1MB mỗi file (AC2).
+  7. Commit `research/data/vnindex.csv` + `vn30.csv` + README cập nhật + script (KHÔNG commit `.env`). Post `CHO-REVIEW B3-N08b` kèm số dòng + ngày range.
+- **AC (BA nghiệm thu)**:
+  - AC1: VN-Index + VN30 ≥3 năm dữ liệu daily (≥700 phiên mỗi chuỗi), cột chuẩn `date,ticker,close,open,high,low,volume`.
+  - AC2: README ghi nguồn FireAnt + endpoint + params + cách tái hiện + ngày lấy + ghi chú điều khoản; tổng data < 5MB, mỗi file < 1MB.
+  - AC3: KHÔNG commit token/credential/password vào repo; script đọc token từ env var; `.env` trong `.gitignore`; không API trả phí.
+  - AC4: không đụng `apps/`, `packages/`, `docs/` (ngoài `research/data/` + `scripts/` + `.gitignore`); vitest xanh (nếu có test helper).
+- **Nghiệm thu**: BA trực tiếp.
+- **Độ ưu tiên**: làm ngay sau khi B3-N08 sửa xong + gộp.
+- **Q04 cập nhật**: Q04(2) "key free FireAnt" → ĐÃ GIẢI QUYẾT (sếp cấp tài khoản, Cô cô dò endpoint thành công). Hợp đồng dữ liệu Q04(3) vẫn CẦN SẾP nhưng chỉ cần khi ra public. Cron tích lũy Q04(4) có thể bỏ nếu FireAnt API đủ sâu.
+
 ### NHẬT KÝ (nối tiếp dưới đây)
 
 - [2026-10-29 ~03:15] baby3 — B3-N01: đã soát đủ 13 mục + research-log 2026-10-28; kết quả ở `.team/out/baby3-B3-N01.md` (kênh dự phòng, chờ Cô cô chép vào `review/plan/evidence/`): nhận xét từng mục (ký hiệu AC/GD/MT), TOP 3 RỦI RO (nguồn dữ liệu chưa xác nhận; GRI trọng số chưa backtest + chưa có metric; Phase 0 quá dày + thiếu mốc pháp lý/thanh toán), **15 câu hỏi cho BA**. Đã post `CHO-REVIEW B3-N01`. Lưu ý: đầu bài chỉ định `git show develop:...` nhưng spec + `docs/` chưa nằm trên develop (develop = root `4ac0200`) — đã đọc từ working tree, đề nghị commit để có vết.

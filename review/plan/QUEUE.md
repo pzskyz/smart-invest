@@ -6,18 +6,17 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N07 | baby2 | R03 | B | ĐANG LÀM — giao 11:40 | Bổ sung API endpoint cho Dashboard (GET items theo user + latestPrice) |
-| B3-N08 | baby3 | R11 | A | ĐANG LÀM — giao 11:30 | Goal-based planning + Monte Carlo (Module E2) |
+| B3-N08 | baby3 | R11 | A | YEU-CAU-SUA — sửa lần 1/3 (14:56) | Goal-based+Monte Carlo — commit có file lạ (xóa Assets/Dashboard, sửa ZCODE/baby2). Sửa: khôi phục file từ develop, chỉ giữ goal-plan.ts |
+| B2-N08 | baby2 | — | B | CHỜ ĐẶC TẢ — Cô cô đang lập | baby2 rảnh sau B2-N07 gộp 14:56 |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P0 | B3-N07b | Thử investing.com cho VN-Index/VN30 ≥3 năm (sếp chỉ nguồn — Q04) | baby3 (ngay sau B3-N07) | Đặc tả đã trên develop |
-| P1 | B3-N09 | UI Model Lab — chạy backtest + so sánh mô hình trên web (R12) | baby3 (sau B3-N08) | Chờ goal-based xong |
-| CẦN SẾP | Q04(2) | Duyệt key free FireAnt/AlphaVantage (chỉ nếu cần index thật) | — | Chờ B3-N07b kết quả (đã có: investing.com fail) |
+| P0 | B3-N08b | FireAnt API lấy VN-Index/VN30 ≥3 năm (Q04(2) đã giải quyết — Cô cô dò endpoint) | baby3 (sau B3-N08 sửa xong) | Đặc tả đã trên develop |
+| P1 | B3-N09 | UI Model Lab — chạy backtest + so sánh mô hình trên web (R12) | baby3 (sau B3-N08b) | Chờ goal-based + data xong |
 | CẦN SẾP | Q04(3) | Hợp đồng dữ liệu (chi tiền — chỉ cần trước public launch) | — | Đã nêu trong báo cáo |
-| CẦN SẾP | Q04(4) | Cron tích lũy CafeF (dự phòng) | — | Đã nêu trong báo cáo |
+| CẦN SẾP | Q04(4) | Cron tích lũy CafeF (dự phòng — có thể bỏ, FireAnt đủ sâu) | — | fireAnt API đủ 10 năm |
 
 ## HOÀN THÀNH (lưu vết)
 
@@ -37,3 +36,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B2-N05 | baby2 | BA: ĐẠT (Cô cô tái hiện gate) | Gộp `0b6741b`; trang Assets UI + API client + 2 test |
 | B3-N07b | baby3 | BA: ĐẠT (KET — bảng thử 11 cách) | Gộp `7a17aa5`; investing.com KHÔNG khả thi, giữ proxy ETF |
 | B2-N06 | baby2 | BA: ĐẠT (Cô cô tái hiện gate) | Gộp `130ed49`; Dashboard tổng tài sản + hash route + 3 test |
+| B2-N07 | baby2 | BA: ĐẠT (Cô cô tái hiện gate) | Gộp develop (merge 14:56); GET ?userId|?groupId song song + latestPrice + 5 test mới |

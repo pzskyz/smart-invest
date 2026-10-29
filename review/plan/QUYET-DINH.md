@@ -74,11 +74,12 @@ Quy tắc:
 - **Vấn đề**: không có nguồn công khai nào cho VN-Index/VN30 thật ≥3 năm (13 nguồn đã gọi thật); baby3 đề xuất 4 phương án.
 - **Đề xuất của BA**: (1) MVP/backtest dùng proxy ETF `FUESSV30` 3,28 năm + ghi hạn chế — **CHẤP NHẬN ngay**; (2) duyệt đăng ký key free FireAnt/AlphaVantage để lấy index thật — CẦN SẾP ("tài khoản ngoài" thuộc danh mục phải hỏi sếp); (3) hợp đồng dữ liệu chính thức — CẦN SẾP (chi tiền, chỉ cần trước public launch); (4) cron hằng ngày tích lũy 248 phiên mới từ CafeF — CẦN SẾP (tạo automation là thẩm quyền sếp; chi phí 0, sau ~2 năm đủ sâu).
 - **Ý kiến của Manager**: tán thống; đã ghi hạn chế "proxy không phải index" vào README dataset (worker đã ghi sẵn).
-- **Quyết định**: (1) ĐÃ QUYẾT (BA+Manager); (2)(3) CẦN SẾP; (4) CẦN SẾP — sếp chỉ nguồn mới investing.com
-- **Ai quyết**: (1) BA+Manager; (2)(3)(4) Sếp.
-- **Cập nhật sếp 2026-10-29**: sếp chỉ nguồn `https://vn.investing.com/indices/vn` (Investing.com VN) — cần thử lấy VN-Index/VN30 ≥3 năm từ trang này. Tạo WP B3-N07b giao baby3 thử (sau B3-N07 hoặc chèn nếu gấp). Nếu investing.com cho đủ data → bỏ cần (2) key FireAnt/AlphaVantage. Hợp đồng dữ liệu (3) chỉ cần khi ra public. Cron tích lũy (4) vẫn giữ làm phương án dự phòng.
-- **Lý do & giả định**: proxy đủ tin cho backtest nội bộ; investing.com có thể có CSV download hoặc endpoint ẩn cần dò; điều khoản sử dụng cần kiểm tra (investing.com thường cấm scraping thương mại — ghi rõ trong README nếu dùng).
-- **Ảnh hưởng**: backtest GRI (rủi ro R2); dataset `research/data/`; R08 mở lại (nguồn mới); WP B3-N07b mới.
+- **Quyết định**: (1) ĐÃ QUYẾT (BA+Manager); (2) ĐÃ GIẢI QUYẾT (sếp cấp tài khoản FireAnt + Cô cô dò endpoint thành công 2026-10-29); (3) CẦN SẾP (chỉ khi public launch); (4) CÓ THỂ BỎ (FireAnt đủ sâu)
+- **Ai quyết**: (1) BA+Manager; (2) Sếp + Cô cô; (3) Sếp; (4) Sếp.
+- **Cập nhật sếp 2026-10-29 (1)**: sếp chỉ nguồn `https://vn.investing.com/indices/vn` — B3-N07b thử thất bại (Cloudflare chặn, chỉ 1 tháng free, Download cần InvestingPro trả phí, điều khoản cấm redistribute).
+- **Cập nhật sếp 2026-10-29 (2)**: sếp cấp tài khoản FireAnt → Cô cô dò bằng browser-use thành công. **Endpoint**: `GET https://restv2.fireant.vn/symbols/{SYMBOL}/historical-quotes?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD&limit=1000` + Bearer JWT từ `fireant.vn/api/auth/session`. **Kết quả**: VNINDEX 2.701 phiên (2015→2025), VN30 952 phiên (2022→2025) — đủ ≥3 năm. Tạo WP **B3-N08b** giao baby3 viết script fetch + CSV. **Bảo mật**: token KHÔNG commit repo — đọc từ env var. Hợp đồng dữ liệu (3) vẫn CẦN SẾP nhưng chỉ khi public launch (điều khoản FireAnt cần kiểm tra). Cron tích lũy (4) có thể bỏ (FireAnt đủ sâu).
+- **Lý do & giả định**: FireAnt endpoint hoạt động, có dữ liệu thật index VN ≥3 năm — thay proxy ETF cho backtest GRI; giả định điều khoản FireAnt cho phép truy cập API cá nhân (cần ghi rõ "backtest nội bộ" + kiểm tra điều khoản trước khi tích hợp sản phẩm).
+- **Ảnh hưởng**: backtest GRI (rủi ro R2) dùng index thật; dataset `research/data/vnindex.csv` + `vn30.csv` thay proxy; R08 đạt; Q04(2) đóng; WP B3-N08b mới.
 
 ### Q05 — Model Lab: hiển thị & mục tiêu (chỉ đạo sếp 2026-10-29)
 
