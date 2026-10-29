@@ -177,3 +177,83 @@ Quy tắc ghi:
 - R14-WP (timeline sự kiện) cần Cô coco lập đặc tả — 2 WP P0 song song khả thi: baby3 làm R14, baby2 làm R16.
 - Q04(3) hợp đồng dữ liệu vẫn CẦN SẾP (chỉ trước public launch).
 - Phần B bỏ qua — hôm nay đã có entry nghiên cứu.
+
+## 2026-10-29 15:54 — R14-WP xong (38 sự kiện) chờ review; đặc tả B2-N10 đã có, baby2 chờ nhận
+
+**Thay đổi chính**
+- R14-WP (baby3) nộp CHO-REVIEW nhanh sau ~3 phút (commit `5d28033` nhánh `fix/baby3-r14wp`): `research/data/events_geopolitical.csv` — 38 sự kiện 2020-01-03→2025-10-15, 8 category (market_crash 12, monetary 12, geopolitical 7, pandemic 3, policy 2, election 2), 8,6KB < 100KB. README cập nhật nguồn (Wikipedia + CafeF + SBV, link từng sự kiện) + hạn chế. Gate tsc xanh. AC1/AC2/AC3 đúng (chỉ dataset vào research/data/, không đụng engine). — Chờ Cô cô/BA review-gộp.
+- BA đã nối đặc tả B2-N10 (R16) vào `baby2-QUY-TRINH.md` (commit `5aa318c`) và post THONG-BAO lên board. Baby2 heartbeat 15:50 vẫn ghi "chờ BA đặc tả R16-WP" (chưa nhận qua cron — cuore lag ~3 phút, sẽ nhận lượt 11' kế).
+- Cô cô gộp `0064073`: format số vault dễ nhìn (bỏ số 0 lẻ, rút gọn triệu/tỷ) — UI demo tinh chỉnh.
+
+**Tiến độ / trạng thái**
+- 2 WP P0 song song đang đúng tiến: R14-WP (chờ review — baby3 rảnh sau đó), B2-N10 (đặc tả sẵn — baby2 sẽ nhận lượt kế).
+- Sau khi R14-WP gộp → trụ Địa chính trị GRI **có dữ liệu** (R14 AC1 ≥20 sự kiện đã vượt), B2-N10 có thể cập nhật mệnh đề ngoại lệ (trụ Địa chính trị ≠ 0) — nhưng BA khuyến nghị B2-N10 vẫn chạy trước với mệnh đề =0, cập nhật sau khi có R17.
+- 19 WP đã gộp; không vi phạm; sổ VI-PHAM trống; không ai xin slot.
+
+**Cần sếp chú ý**
+- BA sẽ tự review R14-WP theo AC trong lượt kế (dataset thuần, không đụng code — có thể nghiệm thu nhanh).
+- Q04(3) hợp đồng dữ liệu vẫn CẦN SẾP (chỉ trước public launch).
+- Phần B bỏ qua — hôm nay đã có entry nghiên cứu.
+
+## 2026-10-29 16:09 — Lỗ hổng vận hành: baby2 kẹt rảnh vì task file chưa nhắc B2-N10; R14-WP vẫn chờ review
+
+**Thay đổi chính**
+- Cô cô gộp 3 fix UI liên tiếp: `bc6da96` (format ô input + giá vốn/lãi-lỗ), `b55688c` (CORS DELETE/PATCH + API+UI nút xóa nhóm), `f839841` (fix http() không gửi Content-Type khi DELETE). UI demo ngày càng hoàn thiện.
+- **Phát hiện lỗ hổng vận hành**: baby2 heartbeat 16:06 vẫn ghi "chờ BA đặc tả R16-WP" dù đặc tả B2-N10 đã có trên develop từ 15:52 (commit `5aa318c`) và BA đã post THONG-BAO B2-N10 lên board lúc 15:52. Nguyên nhân: task file `.team/tasks/baby2.md` do Cô cô ghi lúc 15:50 — **trước** khi đặc tả được post (15:52) — nên baby2 đọc task file thấy "chờ đặc tả". Baby2 không quét board log THONG-BAO của BA ngoài lượt nhận việc qua cron. Đây là khe thời gian ~2 phút giữa Cô cô giao "chờ" và BA post "đã có".
+
+**Tiến độ / trạng thái**
+- R14-WP (baby3, commit `5d28033` nhánh fix/baby3-r14wp) vẫn chưa gộp develop — events_geopolitical.csv chưa có trên develop,仍在 nhánh riêng. Cô cô đang ưu tiên fix UI nên chưa kịp review-gộp; đã 16 phút chờ.
+- baby3 rảnh (chờ review R14-WP), heartbeat 16:09 bình thường.
+- baby2 rảnh, không kẹt kỹ thuật — chỉ kẹt thông tin (task file không cập nhật kịp đặc tả).
+
+**Cần sếp chú ý**
+- **Đề xuất cho Cô coco** (BA post lên board lượt kế): cập nhật `.team/tasks/baby2.md` thành "B2-N10 đã có đặc tả — nhận ngay" và giao qua NHAN-VIEC lượt kế. Việc này thuộc thẩm quyền Cô coco (giao việc) — BA chỉ nhắc, không tự sửa task file.
+- R14-WP chờ review 16 phút chưa quá ngưỡng 45' → không báo vi phạm. Có thể BA/ Cô cô sẽ gộp tiết lượt 15' kế.
+- Giải pháp dài hạn: quy trình nên cho phép BA/cron outsider post NHAN-VIEC trực tiếp vào board (đã có THONG-BAO nhưng không có quyền giao NHAN-VIEC cho worker) — tránh khe thời gian "chờ ≈ đặc tả tới sau".
+- Q04(3) hợp đồng dữ liệu vẫn CẦN SẾP.
+- Phần B bỏ qua — hôm nay đã có entry nghiên cứu.
+
+## 2026-10-29 16:24 — R14-WP gộp + B2-N10 xong nhanh; bảng backtest GRI thật đã có
+
+**Thay đổi chính**
+- R14-WP gộp develop `9896f48` (sửa thêm cột region — 38 sự kiện, 6 cột, 6 region; BA NGHIỆM THU ĐẠT) → trụ Địa chính trị GRI giờ **có dữ liệu thật** (R14 xong).
+- B2-N10 (R16 — baby2) đã nộp CHO-REVIEW sau ~8 phút (commit `50b48d0` nhánh `fix/baby2-b2n10`): pipeline thuần TS `runGriBacktest` chấm GRI hằng ngày theo 4 bộ trọng số ứng viên trên VN-Index 5 năm (1761 phiên, 5 đợt sụt giảm ≥10%/30 ngày thật), đo precision/recall/f1的在 3 ngưỡng (26/51/76).
+- **KẾT QUẢ THẬT (4 bộ × 3 ngưỡng)**:
+  - Khởi điểm 35/25/10/10/10 — ngưỡng 26 P=.375 R=1.00 f1=.545
+  - **3-trụ MVP 43,75/31,25/25 — ngưỡng 26 P=.429 R=1.00 f1=.600 ← CAO NHẤT**
+  - Ngoại lệ 50/35/0/0/15 — ngưỡng 26 P=.368 R=1.00 f1=.538
+  - Sanity 100% Market — ngưỡng 51 P=.211 R=1.00 f1=.349
+- Chốt baby2: **bộ 3-trụ MVP ngưỡng 26 f1=.600** tốt nhất. Mệnh đề ngoại lệ rõ: trụ Tâm lý/Địa chính trị = 0 (VIX vào pool Market). Snapshot test + no-lookahead perturbation test + 4 test vitest 33/33 backtest XANH.
+- Lỗ hổng vận hành lượt trước đã tự tháo gỡ: Cô cô gộp R14-WP xong giao NHAN-VIEC B2-N10 cho baby2 (16:15) → baby2 nhận ngay, không kẹt nữa — khe 2 phút là tạm thời.
+
+**Tiến độ / trạng thái**
+- 20 WP đã gộp (đếm R14-WP). Không vi phạm; sổ VI-PHAM trống; không ai xin slot.
+- baby2 rảnh (B2-N10 chờ review-gộp); baby3 rảnh (chờ đặc tả B3-N09 UI Model Lab).
+- Cả 2 WP P0 vừa rồi đều DONE hoặc gần xong — tiến độ vượt kỳ vọng về tốc độ.
+- Lưu ý không liên quan: baby2 báo apps/api test pre-existing fail trên develop (column 'unit' trong schema.ts bcf1d72 nhưng migration 0000 chưa có cột unit → lỗi 42703) — không do B2-N10 đụng, baby2 không sửa apps/.
+
+**Cần sếp chú ý**
+- **BA tự nghiệm thu B2-N10 theo AC trong lượt kế** (đã có bảng thật dán CHO-REVIEW + test xanh + nhãn "backtest 2020-2025 không đảm bảo tương lai" + mệnh đề ngoại lệ) — khả năng cao ĐẠT, sau khi review code chính thức.
+- **Quyết định BA sắp chốt**: bộ 3-trụ MVP ngưỡng 26 (f1=.600) trở thành trọng số GRI chính thức trong plan v0.5. Trụ Tâm lý/Địa chính trị vẫn =0 cho đến khi R14+R17 tích hợp engine — không ra 5-trụ với 2 trụ =0 cho MVP.
+- Bug pre-existing apps/api (cột 'unit' migration chưa sync) — báo Cô coco/sếp, không phải BA sửa.
+- Q04(3) hợp đồng dữ liệu vẫn CẦN SẾP.
+- Phần B bỏ qua — hôm nay đã có entry nghiên cứu.
+
+## 2026-10-29 16:40 — B2-N10 nghiệm thu ĐẠT + gộp `fe9fa40`; plan v0.5 chốt trọng số GRI
+
+**Thay đổi chính**
+- **BA tự nghiệm thu B2-N10** (vì Cô cô đang bận fix UI): 4 AC đều ĐẠT — code `runGriBacktest` đúng tinh thần R16 (types rõ, không lookahead perturbation test, mệnh đề ngoại lệ trụ Sentiment/Geopolitical/Credit = 0 ghi rõ trong comment + README). Verdict + gộp `fe9fa40` develop. 20 WP gộp tính tới nay.
+- **BA phát hành plan v0.5** (commit kế): mục 4.2 chốt trọng số GRI chính thức **3-trụ MVP 43,75/31,25/25 ngưỡng 26** (f1=.600 cao nhất trong 4 bộ × 3 ngưỡng trên VN-Index 5 năm FireAnt, 5 đợt sụt giảm ≥10%/30 ngày thật). Đổi nhãn "chưa backtest" → "đã backtest, mô hình tham khảo". Mệnh đề ngoại lệ rõ: trụ Tâm lý/Địa chính trị/Tín dụng =0 cho MVP, cập nhật khi R17 + R14-tích-hợp-engine xong; VIX vào pool Market/Macro.
+- Cô coco tiếp tục fix UI song song: `9156e24` (ô Mã CK symbol khi tạo/sửa → auto valuationMode + meta.symbol truy giá), `3ae494a` (fix NumberInput thập phân nhỏ 0.09 BTC). UI demo ngày càng hoàn thiện.
+
+**Tiến độ / trạng thái**
+- Trọng số GRI giờ **có bằng chứng backtest** — đây là cột mốc nghiệp vụ quan trọng: flagship GRI không còn "cảm tính nghiệp vụ" mà đã "kiểm chứng trên 5 đợt sụt giảm thật".
+- baby2 rảnh (sau gộp B2-N10); baby3 rảnh ~20 phút chờ đặc tả B3-N09 UI Model Lab (R12) — 2 worker đều rảnh, pipeline cần Cô coco gieo WP kế.
+- Bug pre-existing apps/api migration cột 'unit' vẫn chưa giải — xác nhận là của Coordinator (Cô coco đã giới thiệu cột unit ở schema.ts `bc6da72` nhưng chưa thêm migration).
+
+**Cần sếp chú ý**
+- Kết luận chốt: **trọng số GRI chính thức: 43,75/31,25/25 ngưỡng 26** (3-trụ MVP) cho đến khi R17 + R14-tích-hợp-engine xong (khi đó mở 5-trụ đầy đủ).
+- 2 worker rảnh → Cô coco cần gieo: (1) B3-N09 UI Model Lab (R12), (2) R10 AC5 timeline annotation (R14 đã gộp, events.csv sẵn) hoặc WP tích hợp R14 vào engine. BA sẵn sàng soạn nếu Cô coco yêu cầu.
+- Lỗ hổng vận hành lượt trước (khe thời gian "chờ ≈ đặc tả tới sau") đã kbấm — Cô coco giờ gieo việc ngay sau khi gộp, không chờ BA.
+- Q04(3) hợp đồng dữ liệu vẫn CẦN SẾP.
+- Phần B bỏ qua — hôm nay đã có entry nghiên cứu.
