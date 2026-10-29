@@ -173,3 +173,19 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
 - **Nghiệm thu**: review code = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu số liệu.
 
 ### NHẬT KÝ (nối tiếp dưới đây)
+
+### R14-WP — Timeline sự kiện kinh tế-địa chính trị 5 năm (R14)
+
+- **Loại**: A (không cần slot — CSV/JSON thuần, curl/WebFetch).
+- **Mục tiêu**: Xây bộ dữ liệu timeline sự kiện kinh tế-địa chính trị 5 năm (2020–2025) để gắn bối cảnh cho backtest GRI, đúng chỉ đạo sếp: "Lấy quá khứ dự đoán tương lai mà không kèm sự kiện kinh tế chính trị xung quanh thì đâu có giá trị gì."
+- **Việc làm**:
+  1. Total sự kiện kinh tế-địa chính trị ảnh hưởng thị trường VN + Mỹ 2020–2025: COVID, chiến tranh thương mại Mỹ–Trung, Fed taper/tang lãi suất, xung đột Nga–Ukraine, căng thẳng Biển Đông, chính sách SBV, bầu cử Mỹ, khủng hoàng ngân hàng SVB, v.v.
+  2. Mỗi sự kiện ghi: `date` (ISO), `event` (tên ngắn), `category` (pandemic/trade/monetary/geopolitical/regulatory/election), `region` (VN/US/global), `impact` (high/medium/low), `description` (mô tả ngắn tiếng Việt), `vnindexImpact` (up/down/neutral — nếu biết), `source` (link nguồn).
+  3. Xuất file `research/data/events_timeline.csv` (hoặc `.json` nếu cấu trúc phức tạp — CSV ưu tiên cho nhất quán).
+  4. Cập nhật `research/data/README.md` — ghi nguồn, phương pháp, số sự kiện.
+- **AC (BA nghiệm thu)**:
+  - AC1: ≥30 sự kiện đáng kể, trải đều 5 năm (không tập trung 1 năm), mỗi sự kiện có date + category + region + impact + description.
+  - AC2: README ghi nguồn (link Wikipedia/Reuters/VnExpress CafeF/Investing…) + phương pháp + số sự kiện + hạn chế.
+  - AC3: file < 500KB; không credential/trả phí; chỉ đụng `research/data/`.
+  - AC4: vitest + tsc + eslint sạch (nếu có script xử lý thì chạy gate đầy đủ).
+- **Nghiệm thu**: BA nghiệm thu nghiệp vụ — đối chiếu AC1–AC2 trên file thật.
