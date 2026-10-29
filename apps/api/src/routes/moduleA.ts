@@ -1,0 +1,171 @@
+import {
+  CreateAssetGroupSchema,
+  CreateAssetItemSchema,
+  CreatePriceSnapshotSchema,
+  CreateTransactionSchema,
+  UpdateAssetItemSchema,
+} from "@smart-invest/shared";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { z } from "zod";
+import {
+  createAssetGroup,
+  createAssetItem,
+  createTransaction,
+  deleteAssetItem,
+  getAssetClassByCode,
+  getAssetItem,
+  insertPriceSnapshot,
+  listAssetClasses,
+  listAssetGroups,
+  listAssetItems,
+  listPriceSnapshots,
+  listTransactions,
+  updateAssetItem,
+  type Db,
+} from "../db/repo.js";
+
+function error400(reply: FastifyReply, message: string) {
+  return reply.code(400).send({ error: message });
+}
+
+// parse helper: trả { ok, data } hoặc { ok: false } — tránh ném trong handler,
+// vì Fastify mặc định bọc ZodError thành 500.
+function parse<T>(schema: z.ZodType<T>, data: unknown):
+  | { ok: true; value: T }
+  | { ok: false; error: string } {
+  const r = schema.safeParse(data);
+  return r.success ? { ok: true, value: r.data } : { ok: false, error: r.error.message };
+}
+
+const parseQuery = <T,>(schema: z.ZodType<T>, req: FastifyRequest) =>
+  parse(schema, req.query);
+
+const parseBody = <T,>(schema: z.ZodType<T>, req: FastifyRequest) =>
+  parse(schema, req.body);
+
+const IdParamsSchema = z.object({ id: z.coerce.number().int().positive() });
+const ItemIdParamsSchema = z.object({ id: z.coerce.number().int().positive() });
+const ListGroupsQuerySchema = z.object({ userId: z.string().uuid() });
+const ListItemsQuerySchema = z.object({ groupId: z.coerce.number().int().positive() });
+const ListSnapshotsQuerySchema = z.object({ symbol: z.string().min(1) });
+
+export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
+  // 1. GET /api/asset-classes
+  app.get("/api/asset-classes", async () => listAssetClasses(db));
+
+  // 2. POST /api/asset-groups { userId, name }
+  app.post("/api/asset-groups", async (req, reply) => {
+    const b = parseBody(CreateAssetGroupSchema, req);
+    if (!b.ok) return error400(reply, b.error);
+    return reply.code(201).send(await createAssetGroup(db, b.value));
+  });
+
+  // 3. GET /api/asset-groups?userId=
+  app.get("/api/asset-groups", async (req, reply) => {
+    const q = parseQuery(ListGroupsQuerySchema, req);
+    if (!q.ok) return error400(reply, q.error);
+    return listAssetGroups(db, q.value.userId);
+  });
+
+  // 4. POST /api/asset-items { groupId, assetClassCode, name, ... }
+  app.post("/api/asset-items", async (req, reply) => {
+    const b = parseBody(CreateAssetItemSchema, req);
+    if (!b.ok) return error400(reply, b.error);
+    const cls = await getAssetClassByCode(db, b.value.assetClassCode);
+    if (!cls) return error400(reply, `asset class code '${b.value.assetClassCode}' không tồn tại`);
+    const item = await createAssetItem(db, {
+      classId: cls.id,
+      groupId: b.value.groupId,
+      name: b.value.name,
+      currency: b.value.currency,
+      valuationMode: b.value.valuationMode,
+      meta: b.value.meta,
+    });
+    return reply.code(201).send(item);
+  });
+
+  // 5. GET /api/asset-items?groupId=
+  app.get("/api/asset-items", async (req, reply) => {
+    const q = parseQuery(ListItemsQuerySchema, req);
+    if (!q.ok) return error400(reply, q.error);
+    return listAssetItems(db, q.value.groupId);
+  });
+
+  // 6. GET /api/asset-items/:id
+  app.get("/api/asset-items/:id", async (req, reply) => {
+    const p = parse(IdParamsSchema, req.params);
+    if (!p.ok) return error400(reply, p.error);
+    const item = await getAssetItem(db, p.value.id);
+    if (!item) return reply.code(404).send({ error: "asset item không tồn tại" });
+    return item;
+  });
+
+  // 7. PATCH /api/asset-items/:id { name?, currency?, valuationMode?, meta? }
+  app.patch("/api/asset-items/:id", async (req, reply) => {
+    const p = parse(IdParamsSchema, req.params);
+    if (!p.ok) return error400(reply, p.error);
+    const b = parseBody(UpdateAssetItemSchema, req);
+    if (!b.ok) return error400(reply, b.error);
+    const updated = await updateAssetItem(db, p.value.id, b.value);
+    if (!updated) return reply.code(404).send({ error: "asset item không tồn tại" });
+    return updated;
+  });
+
+  // 8. DELETE /api/asset-items/:id
+  app.delete("/api/asset-items/:id", async (req, reply) => {
+    const p = parse(IdParamsSchema, req.params);
+    if (!p.ok) return error400(reply, p.error);
+    const removed = await deleteAssetItem(db, p.value.id);
+    if (!removed) return reply.code(404).send({ error: "asset item không tồn tại" });
+    return reply.code(204).send();
+  });
+
+  // 9. POST /api/asset-items/:id/transactions { type, ... }
+  app.post("/api/asset-items/:id/transactions", async (req, reply) => {
+    const p = parse(ItemIdParamsSchema, req.params);
+    if (!p.ok) return error400(reply, p.error);
+    const existing = await getAssetItem(db, p.value.id);
+    if (!existing) return reply.code(404).send({ error: "asset item không tồn tại" });
+    const b = parseBody(CreateTransactionSchema, req);
+    if (!b.ok) return error400(reply, b.error);
+    const tx = await createTransaction(db, {
+      itemId: p.value.id,
+      type: b.value.type,
+      qty: b.value.qty,
+      price: b.value.price,
+      fee: b.value.fee,
+      date: new Date(),
+      note: b.value.note,
+    });
+    return reply.code(201).send(tx);
+  });
+
+  // 10. GET /api/asset-items/:id/transactions
+  app.get("/api/asset-items/:id/transactions", async (req, reply) => {
+    const p = parse(ItemIdParamsSchema, req.params);
+    if (!p.ok) return error400(reply, p.error);
+    const existing = await getAssetItem(db, p.value.id);
+    if (!existing) return reply.code(404).send({ error: "asset item không tồn tại" });
+    return listTransactions(db, p.value.id);
+  });
+
+  // 11. POST /api/price-snapshots { symbol, price, source, capturedAt }
+  app.post("/api/price-snapshots", async (req, reply) => {
+    const b = parseBody(CreatePriceSnapshotSchema, req);
+    if (!b.ok) return error400(reply, b.error);
+    const snap = await insertPriceSnapshot(db, {
+      symbol: b.value.symbol,
+      ts: new Date(b.value.capturedAt),
+      price: b.value.price,
+      source: b.value.source,
+    });
+    return reply.code(201).send(snap);
+  });
+
+  // 12. GET /api/price-snapshots?symbol=
+  app.get("/api/price-snapshots", async (req, reply) => {
+    const q = parseQuery(ListSnapshotsQuerySchema, req);
+    if (!q.ok) return error400(reply, q.error);
+    return listPriceSnapshots(db, q.value.symbol);
+  });
+}
