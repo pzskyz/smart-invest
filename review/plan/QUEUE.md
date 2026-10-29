@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N06 | baby2 | R03 | A | ĐANG LÀM — giao 10:55 | Dashboard tổng tài sản + phân bổ asset class |
+| B2-N07 | baby2 | R03 | B | ĐANG LÀM — giao 11:40 | Bổ sung API endpoint cho Dashboard (GET items theo user + latestPrice) |
 | B3-N08 | baby3 | R11 | A | ĐANG LÀM — giao 11:30 | Goal-based planning + Monte Carlo (Module E2) |
 
 ## CHỜ NHẬN
@@ -36,3 +36,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N07 | baby3 | BA: ĐẠT (sửa eslint lần 1) | Gộp `62c082d`; backtest engine core, 15 test, walk-forward |
 | B2-N05 | baby2 | BA: ĐẠT (Cô cô tái hiện gate) | Gộp `0b6741b`; trang Assets UI + API client + 2 test |
 | B3-N07b | baby3 | BA: ĐẠT (KET — bảng thử 11 cách) | Gộp `7a17aa5`; investing.com KHÔNG khả thi, giữ proxy ETF |
+| B2-N06 | baby2 | BA: ĐẠT (Cô cô tái hiện gate) | Gộp `130ed49`; Dashboard tổng tài sản + hash route + 3 test |

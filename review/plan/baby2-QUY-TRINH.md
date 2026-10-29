@@ -124,3 +124,21 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: không đụng `apps/api`, `packages/`, `review/plan/`, `docs/`; không thêm dependency.
   - AC4: file <800 dòng.
 - **Nghiệm thu**: review code = baby3 hoặc Cô cô; BA nghiệm thu theo AC.
+
+### B2-N07 — Bổ sung API endpoint cho Dashboard (phụ thuộc B2-N06 đã gộp)
+
+- **Loại**: B (dùng container `si-postgres` đã dựng — **slot ĐƯỢC** đã cấp).
+- **Mục tiêu**: bổ sung 2 endpoint mà B2-N06 đề xuất để Dashboard không phải gọi nhiều round-trip: (1) GET tất cả asset items theo user (kèm group + asset class), (2) gắn price snapshot gần nhất vào mỗi item.
+- **Việc làm**:
+  1. Worktree `.claude/worktrees/baby2-b2n07`, nhánh `fix/baby2-b2n07` rẽ từ develop mới nhất.
+  2. Thêm endpoint `GET /api/asset-items?userId=<uuid>` — trả tất cả asset items thuộc tất cả group của user đó, kèm `groupName` + `assetClassCode` + `assetClassName` (join trong repo function, KHÔNG viết SQL trực tiếp trong route).
+  3. Thêm field `latestPrice?` (giá đóng cửa gần nhất) vào response mỗi item — repo function查询 `price_snapshot` theo `symbol` lấy row mới nhất (ORDER BY captured_at DESC LIMIT 1), trả `null` nếu chưa có snapshot.
+  4. KHÔNG phá endpoint cũ `GET /api/asset-items?groupId=...` — cả 2 query param hoạt động song song: nếu có `userId` → trả theo user; nếu có `groupId` → trả theo group.
+  5. Test tích hợp trên `si_test` (tạo→migrate→test→DROP 0.10): ≥1 test GET theo userId trả đúng items + ≥1 test có latestPrice + ≥1 test không snapshot → latestPrice=null. Dùng `fastify.inject()`.
+  6. KHÔNG sửa migration cũ; KHÔNG đổi endpoint cũ (break); `GET /health` vẫn hoạt động.
+- **AC (BA nghiệm thu)**:
+  - AC1: `GET /api/asset-items?userId=...` trả items kèm group name + asset class name + latestPrice.
+  - AC2: `GET /api/asset-items?groupId=...` vẫn hoạt động (không break backward compat); có test cho cả 2.
+  - AC3: latestPrice=null khi chưa có snapshot; route gọi repo function, không SQL trực tiếp.
+  - AC4: full gate XANH — tsc -b, eslint, vitest toàn monorepo, vite build; không sửa migration cũ.
+- **Nghiệm thu**: review code = baby3 hoặc Cô cô; BA nghiệm thu theo AC.
