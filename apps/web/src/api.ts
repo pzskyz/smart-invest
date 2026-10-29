@@ -124,4 +124,18 @@ export const api = {
       method: "POST",
       body: JSON.stringify(input),
     }),
+
+  updateTransaction: (id: number, patch: {
+    type?: string;
+    qty?: string;
+    price?: string;
+    note?: string | null;
+  }) =>
+    http<Transaction>(`${API_BASE_URL}/api/transactions/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    }),
+
+  deleteTransaction: (id: number) =>
+    http<void>(`${API_BASE_URL}/api/transactions/${id}`, { method: "DELETE" }),
 };

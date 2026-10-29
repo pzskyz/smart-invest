@@ -12,6 +12,7 @@ import {
   createAssetItem,
   createTransaction,
   deleteAssetItem,
+  deleteTransaction,
   getAssetClassByCode,
   getAssetItem,
   insertPriceSnapshot,
@@ -22,6 +23,7 @@ import {
   listPriceSnapshots,
   listTransactions,
   updateAssetItem,
+  updateTransaction,
   type Db,
 } from "../db/repo.js";
 
@@ -162,6 +164,34 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
     const existing = await getAssetItem(db, p.value.id);
     if (!existing) return reply.code(404).send({ error: "asset item không tồn tại" });
     return listTransactions(db, p.value.id);
+  });
+
+  // 10b. PATCH /api/transactions/:id { type?, qty?, price?, note? }
+  app.patch("/api/transactions/:id", async (req, reply) => {
+    const p = parse(IdParamsSchema, req.params);
+    if (!p.ok) return error400(reply, p.error);
+    const b = parseBody(
+      z.object({
+        type: z.string().optional(),
+        qty: z.string().optional(),
+        price: z.string().optional(),
+        note: z.string().nullable().optional(),
+      }),
+      req,
+    );
+    if (!b.ok) return error400(reply, b.error);
+    const updated = await updateTransaction(db, p.value.id, b.value);
+    if (!updated) return reply.code(404).send({ error: "giao dịch không tồn tại" });
+    return updated;
+  });
+
+  // 10c. DELETE /api/transactions/:id
+  app.delete("/api/transactions/:id", async (req, reply) => {
+    const p = parse(IdParamsSchema, req.params);
+    if (!p.ok) return error400(reply, p.error);
+    const removed = await deleteTransaction(db, p.value.id);
+    if (!removed) return reply.code(404).send({ error: "giao dịch không tồn tại" });
+    return reply.code(204).send();
   });
 
   // 11. POST /api/price-snapshots { symbol, price, source, capturedAt }

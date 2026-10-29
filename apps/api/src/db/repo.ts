@@ -237,6 +237,20 @@ export function listTransactions(db: Db, itemId: number): Promise<Transaction[]>
     .orderBy(transaction.date);
 }
 
+export async function updateTransaction(
+  db: Db,
+  id: number,
+  patch: Partial<Pick<Transaction, "type" | "qty" | "price" | "fee" | "date" | "note">>,
+): Promise<Transaction | null> {
+  const [row] = await db.update(transaction).set(patch).where(eq(transaction.id, id)).returning();
+  return row ?? null;
+}
+
+export async function deleteTransaction(db: Db, id: number): Promise<Transaction | null> {
+  const [row] = await db.delete(transaction).where(eq(transaction.id, id)).returning();
+  return row ?? null;
+}
+
 export async function insertPriceSnapshot(
   db: Db,
   input: { symbol: string; ts: Date; price: string; source: string },
