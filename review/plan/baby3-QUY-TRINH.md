@@ -122,4 +122,25 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
 - **Nghiệm thu**: BA trực tiếp.
 - **Độ ưu tiên**: làm ngay sau B3-N07 (không ngắt B3-N07 đang làm).
 
+### B3-N08 — Goal-based planning + Monte Carlo (nguồn R11; phụ thuộc B3-N07 đã gộp)
+
+- **Loại**: A (thuần toán, không DB/container — không cần slot).
+- **Mục tiêu**: Module E2 — người dùng nhập mục tiêu (số tiền cuối hoặc % return + thời hạn + % risk tối đa + đóng góp định kỳ), hệ thống mô phỏng Monte Carlo → xác suất đạt mục tiêu, đề xuất dải phân bổ. Nền cho R12 (UI Model Lab).
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n08` rẽ từ develop mới nhất. Tạo module trong `packages/backtest/src/goal-plan.ts` (hoặc file riêng trong `packages/backtest`).
+  2. Input types đặt `packages/shared` (thêm vào, KHÔNG sửa types cũ):
+     - `GoalInput`: `targetType` ("amount" | "return"), `targetValue` (số tiền VND hoặc % return/năm), `horizonYears`, `maxDrawdownTolerance` (0..1), `monthlyContribution?` (VND/tháng), `initialCapital` (VND).
+     - `GoalResult`: `successProbability` (0..1), `p10/p50/p90` (giá trị danh mục cuối), `suggestedAllocations` (Allocation[] gần nhất thỏa %risk + mục tiêu), `disclaimer` (string bắt buộc).
+  3. Monte Carlo bootstrap: ≥1.000 kịch bản — resample có hoàn lại (bootstrap) từ chuỗi lợi suất lịch sử trong `research/data/` (dùng CSV loader đã có B3-N07); mỗi kịch bản chạy forward theo horizon → tính giá trị danh mục cuối + max drawdown trong path.
+  4. **Đảo ngược** (AC2): cho GoalInput → tìm dải phân bổ gần nhất thỏa (dùng backtest engine R10 để tính risk/return cho từng dải → binary search hoặc grid search trên không gian phân bổ).
+  5. **Disclaimer bắt buộc** (AC3): mọi output kèm "Mô phỏng dựa trên dữ liệu lịch sử — kết quả tham khảo, không phải cam kết hay tư vấn đầu tư" (string constant, không hardcode ở UI).
+  6. **Q05 đã quyết**: hỗ trợ cả `targetType="amount"` (số tiền cụ thể) và `targetType="return"` (% return/năm) — quy đổi qua công thức lãi kép khi cần.
+  7. Test: fixtures rút gọn (2 năm) + snapshot test tái lập (AC4); ≥1 test chứng minh bootstrap cho ra P10/P50/P90 đúng logic.
+- **AC (BA nghiệm thu)**:
+  - AC1: Monte Carlo ≥1.000 kịch bản → successProbability + P10/P50/P90.
+  - AC2: đảo ngược — cho mục tiêu + %risk → đề xuất dải phân bổ gần nhất (gọi backtest engine).
+  - AC3: disclaimer bắt buộc trong GoalResult.
+  - AC4: vitest xanh; snapshot tái lập; file <800 dòng; không đụng `docs/`, `review/plan/`.
+- **Nghiệm thu**: review code = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu số liệu.
+
 ### NHẬT KÝ (nối tiếp dưới đây)

@@ -6,16 +6,18 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N06 | baby2 | R03 | A | ĐANG LÀM — giao 11:00 | Dashboard tổng tài sản + phân bổ asset class |
-| B3-N07b | baby3 | R08 | A | ĐANG LÀM — giao 11:00 | Thử investing.com cho VN-Index/VN30 ≥3 năm (sếp chỉ) |
+| B2-N06 | baby2 | R03 | A | ĐANG LÀM — giao 10:55 | Dashboard tổng tài sản + phân bổ asset class |
+| B3-N08 | baby3 | R11 | A | ĐANG LÀM — giao 11:30 | Goal-based planning + Monte Carlo (Module E2) |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
 | P0 | B3-N07b | Thử investing.com cho VN-Index/VN30 ≥3 năm (sếp chỉ nguồn — Q04) | baby3 (ngay sau B3-N07) | Đặc tả đã trên develop |
-| P3 | B3-N08 | Mô hình goal-based + Monte Carlo (R11 — sau B3-N07) | baby3 (sau B3-N07b) | Chờ engine core xong |
-| CẦN SẾP | Q04 | Duyệt key free FireAnt/AlphaVantage; hợp đồng dữ liệu; cron tích lũy CafeF | — | Đã nêu trong báo cáo |
+| P1 | B3-N09 | UI Model Lab — chạy backtest + so sánh mô hình trên web (R12) | baby3 (sau B3-N08) | Chờ goal-based xong |
+| CẦN SẾP | Q04(2) | Duyệt key free FireAnt/AlphaVantage (chỉ nếu cần index thật) | — | Chờ B3-N07b kết quả (đã có: investing.com fail) |
+| CẦN SẾP | Q04(3) | Hợp đồng dữ liệu (chi tiền — chỉ cần trước public launch) | — | Đã nêu trong báo cáo |
+| CẦN SẾP | Q04(4) | Cron tích lũy CafeF (dự phòng) | — | Đã nêu trong báo cáo |
 
 ## HOÀN THÀNH (lưu vết)
 
@@ -33,3 +35,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B2-N04 | baby2 | BA: ĐẠT (Cô cô tái hiện gate) | Gộp `fcfd5d6`; 12 endpoint REST API + zod + 23 test |
 | B3-N07 | baby3 | BA: ĐẠT (sửa eslint lần 1) | Gộp `62c082d`; backtest engine core, 15 test, walk-forward |
 | B2-N05 | baby2 | BA: ĐẠT (Cô cô tái hiện gate) | Gộp `0b6741b`; trang Assets UI + API client + 2 test |
+| B3-N07b | baby3 | BA: ĐẠT (KET — bảng thử 11 cách) | Gộp `7a17aa5`; investing.com KHÔNG khả thi, giữ proxy ETF |
