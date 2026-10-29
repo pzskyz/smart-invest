@@ -6,15 +6,15 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N03 | baby2 | R04 | B | ĐANG LÀM | Data model + si-postgres đã dựng (container lên 5533) + port 3001 — heartbeat 06:47, theo dõi |
+| B2-N04 | baby2 | R03 | B | ĐANG LÀM — giao 09:30 | CRUD REST API Module A (12 endpoint + zod + fastify.inject) |
 | B3-N06 | baby3 | R09 | A | ĐANG LÀM — giao 07:15 | Dataset vĩ mô tần suất cao (CPI GSO/SBV/DXY/dầu) |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P0 | (WP baby2 kế) | Module A CRUD API + UI nhập liệu (A1+A2) — lập đặc tả sau khi B2-N03 gộp | baby2 | Chờ R04 gộp |
 | P1 | B3-N07 | Backtest engine core (R10 — chỉ đạo sếp: Model Lab) | baby3 (sau B3-N06) | Đặc tả đã trên develop |
+| P2 | B2-N05 | Module A UI nhập liệu (sau B2-N04 API sẵn) | baby2 (sau B2-N04) | Chờ API xong |
 | CẦN SẾP | Q04 | Duyệt key free FireAnt/AlphaVantage; hợp đồng dữ liệu; cron tích lũy CafeF | — | Đã nêu trong báo cáo |
 
 ## HOÀN THÀNH (lưu vết)
@@ -28,3 +28,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B2-N02 | baby2 | BA: ĐẠT (tái hiện gate) | Gộp `5831be1` |
 | B3-N04 | baby3 | BA: ĐẠT (mệnh đề ngoại lệ AC1) | Gộp `69997ab`; VN-Index 1 năm → R08 |
 | B3-N05 | baby3 | BA: ĐẠT (AC2) | Gộp `dac2408`; proxy ETF duyệt Q04 |
+| B2-N03 | baby2 | BA: ĐẠT (Cô cô tái hiện gate) | Gộp `0efc664`; data model + si-postgres + Drizzle + CRUD test |

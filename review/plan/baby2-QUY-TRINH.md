@@ -52,3 +52,32 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: API default port là 3001; `GET /health` vẫn trả JSON qua `127.0.0.1:3001`.
   - AC4: migration đã commit thì bất biến (không sửa file migration cũ); không đụng container/stack có sẵn của sếp.
 - **Nghiệm thu**: review code = baby3 hoặc Cô cô; BA nghiệm thu theo AC.
+
+### B2-N04 — CRUD REST API Module A (nguồn R03; phụ thuộc B2-N03 đã gộp `0efc664`)
+
+- **Loại**: B (dùng container `si-postgres` đã dựng ở B2-N03 — **slot ĐƯỢC** đã cấp).
+- **Mục tiêu**: dựng REST API exposing repo layer (đã có từ B2-N03) trên Fastify, có validation zod + test tích hợp. Nền cho UI nhập liệu Module A.
+- **Việc làm**:
+  1. Worktree `.claude/worktrees/baby2-b2n04`, nhánh `fix/baby2-b2n04` rẽ từ develop mới nhất (`git merge --ff-only develop`).
+  2. Trong `apps/api/src` tạo routes Fastify (plugin hoặc module) cho các endpoint sau — mỗi route gọi hàm repo đã có, KHÔNG viết SQL trực tiếp trong route:
+     - `GET    /api/asset-classes` — list tất cả asset class.
+     - `POST   /api/asset-groups` `{ userId, name }` → tạo group.
+     - `GET    /api/asset-groups?userId=...` — list group theo user.
+     - `POST   /api/asset-items` `{ groupId, symbol, name, assetClassCode, ... }` → tạo item.
+     - `GET    /api/asset-items?groupId=...` — list item theo group.
+     - `GET    /api/asset-items/:id` — chi tiết 1 item.
+     - `PATCH  /api/asset-items/:id` — update item.
+     - `DELETE /api/asset-items/:id` — xóa item.
+     - `POST   /api/asset-items/:id/transactions` `{ type, quantity, price, note? }` → ghi giao dịch.
+     - `GET    /api/asset-items/:id/transactions` — list giao dịch theo item.
+     - `POST   /api/price-snapshots` `{ symbol, price, source, capturedAt }` → ghi giá.
+     - `GET    /api/price-snapshots?symbol=...` — list giá theo symbol.
+  3. Validation: dùng zod schema cho body mỗi POST/PATCH (có thể đặt trong `packages/shared` nếu dùng chung, hoặc trong `apps/api/src/schemas/`). Trả `400` + `{ error }` khi invalid.
+  4. Test tích hợp: vitest chạy trên DB `si_test` (tạo→migrate→test→**XÓA DB** — 0.10); mỗi route ≥1 test happy path + ≥1 test validation fail. Dùng `fastify.inject()` để test không cần mở port thật.
+  5. KHÔNG đăng ký User/auth — `userId` tạm truyền qua body/query dạng UUID (ghi chú TODO auth ở Phase sau); KHÔNG sửa migration cũ; `GET /health` vẫn phải hoạt động.
+- **AC (BA nghiệm thu)**:
+  - AC1: tất cả 12 endpoint hoạt động, happy path test XANH trên `si_test` (tạo→migrate→test→DROP).
+  - AC2: mỗi endpoint có validation zod; body sai trả `400` + `{ error }` — có test cho ≥1 route.
+  - AC3: route gọi hàm repo, KHÔNG viết SQL trực tiếp; `GET /health` vẫn `{"ok":true}` qua `127.0.0.1:3001`.
+  - AC4: full gate XANH — `tsc -b`, eslint, vitest toàn monorepo, vite build; không đụng migration cũ; không đụng container/stack sếp.
+- **Nghiệm thu**: review code = baby3 hoặc Cô cô; BA nghiệm thu theo AC.
