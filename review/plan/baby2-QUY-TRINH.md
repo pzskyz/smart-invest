@@ -187,3 +187,31 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC2: README đầy đủ nguồn/ticker/ngày/license; tổng < 5MB; mỗi file < 1MB.
   - AC3: không credential; không API trả phí; không đụng code engine/packages/apps.
 - **Nghiệm thu**: BA trực tiếp; review code = baby3 hoặc Cô cô.
+
+### B2-N10 — Backtest trọng số GRI khớp sụt giảm thật (nguồn R16; phụ thuộc B3-N08b + B2-N09 đã gộp `3f52878`)
+
+- **Loại**: A (không cần slot — thuần script TypeScript chạy trên dataset sẵn có).
+- **Mục tiêu**: kiểm chứng trọng số GRI (35/25/20/10/10 khởi điểm + 3-trụ MVP 43,75/31,25/25) bằng dữ liệu lịch sử — đo precision/recall của cảnh báo GRI so với sụt giảm thật. Đưa ra bộ trọng số tối ưu dựa trên bằng chứng thay vì cảm tính nghiệp vụ. Kết quả → BA phát hành plan v0.x (mục 12).
+- **Việc làm**:
+  1. Worktree `fix/baby2-b2n10`, nhánh `fix/baby2-b2n10` rẽ từ develop mới nhất.
+  2. Tạo `packages/backtest/src/gri-backtest.ts` (thuần TypeScript, không đụng DB):
+     - Input: bộ trọng số ứng viên (mảng các `{market, macro, geopolitical, sentiment, credit}` — thêm bộ 3-trụ MVP 43,75/31,25/25,0,0); dataset `research/data/` (để chấm GRI hằng ngày) ; ground truth = sụt giảm thật.
+     - Chấm GRI mỗi phiên: lấy factor z-score chuẩn hoá từ dataset (VIX, DXY, gold, oil, VN-Index/VN30, USD/VND — dùng 16+ chỉ số đã có; trụ Tâm lý/Địa chính trị chưa data → 0 theo mệnh đề R16), nhân trọng số → điểm GRI 0–100.
+     - Ground truth (Q03(4)): đánh dấu "sụt giảm ≥10%/30 ngày" trên VN-Index (dataset `vnindex.csv` 5 năm FireAnt) + S&P 500 (`sp500.csv`).
+     - Metric: precision + recall của cảnh báo (GRI vượt ngưỡng 26/51/76) trong cửa sổ 90 ngày cuộn trước mỗi lần sụt giảm.
+     - Output: bảng `{weights, threshold, precision, recall, f1}` cho ≥3 bộ trọng số ứng viên → chốt bộ tốt nhất.
+  3. Tạo `packages/backtest/src/gri-backtest.test.ts`:
+     - test tái lập (snapshot input → output cố định);
+     - test không lookahead (GRI tại t chỉ dùng data ≤ t);
+     - test ≥3 bộ trọng số có output bảng.
+  4. `packages/backtest/src/index.ts` export hàm `runGriBacktest` (KHÔNG xóa export cũ).
+  5. Output chạy thật (CLI print bảng) dán vào `CHO-REVIEW` post. README ngắn trong `packages/backtest/README.md` ghi: dataset dùng, ground truth, mệnh đề ngoại lệ (trụ Tâm lý/Địa chính trị = 0, ghi "chưa data — sẽ cập nhật khi R14/R17 xong"), nhãn "backtest 2020-2025, không đảm bảo tương lai".
+  6. KHÔNG đụng `apps/`, `docs/`, `review/plan/`; không thêm dependency; không commit credential. File <800 dòng.
+  7. Commit + post `CHO-REVIEW B2-N10` kèm bảng output thật (precision/recall/f1 ≥3 bộ trọng số).
+- **AC (BA nghiệm thu)**:
+  - AC1: pipeline TypeScript chạy trên dataset 5 năm (VN-Index 1454 phiên + S&P 500), chấm GRI theo ≥3 bộ trọng số ứng viên, tính precision + recall trong cửa sổ 90 ngày cuộn.
+  - AC2: tái lập được (test snapshot); không lookahead (test chứng minh); test xanh (vitest).
+  - AC3: output bảng thật (≥3 bộ trọng số × precision × recall × f1) dán vào CHO-REVIEW; nhãn "backtest 2020-2025, không đảm bảo tương lai" + mệnh đề ngoại lệ trụ Tâm lý/Địa chính trị = 0.
+  - AC4: chỉ đụng `packages/backtest/src/gri-backtest.ts` + `gri-backtest.test.ts` + `index.ts` + `README.md`; không thêm dependency; file <800 dòng.
+- **Nghiệm thu**: BA trực tiếp theo AC; review code = baby3 (khi rảnh) hoặc Cô cô.
+- **Tiền đề**: B3-N08b (gộp `3f52878`) đã có VN-Index/VN30 thật 5 năm → đã đủ. R14 (timeline sự kiện) chưa cần cho WP này (trụ Địa chính trị = 0 trong mệnh đề ngoại lệ) — cập nhật khi R14 + R17 xong.

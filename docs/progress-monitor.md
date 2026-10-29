@@ -122,3 +122,58 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Q02 + Q03 vẫn chờ sếp duyệt/veto.
 - Phần B (nghiên cứu hằng ngày) bỏ qua lượt này: 07:08 < 08:00.
+
+## 2026-10-29 15:11 — App end-to-end chạy được cho sếp review; BA đã mở R14/R16/R17
+
+**Thay đổi chính**
+- Cô cô gộp `a3a925c`: sửa 2 bug để app chạy demo cho sếp — (a) thêm @fastify/cors, (b) UUID v4 hợp lệ cho seed (zod chặn UUID 000...1 cũ). API 127.0.0.1:3001 + web 127.0.0.1:5173 chạy; seed DB: 2 nhóm + 3 items (tiền mặt 50M, VN30 ETF 25.5K, SJC vàng 5 chỉ) + 3 tx + 2 price snapshots → Dashboard hiển thị tổng 89,2M ₫, phân bổ Tiền mặt 56% / Vàng 43,7% / CK 0,3%. Đây là lần đầu app chạy end-to-end.
+- B2-N08 + B3-N08 đã gộp trước đó (`46818e3`, `b6bcfbd`) — BA nghiệm thu ĐẠT cả hai (B3-N08 sửa YEU-CAU-SUA lần 1/3 xong, gate xanh 29/29 backtest).
+- BA đã commit đánh giá + mở R14/R16/R17 (`16d6a43`), cập nhật QUEUE (`20f1020`), post thông báo lên `.team/board.log`. R14 DUYỆT (sếp gật), R16 DUYỆT chờ B3-N08b, R17 NHÁP Phase 1.
+- Nhật ký ZCODE-QUY-TRINH trình bày đầy đủ 7 phần (đọc được toàn bộ quyết định Q01–Q06 + WP N01→N08 + chỉ đạo sếp R10–R15).
+
+**Tiến độ / trạng thái**
+- baby2 rảnh sau B2-N08 (heartbeat 15:08, ~12 phút — trong ngưỡng); baby3heartbeat 15:08, sẽ nhận B3-N08b.
+- Pipeline không kẹt: B3-N08b (FireAnt 5 năm) → R14-WP (sự kiện) → B3-N09b (chỉ số Mỹ) → B3-N09 (UI Model Lab). Baby2 chờ B2-N09 hoặc WP UI khác.
+- 16 WP ĐẠT + gộp tính tới nay (B2-N01→N08 + B3-N01→N08); không vi phạm trong sổ VI-PHAM (B3-N08 file lạ đã sửa theo YEU-CAU-SUA, không vào sổ).
+
+**Cần sếp chú ý**
+- Sếp đã có thể mở http://127.0.0.1:5173 xem Dashboard demo (API :3001).
+- Q04(3) hợp đồng dữ liệu vẫn CẦN SẾP — chỉ cần trước public launch.
+- R16 (backtest trọng số GRI) sẽ tự giao WP khi B3-N08b gộp — BA theo dõi qua cron giám sát.
+- Phần B (nghiên cứu hằng ngày) đã làm hôm nay (entry Investify + 5 sản phẩm VN có sẵn), bỏ qua lượt này.
+
+## 2026-10-29 15:24 — UI cải thiện (unit/VND/toast/loading); baby2 nhận B2-N09 thu 8 chỉ số Mỹ
+
+**Thay đổi chính**
+- Cô coco gộp `bcf1d72`: thêm field unit (đơn vị tính) vào schema + UI cải thiện (tiếng Việt, format VND, toast, loading state). Góp phần hoàn thiện demo cho sếp.
+- Cô coco gộp `bbc7cf0`: gieo **B2-N09** cho baby2 — thu 8 chỉ số Mỹ+crypto 5 năm từ Yahoo Finance (S&P 500, Dow, Nasdaq, Treasury 10Y, T-bill 13W, Copper, BTC — R15 đã DUYỆT). Baby2 đang làm (heartbeat 15:21).
+- baby3 (heartbeat 15:16): đang làm **B3-N08b** — viết `fetch-fireant.ts` gọi FireAnt API lấy VN-Index/VN30 5 năm. Đây là WP mở khóa cho R16 (backtest GRI).
+
+**Tiến độ / trạng thái**
+- Cả 2 worker đều đang làm việc P1/P0 và heartbeat trong ngưỡng (baby2 3 phút, baby3 8 phút).
+- 2 WP song song cùng hướng data: B2-N09 (chỉ số Mỹ — correlation matrix R15) + B3-N08b (index VN 5 năm — R16/GRI). Cả 2 cùng Yahoo/curl, không credential, đúng quy trình.
+- Không vi phạm; sổ VI-PHAM trống; không ai xin slot.
+
+**Cần sếp chú ý**
+- B3-N08b + B2-N09 cùng xong → đủ dataset 16+ chỉ số 5 năm cho Model Lab + backtest GRI → BA giao WP R16.
+- Phần B (nghiên cứu hằng ngày) bỏ qua lượt này: hôm nay đã có entry Investify + 5 sản phẩm VN.
+
+## 2026-10-29 15:49 — R16 mở khóa: B3-N08b + B2-N09 gộp cùng lúc (3f52878); dataset 16+ chỉ số 5 năm sẵn sàng
+
+**Thay đổi chính**
+- B2-N09 (baby2) gộp `3f52878`: 7/8 chỉ số Mỹ+crypto 5 năm — S&P500/Dow/Nasdaq/Treasury10Y/T-bill13W/Copper/BTC (1715–2494 phiên); CPI FRED blocked → mệnh đề ngoại lệ AC1, README có 5 đề xuất thay thế. BA NGHIỆM THU ĐẠT. (Thực ra đây chính là B3-N09b trong QUEUE cũ — gộp qua B2-N09.)
+- B3-N08b (baby3) gộp `3f52878`: FireAnt VN-Index/VN30 **thật 5 năm** (1454 phiên 2020-01-02→2025-10-29), token từ env KHÔNG commit. BA NGHIỆM THU ĐẠT.
+- **R16 mở khóa** — đủ data VN 5 năm + 7 chỉ số Mỹ để backtest trọng số GRI khớp sụt giảm thật. BA sẽ giao WP R16.
+- Cùng lượt: Cô cô gộp `28815c3` (date picker + auto-fetch giá cho item auto valuation) và `125ab5d` (sửa/xoá giao dịch PATCH+DELETE + UI inline edit).
+
+**Tiến độ / trạng thái**
+- Tổng dataset `research/data/`: VN-Index/VN30 thật 5 năm + VIX/DXY/gold/usdvnd/brent/wti 3,8 năm + 7 chỉ số Mỹ/crypto 5 năm = 16+ chỉ số → đủ correlation matrix + backtest GRI + Model Lab.
+- baby2 rảnh (sau B2-N09 gộp); baby3 rảnh (sau B3-N08b gộp) — cả 2 chờ việc mới.
+- Pipeline: **R14-WP** (timeline sự kiện 5 năm, DUYỆT) → **B3-N10/R16** (backtest GRI, đủ data) → **B3-N09** (UI Model Lab) → R17 Phase 1. Không kẹt.
+- Không vi phạm; sổ VI-PHAM trống; không ai xin slot.
+
+**Cần sếp chú ý**
+- **BA sẽ giao R16** (backtest trọng số GRI) trong lượt tới — đây là P0 đã chờ từ when BA mở. Kết quả R16 → cập nhật trọng số GRI trong plan v0.x.
+- R14-WP (timeline sự kiện) cần Cô coco lập đặc tả — 2 WP P0 song song khả thi: baby3 làm R14, baby2 làm R16.
+- Q04(3) hợp đồng dữ liệu vẫn CẦN SẾP (chỉ trước public launch).
+- Phần B bỏ qua — hôm nay đã có entry nghiên cứu.
