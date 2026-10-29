@@ -730,12 +730,20 @@ function TransactionForm({ item, onCreated }: { item: AssetItemWithPrice; onCrea
             onClick={async () => {
               setFetchingPrice(true);
               try {
-                const items = await api.listAssetItems(item.groupId);
-                const updated = items.find((i) => i.id === item.id);
-                if (updated?.latestPrice) {
-                  setPrice(updated.latestPrice);
+                // Lấy symbol từ item.meta — nếu có thì gọi API lấy giá thật
+                const sym = item.meta?.symbol as string | undefined;
+                if (sym) {
+                  const quote = await api.fetchQuote(sym);
+                  setPrice(quote.price);
                 } else {
-                  alert("Chưa có giá snapshot cho tài sản này");
+                  // Fallback: đọc latestPrice từ DB nếu không có symbol
+                  const items = await api.listAssetItems(item.groupId);
+                  const updated = items.find((i) => i.id === item.id);
+                  if (updated?.latestPrice) {
+                    setPrice(updated.latestPrice);
+                  } else {
+                    alert("Chưa có mã CK — bấm Sửa để thêm mã, hoặc nhập giá thủ công");
+                  }
                 }
               } catch (err) {
                 alert(err instanceof Error ? err.message : String(err));

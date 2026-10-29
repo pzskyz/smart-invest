@@ -166,4 +166,10 @@ export const api = {
 
   deleteTransaction: (id: number) =>
     http<void>(`${API_BASE_URL}/api/transactions/${id}`, { method: "DELETE" }),
+
+  // Lấy giá hiện tại từ FireAnt + lưu snapshot (giá thật)
+  fetchQuote: (symbol: string) =>
+    http<{ symbol: string; price: string; snapshot: unknown }>(
+      `${API_BASE_URL}/api/quote/${encodeURIComponent(symbol)}`,
+    ),
 };

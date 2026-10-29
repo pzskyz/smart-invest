@@ -62,6 +62,72 @@ const ListItemsQuerySchema = z
   });
 const ListSnapshotsQuerySchema = z.object({ symbol: z.string().min(1) });
 
+// Fetch giá hiện tại từ FireAnt API (lấy phiên gần nhất)
+// Token đọc từ process.env.FIREANT_TOKEN — KHÔNG hardcode.
+async function fetchFireAntQuote(symbol: string): Promise<{ price: string; source: string } | null> {
+  const token = process.env.FIREANT_TOKEN;
+  if (!token) {
+    throw new Error("FIREANT_TOKEN chưa set — cần token để lấy giá thật");
+  }
+  // restv2.fireant.vn/symbols/{SYMBOL}/historical-quotes?limit=1
+  // → mảng JSON, phần tử cuối = phiên gần nhất, field priceClose
+  const url = `https://restv2.fireant.vn/symbols/${encodeURIComponent(symbol)}/historical-quotes?limit=1`;
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error(`FireAnt API lỗi: HTTP ${res.status}`);
+  }
+  const rows = (await res.json()) as Array<{ priceClose: string }>;
+  if (!Array.isArray(rows) || rows.length === 0) return null;
+  return { price: rows[rows.length - 1].priceClose, source: "fireant" };
+}
+
+// Fallback: Fetch giá hiện tại từ CafeF bangGia JSON (không cần auth)
+// API: https://banggia.cafef.vn/stockhandler.ashx?center={1|2}&index=false
+//   center=1 = HOSE, center=2 = HNX, field "a" = ticker, field "l" = giá khớp (đơn vị: nghìn VND)
+//   → nhân 1000 để ra giá VND nguyên (khớp price_snapshot.price vẫn lưu VND nguyên)
+async function fetchVietStockQuote(symbol: string): Promise<{ price: string; source: string } | null> {
+  const sym = symbol.toUpperCase();
+  const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  for (const center of ["1", "2"]) {
+    try {
+      const url = `https://banggia.cafef.vn/stockhandler.ashx?center=${center}&index=false&curTime=${dateStr}`;
+      const res = await fetch(url, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36",
+          "Accept": "application/json, text/plain, */*",
+        },
+      });
+      if (!res.ok) continue;
+      const rows = (await res.json()) as Array<{ a?: string; l?: number }>;
+      if (!Array.isArray(rows)) continue;
+      const row = rows.find((d) => d?.a === sym);
+      if (row && typeof row.l === "number" && row.l > 0) {
+        // "l" = nghìn VND → VND nguyên (vd 12.9 -> 12,900)
+        return { price: String(Math.round(row.l * 1000)), source: "cafef" };
+      }
+    } catch {
+      // thử center kế tiếp
+    }
+  }
+  return null;
+}
+
+// Cố gắng lấy giá từ nhiều nguồn: FireAnt (nếu có token) → VietStock (fallback)
+async function fetchQuoteMultiSource(symbol: string): Promise<{ price: string; source: string } | null> {
+  // Thử FireAnt trước nếu có token
+  if (process.env.FIREANT_TOKEN) {
+    try {
+      return await fetchFireAntQuote(symbol);
+    } catch (e) {
+      console.warn(`FireAnt failed for ${symbol}:`, e instanceof Error ? e.message : e);
+    }
+  }
+  // Fallback: VietStock
+  return fetchVietStockQuote(symbol);
+}
+
 export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
   // 1. GET /api/asset-classes
   app.get("/api/asset-classes", async () => listAssetClasses(db));
@@ -266,5 +332,29 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
     const q = parseQuery(ListSnapshotsQuerySchema, req);
     if (!q.ok) return error400(reply, q.error);
     return listPriceSnapshots(db, q.value.symbol);
+  });
+
+  // 13. GET /api/quote/:symbol — lấy giá hiện tại từ FireAnt + lưu snapshot
+  app.get("/api/quote/:symbol", async (req, reply) => {
+    const p = parse(z.object({ symbol: z.string().min(1).max(40) }), req.params);
+    if (!p.ok) return error400(reply, p.error);
+    try {
+      const quote = await fetchQuoteMultiSource(p.value.symbol);
+      if (!quote) {
+        return reply.code(404).send({ error: `không tìm thấy mã '${p.value.symbol}' — thử kiểm tra lại mã` });
+      }
+      // Lưu price_snapshot để lần sau render không cần gọi API lại
+      const snap = await insertPriceSnapshot(db, {
+        symbol: p.value.symbol.toUpperCase(),
+        ts: new Date(),
+        price: quote.price,
+        source: quote.source,
+      });
+      return { symbol: p.value.symbol.toUpperCase(), price: quote.price, source: quote.source, snapshot: snap };
+    } catch (err) {
+      return reply.code(502).send({
+        error: err instanceof Error ? err.message : "lỗi khi lấy giá",
+      });
+    }
   });
 }
