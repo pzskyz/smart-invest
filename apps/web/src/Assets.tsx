@@ -55,6 +55,89 @@ function formatCompactVND(val: number): string {
   return FORMAT_VND.format(val);
 }
 
+// Tính toán tổng quan cho item từ danh sách giao dịch
+type ItemSummary = {
+  qtyHeld: number;        // số lượng đang giữ (buy - sell)
+  avgCost: number;        // giá vốn trung bình mỗi đơn vị
+  totalCost: number;      // tổng tiền vốn đã bỏ ra
+  currentPrice: number | null;  // giá hiện tại (latestPrice nếu có)
+  currentValue: number | null;  // giá trị hiện tại = qtyHeld × currentPrice
+  totalPnl: number | null;      // lãi/lỗ = currentValue - totalCost
+  pnlPct: number | null;        // % lãi/lỗ
+};
+
+function calcItemSummary(txs: Transaction[], latestPrice: string | null): ItemSummary {
+  let qtyHeld = 0;
+  let totalCost = 0;
+  for (const t of txs) {
+    const qty = Number(t.qty ?? 0);
+    const price = Number(t.price ?? 0);
+    if (t.type === "buy" || t.type === "deposit") {
+      qtyHeld += qty;
+      totalCost += qty * price;
+    } else if (t.type === "sell" || t.type === "withdraw") {
+      qtyHeld -= qty;
+    }
+  }
+  const avgCost = qtyHeld > 0 ? totalCost / qtyHeld : 0;
+  const currentPrice = latestPrice ? Number(latestPrice) : null;
+  const currentValue = currentPrice !== null ? qtyHeld * currentPrice : null;
+  const totalPnl = currentValue !== null ? currentValue - totalCost : null;
+  const pnlPct = totalCost > 0 && totalPnl !== null ? (totalPnl / totalCost) * 100 : null;
+  return { qtyHeld, avgCost, totalCost, currentPrice, currentValue, totalPnl, pnlPct };
+}
+
+// Ô input có format số khi rời ô (onBlur) — gõ thoải mái, lưu raw
+function NumberInput({
+  value,
+  onChange,
+  placeholder,
+  className,
+  ariaLabel,
+}: {
+  value: string;
+  onChange: (raw: string) => void;
+  placeholder?: string;
+  className?: string;
+  ariaLabel?: string;
+}) {
+  const [display, setDisplay] = useState(() => {
+    const n = Number(value);
+    return value && Number.isFinite(n) ? FORMAT_NUM.format(n) : value;
+  });
+
+  useEffect(() => {
+    const n = Number(value);
+    setDisplay(value && Number.isFinite(n) ? FORMAT_NUM.format(n) : value);
+  }, [value]);
+
+  return (
+    <input
+      className={className}
+      placeholder={placeholder}
+      value={display}
+      aria-label={ariaLabel}
+      onFocus={() => {
+        // Khi focus → hiện raw (không dấu) để dễ sửa
+        const n = Number(value);
+        setDisplay(value && Number.isFinite(n) ? String(n) : value);
+      }}
+      onChange={(e) => {
+        // Chỉ giữ số + dấu chấm/phẩy → raw
+        const raw = e.target.value.replace(/[^\d.,]/g, "");
+        setDisplay(raw);
+        // Lưu raw (bỏ dấu phẩy thập phân Việt → chấm)
+        const cleaned = raw.replace(/\./g, "").replace(",", ".");
+        onChange(cleaned);
+      }}
+      onBlur={() => {
+        const n = Number(value);
+        setDisplay(value && Number.isFinite(n) ? FORMAT_NUM.format(n) : value);
+      }}
+    />
+  );
+}
+
 type ItemWithTransactions = {
   item: AssetItemWithPrice;
   txs: Transaction[];
@@ -177,7 +260,9 @@ export default function App() {
             <ItemForm groupId={group.id} classes={classes} onCreated={() => { loadItems(group.id); showToast("Đã thêm tài sản"); }} />
 
             <ul className="mt-4 space-y-3">
-              {(items[group.id] ?? []).map(({ item, txs, showTxForm, editing, editingTxId }) => (
+              {(items[group.id] ?? []).map(({ item, txs, showTxForm, editing, editingTxId }) => {
+                const summary = calcItemSummary(txs, item.latestPrice);
+                return (
                 <li key={item.id} className="rounded-lg bg-slate-800 p-4">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -231,6 +316,29 @@ export default function App() {
                       </button>
                     </div>
                   </div>
+
+                  {summary.qtyHeld > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
+                      <span>Đang giữ: <span className="font-medium text-slate-200">{formatQty(String(summary.qtyHeld))}{item.unit ? ` ${item.unit}` : ""}</span></span>
+                      <span>Giá vốn TB: <span className="font-medium text-slate-200">{summary.avgCost > 0 ? FORMAT_NUM.format(summary.avgCost) : "—"}</span></span>
+                      <span>Tổng vốn: <span className="font-medium text-slate-200">{summary.totalCost > 0 ? formatCompactVND(summary.totalCost) : "—"}</span></span>
+                      {summary.currentPrice !== null && (
+                        <>
+                          <span>Giá hiện tại: <span className="font-medium text-slate-200">{FORMAT_NUM.format(summary.currentPrice)}</span></span>
+                          <span>Giá trị: <span className="font-medium text-slate-200">{summary.currentValue !== null ? formatCompactVND(summary.currentValue) : "—"}</span></span>
+                          {summary.totalPnl !== null && (
+                            <span className={summary.totalPnl >= 0 ? "font-medium text-emerald-400" : "font-medium text-rose-400"}>
+                              {summary.totalPnl >= 0 ? "▲" : "▼"} {formatCompactVND(Math.abs(summary.totalPnl))}
+                              {summary.pnlPct !== null && ` (${summary.pnlPct >= 0 ? "+" : ""}${FORMAT_NUM.format(summary.pnlPct)}%)`}
+                            </span>
+                          )}
+                        </>
+                      )}
+                      {summary.currentPrice === null && item.valuationMode === "auto" && (
+                        <span className="italic text-amber-500/70">chưa có giá snapshot — bật định giá tự động</span>
+                      )}
+                    </div>
+                  )}
 
                   {editing && <EditForm item={item} onDone={() => { loadItems(group.id); showToast("Đã cập nhật"); }} />}
                   {showTxForm && (
@@ -304,7 +412,8 @@ export default function App() {
                     </div>
                   )}
                 </li>
-              ))}
+                );
+              })}
               {(items[group.id]?.length ?? 0) === 0 && (
                 <li className="rounded-lg border border-dashed border-slate-700 p-6 text-center text-sm text-slate-500">
                   Chưa có tài sản trong nhóm này. Thêm ở trên.
@@ -495,20 +604,20 @@ function TransactionForm({ item, onCreated }: { item: AssetItemWithPrice; onCrea
           onChange={(e) => setDate(e.target.value)}
           aria-label="transaction date"
         />
-        <input
-          className="w-24 rounded bg-slate-800 px-2 py-1"
-          placeholder="Số lượng"
+        <NumberInput
           value={qty}
-          onChange={(e) => setQty(e.target.value)}
-          aria-label="quantity"
+          onChange={setQty}
+          placeholder="Số lượng"
+          className="w-28 rounded bg-slate-800 px-2 py-1"
+          ariaLabel="quantity"
         />
         <span className="text-slate-500">×</span>
-        <input
-          className="w-36 rounded bg-slate-800 px-2 py-1"
-          placeholder="Đơn giá"
+        <NumberInput
           value={price}
-          onChange={(e) => setPrice(e.target.value)}
-          aria-label="price"
+          onChange={setPrice}
+          placeholder="Đơn giá"
+          className="w-36 rounded bg-slate-800 px-2 py-1"
+          ariaLabel="price"
         />
         {item.valuationMode === "auto" && (
           <button
@@ -596,20 +705,20 @@ function TxEditForm({ tx, onDone, onCancel }: { tx: Transaction; onDone: () => v
         onChange={(e) => setDate(e.target.value)}
         aria-label="transaction date"
       />
-      <input
-        className="w-24 rounded bg-slate-800 px-2 py-1"
-        placeholder="Số lượng"
+      <NumberInput
         value={qty}
-        onChange={(e) => setQty(e.target.value)}
-        aria-label="quantity"
+        onChange={setQty}
+        placeholder="Số lượng"
+        className="w-28 rounded bg-slate-800 px-2 py-1"
+        ariaLabel="quantity"
       />
       <span className="text-slate-500">×</span>
-      <input
-        className="w-32 rounded bg-slate-800 px-2 py-1"
-        placeholder="Đơn giá"
+      <NumberInput
         value={price}
-        onChange={(e) => setPrice(e.target.value)}
-        aria-label="price"
+        onChange={setPrice}
+        placeholder="Đơn giá"
+        className="w-32 rounded bg-slate-800 px-2 py-1"
+        ariaLabel="price"
       />
       <input
         className="flex-1 rounded bg-slate-800 px-2 py-1"
