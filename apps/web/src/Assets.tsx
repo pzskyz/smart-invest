@@ -88,6 +88,7 @@ function calcItemSummary(txs: Transaction[], latestPrice: string | null): ItemSu
 }
 
 // Ô input có format số khi rời ô (onBlur) — gõ thoải mái, lưu raw
+// Hỗ trợ cả số thập phân nhỏ (0.09 BTC) và số lớn (2.500.000 VND)
 function NumberInput({
   value,
   onChange,
@@ -101,6 +102,8 @@ function NumberInput({
   className?: string;
   ariaLabel?: string;
 }) {
+  // display: hiện có dấu phân cách khi không focus, raw khi đang focus
+  const [focused, setFocused] = useState(false);
   const [display, setDisplay] = useState(() => {
     const n = Number(value);
     return value && Number.isFinite(n) ? FORMAT_NUM.format(n) : value;
@@ -108,8 +111,10 @@ function NumberInput({
 
   useEffect(() => {
     const n = Number(value);
-    setDisplay(value && Number.isFinite(n) ? FORMAT_NUM.format(n) : value);
-  }, [value]);
+    if (!focused) {
+      setDisplay(value && Number.isFinite(n) ? FORMAT_NUM.format(n) : value);
+    }
+  }, [value, focused]);
 
   return (
     <input
@@ -118,19 +123,20 @@ function NumberInput({
       value={display}
       aria-label={ariaLabel}
       onFocus={() => {
-        // Khi focus → hiện raw (không dấu) để dễ sửa
+        setFocused(true);
         const n = Number(value);
         setDisplay(value && Number.isFinite(n) ? String(n) : value);
       }}
       onChange={(e) => {
-        // Chỉ giữ số + dấu chấm/phẩy → raw
+        // Khi đang focus: hiển thị nguyên값 người dùng gõ, chỉ giữ ký tự hợp lệ
         const raw = e.target.value.replace(/[^\d.,]/g, "");
         setDisplay(raw);
-        // Lưu raw (bỏ dấu phẩy thập phân Việt → chấm)
-        const cleaned = raw.replace(/\./g, "").replace(",", ".");
-        onChange(cleaned);
+        // value đã là raw (dấu chấm = thập phân vì đang ở mode focus)
+        // Người dùng gõ dấu phẩy → đổi thành chấm cho backend
+        onChange(raw.replace(/,/g, "."));
       }}
       onBlur={() => {
+        setFocused(false);
         const n = Number(value);
         setDisplay(value && Number.isFinite(n) ? FORMAT_NUM.format(n) : value);
       }}
