@@ -142,3 +142,20 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: latestPrice=null khi chưa có snapshot; route gọi repo function, không SQL trực tiếp.
   - AC4: full gate XANH — tsc -b, eslint, vitest toàn monorepo, vite build; không sửa migration cũ.
 - **Nghiệm thu**: review code = baby3 hoặc Cô cô; BA nghiệm thu theo AC.
+### B2-N08 — Dashboard dùng endpoint userId + latestPrice (phụ thuộc B2-N07 đã gộp)
+
+- **Loại**: A (UI thuần, không cần slot).
+- **Mục tiêu**: Dashboard hiện gọi `listAssetItems(groupId)` theo từng group (nhiều round-trip). B2-N07 đã thêm `GET /api/asset-items?userId=` trả tất cả items 1 lần + `latestPrice`. B2-N08 refactor Dashboard để dùng endpoint mới — giảm round-trip + hiển thị `latestPrice`.
+- **Việc làm**:
+  1. Worktree `.claude/worktrees/baby2-b2n08`, nhánh `fix/baby2-b2n08` rẽ từ develop mới nhất.
+  2. Trong `apps/web/src/api.ts`: thêm hàm `listAssetItemsByUser(userId: string)` gọi `GET /api/asset-items?userId=${userId}`, trả type mới `AssetItemWithPrice` (item + `groupName` + `assetClassCode` + `assetClassName` + `latestPrice: number | null`). THÊM type, KHÔNG xóa type cũ `AssetItem`.
+  3. Trong `apps/web/src/Dashboard.tsx`: thay vòng lặp theo group bằng `listAssetItemsByUser` 1 lần. Dùng `latestPrice` để hiển thị giá định giá khi có (thay vì chỉ tính từ transactions). Vẫn giữ logic `itemValueFromTx` làm fallback khi `latestPrice=null`.
+  4. KHÔNG đổi Assets.tsx (trang Assets vẫn dùng `listAssetItems(groupId)` — không phá).
+  5. Test vitest ≥2: (a) mock `listAssetItemsByUser` trả items có latestPrice → Dashboard render tổng đúng dùng latestPrice, (b) latestPrice=null → fallback giá từ transactions. KHÔNG phá test Dashboard cũ (nếu break thì cập nhật để khớp logic mới).
+  6. KHÔNG thêm dependency; KHÔNG đụng `apps/api`, `packages/`, `review/plan/`, `docs/`.
+- **AC (BA nghiệm thu)**:
+  - AC1: Dashboard gọi 1 round-trip `?userId=` thay vì lặp theo group; hiển thị latestPrice khi có.
+  - AC2: vitest ≥2 mới xanh + test cũ không break; tsc + eslint + vite build xanh.
+  - AC3: chỉ đụng `apps/web/src/api.ts` + `Dashboard.tsx` + `Dashboard.test.tsx`; không thêm dependency.
+  - AC4: file <800 dòng.
+- **Nghiệm thu**: review code = baby3 (khi rảnh) hoặc Cô cô; BA nghiệm thu theo AC.

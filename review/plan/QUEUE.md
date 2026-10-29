@@ -7,7 +7,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
 | B3-N08 | baby3 | R11 | A | YEU-CAU-SUA — sửa lần 1/3 (14:56) | Goal-based+Monte Carlo — commit có file lạ (xóa Assets/Dashboard, sửa ZCODE/baby2). Sửa: khôi phục file từ develop, chỉ giữ goal-plan.ts |
-| B2-N08 | baby2 | — | B | CHỜ ĐẶC TẢ — Cô cô đang lập | baby2 rảnh sau B2-N07 gộp 14:56 |
+| B2-N08 | baby2 | — | A | ĐANG LÀM — giao 15:00 | Dashboard dùng endpoint userId + latestPrice (refactor ít round-trip) |
 
 ## CHỜ NHẬN
 
