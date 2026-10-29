@@ -116,6 +116,7 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
         name: z.string().min(1).max(200),
         unit: z.string().max(50).optional(),
         valuationMode: z.enum(["auto", "manual"]).optional(),
+        meta: z.record(z.string(), z.unknown()).optional(),
         qty: z.string().optional(),
         price: z.string().optional(),
         date: z.string().optional(),
@@ -132,6 +133,7 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
       name: b.value.name,
       unit: b.value.unit,
       valuationMode: b.value.valuationMode,
+      meta: b.value.meta,
     });
     // Nếu có qty+price → tạo giao dịch mua luôn
     if (b.value.qty || b.value.price) {

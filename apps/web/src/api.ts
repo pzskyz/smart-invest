@@ -96,6 +96,7 @@ export const api = {
     currency?: string;
     unit?: string;
     valuationMode?: "auto" | "manual";
+    meta?: Record<string, unknown>;
   }) =>
     http<AssetItem>(`${API_BASE_URL}/api/asset-items`, {
       method: "POST",
@@ -109,6 +110,7 @@ export const api = {
     name: string;
     unit?: string;
     valuationMode?: "auto" | "manual";
+    meta?: Record<string, unknown>;
     qty?: string;
     price?: string;
     date?: string;
@@ -120,7 +122,9 @@ export const api = {
 
   updateAssetItem: (
     id: number,
-    patch: Partial<Pick<AssetItem, "name" | "currency" | "unit" | "valuationMode">>,
+    patch: Partial<Pick<AssetItem, "name" | "currency" | "unit" | "valuationMode">> & {
+      meta?: Record<string, unknown>;
+    },
   ) =>
     http<AssetItem>(`${API_BASE_URL}/api/asset-items/${id}`, {
       method: "PATCH",

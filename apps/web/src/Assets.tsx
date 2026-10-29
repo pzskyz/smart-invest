@@ -283,6 +283,11 @@ export default function App() {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <span className="text-lg font-medium">{item.name}</span>
+                      {item.meta?.symbol != null && (
+                        <span className="ml-1.5 rounded bg-slate-700 px-1.5 py-0.5 text-xs font-mono text-sky-300">
+                          {String(item.meta.symbol)}
+                        </span>
+                      )}
                       {item.unit && (
                         <span className="ml-1 text-sm text-slate-400">({item.unit})</span>
                       )}
@@ -351,7 +356,11 @@ export default function App() {
                         </>
                       )}
                       {summary.currentPrice === null && item.valuationMode === "auto" && (
-                        <span className="italic text-amber-500/70">chưa có giá snapshot — bật định giá tự động</span>
+                        <span className="italic text-amber-500/70">
+                          {item.meta?.symbol
+                            ? `chưa có giá snapshot cho mã ${item.meta.symbol as string}`
+                            : "chưa có mã CK — bấm Sửa để thêm"}
+                        </span>
                       )}
                     </div>
                   )}
@@ -455,6 +464,7 @@ function ItemForm({
   const [name, setName] = useState("");
   const [classCode, setClassCode] = useState("securities");
   const [unit, setUnit] = useState("");
+  const [symbol, setSymbol] = useState("");
   const [qty, setQty] = useState("");
   const [price, setPrice] = useState("");
   const today = new Date().toISOString().slice(0, 10);
@@ -473,12 +483,16 @@ function ItemForm({
             assetClassCode: classCode,
             name: name.trim(),
             unit: unit.trim() || undefined,
+            // Nếu có symbol → set auto valuation + meta.symbol để truy giá
+            valuationMode: symbol.trim() ? "auto" : undefined,
+            meta: symbol.trim() ? { symbol: symbol.trim().toUpperCase() } : undefined,
             qty: qty || undefined,
             price: price || undefined,
             date: date ? new Date(date).toISOString() : undefined,
           });
           setName("");
           setUnit("");
+          setSymbol("");
           setQty("");
           setPrice("");
           setDate(today);
@@ -509,6 +523,13 @@ function ItemForm({
           value={name}
           onChange={(e) => setName(e.target.value)}
           aria-label="tên tài sản"
+        />
+        <input
+          className="w-28 rounded bg-slate-800 px-3 py-1.5"
+          placeholder="Mã CK (vd: VCB)"
+          value={symbol}
+          onChange={(e) => setSymbol(e.target.value)}
+          aria-label="symbol"
         />
         <input
           className="w-24 rounded bg-slate-800 px-3 py-1.5"
@@ -554,6 +575,9 @@ function ItemForm({
 function EditForm({ item, onDone }: { item: AssetItemWithPrice; onDone: () => void }) {
   const [name, setName] = useState(item.name);
   const [unit, setUnit] = useState(item.unit ?? "");
+  const [symbol, setSymbol] = useState(
+    (item.meta?.symbol as string) ?? "",
+  );
   const [currency, setCurrency] = useState(item.currency);
   const [mode, setMode] = useState(item.valuationMode);
   const [saving, setSaving] = useState(false);
@@ -564,7 +588,16 @@ function EditForm({ item, onDone }: { item: AssetItemWithPrice; onDone: () => vo
         e.preventDefault();
         setSaving(true);
         try {
-          await api.updateAssetItem(item.id, { name, unit: unit || undefined, currency, valuationMode: mode });
+          const meta = symbol.trim()
+            ? { ...(item.meta ?? {}), symbol: symbol.trim().toUpperCase() }
+            : item.meta ?? undefined;
+          await api.updateAssetItem(item.id, {
+            name,
+            unit: unit || undefined,
+            currency,
+            valuationMode: mode,
+            meta,
+          });
           onDone();
         } catch (err) {
           alert(err instanceof Error ? err.message : String(err));
@@ -576,6 +609,14 @@ function EditForm({ item, onDone }: { item: AssetItemWithPrice; onDone: () => vo
       <div className="flex flex-wrap items-center gap-2">
         <label className="text-xs text-slate-400">Tên</label>
         <input className="rounded bg-slate-800 px-2 py-1" value={name} onChange={(e) => setName(e.target.value)} />
+        <label className="text-xs text-slate-400">Mã CK</label>
+        <input
+          className="w-24 rounded bg-slate-800 px-2 py-1"
+          placeholder="(không)"
+          value={symbol}
+          onChange={(e) => setSymbol(e.target.value)}
+          aria-label="symbol"
+        />
         <label className="text-xs text-slate-400">Đơn vị</label>
         <input className="w-24 rounded bg-slate-800 px-2 py-1" placeholder="(mặc định)" value={unit} onChange={(e) => setUnit(e.target.value)} />
         <label className="text-xs text-slate-400">Tiền tệ</label>
