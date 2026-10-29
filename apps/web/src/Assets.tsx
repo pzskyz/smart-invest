@@ -28,6 +28,33 @@ const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
   maximumFractionDigits: 0,
 });
 
+const FORMAT_NUM = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+
+// Format số lượng: bỏ số 0 lẻ, ví dụ "2500000.00000000" → "2.500.000"
+function formatQty(raw: string | null): string {
+  if (!raw) return "";
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return raw;
+  return FORMAT_NUM.format(n);
+}
+
+// Format đơn giá: có thể là VND hoặc số thập phân, ví dụ "25.5" → "25,5"
+function formatPrice(raw: string | null): string {
+  if (!raw) return "";
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return raw;
+  return FORMAT_NUM.format(n);
+}
+
+// Rút gọn số tiền: 2.500.000 ₫ → "2,5 tr ₫", 1.500.000.000 ₫ → "1,5 tỷ ₫"
+function formatCompactVND(val: number): string {
+  const abs = Math.abs(val);
+  if (abs >= 1_000_000_000) return `${FORMAT_NUM.format(val / 1_000_000_000)} tỷ ₫`;
+  if (abs >= 1_000_000) return `${FORMAT_NUM.format(val / 1_000_000)} tr ₫`;
+  if (abs >= 1_000) return `${FORMAT_NUM.format(val / 1_000)}k ₫`;
+  return FORMAT_VND.format(val);
+}
+
 type ItemWithTransactions = {
   item: AssetItemWithPrice;
   txs: Transaction[];
@@ -238,9 +265,10 @@ export default function App() {
                                   <span className="min-w-[80px] font-medium" style={{ color: ["buy", "deposit", "interest", "dividend", "rental_income"].includes(t.type) ? "#34d399" : "#f87171" }}>
                                     {TRANSACTION_TYPES[t.type] ?? t.type}
                                   </span>
-                                  {t.qty && <span className="text-slate-400">{t.qty}</span>}
-                                  {t.price && <span>@ {Number(t.price).toLocaleString("vi-VN")}</span>}
+                                  {t.qty && <span className="text-slate-400">{formatQty(t.qty)}</span>}
+                                  {t.price && <span>@ {formatPrice(t.price)}</span>}
                                   {val > 0 && <span className="font-medium">{FORMAT_VND.format(val)}</span>}
+                                  {val > 0 && <span className="text-xs text-slate-500">({formatCompactVND(val)})</span>}
                                   {t.note && <span className="italic text-slate-500">“{t.note}”</span>}
                                   <button
                                     className="ml-auto rounded bg-slate-700 px-2 py-0.5 text-xs hover:bg-slate-600"
