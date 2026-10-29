@@ -3,7 +3,7 @@ import {
   api,
   type AssetClass,
   type AssetGroup,
-  type AssetItem,
+  type AssetItemWithPrice,
   type Transaction,
 } from "./api";
 
@@ -34,8 +34,24 @@ function itemValueFromTx(txs: Transaction[]): number {
   return value;
 }
 
+// Tổng số lượng đang giữ từ transactions (buy/deposit/... +, sell/withdraw/fee -).
+// Dùng để nhân với latestPrice khi có price snapshot (B2-N08).
+function qtyHeldFromTx(txs: Transaction[]): number {
+  let qty = 0;
+  for (const t of txs) {
+    const n = Number(t.qty ?? "0");
+    if (t.type === "buy" || t.type === "deposit" || t.type === "interest" || t.type === "dividend" || t.type === "rental_income") {
+      qty += n;
+    } else if (t.type === "sell" || t.type === "withdraw" || t.type === "fee") {
+      qty -= n;
+    }
+    // revaluation không đổi qty.
+  }
+  return qty;
+}
+
 type ItemValuation = {
-  item: AssetItem;
+  item: AssetItemWithPrice;
   value: number;
   lastTx?: Transaction;
   autoValued: boolean;
@@ -44,40 +60,31 @@ type ItemValuation = {
 export default function Dashboard({ userId = DEFAULT_USER_ID }: { userId?: string }) {
   const [classes, setClasses] = useState<AssetClass[]>([]);
   const [groups, setGroups] = useState<AssetGroup[]>([]);
-  const [items, setItems] = useState<AssetItem[]>([]);
+  const [items, setItems] = useState<AssetItemWithPrice[]>([]);
   const [txsByItem, setTxsByItem] = useState<Record<number, Transaction[]>>({});
-  const [snapshots, setSnapshots] = useState<Record<string, boolean>>({}); // symbol có snapshot không
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
+        // Lấy items 1 lần qua endpoint ?userId= (B2-N07) thay vì lặp theo group.
         const [cls, grps, allItems] = await Promise.all([
           api.listAssetClasses(),
           api.listAssetGroups(userId),
-          // Lấy items của mọi nhóm
-          (async () => {
-            const g = await api.listAssetGroups(userId);
-            const lists = await Promise.all(g.map((x) => api.listAssetItems(x.id)));
-            return lists.flat();
-          })(),
+          api.listAssetItemsByUser(userId),
         ]);
         if (cancelled) return;
         setClasses(cls);
         setGroups(grps);
         setItems(allItems);
 
-        // Lấy giao dịch cho mỗi item
+        // Lấy giao dịch cho mỗi item (vẫn cần để fallback + hiển thị giao dịch gần nhất).
         const txEntries = await Promise.all(
           allItems.map(async (it) => [it.id, await api.listTransactions(it.id)] as const),
         );
         if (cancelled) return;
         setTxsByItem(Object.fromEntries(txEntries));
-
-        // Đánh dấu item nào có snapshot (qua symbol trong meta nếu có) — đơn giản:
-        // mặc định chưa có snapshot vì chưa có api giá theo symbol gắn item (note cho Cô cô).
-        setSnapshots({});
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       }
@@ -91,16 +98,24 @@ export default function Dashboard({ userId = DEFAULT_USER_ID }: { userId?: strin
     return items.map((item) => {
       const txs = txsByItem[item.id] ?? [];
       const last = txs.length > 0 ? txs[txs.length - 1] : undefined;
-      return {
-        item,
-        value: itemValueFromTx(txs),
-        lastTx: last,
-        autoValued: snapshots[item.name] === true,
-      };
+      // latestPrice (B2-N08): nếu có snapshot → định giá theo qty * latestPrice;
+      // nếu null → fallback giá trị tính từ transactions.
+      const latest = item.latestPrice === null ? null : Number(item.latestPrice);
+      let value: number;
+      let autoValued: boolean;
+      if (latest !== null && Number.isFinite(latest)) {
+        value = qtyHeldFromTx(txs) * latest;
+        autoValued = true;
+      } else {
+        value = itemValueFromTx(txs);
+        autoValued = false;
+      }
+      return { item, value, lastTx: last, autoValued };
     });
-  }, [items, txsByItem, snapshots]);
+  }, [items, txsByItem]);
 
   const totalValue = valuations.reduce((s, v) => s + v.value, 0);
+  const anyAutoValued = valuations.some((v) => v.autoValued);
 
   // Phân bổ theo asset class
   const allocation = useMemo(() => {
@@ -140,8 +155,10 @@ export default function Dashboard({ userId = DEFAULT_USER_ID }: { userId?: strin
           <p className="text-sm text-slate-400">Tổng giá trị tài sản</p>
           <p className="mt-1 text-4xl font-bold text-emerald-300">{FORMAT_VND.format(totalValue)}</p>
           <p className="mt-2 text-xs text-slate-500">
-            * Giá trị tính từ giao dịch (buy/sell/revaluation).{" "}
-            {!Object.values(snapshots).some(Boolean) && "Chưa định giá tự động (chưa có price snapshot gắn item)."}
+            * Giá trị tính từ giao dịch (buy/sell/revaluation);{" "}
+            {anyAutoValued
+              ? "một số tài sản đã định giá tự động qua price snapshot."
+              : "chưa có tài sản nào định giá tự động qua price snapshot."}
           </p>
         </div>
 
@@ -198,7 +215,7 @@ export default function Dashboard({ userId = DEFAULT_USER_ID }: { userId?: strin
                     <div>
                       <span className="font-medium">{item.name}</span>
                       <span className="ml-2 text-xs text-slate-400">
-                        {cls?.code ?? "?"} · {item.currency}
+                        {cls?.code ?? item.assetClassCode ?? "?"} · {item.currency}
                       </span>
                     </div>
                     <div className="text-right">
@@ -220,10 +237,6 @@ export default function Dashboard({ userId = DEFAULT_USER_ID }: { userId?: strin
           )}
         </div>
       </section>
-
-      {/* NOTE cho Cô cô: endpoint API còn thiếu — cần GET /api/asset-items?userId= để lấy toàn bộ
-          item của user 1 lần (hiện lấy theo từng group rồi flat); và cần gắn price-snapshot
-          vào item qua symbol để định giá tự động (Phase sau). */}
     </main>
   );
 }

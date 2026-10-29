@@ -30,6 +30,15 @@ export type AssetItem = {
   createdAt: string;
 };
 
+// Item kèm group/class + latestPrice từ endpoint B2-N07 (GET ?userId=).
+// latestPrice = price_snapshot gần nhất theo symbol trong meta (null nếu chưa có).
+export type AssetItemWithPrice = AssetItem & {
+  groupName: string;
+  assetClassCode: string;
+  assetClassName: string;
+  latestPrice: string | null;
+};
+
 export type Transaction = {
   id: number;
   itemId: number;
@@ -69,6 +78,12 @@ export const api = {
 
   listAssetItems: (groupId: number) =>
     http<AssetItem[]>(`${API_BASE_URL}/api/asset-items?groupId=${groupId}`),
+
+  // Lấy tất cả item của user 1 lần, kèm latestPrice (endpoint B2-N07).
+  listAssetItemsByUser: (userId: string) =>
+    http<AssetItemWithPrice[]>(
+      `${API_BASE_URL}/api/asset-items?userId=${encodeURIComponent(userId)}`,
+    ),
 
   createAssetItem: (input: {
     groupId: number;

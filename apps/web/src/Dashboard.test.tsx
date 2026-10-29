@@ -24,9 +24,32 @@ const GROUPS = [
 ];
 
 // 2 item: cash (sổ tiết kiệm buy 50M), gold (vàng buy 50M) → tổng 100M.
+// Shape AssetItemWithPrice (B2-N07): thêm groupName + assetClassCode + assetClassName + latestPrice.
+function makeItem(overrides: Partial<{
+  id: number; classId: number; groupId: number; name: string; currency: string;
+  valuationMode: string; meta: unknown; createdAt: string; groupName: string;
+  assetClassCode: string; assetClassName: string; latestPrice: string | null;
+}> & { id: number; classId: number; name: string }) {
+  return {
+    id: overrides.id,
+    classId: overrides.classId,
+    groupId: overrides.groupId ?? 10,
+    name: overrides.name,
+    currency: overrides.currency ?? "VND",
+    valuationMode: (overrides.valuationMode ?? "manual") as "auto" | "manual",
+    meta: (overrides.meta ?? null) as Record<string, unknown> | null,
+    createdAt: overrides.createdAt ?? "2026-10-29T03:00:00Z",
+    groupName: overrides.groupName ?? "Danh mục",
+    assetClassCode: overrides.assetClassCode ?? "cash",
+    assetClassName: overrides.assetClassName ?? "Tiền mặt",
+    latestPrice: overrides.latestPrice ?? null,
+  };
+}
+
+// ITEMS mặc định: latestPrice null → Dashboard dùng fallback giá từ transactions.
 const ITEMS = [
-  { id: 1, classId: 1, groupId: 10, name: "Sổ tiết kiệm VCB", currency: "VND", valuationMode: "manual", meta: null, createdAt: "2026-10-29T03:00:00Z" },
-  { id: 2, classId: 2, groupId: 10, name: "Vàng SJC 1 chỉ", currency: "VND", valuationMode: "manual", meta: null, createdAt: "2026-10-29T03:00:00Z" },
+  makeItem({ id: 1, classId: 1, name: "Sổ tiết kiệm VCB", assetClassCode: "cash", assetClassName: "Tiền mặt", latestPrice: null }),
+  makeItem({ id: 2, classId: 2, name: "Vàng SJC 1 chỉ", assetClassCode: "gold", assetClassName: "Vàng", latestPrice: null }),
 ];
 
 function tx(itemId: number, type: string, qty: string, price: string) {
@@ -49,6 +72,7 @@ describe("Dashboard — tổng quan tài sản", () => {
     mockFetch((url) => {
       if (url.endsWith("/api/asset-classes")) return CLASSES;
       if (url.includes("/api/asset-groups")) return GROUPS;
+      // B2-N08: Dashboard gọi /api/asset-items?userId= — khớp pattern dưới.
       if (url.includes("/api/asset-items/1/transactions")) return [tx(1, "buy", "1", "50000000")];
       if (url.includes("/api/asset-items/2/transactions")) return [tx(2, "buy", "1", "50000000")];
       if (url.includes("/api/asset-items")) return ITEMS;
@@ -56,27 +80,69 @@ describe("Dashboard — tổng quan tài sản", () => {
     });
 
     render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
-    // Tổng = 50M + 50M = 100M VND. Intl format có thể khác giữa Node/jsdom, nên
-    // kiểm tra qua text matcher linh hoạt: giá trị 9 chữ số 0 + ký tự đ物种.
+    // latestPrice=null → fallback: tổng = 50M + 50M = 100M VND.
     await waitFor(() => expect(screen.getAllByText(/100[.,0-9 ]*₫/).length).toBeGreaterThan(0));
-    // Phân bổ: mỗi class 50% — dấu thập phân có thể là "." hoặc "," tuỳ locale;
-    // getAllByText vì 2 class đều 50% nên có 2 phần tử trùng text.
     expect(screen.getAllByText(/50[.,]0%/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Tiền mặt")).toBeTruthy();
     expect(screen.getByText("Vàng")).toBeTruthy();
   });
 
-  it("hiển thị nhãn 'chưa định giá tự động' khi chưa có snapshot nào", async () => {
+  it("hiển thị nhãn 'chưa định giá tự động' khi latestPrice=null (fallback tx)", async () => {
     mockFetch((url) => {
       if (url.endsWith("/api/asset-classes")) return CLASSES;
       if (url.includes("/api/asset-groups")) return GROUPS;
       if (url.includes("/api/asset-items/1/transactions")) return [tx(1, "buy", "1", "1000000")];
-      if (url.includes("/api/asset-items")) return ITEMS.slice(0, 1);
+      if (url.includes("/api/asset-items")) return [ITEMS[0]];
       return [];
     });
 
     render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
-    // Nhãn xuất hiện ít nhất 1 lần (caption tổng + mỗi item).
     await waitFor(() => expect(screen.getAllByText(/chưa định giá tự động/i).length).toBeGreaterThan(0));
+  });
+
+  // B2-N08 test mới: latestPrice có → Dashboard dùng latestPrice * qty thay vì giá từ tx.
+  it("dùng latestPrice để tính giá trị khi có snapshot (qty * latestPrice)", async () => {
+    // 1 item gold: buy 2 chỉ, latestPrice = 90 000 000/chỉ → giá trị = 180 000 000.
+    const gold = makeItem({
+      id: 3, classId: 2, name: "Vàng SJC 2 chỉ",
+      assetClassCode: "gold", assetClassName: "Vàng",
+      latestPrice: "90000000",
+    });
+    mockFetch((url) => {
+      if (url.endsWith("/api/asset-classes")) return CLASSES;
+      if (url.includes("/api/asset-groups")) return GROUPS;
+      if (url.includes("/api/asset-items/3/transactions")) return [tx(3, "buy", "2", "85000000")];
+      if (url.includes("/api/asset-items")) return [gold];
+      return [];
+    });
+
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    // Giá trị = qty held (2) * latestPrice (90M) = 180M, không phải giá buy (170M).
+    await waitFor(() => expect(screen.getAllByText(/180[.,0-9 ]*₫/).length).toBeGreaterThan(0));
+    // 100% vì 1 item.
+    expect(screen.getAllByText(/100[.,]0%/).length).toBeGreaterThanOrEqual(1);
+  });
+
+  // B2-N08 test mới: latestPrice=null → fallback giá từ transactions đúng.
+  it("fallback giá từ transactions khi latestPrice=null", async () => {
+    // 1 item cash: buy 1 qty @ 50M, latestPrice = null → giá trị = 50M.
+    const cash = makeItem({
+      id: 4, classId: 1, name: "Sổ tiết kiệm VCB",
+      assetClassCode: "cash", assetClassName: "Tiền mặt",
+      latestPrice: null,
+    });
+    mockFetch((url) => {
+      if (url.endsWith("/api/asset-classes")) return CLASSES;
+      if (url.includes("/api/asset-groups")) return GROUPS;
+      if (url.includes("/api/asset-items/4/transactions")) return [tx(4, "buy", "1", "50000000")];
+      if (url.includes("/api/asset-items")) return [cash];
+      return [];
+    });
+
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    // Fallback: 1 * 50M = 50M.
+    await waitFor(() => expect(screen.getAllByText(/50[.,0-9 ]*₫/).length).toBeGreaterThan(0));
+    // Có nhãn chưa định giá tự động.
+    expect(screen.getAllByText(/chưa định giá tự động/i).length).toBeGreaterThan(0);
   });
 });
