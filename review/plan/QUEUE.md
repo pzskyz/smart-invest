@@ -13,8 +13,9 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
+| P0 | B3-N07b | Thử investing.com cho VN-Index/VN30 ≥3 năm (sếp chỉ nguồn — Q04) | baby3 (ngay sau B3-N07) | Đặc tả đã trên develop |
 | P2 | B2-N05 | Module A UI nhập liệu (sau B2-N04 API sẵn) | baby2 (sau B2-N04) | Chờ API xong |
-| P3 | B3-N08 | Mô hình goal-based + Monte Carlo (R11 — sau B3-N07) | baby3 (sau B3-N07) | Chờ engine core xong |
+| P3 | B3-N08 | Mô hình goal-based + Monte Carlo (R11 — sau B3-N07) | baby3 (sau B3-N07b) | Chờ engine core xong |
 | CẦN SẾP | Q04 | Duyệt key free FireAnt/AlphaVantage; hợp đồng dữ liệu; cron tích lũy CafeF | — | Đã nêu trong báo cáo |
 
 ## HOÀN THÀNH (lưu vết)

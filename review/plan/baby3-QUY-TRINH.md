@@ -105,4 +105,21 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC4: vitest xanh; file <800 dòng; không đụng `docs/`, `review/plan/`.
 - **Nghiệm thu**: review code = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu số liệu.
 
+### B3-N07b — Thử nguồn investing.com cho VN-Index/VN30 ≥3 năm (sếp chỉ nguồn 2026-10-29; Q04 cập nhật)
+
+- **Loại**: A (không cần slot).
+- **Mục tiêu**: sếp chỉ nguồn `https://vn.investing.com/indices/vn` — dò xem có lấy được dữ liệu VN-Index/VN30 lịch sử ≥3 năm không. Nếu được → thay thế proxy ETF, backtest GRI dùng index thật.
+- **Việc làm**:
+  1. Mở `https://vn.investing.com/indices/vn` và trang VN-Index (`vn-investment-chart` hoặc trang lịch sử). Tìm: (a) nút download CSV, (b) endpoint ẩn (AJAX/JSON trong network tab), (c) bảng HTML lịch sử có thể parse. Thử cả trang tiếng Anh `investing.com/indices/vn-index-chart` nếu trang VN chặn.
+  2. Nếu có endpoint/download: gọi `curl` lấy dữ liệu VN-Index + VN30 ≥3 năm (2023-01-01→2026-10-29). Lưu vào `research/data/vnindex.csv` + `vn30.csv` (thay file cũ 1 năm), cột chuẩn `date,ticker,close[,open,high,low,volume]`. Cập nhật README nguồn/ngày/license.
+  3. Kiểm **điều khoản sử dụng** investing.com: có cấm scraping/automated access không? Nếu cấm → ghi rõ trong README, chỉ dùng cho backtest nội bộ, KHÔNG tích hợp vào sản phẩm cho user.
+  4. Nếu investing.com **không cho đủ ≥3 năm** hoặc **chặn/cấm**: post `KET B3-N07b` kèm bảng thử (URL gọi, kết quả, lỗi) — giữ proxy ETF hiện tại làm dataset.
+  5. Nếu investing.com **cho đủ**: commit `research/data/vnindex.csv` + `vn30.csv` + README cập nhật; post `CHO-REVIEW B3-N07b`.
+- **AC (BA nghiệm thu)**:
+  - AC1 (thành công): VN-Index + VN30 ≥3 năm dữ liệu daily, cột chuẩn, ghi nguồn investing.com trong README; HOẶC AC1 (thất bại): bảng thử đầy đủ (URL, kết quả, lý do chặn) + giữ proxy ETF, post KET.
+  - AC2: README cập nhật nguồn mới + điều khoản sử dụng (nếu dùng); không thay đổi file khác ngoài `research/data/`.
+  - AC3: không API trả phí, không credential, không tự động hóa vi phạm điều khoản (chỉ `curl` thủ côngghi rõ "dùng cho backtest nội bộ").
+- **Nghiệm thu**: BA trực tiếp.
+- **Độ ưu tiên**: làm ngay sau B3-N07 (không ngắt B3-N07 đang làm).
+
 ### NHẬT KÝ (nối tiếp dưới đây)

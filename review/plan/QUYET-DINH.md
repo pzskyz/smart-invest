@@ -39,8 +39,8 @@ Quy tắc:
 - **Vấn đề**: chưa có code và chưa chốt stack; WP code đầu tiên cần quyết này.
 - **Đề xuất của BA**: (chờ BA ghi — đề xuất theo AC dễ kiểm chứng)
 - **Ý kiến của Manager**: đề xuất khởi điểm: web Vite + React + TypeScript (dashboard nặng biểu đồ, MVP nhanh); API Node.js (Fastify) + PostgreSQL; monorepo npm với `apps/web`, `apps/api`; gate loại A = tsc + eslint + vitest lọc, loại B = build + test đầy đủ. Lý do: đội worker AI, TS dễ review ratchet; Postgres có sẵn pattern test DB riêng từ khung luật 0.10.
-- **Quyết định**: ĐÃ QUYẾT (BA+Manager — lượt 2026-10-29 theo ủy quyền Q01; sếp giữ quyền phủ)
-- **Ai quyết**: Manager đề xuất, BA tán thành trong lượt xử lý B3-N01 (Q03); sếp có quyền phủ trong lượt tới.
+- **Quyết định**: ĐÃ QUYẾT FINAL (sếp duyệt 2026-10-29 — không veto)
+- **Ai quyết**: Manager đề xuất, BA tán thành, sếp duyệt.
 - **Lý do & giả định**: giả định khách hàng dùng web-first, tiếng Việt; chưa xét mobile.
 - **Ảnh hưởng**: WP code đầu tiên; gate trong cron prompt baby2/baby3 (đang là template Rust/Java — cần sửa khi chốt).
 
@@ -64,9 +64,9 @@ Quy tắc:
   14. Review pháp lý + NĐ 13/2023: xong **trước khi có user thật đầu tiên ngoài sếp** (không chờ Premium); BA soạn checklist, sếp duyệt kết quả.
   15. Analytics: event table nội bộ trên Postgres, dựng Phase 0 cuối/Phase 1 đầu; Retention W4 đo từ đó; không dùng SaaS trả phí trước Phase 2.
 - **Ý kiến của Manager**: tán thống toàn bộ; đã áp vào plan v0.2 (mục 14 nhật ký).
-- **Quyết định**: ĐÃ QUYẾT (BA+Manager theo ủy quyền Q01; sếp giữ quyền phủ từng mục)
-- **Ai quyết**: BA + Manager.
-- **Lý do & giả định**: giữ tốc độ vòng cron — sếp vẫn thấy toàn bộ ở đây và có quyền phủ.
+- **Quyết định**: ĐÃ QUYẾT FINAL (sếp duyệt 2026-10-29 — không veto)
+- **Ai quyết**: BA + Manager, sếp duyệt.
+- **Lý do & giả định**: giữ tốc độ vòng cron — sếp đã thấy toàn bộ và duyệt.
 - **Ảnh hưởng**: plan v0.2; WP B2-N02/B3-N02 trở đi; model dữ liệu R04.
 
 ### Q04 — Dữ liệu index VN cho backtest GRI (theo KET B3-N05)
@@ -74,7 +74,19 @@ Quy tắc:
 - **Vấn đề**: không có nguồn công khai nào cho VN-Index/VN30 thật ≥3 năm (13 nguồn đã gọi thật); baby3 đề xuất 4 phương án.
 - **Đề xuất của BA**: (1) MVP/backtest dùng proxy ETF `FUESSV30` 3,28 năm + ghi hạn chế — **CHẤP NHẬN ngay**; (2) duyệt đăng ký key free FireAnt/AlphaVantage để lấy index thật — CẦN SẾP ("tài khoản ngoài" thuộc danh mục phải hỏi sếp); (3) hợp đồng dữ liệu chính thức — CẦN SẾP (chi tiền, chỉ cần trước public launch); (4) cron hằng ngày tích lũy 248 phiên mới từ CafeF — CẦN SẾP (tạo automation là thẩm quyền sếp; chi phí 0, sau ~2 năm đủ sâu).
 - **Ý kiến của Manager**: tán thống; đã ghi hạn chế "proxy không phải index" vào README dataset (worker đã ghi sẵn).
-- **Quyết định**: (1) ĐÃ QUYẾT (BA+Manager); (2)(3)(4) CẦN SẾP — nêu trong báo cáo lượt 07:1x.
+- **Quyết định**: (1) ĐÃ QUYẾT (BA+Manager); (2)(3) CẦN SẾP; (4) CẦN SẾP — sếp chỉ nguồn mới investing.com
 - **Ai quyết**: (1) BA+Manager; (2)(3)(4) Sếp.
-- **Lý do & giả định**: proxy đủ tin cho backtest nội bộ; index thật chính thức chỉ bắt buộc khi dữ liệu đi vào sản phẩm cho user (mục 8 plan).
-- **Ảnh hưởng**: backtest GRI (rủi ro R2); dataset `research/data/`; WP vĩ mô R09.
+- **Cập nhật sếp 2026-10-29**: sếp chỉ nguồn `https://vn.investing.com/indices/vn` (Investing.com VN) — cần thử lấy VN-Index/VN30 ≥3 năm từ trang này. Tạo WP B3-N07b giao baby3 thử (sau B3-N07 hoặc chèn nếu gấp). Nếu investing.com cho đủ data → bỏ cần (2) key FireAnt/AlphaVantage. Hợp đồng dữ liệu (3) chỉ cần khi ra public. Cron tích lũy (4) vẫn giữ làm phương án dự phòng.
+- **Lý do & giả định**: proxy đủ tin cho backtest nội bộ; investing.com có thể có CSV download hoặc endpoint ẩn cần dò; điều khoản sử dụng cần kiểm tra (investing.com thường cấm scraping thương mại — ghi rõ trong README nếu dùng).
+- **Ảnh hưởng**: backtest GRI (rủi ro R2); dataset `research/data/`; R08 mở lại (nguồn mới); WP B3-N07b mới.
+
+### Q05 — Model Lab: hiển thị & mục tiêu (chỉ đạo sếp 2026-10-29)
+
+- **Vấn đề**: 2 câu hỏi sản phẩm về Module E Model Lab cần sếp chốt.
+- **Đề xuất của BA**: (chờ BA ghi)
+- **Ý kiến của Manager**: đề xuất (1) hiển thị bảng so sánh — người dùng tự chọn, không auto-suggest; (2) mục tiêu nhập cả 2 dạng: số tiền cụ thể (VD "2 tỷ sau 10 năm") và % return (VD "8%/năm").
+- **Quyết định**: ĐÃ QUYẾT (sếp trực tiếp 2026-10-29)
+- **Ai quyết**: sếp.
+- **Lý do & giả định**: bảng so sánh giữ tinh thần "không hộp đen" (user thấy tất cả mô hình + số liệu, tự quyết); mục tiêu linh hoạt cả tiền và % phù hợp cả người mới (biết số mục tiêu) và người kinh nghiệm (nghĩ theo %). Cả 2 dạng có thể quy đổi qua công thức lãi kép.
+- **Ảnh hưởng**: R11 (goal-based planning), R12 (UI Model Lab), B3-N07 (backtest engine output cần hỗ trợ cả 2 dạng mục tiêu), `docs/product-plan.md` mục 4.5.
+
