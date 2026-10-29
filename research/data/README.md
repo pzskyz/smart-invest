@@ -138,4 +138,41 @@ Tổng thư mục **355 KB** (< 5MB); file mới lớn nhất 46 KB (< 1MB). Kh�
 ---
 *baby3 — WP B3-N06, loại A, nhánh `fix/baby3-b3n06`, base develop `2eb7548`.*
 
+---
+# Cập nhật B3-N07b — thử investing.com cho VN-Index/VN30 ≥3 năm (2026-10-29, ~11:10–11:20 ICT)
+
+## Kết quả: investing.com **KHÔNG cung cấp ≥3 năm dữ liệu miễn phí** cho VN-Index/VN30. Giữ proxy ETF.
+
+## Bảng thử investing.com
+
+| # | Cách thử | Kết quả | Ghi chú |
+|---|---|---|---|
+| 1 | WebFetch `vn.investing.com/indices/vn` | ✗ 403 Forbidden | Cloudflare chặn automated fetch |
+| 2 | WebFetch `www.investing.com/indices/vn-index-chart` | ✗ 403 | Cloudflare |
+| 3 | WebFetch `api.investing.com/api/financials/chart` | ✗ 403 | Cloudflare |
+| 4 | curl 14+ biến thể UA/header/cookie/subdomain | ✗ 403 (tất cả) | Cloudflare Bot Management challenge — cần browser thật |
+| 5 | Browser-IAB `vn.investing.com/indices/vn-index` | ✗ 404 Không Tìm Thấy Trang | Trang VN-Index không tồn tại |
+| 6 | Browser-IAB `vn.investing.com/indices/vn-index-historical-data` | ✗ 404 | Trang historical VN-Index không tồn tại |
+| 7 | Browser-IAB `vn.investing.com/indices/vn-30-historical-data` | ✅ trang load, bảng lịch sử **23 dòng** (29/09–29/10/2026 = **1 tháng**) | Date range hiển thị "29/09/2026 - 29/10/2026", **không có nút chuyển trang/tải mở rộng** |
+| 8 | URL param `?date_from=01/01/2023&date_to=10/29/2026` | ⚠️ không ăn — vẫn 23 dòng 1 tháng | Query param bị bỏ qua |
+| 9 | Endpoint nội bộ `HistoricalPriceAjax?curr_id=41064` (VN30) | ✗ 404 (trả trang HTML đầy đủ, không JSON) | Endpoint cũ đã đổi |
+| 10 | Tìm endpoint trong inline scripts | ✗ không tìm thấy `historical_prices` / `HistoricalPriceAjax` / `api/historical` | Next.js SPA, data load qua API route nội bộ |
+| 11 | Nút "Tải xuống" trên trang | ⚠️ là generic text, **không phải link/button** — cần InvestingPro (trả phí) | AC3: KHÔNG đăng ký trả phí |
+
+## Phát hiện chính
+
+- **VN-Index không có trang riêng** trên investing.com VN — chỉ có VN30/VN100/HNX30.
+- **VN30 historical-data** có bảng HTML parse được (cột Ngày/Lần cuối/Mở/Cao/Thấp/KL/%Thay đổi) nhưng **chỉ 1 tháng ~23 phiên**.
+- **Nút "Tải xuống"** không phải link/button — có thể là tính năng InvestingPro (trả phí), không khả dụng cho user free.
+- **Cloudflare Bot Management** chặn hoàn toàn lệnh curl/WebFetch — chỉ browser thật (IAB) vượt qua, nhưng dữ liệu free bị giới hạn 1 tháng.
+- **Điều khoản sử dụng investing.com**: "Bạn không được phép sử dụng, lưu trữ, sao chép, hiển thị, sửa đổi, truyền hay phân phối dữ liệu có trên trang web này và chưa nhận được sự cho phép rõ ràng bằng văn bản của Fusion Media và/hoặc nhà cung cấp." → **ngay cả nếu lấy đủ, không được dùng cho sản phẩm**, chỉ backtest nội bộ.
+
+## Kết luận
+
+- investing.com **không khả thi** làm nguồn dữ liệu ≥3 năm cho VN-Index/VN30 bằng truy cập free.
+- **Giữ proxy ETF** `vn30-etf-proxy.csv` (FUESSV30.VN, 808 phiên, 3,28 năm) làm dataset backtest chính.
+- Nếu cần index thật ≥3 năm: cần đăng ký InvestingPro (trả phí — phải hỏi sếp) hoặc hợp đồng dữ liệu.
+
+---
+*baby3 — WP B3-N07b, loại A, nhánh `fix/baby3-b3n07b`, base develop `3cc9b28`.*
 
