@@ -13,7 +13,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P0 | B3-N08b | FireAnt API lấy VN-Index/VN30 ≥3 năm (Q04(2) đã giải quyết — Cô cô dò endpoint) | baby3 (sau B3-N08 sửa xong) | Đặc tả đã trên develop |
+| P0 | B3-N08b | FireAnt API lấy VN-Index/VN30 **5 năm** (2020→2025) — Q04(2) đóng, sếp chỉ 3-5 năm thôi | baby3 (sau B3-N08 sửa xong) | Đặc tả đã trên develop |
 | P1 | B3-N09 | UI Model Lab — chạy backtest + so sánh mô hình trên web (R12) | baby3 (sau B3-N08b) | Chờ goal-based + data xong |
 | CẦN SẾP | Q04(3) | Hợp đồng dữ liệu (chi tiền — chỉ cần trước public launch) | — | Đã nêu trong báo cáo |
 | CẦN SẾP | Q04(4) | Cron tích lũy CafeF (dự phòng — có thể bỏ, FireAnt đủ sâu) | — | fireAnt API đủ 10 năm |

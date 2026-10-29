@@ -22,24 +22,25 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
 ### B3-N08b — FireAnt API lấy VN-Index/VN30 ≥3 năm (Q04(2) giải pháp; sếp cấp tài khoản 2026-10-29)
 
 - **Loại**: A (không cần slot — chỉ gọi API + ghi CSV + cập nhật README).
-- **Mục tiêu**: dùng FireAnt web API (đã dò thành công bởi Cô cô) lấy VN-Index + VN30 lịch sử ≥3 năm, thay thế proxy ETF FUESSV30 — backtest GRI dùng index thật.
+- **Mục tiêu**: dùng FireAnt web API (đã dò thành công bởi Cô cô) lấy VN-Index + VN30 lịch sử **5 năm** (2020-01-01→2025-10-29), thay thế proxy ETF FUESSV30 — backtest GRI dùng index thật.
+- **Chỉ đạo sếp 2026-10-29**: "3-5 năm đã quá đủ — lấy quá khứ dự đoán tương lai mà không kèm sự kiện kinh tế chính trị xung quanh thì đâu có giá trị gì". → Chỉ lấy 5 năm (không 10 năm); README phải ghi rõ hạn chế: data giá trần trống không có ngữ cảnh — mọi backtest/Monte Carlo phải **gắn bối cảnh vĩ mô + địa chính trị** (đã có trụ Vĩ mô GRI B3-N06: DXY, dầu; Module D deep-dive; GDELT/RSS sự kiện — đang phát triển).
 - **Bối cảnh**: Cô cô đã dò FireAnt API bằng browser-use (đăng nhập tài khoản sếp cấp) và tìm thấy endpoint hoạt động:
   - **Host**: `restv2.fireant.vn` (hoặc `betarest.fireant.vn` — cùng endpoint, restv2 chính).
   - **Endpoint**: `GET /symbols/{SYMBOL}/historical-quotes?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD&limit=1000`
   - **Tham số bắt buộc**: `startDate` + `endDate` (định dạng `YYYY-MM-DD`); nếu thiếu → 404. `limit` mặc định 20 (chỉ ~1 tháng) — phải truyền `limit=1000` hoặc cao hơn.
   - **Auth**: Bearer JWT token lấy từ `GET https://fireant.vn/api/auth/session` (NextAuth session endpoint — trả `accessToken` field). Token do IdentityServer `accounts.fireant.vn` phát hành, `client_id: fireant.web`, hết hạn ~2036 (long-lived access token).
-  - **Kết quả đã verify**: VNINDEX 2.701 phiên (2015-01-05→2025-10-29, limit=10000); VN30 952 phiên (2022-01-04→2025-10-29, limit=1000) — đủ ≥3 năm. Mỗi row có full OHLC + volume + foreign trading.
+  - **Kết quả đã verify**: VNINDEX 2.701 phiên (2015-01-05→2025-10-29, limit=10000); VN30 952 phiên (2022-01-04→2025-10-29, limit=1000) — nhưng chỉ lấy 5 năm theo chỉ đạo sếp. Mỗi row có full OHLC + volume + foreign trading.
   - **CORS**: gọi trực tiếp `api.fireant.vn` từ code server (Node.js/curl) KHÔNG bị CORS — CORS chỉ chặn từ browser cross-origin. Server-side gọi thoải mái.
 - **Việc làm**:
   1. Worktree `fix/baby3-b3n08b` rẽ từ develop mới nhất.
-  2. Viết script `scripts/fetch-fireant.ts` (hoặc `.js` — kệ worker chọn, thuần TypeScript tốt hơn): nhận Bearer token qua **biến môi trường** `FIREANT_TOKEN` (KHÔNG hardcode token, KHÔNG commit token), gọi `restv2.fireant.vn/symbols/VNINDEX/historical-quotes?startDate=2022-01-01&endDate=2025-10-29&limit=1000` + `.../VN30/...` cùng params.
+  2. Viết script `scripts/fetch-fireant.ts` (hoặc `.js` — kệ worker chọn, thuần TypeScript tốt hơn): nhận Bearer token qua **biến môi trường** `FIREANT_TOKEN` (KHÔNG hardcode token, KHÔNG commit token), gọi `restv2.fireant.vn/symbols/VNINDEX/historical-quotes?startDate=2020-01-01&endDate=2025-10-29&limit=1500` + `.../VN30/...&startDate=2020-01-01&endDate=2025-10-29&limit=1500`.
   3. Parse JSON response → CSV chuẩn `date,ticker,close,open,high,low,volume` (cột khớp B3-N04 format). Lưu vào `research/data/vnindex.csv` (thay file cũ 248 phiên) + `research/data/vn30.csv` (thay proxy ETF nếu số liệu đủ).
   4. Cập nhật `research/data/README.md`: nguồn FireAnt `restv2.fireant.vn`, ngày lấy, endpoint + params, cách tái hiện (lưu ý: cần tài khoản FireAnt + NextAuth session → Bearer token; token expire ~2036 nhưng NextAuth session cần refresh khi hết hạn; điều khoản sử dụng FireAnt — kiểm tra có cấm automated access không; ghi rõ "dùng cho backtest nội bộ").
   5. **KHÔNG commit token/credential** vào repo. Script đọc token từ `process.env.FIREANT_TOKEN` — nếu thiếu → in hướng dẫn rồi thoát. Thêm `.env` vào `.gitignore` (nếu chưa có).
   6. Gate: tsc + eslint + vitest (script không cần test riêng — chỉ chạy thật lấy data; nếu viết helper parse thì test helper). File CSV < 1MB mỗi file (AC2).
   7. Commit `research/data/vnindex.csv` + `vn30.csv` + README cập nhật + script (KHÔNG commit `.env`). Post `CHO-REVIEW B3-N08b` kèm số dòng + ngày range.
 - **AC (BA nghiệm thu)**:
-  - AC1: VN-Index + VN30 ≥3 năm dữ liệu daily (≥700 phiên mỗi chuỗi), cột chuẩn `date,ticker,close,open,high,low,volume`.
+  - AC1: VN-Index + VN30 **5 năm** dữ liệu daily (2020-01-01→2025-10-29, ≥1000 phiên mỗi chuỗi), cột chuẩn `date,ticker,close,open,high,low,volume`. README ghi rõ hạn chế: data giá chỉ là giá — phải gắn bối cảnh vĩ mô/địa chính trị khi backtest (chỉ đạo sếp).
   - AC2: README ghi nguồn FireAnt + endpoint + params + cách tái hiện + ngày lấy + ghi chú điều khoản; tổng data < 5MB, mỗi file < 1MB.
   - AC3: KHÔNG commit token/credential/password vào repo; script đọc token từ env var; `.env` trong `.gitignore`; không API trả phí.
   - AC4: không đụng `apps/`, `packages/`, `docs/` (ngoài `research/data/` + `scripts/` + `.gitignore`); vitest xanh (nếu có test helper).
