@@ -81,3 +81,26 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: route gọi hàm repo, KHÔNG viết SQL trực tiếp; `GET /health` vẫn `{"ok":true}` qua `127.0.0.1:3001`.
   - AC4: full gate XANH — `tsc -b`, eslint, vitest toàn monorepo, vite build; không đụng migration cũ; không đụng container/stack sếp.
 - **Nghiệm thu**: review code = baby3 hoặc Cô cô; BA nghiệm thu theo AC.
+
+### B2-N05 — Module A UI nhập liệu (nguồn R03; phụ thuộc B2-N04 đã gộp `fcfd5d6`)
+
+- **Loại**: A (không cần slot — UI thuần, API đã chạy trên si-postgres).
+- **Mục tiêu**: giao diện nhập liệu tài sản cho Module A — dùng API từ B2-N04 (port 3001), người dùng tạo nhóm tài sản + thêm/sửa/xóa tài sản + ghi giao dịch.
+- **Việc làm**:
+  1. Worktree `.claude/worktrees/baby2-b2n05`, nhánh `fix/baby2-b2n05` rẽ từ develop mới nhất.
+  2. Trong `apps/web/src` tạo trang `Assets` (React + Tailwind) với:
+     - **Danh sách nhóm tài sản** (asset groups): hiển thị theo user (tạm dùng UUID cố định hoặc input đơn giản — chưa có auth); mỗi group hiển thị danh sách asset items bên trong.
+     - **Form thêm nhóm** nhập tên group.
+     - **Form thêm tài sản** trong group: chọn asset class (dropdown lấy từ `GET /api/asset-classes`), nhập symbol, name, và các field khác.
+     - **Sửa/xóa tài sản**: nút edit (PATCH) + nút delete (DELETE) có xác nhận.
+     - **Ghi giao dịch**: form trong từng tài sản: chọn type (buy/sell/revaluation), nhập quantity, price, note.
+     - **Danh sách giao dịch**: hiển thị giao dịch của từng tài sản.
+  3. Gọi API qua `fetch` hoặc wrapper đơn giản (KHÔNG thêm thư viện state management mới — useState/useEffect đủ cho MVP). Base URL `http://127.0.0.1:3001` từ env hoặc config.
+  4. Test: vitest + @testing-library/react tối thiểu ≥2 test (render danh sách + form submit gọi API đúng). Dùng mock fetch.
+  5. KHÔNG thêm auth, KHÔNG thêm router (chỉ 1 trang), KHÔNG thêm chart/dashboard (Phase sau); responsive cơ bản Tailwind.
+- **AC (BA nghiệm thu)**:
+  - AC1: UI render danh sách nhóm + tài sản; form thêm nhóm + tài sản + giao dịch hoạt động gọi đúng API endpoint.
+  - AC2: test vitest ≥2 xanh (render + API call mock); tsc + eslint xanh.
+  - AC3: vite build xanh; không đụng `apps/api`, `packages/`, `review/plan/`, `docs/`.
+  - AC4: file <800 dòng; KHÔNG thêm dependency ngoài `apps/web` package.json hiện có.
+- **Nghiệm thu**: review code = baby3 hoặc Cô cô; BA nghiệm thu theo AC.
