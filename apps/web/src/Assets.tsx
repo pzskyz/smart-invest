@@ -453,21 +453,35 @@ function ItemForm({
   onCreated: () => void;
 }) {
   const [name, setName] = useState("");
-  const [classCode, setClassCode] = useState("");
+  const [classCode, setClassCode] = useState("securities");
   const [unit, setUnit] = useState("");
+  const [qty, setQty] = useState("");
+  const [price, setPrice] = useState("");
+  const today = new Date().toISOString().slice(0, 10);
+  const [date, setDate] = useState(today);
   const [saving, setSaving] = useState(false);
   return (
     <form
-      className="mt-2 flex flex-wrap gap-2"
+      className="mt-2 space-y-1"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!name.trim() || !classCode) return;
         setSaving(true);
         try {
-          await api.createAssetItem({ groupId, assetClassCode: classCode, name: name.trim(), unit: unit.trim() || undefined });
+          await api.createItemQuick({
+            groupId,
+            assetClassCode: classCode,
+            name: name.trim(),
+            unit: unit.trim() || undefined,
+            qty: qty || undefined,
+            price: price || undefined,
+            date: date ? new Date(date).toISOString() : undefined,
+          });
           setName("");
-          setClassCode("");
           setUnit("");
+          setQty("");
+          setPrice("");
+          setDate(today);
           onCreated();
         } catch (err) {
           alert(err instanceof Error ? err.message : String(err));
@@ -476,36 +490,63 @@ function ItemForm({
         }
       }}
     >
-      <select
-        className="rounded bg-slate-800 px-2 py-1.5"
-        value={classCode}
-        onChange={(e) => setClassCode(e.target.value)}
-        aria-label="asset class"
-      >
-        <option value="">Loại tài sản…</option>
-        {classes.map((c) => (
-          <option key={c.id} value={c.code}>
-            {c.name}
-          </option>
-        ))}
-      </select>
-      <input
-        className="flex-1 rounded bg-slate-800 px-3 py-1.5"
-        placeholder="Tên tài sản (vd: Sổ tiết kiệm VCB)"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        aria-label="tên tài sản"
-      />
-      <input
-        className="w-28 rounded bg-slate-800 px-3 py-1.5"
-        placeholder="Đơn vị (vd: chỉ, m²)"
-        value={unit}
-        onChange={(e) => setUnit(e.target.value)}
-        aria-label="đơn vị"
-      />
-      <button disabled={saving} className="rounded bg-emerald-600 px-3 py-1.5 hover:bg-emerald-500 disabled:opacity-50">
-        {saving ? "Đang thêm…" : "+ Tài sản"}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <select
+          className="rounded bg-slate-800 px-2 py-1.5"
+          value={classCode}
+          onChange={(e) => setClassCode(e.target.value)}
+          aria-label="asset class"
+        >
+          {classes.map((c) => (
+            <option key={c.id} value={c.code}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <input
+          className="flex-1 rounded bg-slate-800 px-3 py-1.5"
+          placeholder="Tên (vd: VCB, FPT, SJC vàng…)"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          aria-label="tên tài sản"
+        />
+        <input
+          className="w-24 rounded bg-slate-800 px-3 py-1.5"
+          placeholder="Đơn vị"
+          value={unit}
+          onChange={(e) => setUnit(e.target.value)}
+          aria-label="đơn vị"
+        />
+        <button disabled={saving} className="rounded bg-emerald-600 px-4 py-1.5 hover:bg-emerald-500 disabled:opacity-50">
+          {saving ? "Đang thêm…" : "+ Tài sản"}
+        </button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
+        <span className="text-xs">Giao dịch mua:</span>
+        <NumberInput
+          value={qty}
+          onChange={setQty}
+          placeholder="Số lượng"
+          className="w-28 rounded bg-slate-800 px-2 py-1"
+          ariaLabel="quick quantity"
+        />
+        <span>×</span>
+        <NumberInput
+          value={price}
+          onChange={setPrice}
+          placeholder="Đơn giá"
+          className="w-36 rounded bg-slate-800 px-2 py-1"
+          ariaLabel="quick price"
+        />
+        <input
+          type="date"
+          className="rounded bg-slate-800 px-2 py-1"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          aria-label="transaction date"
+        />
+        <span className="text-xs italic">(để trống số lượng nếu chưa mua)</span>
+      </div>
     </form>
   );
 }

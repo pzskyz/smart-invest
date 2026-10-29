@@ -102,6 +102,22 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
+  // Tạo item + giao dịch mua trong 1 bước (cho nhập nhanh cổ phiếu)
+  createItemQuick: (input: {
+    groupId: number;
+    assetClassCode: string;
+    name: string;
+    unit?: string;
+    valuationMode?: "auto" | "manual";
+    qty?: string;
+    price?: string;
+    date?: string;
+  }) =>
+    http<AssetItem>(`${API_BASE_URL}/api/asset-items/quick`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+
   updateAssetItem: (
     id: number,
     patch: Partial<Pick<AssetItem, "name" | "currency" | "unit" | "valuationMode">>,

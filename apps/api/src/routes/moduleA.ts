@@ -107,6 +107,45 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
     return reply.code(201).send(item);
   });
 
+  // 4b. POST /api/asset-items/quick — tạo item + giao dịch mua trong 1 bước
+  app.post("/api/asset-items/quick", async (req, reply) => {
+    const b = parseBody(
+      z.object({
+        groupId: z.number().int().positive(),
+        assetClassCode: z.string().min(1).max(40),
+        name: z.string().min(1).max(200),
+        unit: z.string().max(50).optional(),
+        valuationMode: z.enum(["auto", "manual"]).optional(),
+        qty: z.string().optional(),
+        price: z.string().optional(),
+        date: z.string().optional(),
+      }),
+      req,
+    );
+    if (!b.ok) return error400(reply, b.error);
+    const cls = await getAssetClassByCode(db, b.value.assetClassCode);
+    if (!cls) return error400(reply, `asset class code '${b.value.assetClassCode}' không tồn tại`);
+    // Tạo item
+    const item = await createAssetItem(db, {
+      classId: cls.id,
+      groupId: b.value.groupId,
+      name: b.value.name,
+      unit: b.value.unit,
+      valuationMode: b.value.valuationMode,
+    });
+    // Nếu có qty+price → tạo giao dịch mua luôn
+    if (b.value.qty || b.value.price) {
+      await createTransaction(db, {
+        itemId: item.id,
+        type: "buy",
+        qty: b.value.qty,
+        price: b.value.price,
+        date: b.value.date ? new Date(b.value.date) : new Date(),
+      });
+    }
+    return reply.code(201).send(item);
+  });
+
   // 5. GET /api/asset-items?userId=|?groupId= (song song)
   app.get("/api/asset-items", async (req, reply) => {
     const q = parseQuery(ListItemsQuerySchema, req);
