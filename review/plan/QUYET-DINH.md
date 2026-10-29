@@ -92,3 +92,18 @@ Quy tắc:
 - **Lý do & giả định**: bảng so sánh giữ tinh thần "không hộp đen" (user thấy tất cả mô hình + số liệu, tự quyết); mục tiêu linh hoạt cả tiền và % phù hợp cả người mới (biết số mục tiêu) và người kinh nghiệm (nghĩ theo %). Cả 2 dạng có thể quy đổi qua công thức lãi kép.
 - **Ảnh hưởng**: R11 (goal-based planning), R12 (UI Model Lab), B3-N07 (backtest engine output cần hỗ trợ cả 2 dạng mục tiêu), `docs/product-plan.md` mục 4.5.
 
+
+### Q06 — Data giá phải kèm bối cảnh vĩ mô/địa chính trị (chỉ đạo sếp 2026-10-29)
+
+- **Vấn đề**: sếp chỉ đạo rõ: "nếu lấy được dữ liệu 3-5 năm mà kèm với các sự kiện địa chính trị, kinh tế thế giới để đánh giá bộ dữ liệu tác động thì còn có chút hiệu quả đáng tin 1 chút chứ nếu không nó chỉ là thiên hướng lệch lạc thôi, quan trọng hoá quá chỉ 1 con số không hề có giá trị nào mang lại cả". Backtest thuần giá (R10/R11) hiện tại chỉ chạy trên chuỗi giá → CAGR/Sharpe/Monte Carlo — thiếu ngữ cảnh sự kiện → kết quả có thể thiên lệch, người dùng hiểu sai.
+- **Đề xuất của BA** (quyết theo ủy quyền Q01):
+  1. **B3-N08b** (FireAnt data 5 năm): README phải ghi rõ hạn chế — data giá chỉ là giá, backtest mà không gắn bối cảnh vĩ mô/địa chính trị = thiên lệch. **Đã áp**.
+  2. **R10** (backtest engine): bổ sung output — engine phải có khả năng **neo thời gian** (timeline annotation): cho phép gắn sự kiện vĩ mô/địa chính trị vào trục thời gian (VD: COVID 2020-03, Fed hike 2022-06, bầu cử Mỹ 2024-11, SBV giảm lãi suất 2023-06...) để hiển thị trong kết quả backtest. Không cần phân tích nhân quả — chỉ cần **hiển thị context cùng đồ thị** để user tự đánh giá. **Mở AC5 cho R10** (phiên bản sau — không sửa B3-N07 đã gộp).
+  3. **R11** (Monte Carlo): README/sản phẩm phải ghi rõ "bootstrap từ phân phối lịch sử giả định thị trường tương lai giống quá khứ — không tính đến sự kiện chưa từng xảy ra (black swan)". **Đã có trong R11 giả định** — cần nhấn mạnh thêm trong UI (R12).
+  4. **R14 (mới)**: Thu/lưu timeline sự kiện kinh tế-địa chính trị 5 năm (2020-2025) — dạng bảng `date, event, category, impact_hint, source`. Nguồn: GDELT, RSS VN, Wikipedia timeline, kinh tế VN (SBV, CPI GSO). Nền cho Q06(2) gắn sự kiện vào backtest. **CẦN SẾP duyệt mở R14** (việc thu sự kiện là scope mới — có thể giao baby3 sau B3-N08b).
+  5. **Triết lý sản phẩm**: "thiên тенд" (chỉ số) ghi rõ trong mọi output backtest/Monte Carlo: "kết quả này dựa trên dữ liệu giá lịch sử trong bối cảnh sự kiện cụ thể — tái lập tương lai không đảm bảo vì bối cảnh sẽ khác". Đã có disclaimer R11/R13 — nhưng cần **thêm**: chỉ ra bối cảnh nào đã xảy ra trong kỳ backtest (không chỉ nói "có rủi ro" mà nói "kỳ backtest này gồm COVID → sập → phục hồi, Fed hike → cổ phiếu giảm").
+- **Ý kiến của Manager**: tán thống toàn bộ. R10 đã gộp (B3-N07) — không sửa lùi, mở AC cho phiên bản sau (B3-N09 hoặc WP riêng). R11 (B3-N08) đang sửa — có thể thêm note nếu baby3 sửa nhanh.
+- **Quyết định**: ĐÃ QUYẾT (sếp trực tiếp 2026-10-29)
+- **Ai quyết**: sếp.
+- **Lý do & giả định**: backtest thuần giá mà không có bối cảnh = curve-fitting thiên lệch — sếp nói rõ "quan trọng hoá quá chỉ 1 con số không hề có giá trị". Data 5 năm (2020-2025) bao gồm nhiều sự kiện lớn (COVID, Fed, chiến tranh, bầu cử) → đủ phong phú để có ý nghĩa nếu gắn ngữ cảnh. Giả định: timeline sự kiện có thể thu từ nguồn công khai (GDELT, RSS, Wikipedia) — không cần付费.
+- **Ảnh hưởng**: B3-N08b (ghi hạn chế README — đã áp); R10 mở AC5 (timeline annotation, phiên bản sau); R11 nhấn mạnh hạn chế bootstrap; R12 (UI) hiển thị bối cảnh cùng đồ thị; **R14 mới** (timeline sự kiện 5 năm — cần sếp duyệt mở); `docs/product-plan.md` mục 4.5/8 cần bổ sung triết lý "giá không ngữ cảnh = thiên lệch".

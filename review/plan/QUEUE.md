@@ -17,6 +17,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | P1 | B3-N09 | UI Model Lab — chạy backtest + so sánh mô hình trên web (R12) | baby3 (sau B3-N08b) | Chờ goal-based + data xong |
 | CẦN SẾP | Q04(3) | Hợp đồng dữ liệu (chi tiền — chỉ cần trước public launch) | — | Đã nêu trong báo cáo |
 | CẦN SẾP | Q04(4) | Cron tích lũy CafeF (dự phòng — có thể bỏ, FireAnt đủ sâu) | — | fireAnt API đủ 10 năm |
+| CẦN SẾP | R14 | Timeline sự kiện kinh tế-địa chính trị 5 năm (Q06 — sếp: data giá không ngữ cảnh = thiên lệch) | — | CHỜ SẾP DUYỆT MỞ R |
 
 ## HOÀN THÀNH (lưu vết)
 

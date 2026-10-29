@@ -184,3 +184,16 @@ Quy tắc đọc/ghi:
   - AC2: hiển thị dải P10/P50/P90 + xác suất đạt mục tiêu; disclaimer bắt buộc.
   - AC3: test xanh.
 - **Ưu tiên**: P1 (engine) / P2 (UI) — **Trạng thái**: DUYỆT (chỉ đạo sếp, với khung pháp lý trên)
+
+### R14 — Timeline sự kiện kinh tế-địa chính trị 5 năm (Q06 chỉ đạo sếp 2026-10-29)
+
+- **Nguồn**: Q06 — sếp chỉ đạo trực tiếp: "nếu lấy được dữ liệu 3-5 năm mà kèm với các sự kiện địa chính trị, kinh tế thế giới để đánh giá bộ dữ liệu tác động thì còn có chút hiệu quả đáng tin — nếu không nó chỉ là thiên hướng lệch lạc thôi".
+- **Vấn đề/Bối cảnh**: backtest thuần giá (R10/R11) không có ngữ cảnh sự kiện → kết quả có thể thiên lệch, người dùng hiểu sai. Cần dataset sự kiện 5 năm (2020-2025) để gắn vào trục thời gian backtest, giúp user thấy bối cảnh (COVID, Fed, chiến tranh, bầu cử, SBV) mà số liệu trải qua.
+- **User story**: Là người dùng Model Lab, tôi muốn thấy trên đồ thị backtest những sự kiện kinh tế/địa chính trị lớn trong kỳ đã chạy (VD "COVID 2020-03 → VN-Index sập 25%", "Fed加息 2022 → cổ phiếu giảm", "SBV giảm lãi suất 2023 → phục hồi"), để hiểu mức tin cậy của kết quả — biết vì sao kỳ đó lợi nhuận cao/thấp chứ không chỉ thấy 1 con số CAGR.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: tập dữ liệu sự kiện ≥20 sự kiện trong 5 năm (2020-2025), mỗi sự kiện có: `date`, `event` (tên ngắn VN), `category` (pandemic/monetary/geopolitical/election/policy/market_crash), `impact_hint` (1 câu mô tả tác động tiềm năng lên thị trường VN), `source` (link).
+  - AC2: README ghi nguồn + cách tái hiện + phân loại; dữ liệu < 100KB (CSV hoặc JSON); không chi tiền, không credential.
+  - AC3: không đụng code engine (R10) — đây chỉ là dataset; gắn sự kiện vào engine là WP riêng sau.
+- **Non-goals**: không phân tích nhân quả定量 (không đo "sự kiện X gây sập bao nhiêu %"); không tự động giao dịch theo sự kiện; không thu tin tức real-time (chỉ lịch sử).
+- **Giả định & câu hỏi mở**: nguồn sự kiện — GDELT (B3-N02 đã thử bị 429), RSS VN (đã có POC), Wikipedia timeline (công khai), báo VN ( CafeF/VnExpress). Phase 0: thu thủ công/tập trung 20 sự kiện quan trọng nhất → đủ minh hoạ. Sau này: tự động thu + phân loại NLP.
+- **Ưu tiên**: P2 (làm sau backtest engine + data giá) — **Trạng thái**: CHỜ SẾP DUYỆT MỞ R (việc thu sự kiện là scope mới, sếp cần duyệt trước khi lập WP)
