@@ -1,6 +1,6 @@
 import { buildApp } from "./index.js";
 
-const port = Number(process.env.PORT ?? 3000);
+const port = Number(process.env.PORT ?? 3001);
 const host = process.env.HOST ?? "127.0.0.1";
 
 const app = buildApp();
