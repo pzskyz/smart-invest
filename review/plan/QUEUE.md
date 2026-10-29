@@ -13,7 +13,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P0 | (WP R10) | Module A CRUD API + UI nhập liệu (A1+A2) — lập đặc tả sau khi B2-N03 gộp | — | Chờ R04 gộp |
+| P0 | (WP baby2 kế) | Module A CRUD API + UI nhập liệu (A1+A2) — lập đặc tả sau khi B2-N03 gộp | baby2 | Chờ R04 gộp |
+| P1 | B3-N07 | Backtest engine core (R10 — chỉ đạo sếp: Model Lab) | baby3 (sau B3-N06) | Đặc tả đã trên develop |
 | CẦN SẾP | Q04 | Duyệt key free FireAnt/AlphaVantage; hợp đồng dữ liệu; cron tích lũy CafeF | — | Đã nêu trong báo cáo |
 
 ## HOÀN THÀNH (lưu vết)

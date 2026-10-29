@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | v0.3 — sửa mục 1/10 sau kiểm chứng B3-N03 (nhật ký ở mục 14) |
+| Phiên bản | v0.4 — thêm Module E (Model Lab) theo chỉ đạo sếp 2026-10-29 (nhật ký ở mục 14) |
 | Ngày | 2026-10-29 |
 | Trạng thái | Baseline làm việc — duyệt theo ủy quyền Q01/Q03 (`review/plan/QUYET-DINH.md`); sếp giữ quyền phủ |
 | Cơ chế cập nhật | Cron nghiên cứu hằng ngày nối đề xuất vào **mục 13**; nhật ký đầy đủ ở [research-log.md](research-log.md). Quy tắc: **chỉ nối, không sửa nội dung cũ** (giữ vết lịch sử như khung `review/plan/`). |
@@ -91,6 +91,16 @@ Thang **0–100** (0 = rất an toàn → 100 = khủng hoảng), 5 trụ cột:
 - **D4 — Watchlist + cảnh báo** giá/sự kiện/tin tức.
 - **D5 — "Kênh nào phù hợp với tôi":** đề xuất loại kênh (tiết kiệm vs quỹ vs cổ phiếu vs vàng) theo hồ sơ kỳ vọng + GRI hiện tại, thay vì chỉ đưa danh mã.
 
+### 4.5 Module E — Model Lab: backtest & mô phỏng phân bổ (thêm v0.4 theo chỉ đạo sếp)
+
+Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ tài sản, đo **% lợi nhuận / % risk**, so hiệu quả giữa các mô hình, và xem **điều kiện để đạt mục tiêu** — trước khi tin một đề xuất nào đó.
+
+- **E1 — Backtest engine:** chạy mô hình phân bổ (theo asset class, chu kỳ rebalance, phí cấu hình được) trên dataset lịch sử nội bộ → chuỗi giá trị danh mục + **CAGR (% lợi nhuận/năm)**, volatility, **max drawdown (% risk)**, Sharpe; so benchmark (VN30 ETF proxy, 60/40…). Cấm lookahead; hỗ trợ walk-forward (hiệu chỉnh quá khứ — chấm tương lai gần) để chống overfit.
+- **E2 — Điều kiện đạt mục tiêu (goal-based):** nhập mục tiêu (số tiền cuối hoặc % lợi suất + thời hạn + % risk tối đa + đóng góp định kỳ) → dải phân bổ đề xuất + xác suất đạt (Monte Carlo bootstrap ≥1.000 kịch bản từ dữ liệu lịch sử, P10/P50/P90) + điều kiện cần (mức đóng góp, thời gian).
+- **E3 — So sánh mô hình:** bảng đối đầu N mô hình cạnh benchmark trên cùng giai đoạn; đánh giá hiệu quả ổn định qua nhiều cửa sổ thời gian (không chỉ 1 khoảng đẹp).
+- **E4 — "Dự đoán" = mô phỏng xác suất tương lai:** KHÔNG dự đoán giá. Sinh ≥1.000 kịch bản bootstrap từ phân phối lịch sử, điều biến theo GRI hiện tại (rủi ro cao → dải kết quả dẹt xuống) → dải P10/P50/P90 + xác suất đạt mục tiêu; nhãn bắt buộc "mô phỏng tham khảo, không phải dự đoán/cam kết". Mô hình ML forecast (nếu có) phải qua review pháp lý trước (mục 8).
+- Phases: E1/E2 engine chạy sớm (Phase 0.5 — song song MVP core, dataset đã sẵn); E3/E4 + UI (R12) vào Phase 1.
+
 ## 5. Mô hình dữ liệu (phác thảo)
 
 - `User`, `Household(members[])`
@@ -119,7 +129,7 @@ Thang **0–100** (0 = rất an toàn → 100 = khủng hoảng), 5 trụ cột:
 | Phase | Thời gian | Phạm vi | Điều kiện hoàn thành |
 |---|---|---|---|
 | **0 — MVP** | 6–8 tuần | A1–A5 (nhập liệu + giá tự động cơ bản); B (GRI 3 trụ chính: Thị trường/Vĩ mô/Địa chính trị + drill-down); C1–C3 (questionnaire + template + quy tắc GRI); D3 tối giản (deep-dive cổ phiếu VN thanh khoản cao). **Tuần 1–2 bắt buộc: POC nguồn dữ liệu giá — exit: bảng nguồn (chi phí/license/độ ổn định) + ≥2 fallback; POC fail → chế độ nhập tay + nhắc định giá.** Phương án cắt khi trễ: cắt D3 tối giản → C3; giữ A1–A3 + GRI hiển thị + C1–C2 (Q03) | Người dùng mới thiết lập danh mục đầu tiên < 15 phút và nhìn thấy tổng tài sản + GRI + gợi ý phân bổ |
-| **1** | Tháng 3–4 | D2 screener, D4 watchlist/alert, A6 hộ gia đình, import CSV, C5 mô phỏng kịch bản, đa tiền tệ đầy đủ, **"Rủi ro của TÔI" (stress test theo trụ cột), hạ tầng thanh toán + analytics nội bộ (event table — đo Retention W4 từ đây, Q03)** | Retention 4 tuần ≥ 30% |
+| **1** | Tháng 3–4 | D2 screener, D4 watchlist/alert, A6 hộ gia đình, import CSV, C5 mô phỏng kịch bản, đa tiền tệ đầy đủ, **"Rủi ro của TÔI" (stress test theo trụ cột), hạ tầng thanh toán + analytics nội bộ (event table — đo Retention W4 từ đây, Q03)**, **Model Lab: E3 so sánh mô hình + E4 mô phỏng xác suất + UI Lab (R12) — kéo sớm theo chỉ đạo sếp 2026-10-29 (v0.4)** | Retention 4 tuần ≥ 30% |
 | **2** | Tháng 5–7 | Mở rộng D (quỹ/ETF/tiền gửi/US), GRI event-driven realtime, báo cáo PDF định kỳ | **Review pháp lý + NĐ 13/2023/NĐ-CP xong trước khi có user thật ngoài sếp**; Premium ra mắt |
 | **3** | Tháng 8+ | AI copilot hội thoại ("tài sản của tôi có an toàn không?"), kết nối CTCK khi có API/licensed aggregator, kế hoạch kế thừa gia sản | — |
 
@@ -175,6 +185,7 @@ Thang **0–100** (0 = rất an toàn → 100 = khủng hoảng), 5 trụ cột:
 
 ## 14. Nhật ký phiên bản (append-only)
 
+- **v0.4 (2026-10-29)** — chỉ đạo trực tiếp của sếp ("nhiều tính năng dự đoán và kiểm tra lịch sử... các mô hình phân bố tài sản... % lợi nhuận, % risk... điều kiện đạt mục tiêu"): thêm **Module E — Model Lab** (mục 4.5: E1 backtest engine, E2 goal-based điều kiện đạt mục tiêu, E3 so sánh mô hình walk-forward, E4 mô phỏng xác suất — khung pháp lý "không dự đoán giá"); lộ trình Phase 1 thêm E3/E4/UI, engine E1/E2 chạy sớm Phase 0.5; tách yêu cầu R10–R13 (`YEU-CAU-NGHIEP-VU.md`).
 - **v0.3 (2026-10-29)** — sau kiểm chứng B3-N03 (khảo sát 6 sản phẩm VN, evidence `research-log.md`): mục 1 đổi wording thành "theo khảo sát công khai 2026-10-29 trên 6 sản phẩm VN" (không khẳng định tuyệt đối); mục 10 gộp "Misa, MoneyKeeper" thành MISA MoneyKeeper (1 sản phẩm). Kết luận: 0/6 có đủ 4 trụ; trụ B = 0/6 — differentiator giữ nguyên.
 - **v0.2 (2026-10-29)** — sau lượt soát QA B3-N01 (evidence `review/plan/evidence/`) và phản hồi 15 câu hỏi trong Q03 `review/plan/QUYET-DINH.md`: sửa wording khảo sát (mục 1, 13); gắn nhãn beta + quy tắc chuẩn hoá 3 trụ GRI (mục 4.2); nhãn "ước tính tham khảo" cho template (C2); bỏ `asset_class` và bổ 3 field `InvestorProfile` (mục 5); POC nguồn giá tuần 1–2 + phương án cắt trễ (mục 7); "Rủi ro của TÔI" + thanh toán + analytics nội bộ vào Phase 1; mốc review pháp lý/NĐ 13/2023 trước user thật (mục 7); sửa lỗi đánh máy (mục 10); BA có quyền phát hành v0.x (mục 12).
 - **v0.1 (2026-10-28)** — bản đầu do BA soạn.

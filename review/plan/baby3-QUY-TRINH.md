@@ -86,4 +86,23 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
 - **AC**: như R09 (AC1–AC3).
 - **Nghiệm thu**: BA trực tiếp.
 
+### B3-N07 — Backtest engine phân bổ tài sản, phần core (nguồn R10 — chỉ đạo sếp 2026-10-29)
+
+- **Loại**: A (thuần toán, không đụng DB/container — không cần slot).
+- **Mục tiêu**: lõi Module E1 — chạy mô hình phân bổ trên dataset lịch sử, đo % lợi nhuận / % risk, so benchmark; nền cho R11/R12.
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n07` rẽ từ develop mới nhất. Tạo `packages/backtest` (monorepo đã có từ B2-N02) — thuần TypeScript, không phụ thuộc Fastify/DB.
+  2. Input (types đặt `packages/shared`): `Allocation[]` (asset class → %), `RebalancePolicy` (tần suất/độ lệch ngưỡng), `FeePolicy` (mặc định 0.15%/lượt, cấu hình được), khoảng thời gian, `PriceSeries[]` (đọc từ CSV `research/data/` qua loader + fixtures test rút gọn).
+  3. Output: chuỗi giá trị danh mục theo ngày + `BacktestReport` (CAGR, volatility, maxDrawdown, Sharpe, bảng so benchmark VN30-proxy và 60/40).
+  4. **Cấm lookahead**: quyết định tại t chỉ dùng dữ liệu ≤ t — viết test chứng minh (VD rebalance tại t dùng giá đóng t, giá trị đánh từ t+1).
+  5. Walk-forward: hỗ trợ cửa sổ đánh giá chồng trượt (hiệu chỉnh kỳ trước — chấm kỳ sau).
+  6. Test: fixtures rút gọn (2 năm) + dữ liệu thật 3 năm (đọc CSV `research/data/`, KHÔNG commit dataset vào packages); snapshot test tái lập (AC2); ≥1 test so sánh kết quả 60/40 kỳ vọng hợp lý.
+  7. README trong package: công thức chỉ số, giả định phí/thuế, hạn chế proxy (Q04).
+- **AC (BA nghiệm thu)**:
+  - AC1: output đủ 4 chỉ số (CAGR/vol/maxDD/Sharpe) + chuỗi giá trị + so benchmark, khớp định nghĩa trong README.
+  - AC2: snapshot test tái lập; có test chứng minh không lookahead.
+  - AC3: walk-forward chạy được trên 2 cửa sổ chồng lượt.
+  - AC4: vitest xanh; file <800 dòng; không đụng `docs/`, `review/plan/`.
+- **Nghiệm thu**: review code = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu số liệu.
+
 ### NHẬT KÝ (nối tiếp dưới đây)

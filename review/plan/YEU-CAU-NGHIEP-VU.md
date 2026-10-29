@@ -22,6 +22,7 @@ Quy tắc đọc/ghi:
 ## VIỆC MỚI TỪ SẾP
 
 - 2026-10-28 ~22:45 (miệng, qua phiên điều phối): "Xây ra quy trình cùng BA, nhớ ghi ra files và hướng dẫn quy trình follow theo. Khi gặp vấn đề cần phải hỏi hay học cùng nhau ra quyết định. Tao trao toàn quyền cho mày + BA." → đã dựng quy trình; ủy quyền ghi ở Q01 `QUYET-DINH.md`.
+- 2026-10-29 ~07:20 (trực tiếp): "tôi mong muốn sẽ có nhiều tính năng dự đoán và kiểm tra lịch sử. các mô hình và kiểm tra hiệu quả của các mô hình phân bố tài sản...% lợi nhuận, % risk...các điều kiện để đạt được các mục tiêu...." → BA tách thành R10–R13 (Module E — Model Lab), plan v0.4; giữ nguyên văn ở đây để đối chiếu.
 
 ### R01 — Nghiên cứu chuyên sâu Investify (đối thủ Module D)
 
@@ -136,3 +137,50 @@ Quy tắc đọc/ghi:
 - **Non-goals**: không chấm điểm GRI; không thu tin tức.
 - **Giả định & câu hỏi mở**: GSO công bố file tải được; nếu chỉ là trang HTML bảng thì ghi vào README và chấm phương án khác.
 - **Ưu tiên**: P1 — **Trạng thái**: DUYỆT (theo Q01)
+
+### R10 — Backtest engine phân bổ tài sản (Model Lab core)
+
+- **Nguồn**: chỉ đạo trực tiếp sếp 2026-10-29 ~07:20 (nguyên văn ở VIỆC MỚI TỪ SẾP); dataset đã có từ B3-N04/B3-N05 (`research/data/`).
+- **Vấn đề/Bối cảnh**: sếp muốn "các mô hình phân bố tài sản + kiểm tra hiệu quả trên lịch sử: % lợi nhuận, % risk" — cần engine chạy mô hình trên dữ liệu thật, đo được, tái lập được.
+- **User story**: Là người dùng, tôi muốn chạy một mô hình phân bổ (VD 60% cổ phiếu/30% vàng/10% tiền) trên dữ liệu lịch sử để xem % lợi nhuận và % risk của nó so với benchmark.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: engine thuần TypeScript (thuần toán, không đụng DB trong WP đầu): input = dải phân bổ theo asset class + chu kỳ rebalance + khoảng thời gian + dataset giá `research/data/`; output = chuỗi giá trị danh mục + **CAGR (% lợi nhuận/năm)**, **volatility**, **max drawdown (% risk)**, **Sharpe**, và so benchmark (VN30 ETF proxy, 60/40).
+  - AC2: tái lập được — cùng input ra cùng output (test snapshot), không lookahead (mô hình tại thời điểm t chỉ dùng dữ liệu ≤ t; có test chứng minh).
+  - AC3: walk-forward: hỗ trợ chia giai đoạn đánh giá chồng trượt (mô hình hiệu chỉnh trên quá khứ, chấm trên tương lai gần).
+  - AC4: test xanh (vitest); nếu sau này đụng Postgres thì test DB riêng (0.10).
+- **Non-goals**: WP này chưa có UI, chưa đụng bảng DB (nếu cấu trúc yêu cầu thì để WP sau); không dự đoán giá tương lai.
+- **Giả định & câu hỏi mở**: dữ liệu giá dùng dataset nội bộ (proxy ETF cho VN30 — Q04); phí giao dịch/thuế rebalance lấy tham số mặc định (0.15%/lượt, cấu hình được) — ghi rõ trong README engine.
+- **Ưu tiên**: P1 — **Trạng thái**: DUYỆT (chỉ đạo trực tiếp sếp; kéo lên chạy song song MVP core)
+
+### R11 — Điều kiện đạt mục tiêu (goal-based planning)
+
+- **Nguồn**: chỉ đạo sếp 2026-10-29 ~07:20 ("các điều kiện để đạt được các mục tiêu"); nối Module C (C2/C4).
+- **User story**: Là người dùng, tôi nhập mục tiêu (số tiền cuối **hoặc** % lợi suất + thời hạn + % risk tối đa chấp nhận + đóng góp định kỳ), hệ thống cho biết điều kiện nào để đạt: dải phân bổ nào, đóng góp bao nhiêu, xác suất bao nhiêu.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: Monte Carlo bootstrap từ dữ liệu lịch sử (≥1.000 kịch bản) → xác suất đạt mục tiêu theo 3 dải (biến động), P10/P50/P90.
+  - AC2: đảo ngược: cho mục tiêu + %risk tối đa → đề xuất dải phân bổ gần nhất thỏa (dùng backtest engine R10).
+  - AC3: đầu ra bắt buộc kèm disclaimer "mô phỏng tham khảo, không phải cam kết/tư vấn" (mục 8 plan).
+  - AC4: test xanh; tái lập được.
+- **Non-goals**: không hứa hẹn lợi suất; không tự động giao dịch.
+- **Giả định & câu hỏi mở**: bootstrap từ phân phối lịch sử có hạn chế (thị trường cấu trúc khác quá khứ) — ghi vào UI.
+- **Ưu tiên**: P1 — **Trạng thái**: DUYỆT (chỉ đạo trực tiếp sếp)
+
+### R12 — UI Model Lab (chạy backtest từ web)
+
+- **Nguồn**: chỉ đạo sếp 2026-10-29 ~07:20; phụ thuộc R10 + UI nhập liệu A2.
+- **User story**: Là người dùng, tôi chọn mô hình/thời gian/benchmark trên web, bấm chạy và xem biểu đồ chuỗi giá trị + bảng % lợi nhuận/% risk + bảng so sánh các mô hình.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: form phân bổ (kéo % theo asset class) + chọn giai đoạn + benchmark; chạy ≤5 giây cho 3 năm dữ liệu.
+  - AC2: hiển thị biểu đồ chuỗi giá trị + bảng chỉ số (CAGR/vol/maxDD/Sharpe) + bảng so sánh N mô hình cạnh benchmark.
+  - AC3: disclaimer hiển thị cùng kết quả; test component xanh.
+- **Ưu tiên**: P2 — **Trạng thái**: DUYỆT (chỉ đạo sếp; xếp sau UI nhập liệu)
+
+### R13 — "Dự đoán" = mô phỏng xác suất tương lai (khung pháp lý)
+
+- **Nguồn**: chỉ đạo sếp 2026-10-29 ~07:20 ("nhiều tính năng dự đoán"); ràng buộc pháp lý mục 8 plan (không tư vấn đầu tư).
+- **Khung BA (quan trọng)**: sản phẩm **không dự đoán giá**. Tính năng "dự đoán" được đóng khung thành **mô phỏng xác suất** (Monte Carlo/bootstrap từ phân phối lịch sử + GRI hiện tại) → dải kết quả P10/P50/P90 + xác suất đạt mục tiêu. Mọi màn hình gắn nhãn "mô phỏng tham khảo, không phải dự đoán/cam kết". Nếu sếp muốn dự đoán mạnh hơn (mô hình ML forecast) thì phải qua review pháp lý trước (Q014 mục 14 plan) — để Q mở cho sếp.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: sinh ≥1.000 kịch bản tương lai từ bootstrap lịch sử, cộng biến GRI hiện tại (trụ rủi ro cao → dải kết quả dẹt xuống).
+  - AC2: hiển thị dải P10/P50/P90 + xác suất đạt mục tiêu; disclaimer bắt buộc.
+  - AC3: test xanh.
+- **Ưu tiên**: P1 (engine) / P2 (UI) — **Trạng thái**: DUYỆT (chỉ đạo sếp, với khung pháp lý trên)
