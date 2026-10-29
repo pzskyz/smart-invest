@@ -111,6 +111,9 @@ export const api = {
   deleteAssetItem: (id: number) =>
     http<void>(`${API_BASE_URL}/api/asset-items/${id}`, { method: "DELETE" }),
 
+  deleteAssetGroup: (id: number) =>
+    http<void>(`${API_BASE_URL}/api/asset-groups/${id}`, { method: "DELETE" }),
+
   listTransactions: (itemId: number) =>
     http<Transaction[]>(`${API_BASE_URL}/api/asset-items/${itemId}/transactions`),
 

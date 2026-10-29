@@ -253,9 +253,25 @@ export default function App() {
 
         {groups.map((group) => (
           <div key={group.id} className="rounded-lg bg-slate-900 p-4">
-            <h3 className="mb-3 text-lg font-semibold">
-              {group.name}
-            </h3>
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-lg font-semibold">
+                {group.name}
+              </h3>
+              <button
+                className="rounded bg-rose-800 px-2 py-1 text-xs hover:bg-rose-700"
+                onClick={async () => {
+                  try {
+                    await api.deleteAssetGroup(group.id);
+                    await loadGroups();
+                    showToast("Đã xóa nhóm");
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : String(err));
+                  }
+                }}
+              >
+                Xóa nhóm
+              </button>
+            </div>
 
             <ItemForm groupId={group.id} classes={classes} onCreated={() => { loadItems(group.id); showToast("Đã thêm tài sản"); }} />
 

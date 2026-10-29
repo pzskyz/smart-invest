@@ -11,6 +11,7 @@ import {
   createAssetGroup,
   createAssetItem,
   createTransaction,
+  deleteAssetGroup,
   deleteAssetItem,
   deleteTransaction,
   getAssetClassByCode,
@@ -77,6 +78,15 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
     const q = parseQuery(ListGroupsQuerySchema, req);
     if (!q.ok) return error400(reply, q.error);
     return listAssetGroups(db, q.value.userId);
+  });
+
+  // 3b. DELETE /api/asset-groups/:id (cascade xóa items + transactions theo FK)
+  app.delete("/api/asset-groups/:id", async (req, reply) => {
+    const p = parse(IdParamsSchema, req.params);
+    if (!p.ok) return error400(reply, p.error);
+    const removed = await deleteAssetGroup(db, p.value.id);
+    if (!removed) return reply.code(404).send({ error: "nhóm tài sản không tồn tại" });
+    return reply.code(204).send();
   });
 
   // 4. POST /api/asset-items { groupId, assetClassCode, name, ... }

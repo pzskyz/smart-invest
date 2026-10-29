@@ -7,7 +7,7 @@ import { createDb, type Db } from "./db/repo.js";
 export function buildApp(db: Db = createDb().db): FastifyInstance {
   const app = Fastify({ logger: true });
 
-  app.register(cors, { origin: true });
+  app.register(cors, { origin: true, methods: ["GET", "HEAD", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"] });
 
   app.get("/health", async (): Promise<HealthResponse> => ({ ok: true }));
 

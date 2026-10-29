@@ -202,6 +202,11 @@ export async function deleteAssetItem(db: Db, id: number): Promise<AssetItem | n
   return row ?? null;
 }
 
+export async function deleteAssetGroup(db: Db, id: number): Promise<AssetGroup | null> {
+  const [row] = await db.delete(assetGroup).where(eq(assetGroup.id, id)).returning();
+  return row ?? null;
+}
+
 export async function createTransaction(
   db: Db,
   input: {
