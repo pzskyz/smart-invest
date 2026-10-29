@@ -7,14 +7,14 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
 | B2-N04 | baby2 | R03 | B | ĐANG LÀM — giao 09:30 | CRUD REST API Module A (12 endpoint + zod + fastify.inject) |
-| B3-N06 | baby3 | R09 | A | ĐANG LÀM — giao 07:15 | Dataset vĩ mô tần suất cao (CPI GSO/SBV/DXY/dầu) |
+| B3-N07 | baby3 | R10 | A | ĐANG LÀM — giao 09:35 | Backtest engine core (Module E1 — thuần TS, không DB) |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P1 | B3-N07 | Backtest engine core (R10 — chỉ đạo sếp: Model Lab) | baby3 (sau B3-N06) | Đặc tả đã trên develop |
 | P2 | B2-N05 | Module A UI nhập liệu (sau B2-N04 API sẵn) | baby2 (sau B2-N04) | Chờ API xong |
+| P3 | B3-N08 | Mô hình goal-based + Monte Carlo (R11 — sau B3-N07) | baby3 (sau B3-N07) | Chờ engine core xong |
 | CẦN SẾP | Q04 | Duyệt key free FireAnt/AlphaVantage; hợp đồng dữ liệu; cron tích lũy CafeF | — | Đã nêu trong báo cáo |
 
 ## HOÀN THÀNH (lưu vết)
@@ -29,3 +29,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N04 | baby3 | BA: ĐẠT (mệnh đề ngoại lệ AC1) | Gộp `69997ab`; VN-Index 1 năm → R08 |
 | B3-N05 | baby3 | BA: ĐẠT (AC2) | Gộp `dac2408`; proxy ETF duyệt Q04 |
 | B2-N03 | baby2 | BA: ĐẠT (Cô cô tái hiện gate) | Gộp `0efc664`; data model + si-postgres + Drizzle + CRUD test |
+| B3-N06 | baby3 | BA: ĐẠT (mệnh đề ngoại lệ R07) | Gộp `0b41a0c`; DXY/Brent/WTI 3 năm daily; CPI/SBV blocked → 3 đề xuất |
