@@ -104,3 +104,23 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: vite build xanh; không đụng `apps/api`, `packages/`, `review/plan/`, `docs/`.
   - AC4: file <800 dòng; KHÔNG thêm dependency ngoài `apps/web` package.json hiện có.
 - **Nghiệm thu**: review code = baby3 hoặc Cô cô; BA nghiệm thu theo AC.
+
+### B2-N06 — Tổng quan tài sản dashboard (Module A; phụ thuộc B2-N05 đã gộp)
+
+- **Loại**: A (UI thuần, không cần slot).
+- **Mục tiêu**: trang Dashboard hiển thị tổng tài sản + phân bổ theo asset class — người dùng nhìn nhanh "tôi có bao nhiêu, phân bổ thế nào". Nền cho GRI display (Phase sau).
+- **Việc làm**:
+  1. Worktree `.claude/worktrees/baby2-b2n06`, nhánh `fix/baby2-b2n06` rẽ từ develop mới nhất.
+  2. Trong `apps/web/src` tạo trang `Dashboard` (React + Tailwind) hiển thị:
+     - **Tổng giá trị tài sản** (tổng tất cả asset items theo user — tính từ transactions hoặc giá hiện tại nếu có snapshot). Nếu chưa có giá snapshot → hiển thị giá trị từ transactions (buy+sell); ghi nhãn "chưa định giá tự động".
+     - **Bảng phân bổ theo asset class**: mỗi asset class 1 dòng với tổng giá trị + % (ví dụ: Tiền mặt 50M 25%, Chứng khoán 100M 50%, Vàng 50M 25%).
+     - **Danh sách tài sản** gọn: tên + symbol + asset class + giá trị ước tính + thay đổi gần nhất (nếu có transaction gần).
+  3. Thêm **điều hướng đơn giản** giữa Dashboard và Assets (2 trang, dùng state hoặc hash route — KHÔNG thêm react-router).
+  4. Gọi API qua `api.ts` đã có (B2-N05). Tính tổng/phan bổ ở client từ dữ liệu API trả về (KHÔNG thêm API endpoint mới — nếu cần thêm endpoint thì ghi note cho Cô cô).
+  5. Test: vitest ≥2 (render dashboard với mock data + kiểm tra tính tổng đúng).
+- **AC (BA nghiệm thu)**:
+  - AC1: dashboard render tổng giá trị + bảng phân bổ asset class; điều hướng Dashboard↔Assets hoạt động.
+  - AC2: test vitest ≥2 xanh; tsc + eslint xanh; vite build xanh.
+  - AC3: không đụng `apps/api`, `packages/`, `review/plan/`, `docs/`; không thêm dependency.
+  - AC4: file <800 dòng.
+- **Nghiệm thu**: review code = baby3 hoặc Cô cô; BA nghiệm thu theo AC.

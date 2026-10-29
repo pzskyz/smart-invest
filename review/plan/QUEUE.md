@@ -6,8 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N05 | baby2 | R03 | A | ĐANG LÀM — giao 10:10 | Module A UI nhập liệu (gọi API B2-N04 port 3001) |
-| B3-N07 | baby3 | R10 | A | ĐANG LÀM — sửa lần 1 | Backtest engine core — eslint 2 lỗi prefer-const, chờ sửa |
+| B2-N06 | baby2 | R03 | A | ĐANG LÀM — giao 11:00 | Dashboard tổng tài sản + phân bổ asset class |
+| B3-N07b | baby3 | R08 | A | ĐANG LÀM — giao 11:00 | Thử investing.com cho VN-Index/VN30 ≥3 năm (sếp chỉ) |
 
 ## CHỜ NHẬN
 
@@ -31,3 +31,5 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B2-N03 | baby2 | BA: ĐẠT (Cô cô tái hiện gate) | Gộp `0efc664`; data model + si-postgres + Drizzle + CRUD test |
 | B3-N06 | baby3 | BA: ĐẠT (mệnh đề ngoại lệ R07) | Gộp `0b41a0c`; DXY/Brent/WTI 3 năm daily; CPI/SBV blocked → 3 đề xuất |
 | B2-N04 | baby2 | BA: ĐẠT (Cô cô tái hiện gate) | Gộp `fcfd5d6`; 12 endpoint REST API + zod + 23 test |
+| B3-N07 | baby3 | BA: ĐẠT (sửa eslint lần 1) | Gộp `62c082d`; backtest engine core, 15 test, walk-forward |
+| B2-N05 | baby2 | BA: ĐẠT (Cô cô tái hiện gate) | Gộp `0b6741b`; trang Assets UI + API client + 2 test |
