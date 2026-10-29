@@ -122,4 +122,17 @@ Quy tắc đọc/ghi:
   - AC1: ≥1 nguồn công khai cho VN-Index và VN30 lịch sử ≥3 năm, thử gọi thật thành công (Yahoo `^VNINDEX`/`^VN30` nếu có, VNDirect finfo API (lần trước timeout — thử lại), SSI dchart, nguồn khác); bổ sung `vnindex.csv`/`vn30.csv` ≥3 năm vào `research/data/` (giữ đúng cột chuẩn, ghi nguồn mới vào README).
   - AC2: nếu không nguồn công khai nào cho đủ 3 năm → ghi rõ bảng thử (nguồn × kết quả) + đề xuất phương án (hợp đồng dữ liệu / chấp nhận 1 năm cho MVP) vào README + post KET kèm đề xuất.
   - AC3: ràng buộc như R07 (không API trả phí, không credential, file <1MB).
+- **Ưu tiên**: P1 — **Trạng thái**: DUYỆT (theo Q01) — **HOÀN THÀNH qua B3-N05 (gộp `dac2408`): KHÔNG có nguồn index thật ≥3 năm (AC2 đúng quy trình), proxy ETF đã duyệt Q04; 3 phương án còn lại CẦN SẾP**
+
+### R09 — Dataset vĩ mô VN và toàn cầu tần suất cao cho GRI trụ Vĩ mô
+
+- **Nguồn**: plan v0.2 mục 4.2 (trụ Vĩ mô 25%: CPI, lãi suất điều hành, DXY, dầu); dataset hiện có WB/IMF chỉ hàng năm (B3-N04) — GRI cần tần suất cao hơn; Q04 (backtest GRI dùng dataset nội bộ).
+- **Vấn đề/Bối cảnh**: trụ Vĩ mô của GRI không chấm được từ số CPI hàng năm; cần chuỗi tháng/tuần: CPI VN (GSO), lãi suất điều hành/tái chiếu SBV, DXY, dầu thô (Brent/WTI).
+- **User story**: Là dev GRI, tôi muốn dataset vĩ mô tần suất tháng/tuần ≥3 năm có nguồn rõ, để chấm trụ Vĩ mô thật thay vì số năm.
+- **Tiêu chí nghiệm thu (AC)**:
+  - AC1: ≥3 chuỗi trong danh sách (CPI VN hàng tháng từ GSO/World Data, lãi suất SBV, DXY từ Yahoo `DX-Y.NYB`, dầu Brent `BZ=F`/WTI `CL=F` từ Yahoo) với dữ liệu ≥3 năm, tần suất cao nhất nguồn cho phép.
+  - AC2: CSV cột chuẩn + README ghi nguồn/ngày lấy/license (như B3-N04); tổng < 5MB.
+  - AC3: không API trả phí, không credential; nguồn lỗi thì bảng thử + phần còn lại (mệnh đề ngoại lệ như R07).
+- **Non-goals**: không chấm điểm GRI; không thu tin tức.
+- **Giả định & câu hỏi mở**: GSO công bố file tải được; nếu chỉ là trang HTML bảng thì ghi vào README và chấm phương án khác.
 - **Ưu tiên**: P1 — **Trạng thái**: DUYỆT (theo Q01)

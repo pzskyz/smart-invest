@@ -13,4 +13,5 @@ DONE cần chữ ký của cả người làm lẫn người kiểm.
 | B3-N03 Khảo sát 5 sản phẩm VN (R06) | baby3 | BA: ĐẠT | HOÀN THÀNH — gộp `952b033`; plan v0.3 |
 | B3-N04 Dataset lịch sử backtest GRI (R07) | baby3 | BA: ĐẠT (mệnh đề ngoại lệ AC1) | HOÀN THÀNH — gộp `69997ab` |
 | B2-N03 Data model Module A (R04) | baby2 | Review chéo + BA | ĐANG LÀM — giao 04:57, slot ĐƯỢC |
-| B3-N05 VN-Index ≥3 năm (R08) | baby3 | BA | ĐANG LÀM — giao 04:57 (heartbeat vi phạm lần 1) |
+| B3-N05 VN-Index ≥3 năm (R08) | baby3 | BA: ĐẠT (AC2) | HOÀN THÀNH — gộp `dac2408`; proxy ETF duyệt Q04 |
+| B3-N06 Dataset vĩ mô tần suất cao (R09) | baby3 | BA | ĐANG LÀM — giao 07:15 |

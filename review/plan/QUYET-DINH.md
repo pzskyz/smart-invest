@@ -68,3 +68,13 @@ Quy tắc:
 - **Ai quyết**: BA + Manager.
 - **Lý do & giả định**: giữ tốc độ vòng cron — sếp vẫn thấy toàn bộ ở đây và có quyền phủ.
 - **Ảnh hưởng**: plan v0.2; WP B2-N02/B3-N02 trở đi; model dữ liệu R04.
+
+### Q04 — Dữ liệu index VN cho backtest GRI (theo KET B3-N05)
+
+- **Vấn đề**: không có nguồn công khai nào cho VN-Index/VN30 thật ≥3 năm (13 nguồn đã gọi thật); baby3 đề xuất 4 phương án.
+- **Đề xuất của BA**: (1) MVP/backtest dùng proxy ETF `FUESSV30` 3,28 năm + ghi hạn chế — **CHẤP NHẬN ngay**; (2) duyệt đăng ký key free FireAnt/AlphaVantage để lấy index thật — CẦN SẾP ("tài khoản ngoài" thuộc danh mục phải hỏi sếp); (3) hợp đồng dữ liệu chính thức — CẦN SẾP (chi tiền, chỉ cần trước public launch); (4) cron hằng ngày tích lũy 248 phiên mới từ CafeF — CẦN SẾP (tạo automation là thẩm quyền sếp; chi phí 0, sau ~2 năm đủ sâu).
+- **Ý kiến của Manager**: tán thống; đã ghi hạn chế "proxy không phải index" vào README dataset (worker đã ghi sẵn).
+- **Quyết định**: (1) ĐÃ QUYẾT (BA+Manager); (2)(3)(4) CẦN SẾP — nêu trong báo cáo lượt 07:1x.
+- **Ai quyết**: (1) BA+Manager; (2)(3)(4) Sếp.
+- **Lý do & giả định**: proxy đủ tin cho backtest nội bộ; index thật chính thức chỉ bắt buộc khi dữ liệu đi vào sản phẩm cho user (mục 8 plan).
+- **Ảnh hưởng**: backtest GRI (rủi ro R2); dataset `research/data/`; WP vĩ mô R09.

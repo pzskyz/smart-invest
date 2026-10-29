@@ -78,4 +78,12 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
 - **AC**: như R08 (AC1–AC3).
 - **Nghiệm thu**: BA trực tiếp.
 
+### B3-N06 — Dataset vĩ mô VN và toàn cầu tần suất cao (nguồn R09; nối tiếp B3-N05)
+
+- **Loại**: A (không cần slot).
+- **Mục tiêu**: trụ Vĩ mô của GRI cần chuỗi tháng/tuần, không dùng nổi số CPI hàng năm hiện có.
+- **Việc làm**: theo AC của R09 (`git show develop:review/plan/YEU-CAU-NGHIEP-VU.md | sed -n '/^### R09/,$p'`): thu ≥3 chuỗi (CPI VN tháng — GSO; lãi suất SBV; DXY `DX-Y.NYB`; dầu `BZ=F`/`CL=F` — Yahoo cho 2 chuỗi sau) ≥3 năm vào `research/data/`, README nguồn/ngày/license như B3-N04; nguồn lỗi → bảng thử + phần còn lại (mệnh đề ngoại lệ R07).
+- **AC**: như R09 (AC1–AC3).
+- **Nghiệm thu**: BA trực tiếp.
+
 ### NHẬT KÝ (nối tiếp dưới đây)
