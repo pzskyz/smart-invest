@@ -150,3 +150,49 @@ export interface BacktestReport {
   initialCapital: number;
   rebalanceEvents: number;
 }
+
+// ── Goal-based planning types (B3-N08) ──────────────────────
+
+/** Kiểu mục tiêu */
+export type GoalTargetType = "amount" | "return";
+
+/** Đầu vào cho goal-based planning */
+export interface GoalInput {
+  /** "amount" = số tiền VND cuối kỳ; "return" = % return/năm */
+  targetType: GoalTargetType;
+  /** Số tiền VND (khi targetType="amount") hoặc % return/năm dạng thập phân (0.08 = 8%) */
+  targetValue: number;
+  /** Thời hạn đầu tư (năm) */
+  horizonYears: number;
+  /** Dung sai max drawdown (0..1) — rủi ro tối đa người dùng chấp nhận */
+  maxDrawdownTolerance: number;
+  /** Vốn ban đầu (VND) */
+  initialCapital: number;
+  /** Đóng góp định kỳ hàng tháng (VND/tháng, mặc định 0) */
+  monthlyContribution?: number;
+  /** Map assetClass → ticker (dùng cho priceData) */
+  assetMap: Record<string, string>;
+  /** Danh sách asset class có thể phân bổ — để grid search đảo ngược */
+  candidateAssetClasses: string[];
+}
+
+/** Kết quả goal-based planning */
+export interface GoalResult {
+  /** Xác suất đạt mục tiêu (0..1) — từ Monte Carlo */
+  successProbability: number;
+  /** Giá trị danh mục cuối kỳ — percentile 10 */
+  p10: number;
+  /** Giá trị danh mục cuối kỳ — percentile 50 (median) */
+  p50: number;
+  /** Giá trị danh mục cuối kỳ — percentile 90 */
+  p90: number;
+  /** Dải phân bổ đề xuất gần nhất thỏa %risk + mục tiêu */
+  suggestedAllocations: Allocation[];
+  /** Disclaimer bắt buộc — không phải cam kết hay tư vấn đầu tư */
+  disclaimer: string;
+  /** Số kịch bản Monte Carlo đã chạy */
+  scenarios: number;
+  /** Max drawdown trung bình qua các kịch bản (0..1) */
+  avgMaxDrawdown: number;
+}
+

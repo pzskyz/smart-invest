@@ -5,3 +5,9 @@ export {
   runWalkForward,
   type WalkForwardResult,
 } from "./engine.js";
+export {
+  runGoalPlan,
+  runMonteCarlo,
+  GOAL_DISCLAIMER,
+  type MonteCarloPath,
+} from "./goal-plan.js";
