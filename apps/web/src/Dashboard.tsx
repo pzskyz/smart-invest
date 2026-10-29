@@ -7,7 +7,7 @@ import {
   type Transaction,
 } from "./api";
 
-const DEFAULT_USER_ID = "00000000-0000-0000-0000-000000000001";
+const DEFAULT_USER_ID = "65804a08-9165-4d0a-a64a-920e1570493a";
 
 const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
   style: "currency",
