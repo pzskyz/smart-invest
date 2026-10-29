@@ -11,8 +11,8 @@
 | `vix.csv` | VIX (chỉ số sợ hãi S&P 500) | 2023-01-03 → 2026-10-28 (961 phiên, ~3,8 năm) | Yahoo Finance chart `^VIX` |
 | `usdvnd.csv` | Tỷ giá USD/VND (mid-market) | 2023-01-02 → 2026-10-28 (993 phiên, ~3,8 năm) | Yahoo Finance chart `USDVND=X` |
 | `gold_gc.csv` | Vàng thế giới (hợp đồng tương lai COMEX) | 2023-01-03 → 2026-10-28 (962 phiên, ~3,8 năm) | Yahoo Finance chart `GC=F` |
-| `vnindex.csv` | VN-Index | 2025-10-29 → 2026-10-28 (248 phiên, **~1 năm**) | CafeF history `Symbol=VNINDEX` |
-| `vn30.csv` | VN30-Index | 2025-10-29 → 2026-10-28 (248 phiên, **~1 năm**) | CafeF history `Symbol=VN30INDEX` |
+| `vnindex.csv` | VN-Index | 2020-01-02 → 2025-10-29 (1454 phiên, **5 năm**) | FireAnt `restv2.fireant.vn` (B3-N08b) |
+| `vn30.csv` | VN30-Index | 2020-01-02 → 2025-10-29 (1454 phiên, **5 năm**) | FireAnt `restv2.fireant.vn` (B3-N08b) |
 
 ## Cách tái hiện (reviewer chạy được)
 
@@ -26,7 +26,9 @@ curl -A "Mozilla/5.0" "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?ra
 
 JSON trả về `chart.result[0].timestamp` + `indicators.quote[0]` (open/high/low/close/volume). Đã lọc lấy `date ≥ 2023-01-01` và bỏ dòng null (phiên nghỉ). Ngày là ngày phiên theo UTC (chuẩn cho daily bar của Yahoo).
 
-### CafeF (2 file cuối) — đã POC ở B3-N02, endpoint mới
+### CafeF (vnindex.csv + vn30.csv — BAN ĐẦU, đã thay bằng FireAnt B3-N08b) — đã POC ở B3-N02
+
+> **Cập nhật B3-N08b**: `vnindex.csv` và `vn30.csv` đã được thay bằng dữ liệu 5 năm từ FireAnt (xem phần B3-N08b bên dưới). File proxy ETF `vn30-etf-proxy.csv` giữ làm fallback.
 
 ```bash
 curl -A "Mozilla/5.0" "https://cafef.vn/du-lieu/ajax/pagenew/datahistory/pricehistory.ashx?Symbol=VNINDEX&StartDate=01/01/2020&EndDate=29/10/2026&PageIndex=<1..9>&PageSize=30"   # vnindex.csv
@@ -176,3 +178,75 @@ Tổng thư mục **355 KB** (< 5MB); file mới lớn nhất 46 KB (< 1MB). Kh�
 ---
 *baby3 — WP B3-N07b, loại A, nhánh `fix/baby3-b3n07b`, base develop `3cc9b28`.*
 
+---
+
+## B3-N08b — FireAnt API: VN-Index + VN30 5 năm (thay CafeF + proxy ETF)
+
+- **Ngày lấy**: 2026-10-29 ~15:23 ICT.
+- **Nguồn**: FireAnt web API `restv2.fireant.vn` — endpoint `GET /symbols/{SYMBOL}/historical-quotes?startDate={YYYY-MM-DD}&endDate={YYYY-MM-DD}&limit={N}`.
+- **Auth**: Bearer JWT token lấy từ `GET https://fireant.vn/api/auth/session` (NextAuth session endpoint, field `accessToken`). Token do IdentityServer `accounts.fireant.vn` phát hành, `client_id: fireant.web`, hết hạn ~2036 (long-lived access token). Token KHÔNG commit vào repo — script đọc từ `process.env.FIREANT_TOKEN`.
+- **Tài khoản**: sếp cấp (phi pham, phiphamit@gmail.com) — tài khoản free FireAnt, không trả phí.
+- **File thay thế**:
+  - `vnindex.csv`: 1454 phiên, 2020-01-02 → 2025-10-29 (91KB) — thay file cũ 248 phiên từ CafeF.
+  - `vn30.csv`: 1454 phiên, 2020-01-02 → 2025-10-29 (87KB) — thay proxy ETF `vn30-etf-proxy.csv` (FUESSV30.VN) làm dataset chính cho backtest.
+- **Cột**: `date,ticker,close,open,high,low,volume` — mapping field FireAnt: `priceClose→close`, `priceOpen→open`, `priceHigh→high`, `priceLow→low`, `totalVolume→volume`. Sắp xếp cũ → mới (giống B3-N04 format).
+- **Tham số**: `startDate=2020-01-01`, `endDate=2025-10-29`, `limit=1500`. Theo chỉ đạo sếp 2026-10-29: "3-5 năm đã quá đủ — lấy quá khứ dự đoán tương lai mà không kèm sự kiện kinh tế chính trị xung quanh thì đâu có giá trị gì".
+
+### Cách tái hiện
+
+```bash
+# 1. Lấy token: mở browser đã đăng nhập fireant.vn → truy cập https://fireant.vn/api/auth/session
+#    → copy field "accessToken" từ JSON response
+# 2. Chạy script:
+FIREANT_TOKEN=<token> npx tsx scripts/fetch-fireant.ts
+# 3. Script tự gọi cả VNINDEX + VN30, parse JSON → CSV vào research/data/
+```
+
+Script: `scripts/fetch-fireant.ts` — đọc token từ `process.env.FIREANT_TOKEN`, gọi API, parse mảng JSON phẳng → CSV. Nếu thiếu token → in hướng dẫn rồi thoát (exit 1). KHÔNG hardcode token.
+
+### Lưu ý token
+
+- Token JWT FireAnt hết hạn ~2036 (long-lived) nhưng **NextAuth session** (cookie đăng nhập browser) hết hạn theo `expires` field (hiện ~2026-11-28). Khi session hết hạn → cần đăng nhập lại fireant.vn → lấy token mới. Script đọc token từ env mỗi lần chạy nên không vấn đề.
+- **KHÔNG commit `.env`** (đã có trong `.gitignore` từ B3-N02).
+
+### Điều khoản sử dụng FireAnt
+
+- FireAnt là nền tảng chứng khoán Việt Nam; dữ liệu lịch sử chỉ số phục vụ **chỉ đọc** qua API web. Dùng cho **backtest nội bộ** — không redistribute, không tích hợp vào sản phẩm cho user khi chưa có hợp đồng dữ liệu chính thức (Q04(3) — vẫn cần sếp).
+- KHÔNG sử dụng automated scraping quy mô lớn; chỉ gọi theo nhu cầu backtest.
+
+### HẠN CHẾ QUAN TRỌNG — giá trần trống không có ngữ cảnh (chỉ đạo sếp)
+
+> "Lấy quá khứ dự đoán tương lai mà không kèm sự kiện kinh tế chính trị xung quanh thì đâu có giá trị gì."
+
+Data giá VN-Index/VN30 trong file CSV này **chỉ là giá đóng cửa + OHLC + volume** — không chứa ngữ cảnh vĩ mô/địa chính trị đi kèm. Mọi backtest / Monte Carlo / mô phỏng dùng data này **phải gắn bối cảnh**:
+
+1. **Vĩ mô đã có** (B3-N06): DXY (`dxy.csv`), dầu WTI (`wti_cl.csv`) / Brent (`brent_bz.csv`) — cùng khoảng thời gian.
+2. **Module D deep-dive**: phân tích sự kiện kinh tế chính trị ảnh hưởng thị trường VN.
+3. **GDELT/RSS sự kiện** — đang phát triển (trụ Tâm lý GRI, sentiment).
+4. **Rủi ro địa chính trị**: chiến tranh thương mại Mỹ–Trung, căng thẳng Biển Đông, chính sách SBV — cần ghi chú khi diễn giải kết quả backtest.
+
+**Backtest GRI KHÔNG được chạy "trần" trên giá alone** — phải pivot theo sự kiện vĩ mô/địa chính trị hoặc ít nhất ghi rõ hạn chế trong kết luận.
+
+---
+*baby3 — WP B3-N08b, loại A, nhánh `fix/baby3-b3n08b`, base develop `bbc7cf0`.*
+
+---
+
+## File bổ sung (7/8 chuỗi Yahoo, daily, 5 năm 2020-01-01 → 2026-10-28/29) — B2-N09
+
+| File | Chuỗi | Ticker | Phạm vi | Số phiên | Nguồn |
+|---|---|---|---|---|---|
+| `sp500.csv` | S&P 500 | `^GSPC` | 2020-01-02 → 2026-10-28 | 1715 | Yahoo chart API |
+| `dow_jones.csv` | Dow Jones | `^DJI` | 2020-01-02 → 2026-10-28 | 1715 | Yahoo chart API |
+| `nasdaq.csv` | Nasdaq Composite | `^IXIC` | 2020-01-02 → 2026-10-28 | 1715 | Yahoo chart API |
+| `treasury_10y.csv` | US Treasury 10Y yield | `^TNX` | 2020-01-02 → 2026-10-28 | 1715 | Yahoo chart API |
+| `t_bill_13w.csv` | US T-bill 13-week yield | `^IRX` | 2020-01-02 → 2026-10-28 | 1715 | Yahoo chart API |
+| `copper_hg.csv` | Copper futures | `HG=F` | 2020-01-02 → 2026-10-29 | 1719 | Yahoo chart API |
+| `btc_usd.csv` | Bitcoin | `BTC-USD` | 2020-01-01 → 2026-10-29 | 2494 | Yahoo chart API |
+
+Cột chuẩn `date,ticker,close,open,high,low,volume`. CPI Mỹ (FRED) BLOCKED → nộp 7/8 theo mệnh đề ngoại lệ AC1. Xem chi tiết bảng thử + đề xuất trong git log commit B2-N09.
+
+Tổng thư mục sau cập nhật: VN-Index + VN30 (FireAnt) + 8 VN (B3-N04) + 7 Mỹ/crypto (B2-N09) = 17 chuỗi. ~1.5MB tổng.
+
+---
+*baby2 — WP B2-N09, loại A, nhánh `fix/baby2-b2n09`, base develop `bbc7cf0`.*
