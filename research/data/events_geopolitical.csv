@@ -1,0 +1,39 @@
+date,event,category,region,impact_hint,source
+2020-01-03,"Mỹ ám sát tướng Qasem Soleimani — dầu tăng 4%",geopolitical,Middle East,"Giằng co Mỹ-Iran đẩy dầu tăng — VN nhập khẩu dầu đắt hơn nhưng VN-Index chưa phản ứng mạnh",https://en.wikipedia.org/wiki/Assassination_of_Qasem_Soleimani
+2020-02-20,"COVID-19 bùng phát toàn cầu — thị trường bắt đầu sụp",pandemic,Global,"WHO ghi nhận ca cộng đồng ngoài Trung Quốc — thị trường VN bắt đầu rung",https://en.wikipedia.org/wiki/COVID-19_pandemic
+2020-03-09,"Black Monday I — chứng khoán toàn cầu sập",market_crash,Global,"Dầu sập 30%+ cộng COVID → VN-Index rơi tự do cùng thế giới",https://en.wikipedia.org/wiki/2020_stock_market_crash
+2020-03-11,"WHO tuyên bố COVID-19 là đại dịch",pandemic,Global,"Tuyên bố đại dịch chính thức — hoảng loạn bán tháo toàn cầu",https://en.wikipedia.org/wiki/COVID-19_pandemic
+2020-03-16,"Fed cắt lãi suất về 0%-0.25% + QE 700 tỷ USD",monetary,US,"Fed hạ gấp 100bp → kích thích khổng lồ — thị trường nổi sau sụp",https://en.wikipedia.org/wiki/Recession_of_2020
+2020-03-19,"VN-Index chạm đáy ~662 điểm — sập 34% từ đỉnh 1,200",market_crash,Vietnam,"Đáy COVID — sau đó phục hồi mạnh nhờ kiểm soát dịch tốt + dòng tiền F0",https://en.wikipedia.org/wiki/SSE_VN_Index
+2020-03-27,"Mỹ thông qua CARES Act 2.000 tỷ USD",policy,US,"Gói kích thích lớn nhất lịch sử Mỹ — phục hồi niềm tin toàn cầu",https://en.wikipedia.org/wiki/CARES_Act
+2020-08-28,"VN-Index vượt 1.000 điểm — phục hồi hậu COVID",market_crash,Vietnam,"VN kiểm soát dịch tốt + FDI giữ vững → thị trường phục hồi mạnh",https://cafef.vn/du-lieu
+2020-11-03,"Bầu cử Tổng thống Mỹ — Joe Biden thắng",election,US,"Biden thắng — kỳ vọng giảm căng thẳng thương mại + ổn định quan hệ",https://en.wikipedia.org/wiki/2020_United_States_presidential_election
+2021-01-06,"GameStop short squeeze — Wall Street rung động",market_crash,US,"Squeeze cổ phiếu GME → lo ngại thanh khoản nhưng tác động VN gián tiếp",https://en.wikipedia.org/wiki/GameStop_short_squeeze
+2021-03-10,"Mỹ thông qua ARP 1.900 tỷ USD",policy,US,"Gói kích thích tiếp theo trực tiếp cho người dân — dòng tiền rủi ro tăng",https://en.wikipedia.org/wiki/American_Rescue_Plan
+2021-08-20,"Evergrande vỡ nợ — khủng hoảng bất động sản Trung Quốc",market_crash,China,"Công ty bất động sản lớn nhất TQ nợ 300 tỷ USD → rủi ro lan toàn khu vực",https://en.wikipedia.org/wiki/Evergrande_liquidity_crisis
+2021-11-09,"COVID-19 biến thể Omicron phát hiện",pandemic,Global,"Biến thể mới lây nhanh → hoảng loạn ngắn nhưng nhẹ hơn COVID đầu",https://en.wikipedia.org/wiki/Omicron
+2022-01-05,"Fed minutes hawkish — thị trường chuẩn bị cho thắt chặt",monetary,US,"Phân tích minutes cho thấy Fed sẵn sàng tăng lãi suất nhanh — thị trường bắt đầu điều chỉnh",https://en.wikipedia.org/wiki/2022_stock_market_decline
+2022-02-24,"Nga xâm lược Ukraine — dầu + vàng tăng vọt",geopolitical,Europe,"Chiến tranh lớn nhất châu Âu từ 1945 → chuỗi cung ứng đứt + năng liệu tăng",https://en.wikipedia.org/wiki/Russian_invasion_of_Ukraine
+2022-03-08,"Dầu Brent vượt 130 USD/thùng — đỉnh lịch sử",geopolitical,Global,"Dầu tăng phi mã do cấm vận Nga → VN nhập khẩu đắt + CPI tăng",https://en.wikipedia.org/wiki/2022_global_energy_crisis
+2022-03-16,"Fed tăng lãi suất lần đầu +25bp — bắt đầu chu kỳ thắt chặt",monetary,US,"Tăng đầu tiên từ 2018 → VN chịu áp lực tỷ giá + rút vốn ngoại",https://en.wikipedia.org/wiki/2022_stock_market_decline
+2022-06-15,"Fed tăng lãi +75bp — lần lớn nhất từ 1994",monetary,US,"Tăng mạnh 75bp → thị trường toàn cầu sập + Bitcoin sập 59%",https://en.wikipedia.org/wiki/2022_stock_market_decline
+2022-06-15,"Bitcoin sập 59% YTD — crypto winter bắt đầu",market_crash,Global,"BTC rơi xuống 17.600 — rủi ro lan sang tài sản rủi ro khác",https://en.wikipedia.org/wiki/2022_stock_market_decline
+2022-09-13,"Lạm phát Mỹ bất ngờ cao — S&P 500 sập 4.32%",market_crash,US,"CPI Mỹ sốc → niềm tin phục hồi vỡ — thị trường kỳ vọng Fed tăng mạnh",https://en.wikipedia.org/wiki/2022_stock_market_decline
+2022-10-25,"SBV Việt Nam tăng lãi suất điều hành +100bp",monetary,Vietnam,"SBV tăng lãi sau dài — VND bị áp lực mất giá + áp lực lạm phát nhập khẩu",https://www.sbv.gov.vn/
+2022-10-28,"VN-Index chạm đáy ~899 — đáy 2022",market_crash,Vietnam,"Áp lực Fed thắt chặt + tỷ giá + rút vốn ngoại → đáy chu kỳ giảm",https://cafef.vn/du-lieu
+2022-11-10,"Mỹ CPI làm dịu — thị trường bật nổ",monetary,US,"Dữ liệu thấp hơn kỳ vọng → kỳ vọng Fed chậm lại — thị trường toàn cầu bật",https://en.wikipedia.org/wiki/2022_stock_market_decline
+2023-03-10,"SVB vỡ nợ — khủng hoảng ngân hàng Mỹ",market_crash,US,"Silicon Valley Bank sập → rủi ro lan hệ thống ngân hàng Mỹ nhưng có biện pháp phong tỏa",https://en.wikipedia.org/wiki/Collapse_of_Silicon_Valley_Bank
+2023-03-14,"Credit Suisse sụp đổ — UBS tiếp quản",market_crash,Europe,"Ngân hàng Thụy Sĩ sập → cổ phiếu toàn cầu chao đảo",https://en.wikipedia.org/wiki/Collapse_of_Credit_Suisse
+2023-06-14,"Fed tạm dừng tăng lãi — kỳ vọng chấm dứt chu kỳ",monetary,US,"Fed skip lần đầu → kỳ vọng kết thúc thắt chặt — tài sản rủi ro phục hồi",https://en.wikipedia.org/wiki/2023_banking_crisis
+2023-07-11,"VN-Index vượt 1.250 — phục hồi mạnh từ đáy 2022",market_crash,Vietnam,"Câu chuyện IPO + FDI + lạm phát hạ → thị trường phục hồi mạnh",https://cafef.vn/du-lieu
+2023-10-07,"Xung đột Israel-Hamas bùng nổ",geopolitical,Middle East,"Chiến tranh Trung Đông → dầu + vàng tăng + rủi ro địa chính trị nâng cao",https://en.wikipedia.org/wiki/2023_Israel%E2%80%93Hamas_war
+2023-12-13,"Fed dovish pivot — thị trường kỳ vọng cắt lãi 2024",monetary,US,"Dovish pivot chính thức → thị trường bật — VN hưởng lợi dòng ngoại trở lại",https://en.wikipedia.org/wiki/2023_in_economics
+2024-03-20,"Fed giữ nguyên lãi suất + dot plot 3 lần cắt",monetary,US,"Giữ rate + dự kiến 3 cắt → thị trường dè chừng nhưng tích cực",https://en.wikipedia.org/wiki/2024_in_economics
+2024-07-13,"Kỳ vọng cắt lãi Fed tháng 9 — thị trường tăng",monetary,US,"Dữ liệu CPI yếu → kỳ vọng cắt rõ → tài sản rủi ro tăng",https://en.wikipedia.org/wiki/2024_in_economics
+2024-09-18,"Fed cắt lãi lần đầu +50bp — chấm dứt chu kỳ thắt chặt",monetary,US,"Cắt đầu tiên từ 2020 → VN hưởng lợi: VND ổn + dòng ngoại rủi ro",https://en.wikipedia.org/wiki/2024_in_economics
+2024-11-05,"Bầu cử Tổng thống Mỹ — Donald Trump thắng",election,US,"Trump thắng → kỳ vọng thuế quan + giảm điều tiết — thị trường VN phản ứng hỗn hợp",https://en.wikipedia.org/wiki/2024_United_States_presidential_election
+2025-01-20,"Trump nhậm chức — cảnh báo thuế quan với Trung Quốc",geopolitical,US,"Trump đe dọa thuế 60% TQ → rủi ro thương mại toàn cầu + VN có thể hưởng lợi chuyển dịch",https://en.wikipedia.org/wiki/Second_presidency_of_Donald_Trump
+2025-04-02,"Mỹ áp thuế đối ứng trên toàn cầu — chiến tranh thương mại mới",geopolitical,Global,"Trump áp thuế đối ứng với 60+ nước — rủi ro lạm phát + đứt chuỗi cung ứng",https://en.wikipedia.org/wiki/2025_in_economics
+2025-04-09,"Mỹ hoãn thuế 90 ngày cho tất cả trừ Trung Quốc",geopolitical,Global,"Hoãn thuế 90 ngày → thị trường toàn cầu bật — VN-Index bật theo",https://en.wikipedia.org/wiki/2025_in_economics
+2025-07-09,"Fed giữ lãi + dovish — thị trường pha trộn",monetary,US,"Fed giữ rate sẵn sàng giảm → kỳ vọng cắt nhưng lạm phát còn dè",https://en.wikipedia.org/wiki/2025_in_economics
+2025-10-15,"VN-Index suy yếu — áp lực ngoại rút",market_crash,Vietnam,"Dòng ngoại rút + thắt chặt kỳ vọng → VN-Index yếu — bối cảnh rủi ro toàn cầu gia tăng",https://cafef.vn/du-lieu

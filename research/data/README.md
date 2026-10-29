@@ -13,6 +13,7 @@
 | `gold_gc.csv` | Vàng thế giới (hợp đồng tương lai COMEX) | 2023-01-03 → 2026-10-28 (962 phiên, ~3,8 năm) | Yahoo Finance chart `GC=F` |
 | `vnindex.csv` | VN-Index | 2020-01-02 → 2025-10-29 (1454 phiên, **5 năm**) | FireAnt `restv2.fireant.vn` (B3-N08b) |
 | `vn30.csv` | VN30-Index | 2020-01-02 → 2025-10-29 (1454 phiên, **5 năm**) | FireAnt `restv2.fireant.vn` (B3-N08b) |
+| `events_geopolitical.csv` | Timeline sự kiện kinh tế-địa chính trị (6 cột: date,event,category,region,impact_hint,source) | 2020-01-03 → 2025-10-15 (38 sự kiện, **5 năm**) | Wikipedia + CafeF + SBV (R14-WP) |
 
 ## Cách tái hiện (reviewer chạy được)
 
@@ -250,3 +251,60 @@ Tổng thư mục sau cập nhật: VN-Index + VN30 (FireAnt) + 8 VN (B3-N04) + 
 
 ---
 *baby2 — WP B2-N09, loại A, nhánh `fix/baby2-b2n09`, base develop `bbc7cf0`.*
+
+---
+
+## R14-WP — Timeline sự kiện kinh tế-địa chính trị 5 năm (2020–2025)
+
+- **Ngày tạo**: 2026-10-29 ~15:52 ICT.
+- **Nguồn R14**: Q06 — sếp chỉ đạo: "nếu lấy được dữ liệu 3-5 năm mà kèm với các sự kiện địa chính trị, kinh tế thế giới để đánh giá bộ dữ liệu tác động thì còn có chút hiệu quả đáng tin — nếu không nó chỉ là thiên hướng lệch lạc thôi".
+- **File**: `events_geopolitical.csv` — 38 sự kiện, 8.6KB.
+- **Cột**: `date,event,category,region,impact_hint,source` — mỗi sự kiện có ngày (YYYY-MM-DD), tên ngắn tiếng Việt, loại, khu vực (US/Vietnam/Global/Europe/Middle East/China), gợi ý tác động lên thị trường VN, và link nguồn.
+
+### Phân loại (category)
+
+| Category | Số lượng | Mô tả |
+|---|---|---|
+| `market_crash` | 12 | Sụp đổ thị trường, đáy chu kỳ, burst bong bóng |
+| `monetary` | 12 | Quyết định lãi suất Fed, SBV, QE/QT, pivot |
+| `geopolitical` | 7 | Chiến tranh, xung đột, thuế quan, căng thẳng thương mại |
+| `pandemic` | 3 | COVID-19 các giai đoạn |
+| `policy` | 2 | Gói kích thích tài khóa Mỹ |
+| `election` | 2 | Bầu cử Tổng thống Mỹ 2020, 2024 |
+
+### Khu vực (region)
+
+| Region | Số lượng | Mô tả |
+|---|---|---|
+| `US` | 19 | Fed, chính sách Mỹ, bầu cử, ngân hàng |
+| `Global` | 8 | COVID, dầu, crypto, thuế quan toàn cầu |
+| `Vietnam` | 6 | VN-Index mốc, SBV lãi suất |
+| `Middle East` | 2 | Soleimani, Israel-Hamas |
+| `Europe` | 2 | Nga-Ukraine, Credit Suisse |
+| `China` | 1 | Evergrande |
+
+### Nguồn + cách tái hiện
+
+Sự kiện được biên soạn thủ công từ các nguồn công khai:
+- **Wikipedia** (en): các bài về COVID-19 pandemic, 2020 stock market crash, 2022 stock market decline, Recession of 2020, Fed rate decisions, Russian invasion of Ukraine, SVB/Credit Suisse collapse, Israel-Hamas war, US presidential elections, Trump tariffs.
+- **CafeF** (`cafef.vn/du-lieu`): mốc VN-Index (đáy COVID, vượt 1.000, đáy 2022, vượt 1.250).
+- **SBV** (`sbv.gov.vn`): quyết định lãi suất điều hành.
+
+Reviewer tái hiện: mở từng link trong cột `source` — mỗi sự kiện có link trực tiếp đến bài Wikipedia/CafeF/SBV mô tả sự kiện đó. Không có API tự động thu; đây là dataset lịch sử biên soạn thủ công Phase 0 (R14 spec mục "Giả định & câu hỏi mở").
+
+### Hạn chế
+
+- **Không phân tích nhân quả định lượng**: `impact_hint` chỉ là gợi ý tác động tiềm năng (1 câu), không đo "sự kiện X gây sập bao nhiêu %". R14 spec non-goal rõ: "không đo sự kiện X gây sập bao nhiêu %".
+- **Thiên祝福 chọn lọc**: 38 sự kiện được chọn theo tầm ảnh hưởng lên thị trường VN — có thể bỏ sót. Sau này (Phase >0): tự động thu NLP từ GDELT/RSS.
+- **Một số ngày là ngày gần đúng**: sự kiện đa ngày (VD Evergrande 2021-08→09) được gắn ngày biểu tượng/đỉnh điểm.
+- **Source link cho sự kiện 2025**: các bài Wikipedia "2025 in economics" có thể chưa đầy đủ — ngày sự kiện được kiểm chứng chéo với CafeF/báo VN.
+
+### Mục đích sử dụng — gắn bối cảnh cho backtest GRI
+
+Dataset này đi kèm `vnindex.csv` + `vn30.csv` (FireAnt 5 năm) để:
+1. **Model Lab (R10 AC5)**: hiển thị sự kiện trên đồ thị backtest → user thấy bối cảnh mà số liệu trải qua.
+2. **Trụ Địa chính trị GRI** (Q03 mục 2): neo dữ liệu sự kiện vào trọng số rủi ro.
+3. **Không chạy backtest "trần"**: chỉ đạo sếp — giá alone không có giá trị nếu thiếu bối cảnh.
+
+---
+*baby3 — WP R14-WP, loại A, nhánh `fix/baby3-r14wp`, base develop `64c2008`.*
