@@ -215,3 +215,26 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC4: chỉ đụng `packages/backtest/src/gri-backtest.ts` + `gri-backtest.test.ts` + `index.ts` + `README.md`; không thêm dependency; file <800 dòng.
 - **Nghiệm thu**: BA trực tiếp theo AC; review code = baby3 (khi rảnh) hoặc Cô cô.
 - **Tiền đề**: B3-N08b (gộp `3f52878`) đã có VN-Index/VN30 thật 5 năm → đã đủ. R14 (timeline sự kiện) chưa cần cho WP này (trụ Địa chính trị = 0 trong mệnh đề ngoại lệ) — cập nhật khi R14 + R17 xong.
+
+### R17a — Thu data trụ Tâm lý GRI (CafeF RSS + khối ngoại HOSE) — Phase 1 thuần thu, không LLM
+
+- **Loại**: A (script TypeScript thuần). Không cần slot. Không cần LLM (chính sách sép Q04(3) ko chi tiền tự động).
+- **Mục tiêu**: Xây dataset thô cho trụ Tâm lý GRI — 2 nguồn công khai, không credential, ≳2 năm (2024-01 → 2026-10):
+  1. **Tin tức VN** từ CafeF RSS (https://cafef.vn/rss/thi-truong-chung-khoan.rss và 2-3 channel khác) — lấy tiêu đề + mô tả + ngày, không LLM scoring (chỉ thu raw).
+  2. **Dòng khối ngoại HOSE** — CafeF bangGia JSON (đã biết endpoint `banggia.cafef.vn/stockhandler.ashx?center=1&index=false`) có field khối ngoại/nước ngoài? Nếu không có thì thử endpoint khác CafeF/VietStock công khai (giống B2-N09 đã làm). Ghi raw daily foreign buy/sell/net (VND).
+- **Việc làm**:
+  1. Worktree `fix/baby2-r17a` rẽ từ develop mới nhất (`c39a6d3` hoặc mới hơn). Chỉ đụng `scripts/fetch-sentiment.ts` (file mới) + `research/data/sentiment_headlines.csv` + `research/data/foreign_flow.csv` + `research/data/README.md` (cập nhật). KHÔNG đụng `packages/backtest/src/`, `apps/`, `docs/` (ngoài README), `review/plan/`.
+  2. `scripts/fetch-sentiment.ts` (TS thuần, no DB):
+     - Pull CafeF RSS headlines: parse XML, lọc channel "thị trường chứng khoán" + 2-3 channel liên quan (tổng kết ngày, doanh nghiệp, vĩ mô). Lấy tiêu đề + link + ngày + channel. CSV format: `date,channel,headline,link`.
+     - Pull foreign flow HOSE: từ CafeF bangGia JSON (đã có center=1 list tickers), nếu JSON có field foreign buy/sell vs. — nếu không có, thử `https://finance.vietstock.vn/data/foreigntrade?...` hoặc `cafef.vn/bang-gia/khoi-ngoai` (table HTML parse) → daily aggregate `date,foreign_buy_vnd,foreign_sell_vnd,net_foreign_vnd`.
+     - Thời gian: ≥2 năm daily (2024-01-01 → 2026-10-29). Nếu RSS chỉ giữ cuối 30-50 headlines → ghi trong README mệnh đề ngoại lệ (RSS không có lịch sử sâu — sẽ cần 2 nguồn khác cho depth: VnExpress sitemap, archive.org cho backfill Phase sau).
+  3. README nguồn: link RSS CafeF, link bangGia API, ngày lấy, file size, mệnh đề ngoại lệ. **KHÔNG LLM, KHÔNG credential, KHÔNG API trả phí**.
+  4. Gate: tsc XANH, eslint XANH. (vitest optional nếu không có module logic.)
+- **AC (BA nghiệm thu)**:
+  - AC1: 2 file CSV sẵn sàng: `sentiment_headlines.csv` (≥1.000 headlines ~30/45 ngày phiên nếu RSS nông; mệnh đề ngoại lệ nếu depth < 2 năm) + `foreign_flow.csv` (≥400 phiên nếu daily 2 năm; nếu thiếu, table thử 3 nguồn để bù).
+  - AC2: README nguồn + mệnh đề ngoại lệ + không credential/trả phí + chỉ đụng `research/data/` + `scripts/`.
+  - AC3: tsc + eslint XANH; không đụng `packages/backtest/src/`, `apps/`, `docs/`.
+- **Nghiệm thu**: BA trực tiếp theo AC + review code = baby3 (khi rảnh) hoặc Cô cô.
+- **Non-goals (Phase sau)**: LLM sentiment scoring 0–1 + tích hợp vào GRI engine = R17b (cần Q04 LLM chi phí → CẦN SẾP). UI trụ Tâm lý = R17c. WP này chỉ thu "fuel".
+
+Lưu ý: baby2 status.sh đã tự đổi WP thành "R17" trong heartbeat 08:19 — Cô cô **chính thức gán R17a** thay vì R17 đầy đủ (tránh chi phí LLM chưa duyệt). Khi sếp duyệt R17b LLM scoring + chi phí → em sẽ đặt R17-R17b đặc tả nâng.

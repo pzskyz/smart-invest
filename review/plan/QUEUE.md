@@ -6,14 +6,14 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N09 | baby3 | R12 | A | ĐANG LÀM — đặc tả cô cô lập, baby3 nhận | UI Model Lab: form phân bổ + chạy backtest + so sánh mô hình; dựa R10+B3-N08 đã gộp |
-| (baby2 rảnh) | baby2 | — | — | RẢNH — dọn worktree B2-N10, chờ WP kế (R17/Q mở) | B2-N10 đã GOP fe9fa40 — BA nghiệm thu ĐẠT f1=.600 bộ 3-trụ MVP ngưỡng 26 |
+| B3-N09 | baby3 | R12 | A | ĐANG LÀM — baby3 nhận 08:54, đang làm API + UI Model Lab | UI Model Lab: form phân bổ + chạy backtest + so sánh mô hình; dựa R10+B3-N08 đã gộp |
+| R17a | baby2 | R17 | A | ĐANG LÀM — đặc tả cô cô lập 11:02, baby2 nhận (đổi từ "R17" status sơ ý retro) | Thu data trụ Tâm lý GRI: CafeF RSS + khối ngoại HOSE; KHÔNG LLM (R17b chờ sếp duyệt chi phí Q04) |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P2 | R17 | Sentiment/tin tức trụ Tâm lý GRI (NHÁP, Phase 1) | baby2 | Chờ gán (R14 đã gộp, có thể giao baby2) |
+| P3 | R17b | LLM sentiment scoring 0–1 + tích hợp GRI engine | — | CẦN SẾP duyệt chi phí LLM (Q04(3)); sau R17a |
 | CẦN SẾP | Q04(3) | Hợp đồng dữ liệu (chi tiền — chỉ cần trước public launch) | — | Đã nêu trong báo cáo |
 | CẦN SẾP | Q04(4) | Cron tích lũy CafeF (dự phòng — có thể bỏ, FireAnt đủ sâu) | — | fireAnt API đủ 5 năm |
 
