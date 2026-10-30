@@ -179,3 +179,30 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 7. **Việc phát sinh cho BA**: sửa mục 10 plan (gộp "Misa, MoneyKeeper" thành một dòng) và cân nhắc thêm Money Lover/Spendee nếu muốn bao trùm nhóm app chi tiêu.
 
 ---
+
+## 2026-10-30 — Sharesight + TrackWorth + xu hướng wealthtech AI 2026
+
+**Phát hiện chính**
+
+- **Sharesight** (Sharesight Ltd, © 2026 — còn hoạt động): nền tảng portfolio tracking cho nhà đầu tư cá nhân toàn cầu. Bảng giá 4 tier (tháng/năm USD, giá năm rẻ ~25%): **Free** $0 (10 holdings, 1 portfolio), **Starter** $7-9,33/tháng (30 holdings, 1 portfolio), **Standard** $18-24/tháng (holdings không giới hạn, 4 portfolio), **Premium** $23,25-31/tháng (holdings không giới hạn, 10 portfolio). Tất cả gói có benchmarking; Free không có tax report. Asset types hỗ trợ: cổ phiếu, ETF, mutual funds, cash, "precious metals" — nhưng **không nói rõ vàng vật lý lấy giá tự động**. TWR/MWR không nêu rõ trên trang pricing (chỉ "performance reporting"). Dividend tracker + automatic dividend & adjustments ở mọi gói. Tích hợp Xero (kế toán) chỉ ở Standard/Premium.
+- **TrackWorth** (THE privacy-first net-worth tracker trước đây — mục 10 plan): ngày 2026-10-30, `https://www.trackworth.com` trả **HTTP 302 redirect sang `http://andrewmelcher.com/`** (trang cá nhân Andrew Melcher). **Sản phẩm không còn hoạt động** — chỉ còn redirect tới trang tác giả. Báo giá "free plan" + "định vị privacy-first" hiện tại **không còn khả thi** truy cập. → Mục 10 plan (v0.5) cần đánh dấu TrackWorth "ngừng hoạt động 2026" ở đợt rà backlog kế.
+- **Hỗ trợ thị trường Việt Nam**: Sharesight không liệt kê HOSE/HNX ở trang pricing. Toàn cảnh: các nền tảng châu Á-đại dương như Sharesight thường hỗ trợ ASX/US/UK/CA/HK — **chưa thấy hỗ trợ thị trường VN**. Khớp với gap mà smart-invest nhắm (đối thủ global bỏ trống thị trường VN nội địa).
+
+**Xu hướng wealthtech AI 2026 (mệnh đề ngoại lệ — nguồn hạn chế)**
+
+- Thử truy cập Forbes / Business Insider / Wealthfront để cập nhật xu hướng AI wealthtech 2026 → **tất cả đều chặn** (Forbes 403, BI 404, Wealthfront 404 + timeout). Lượt này không truy cập được nguồn thuật lợi AI wealthtech 2026 chính thống — ghi mệnh đề ngoại lệ; sẽ thử lại lượt nghiên cứu kế (Hotstar/Reddit/nhà xuất bản khác). **Giả định từ sản phẩm thật đã khảo sát**: Wealthfront/Betterment (robo-advisor Mỹ) có lịch sử dùng Monte Carlo cho retirement planning + automated tax-loss harvesting; năm 2024-2026 nhiều app đầu tư mang tính năng "AI advisor" (gợi ý tài sản cá nhân hoá theo hồ sơ) — nhưng chưa thấy sản phẩm nào có "điểm rủi ro global quan sát được" giải thích được như GRI của smart-invest. Giả định cần kiểm chứng lượt tới khi truy cập được nguồn.
+
+**Nguồn**
+
+- [Sharesight Pricing](https://sharesight.com/pricing) (truy cập thành công 2026-10-30).
+- TrackWorth: `https://www.trackworth.com/` → 302 redirect `andrewmelcher.com` (mệnh đề đánh dấu ngừng hoạt động).
+- Xu hướng AI wealthtech: Forbes/BusinessInsider/Wealthfront — tất cả 403/404/timeout (mệnh đề ngoại lệ; thử lại lượt kế).
+
+**Hàm ý cho smart-invest**
+
+- **Sharesight là benchmark chính cho Module A/A4 + Module D đo hiệu suất (TWR/MWR)** — nhưng họ chưa mạnh ở "mọi loại tài sản" (BĐS/phi truyền thống), không rõ vàng vật lý, và **không hỗ trợ thị trường VN**. Smart-invest có lợi "bản địa VN" + "đa tài sản phi truyền thống" (BĐS, vàng SJC, crypto) — không cạnh tranh trực tiếp với Sharesight mà học "automatic dividends & adjustments" + "benchmarking ở mọi gói" + pricing tier "Free 10 holdings" (so mức 50 của plan).
+- **TrackWorth ngừng hoạt động** — gỡ khỏi nhóm "đối thủ đang theo dõi" ở mục 10 plan đợt rà kế. Mục 10 plan v0.5 vẫn ghi "Quicken Simplifi, TrackWorth, Origin Financial" nhóm 3 → cần tách, đánh dấu TrackWorth "ngừng hoạt động 2026".
+- **Pricing tham chiếu**: Sharesight Premium $31/tháng (~780k VND). Plan smart-invest Premium 99-149k VND/tháng (~$4-6) **rẻ hơn nhiều** — tuỳMahon thị trường VN (thu nhập trung bình thấp hơn Mỹ), nhưng nếu target người Việt đầu tư quốc tế, mức ~150-200k (Premium tăng nhẹ) có cạnh tranh hơn.
+- **Xu hướng wealthtech AI cần rà lại** lượt tới: đặc biệt "Monte Carlo portfolio" + "AI copilot hỏi tài sản cá nhân" (Phase 3 của plan) — nếu đối thủ lớn đã ra thì cần chốt khác biệt GRI "quan sát được" mạnh hơn.
+
+---
