@@ -189,3 +189,26 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: file < 500KB; không credential/trả phí; chỉ đụng `research/data/`.
   - AC4: vitest + tsc + eslint sạch (nếu có script xử lý thì chạy gate đầy đủ).
 - **Nghiệm thu**: BA nghiệm thu nghiệp vụ — đối chiếu AC1–AC2 trên file thật.
+
+### B3-N09 — UI Model Lab: form + chạy backtest + so sánh mô hình (R12; nền từ R10+B3-N08)
+
+- **Loại**: A (UI thuần React, không cần slot). Phụ thuộc: B3-N08 (goal-plan) + B3-N07 (backtest engine) + B2-N07 (AssetItem endpoint) đã gộp — đều READY trên develop.
+- **Mục tiêu**: Trên web, tạo trang **Model Lab** (`apps/web/src/ModelLab.tsx`): form phân bổ (kéo % theo asset-class) + chọn giai đoạn (range date) + chọn benchmark → bấm "Chạy backtest" → hiển thị biểu đồ chuỗi giá trị + bảng chỉ số (CAGR/vol/maxDD/Sharpe) + bảng so sánh N mô hình cạnh benchmark. Disclaimer bắt buộc.
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n09` rẽ từ develop mới nhất (`a0a5451`). Chỉ đụng `apps/web/src/` (file mới + App.tsx route) + có thể thêm wrapper type nhỏ trong `packages/shared/src/index.ts`.
+  2. Tạo `apps/web/src/ModelLab.tsx` (và có thể tách `BacktestForm.tsx`, `BacktestResult.tsx`, `AllocationSlider.tsx`):
+     - Form: danh sách 10 asset-class (lấy từ `api.listAssetClasses`), mỗi cái 1 ô % kéo 0–100 (slider hoặc number), sum = 100% (auto-renormalize hoặc cảnh báo đỏ). Range date start/end. Benchmark mặc định VN-Index. Nút "Chạy backtest".
+     - Output: biểu đồ đường equity curve (dùng libs tuỳ chọn: `recharts` hoặc SVG inline đơn giản tránh deps nặng), bảng chỉ số (CAGR/vol/maxDD/Sharpe), bảng so sánh nhiều dải (benchmark + tối đa 3 dải phân bổ đã chạy).
+  3. Backend: thêm endpoint `POST /api/backtest/run` (route mới trong `apps/api/src/routes/moduleA.ts`):
+     - Input: `allocations: Array<{classId|%+label, weight}>`, `startDate`, `endDate`, `benchmarkSymbol` (vd "VNINDEX"). Zod validate.
+     - Gọi `runBacktest` từ `packages/backtest/src/engine.ts` (loader CSV từ `research/data/` đã có). Trả về `{equityCurve, metrics, benchmarkMetrics}`.
+     - Endpoint phải ≤5 giây cho 3 năm dữ liệu (AC1) — cache + giới hạn số ngày nếu chậm; không lưu kết quả vào DB (stateless).
+  4. Disclaimer hiển thị CÙNG kết quả (AC3): "Backtest dựa trên dữ liệu lịch sử — kết quả tham khảo, không đảm bảo tương lai; không phải tư vấn đầu tư." String constant trong `packages/shared` (đặt tên `BACKTEST_DISCLAIMER`).
+  5. **Gắn bối cảnh sự kiện (R14 AC2 neo R10 AC5)**: optional — phase 2; nếu time còn → hiển thị vertical line trên biểu đồ tại ngày có sự kiện (read `research/data/events_geopolitical.csv` từ dataset R14-WP). Phần này **bonus**, KHÔNG bắt buộc nghiệm thu — nếu quá 5 phút, bỏ qua cho WP kế.
+  6. Test component (`apps/web/src/ModelLab.test.tsx`): (a) form render đúng 10 class + slider %, (b) POST endpoint gọi đúng shape, (c) disclaimer hiển thị cùng kết quả, (d) số input lỗi → cảnh báo. Vitest + jsdom.
+- **AC (BA nghiệm thu)**:
+  - AC1: form phân bổ (kéo % theo asset-class) + chọn giai đoạn + benchmark; chạy ≤5 giây cho 3 năm dữ liệu.
+  - AC2: hiển thị biểu đồ chuỗi giá trị + bảng chỉ số (CAGR/vol/maxDD/Sharpe) + bảng so sánh N mô hình cạnh benchmark.
+  - AC3: disclaimer hiển thị cùng kết quả; test component xanh (vitest web).
+  - AC4: file mới <800 dòng; chỉ đụng `apps/web/src/` + `packages/shared/src/index.ts` (nếu thêm type) + `apps/api/src/routes/moduleA.ts` (route mới) + `apps/api/src/index.ts` (register); không thêm dependency nặng (recharts ok nếu nhẹ; SVG inline ưu tiên) — chạy `tsc -b + eslint + vitest web` xanh. KHÔNG đụng `docs/`, `review/plan/`, `packages/backtest/src/` (engine đã ready).
+- **Nghiệm thu**: review code = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu nghiệp vụ từ AC trên UI thật (chức năng ưa dùng): sẽ test bằng browser thực tế.

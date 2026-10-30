@@ -6,15 +6,14 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N10 | baby2 | R16 | A | ĐANG LÀM — BA đặc tả 5aa318c, baby2 nhận | Backtest trọng số GRI khớp sụt giảm thật; dataset sẵn sàng |
-| (baby3 rảnh) | baby3 | — | — | RẢNH — chờ B3-N09 (UI Model Lab) đặc tả | R14-WP đã gộp xong |
+| B3-N09 | baby3 | R12 | A | ĐANG LÀM — đặc tả cô cô lập, baby3 nhận | UI Model Lab: form phân bổ + chạy backtest + so sánh mô hình; dựa R10+B3-N08 đã gộp |
+| (baby2 rảnh) | baby2 | — | — | RẢNH — dọn worktree B2-N10, chờ WP kế (R17/Q mở) | B2-N10 đã GOP fe9fa40 — BA nghiệm thu ĐẠT f1=.600 bộ 3-trụ MVP ngưỡng 26 |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P1 | B3-N09 | UI Model Lab — chạy backtest + so sánh mô hình trên web | baby3 | Chờ đặc tả |
-| P2 | R17 | Sentiment/tin tức trụ Tâm lý GRI (NHÁP, Phase 1) | — | Chờ R14 xong → R14 đã gộp, có thể giao |
+| P2 | R17 | Sentiment/tin tức trụ Tâm lý GRI (NHÁP, Phase 1) | baby2 | Chờ gán (R14 đã gộp, có thể giao baby2) |
 | CẦN SẾP | Q04(3) | Hợp đồng dữ liệu (chi tiền — chỉ cần trước public launch) | — | Đã nêu trong báo cáo |
 | CẦN SẾP | Q04(4) | Cron tích lũy CafeF (dự phòng — có thể bỏ, FireAnt đủ sâu) | — | fireAnt API đủ 5 năm |
 
@@ -42,3 +41,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N08b | baby3 | BA: ĐẠT | Gộp `3f52878`; FireAnt VN-Index/VN30 5 năm (1454 phiên 2020-2025), token từ env |
 | B2-N09 | baby2 | BA: ĐẠT (mệnh đề ngoại lệ AC1 — CPI FRED blocked) | Gộp `3f52878`; 7/8 chỉ số Mỹ+crypto 5 năm (S&P500/Dow/Nasdaq/Treas10Y/T-bill/Copper/BTC), tổng 1.5MB
 | R14-WP | baby3 | BA: ĐẠT | Gộp `9896f48`; 38 sự kiện kinh tế-địa chính trị 5 năm, 6 cột, 6 region |
+| B2-N10 | baby2 | BA: ĐẠT | Gộp `fe9fa40`; backtest trọng số GRI khớp sụt giảm thật; 4 bộ × 3 ngưỡng; f1=.600 cao nhất (bộ 3-trụ MVP ngưỡng 26); 33/33 backtest test |
