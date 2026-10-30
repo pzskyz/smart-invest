@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import type { HealthResponse } from "@smart-invest/shared";
 import { registerModuleARoutes } from "./routes/moduleA.js";
+import { registerBacktestRoutes } from "./routes/backtest.js";
 import { createDb, type Db } from "./db/repo.js";
 
 export function buildApp(db: Db = createDb().db): FastifyInstance {
@@ -13,6 +14,9 @@ export function buildApp(db: Db = createDb().db): FastifyInstance {
 
   // TODO(Phase sau): auth + xác định userId từ session. Tạm truyền qua body/query.
   registerModuleARoutes(app, db);
+
+  // B3-N09: Model Lab — backtest API (gọi engine @smart-invest/backtest)
+  registerBacktestRoutes(app);
 
   return app;
 }

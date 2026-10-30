@@ -172,4 +172,27 @@ export const api = {
     http<{ symbol: string; price: string; snapshot: unknown }>(
       `${API_BASE_URL}/api/quote/${encodeURIComponent(symbol)}`,
     ),
+
+  // B3-N09: Model Lab — chạy backtest
+  runBacktest: async (models: Array<{
+    label: string;
+    allocations: Array<{ assetClass: string; weight: number }>;
+    assetMap: Record<string, string>;
+    period: { startDate: string; endDate: string };
+    rebalance: { frequency: string };
+    fees: { rate: number };
+    initialCapital: number;
+    benchmarkTicker: string;
+  }>) => {
+    const res = await fetch(`${API_BASE_URL}/api/backtest/run`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ models }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+      throw new Error(err.error || `HTTP ${res.status}`);
+    }
+    return res.json();
+  },
 };
