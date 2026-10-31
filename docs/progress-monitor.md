@@ -276,3 +276,17 @@ Quy tắc ghi:
 - **2 lỗi tsc pre-existing apps/api** — vi phạm tinh thần gate xanh 0.11 trên develop; đề nghị Cô cô ưu tiên fix trước khi gộp WP mới đụng apps/api.
 - R17b (LLM scoring) vẫn chờ sếp duyệt chi phí Q04.
 - Phần B (nghiên cứu 31/10) ĐANG LÀM trong lượt này — chưa có entry hôm nay.
+
+## 2026-10-31 09:2x (bổ sung) — Cả R17a + B3-N09b đã gộp develop trong lượt chạy
+
+**Thay đổi chính**
+- R17a gộp `9799c24` (trụ Tâm lý GRI: 1.197 headlines RSS 4 nguồn VN + foreign_flow mệnh đề ngoại lệ); B3-N09b gộp `368384c` (timeline annotation 38 sự kiện lên equity curve Model Lab).
+- Heartbeat worker vẫn ghi "chờ gộp" — nội dung lỗi thời so với git (mtime heartbeat hiển thị 20:26/20:27 khi giờ hệ thống 09:24 — lệch giờ lạ giữa phiên worker và hệ thống, cần Cô cô kiểm tra clock của worker sessions).
+
+**Tiến độ / trạng thái**
+- Đúng như dự báo entry 09:24: gộp xong → trụ Tâm lý có data thô + Model Lab có neo sự kiện → **đủ nền MVP cut**.
+- Baby2 + baby3 sẽ rảnh sau khi nhận GOP qua cron của họ; B2-N12 (nguồn public free — chỉ đạo sếp) chờ đặc tả/giao.
+
+**Cần sếp chú ý**
+- Kiểm tra lệch giờ heartbeat worker (mtime 20:26 vs giờ hệ thống 09:24) — nếu clock skew thật thì ngưỡng treo 45 phút tính theo heartbeat sẽ sai.
+- Phần B đã hoàn thành trong lượt này (entry research 2026-10-31 + 4 đề xuất mục 13, commit `8d165f8`).
