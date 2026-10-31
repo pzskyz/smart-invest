@@ -6,8 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N13 | baby2 | Bug pre-existing | A | ĐANG LÀM — gán 20:57 sau GOP B2-N11 (P1) | Migration 0002 ADD COLUMN unit — fix 12 test DB fresh fail; sau đó nhận B2-N12 |
-| (baby3 rảnh) | baby3 | — | — | RẢNH — chờ review chéo B2-N13 của baby2 | B3-N10 đã gộp 3b1e4f8 + fix validate assetMap c48c716 |
+| B2-N12 | baby2 | Sếp 31/10 | A | ĐANG LÀM — gán 21:10 sau GOP B2-N13 | Khai thác tối đa nguồn public free (CafeF full-board + crypto history + CPI World Bank + Yahoo) |
+| (baby3 rảnh) | baby3 | — | — | RẢNH — review chéo B2-N13 đã gộp trước khi chéo xong; chờ WP kế | B3-N10 đã gộp 3b1e4f8 |
 
 ## CHỜ NHẬN
 
@@ -48,3 +48,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N09b | baby3 | BA: ĐẠT (API thật 10 sự kiện 2022 đúng; CAGR -34.4% khớp VN-Index) | Gộp `368384c`; timeline annotation events R14 lên Model Lab; fix fileURLToPath; web 11/11 |
 | B2-N11 | baby2 | BA: ĐẠT (smoke BTC 77,503 USD coingecko; TPB 12,650 cafef không ảnh hưởng) | Gộp `2b6755a`; giá crypto CoinGecko free 8 coin, không key; 4 test mock |
 | B3-N10 | baby3 | BA: ĐẠT (smoke successProb 9.5%, P10/P50/P90 đúng, grid search 3 class) | Gộp `3b1e4f8`; UI Goal Planner Monte Carlo + form 2 dạng mục tiêu Q05; fix validate assetMap `c48c716` |
+| B2-N13 | baby2 | BA: ĐẠT (vitest apps/api 37/37 lần đầu xanh từ B2-N04 — chạy đúng cwd apps/api) | Gộp develop; migration 0002 ADD COLUMN unit idempotent + snapshot/journal chain đúng |
