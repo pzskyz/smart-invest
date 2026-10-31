@@ -6,14 +6,14 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N12 | baby2 | Sếp 31/10 | A | ĐANG LÀM — heartbeat treo 2h9m (21:09), YEU-CAU-SUA nhắc lần 1 21:20 | Khai thác nguồn public free; nếu KET lần 2 → VI-PHAM + giao người khác |
-| B3-N11 | baby3 | R13 | A | ĐANG LÀM — gán 21:20 | Cộng biến GRI hiện tại vào Monte Carlo (R13 AC1 còn thiếu); backward compatible |
+| (baby2 rảnh) | baby2 | — | — | RẢNH — chờ NHAN-VIEC | B2-N12 đã gộp 23bea1c; heartbeat treo lượt trước đã tự giải (XONG 01:34 chờ GOP) |
+| (baby3 rảnh) | baby3 | — | — | RẢNH — chờ NHAN-VIEC | B3-N11 đã gộp c2a71c8; R13 ĐÓNG toàn bộ AC |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P2 | B2-N12 | Khai thác tối đa nguồn public free: CafeF full-board cache + crypto history + CPI World Bank + Yahoo VND=X/GC=F/^VIX | baby2 | Đặc tả sẵn — sau B2-N13 |
+| — | (trống) | Hàng đợi trống — Module E gần trọn; hướng kế: cron GRI realtime (mệnh đề B3-N11), UI polish/nghiệm thu sếp, hoặc R mới từ sếp | — | Chờ Cô cô lập hoặc sếp chỉ đạo |
 | P3 | R17b | LLM sentiment scoring 0–1 + tích hợp GRI engine | — | SẾP CHỈ ĐẠO 31/10: chưa có tiền — dùng free; backlog |
 | ĐÃ ĐÓNG | Q04(3) | Hợp đồng dữ liệu chi tiền | — | Sếp chỉ đạo 31/10: "chưa có tiền — tận dụng nguồn free" → đóng đến khi public launch reconsider |
 | ĐÃ ĐÓNG | Q04(4) | Cron tích lũy CafeF | — | Bỏ (FireAnt đủ sâu) |
@@ -49,3 +49,5 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B2-N11 | baby2 | BA: ĐẠT (smoke BTC 77,503 USD coingecko; TPB 12,650 cafef không ảnh hưởng) | Gộp `2b6755a`; giá crypto CoinGecko free 8 coin, không key; 4 test mock |
 | B3-N10 | baby3 | BA: ĐẠT (smoke successProb 9.5%, P10/P50/P90 đúng, grid search 3 class) | Gộp `3b1e4f8`; UI Goal Planner Monte Carlo + form 2 dạng mục tiêu Q05; fix validate assetMap `c48c716` |
 | B2-N13 | baby2 | BA: ĐẠT (vitest apps/api 37/37 lần đầu xanh từ B2-N04 — chạy đúng cwd apps/api) | Gộp develop; migration 0002 ADD COLUMN unit idempotent + snapshot/journal chain đúng |
+| B2-N12 | baby2 | BA: ĐẠT (smoke SHB 10,650 cache; 6 ticker lạ OK; CafeF 2 req/60s) | Gộp `23bea1c`; full-board cache + 8 crypto history + CPI World Bank + Yahoo 5 năm; 11 CSV 2.3MB |
+| B3-N11 | baby3 | BA: ĐẠT (smoke GRI 80 → P10 dẹt xuống; backward compat deep-equal) | Gộp `c2a71c8`; currentGri optional + điều chỉnh quanh mean (cải tiến đúng so spec) + validate + UI; 7 test mới |
