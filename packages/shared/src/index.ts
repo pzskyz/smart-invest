@@ -247,5 +247,19 @@ export interface BacktestRunResponse {
   models: BacktestModelResult[];
   disclaimer: string;
   benchmarkTicker: string;
+  /** Sự kiện kinh tế-địa chính trị trong kỳ backtest (R14 dataset — B3-N09b) */
+  events?: BacktestEvent[];
+}
+
+/** Sự kiện kinh tế-địa chính trị gắn lên timeline backtest (R14 dataset — B3-N09b) */
+export interface BacktestEvent {
+  /** Ngày sự kiện (ISO yyyy-mm-dd) */
+  date: string;
+  /** Tên ngắn sự kiện (tiếng Việt) */
+  event: string;
+  /** Loại: pandemic/monetary/geopolitical/election/policy/market_crash */
+  category: string;
+  /** Gợi ý tác động lên thị trường VN */
+  impactHint: string;
 }
 

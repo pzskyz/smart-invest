@@ -366,6 +366,31 @@ export default function ModelLab() {
             ))}
           </div>
 
+          {/* Sự kiện trong kỳ (B3-N09b — timeline annotation R14) */}
+          <div className="border rounded-lg p-4">
+            <h2 className="text-lg font-semibold mb-3">
+              Sự kiện kinh tế-địa chính trị trong kỳ ({result.events?.length ?? 0})
+            </h2>
+            {result.events && result.events.length > 0 ? (
+              <ul className="space-y-1 text-sm">
+                {result.events.map((e) => (
+                  <li key={`${e.date}-${e.event}`} className="flex gap-2" title={e.impactHint}>
+                    <span className="font-mono text-slate-500">{e.date}</span>
+                    <span className="font-medium">{e.event}</span>
+                    <span className="ml-auto rounded bg-slate-100 px-2 text-xs text-slate-600">
+                      {e.category}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-slate-500">Kỳ này không có sự kiện nào trong dataset.</p>
+            )}
+            <p className="mt-3 text-xs text-slate-400">
+              Nguồn: research/data/events_geopolitical.csv — 38 sự kiện 2020-2025 (R14)
+            </p>
+          </div>
+
           {/* Disclaimer */}
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-xs text-yellow-800">
             ⚠️ {result.disclaimer || BACKTEST_DISCLAIMER}
