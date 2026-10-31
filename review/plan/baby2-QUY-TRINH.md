@@ -254,3 +254,29 @@ Lưu ý: baby2 status.sh đã tự đổi WP thành "R17" trong heartbeat 08:19 
   - AC2: ticker cổ phiếu VN (TPB...) không bị ảnh hưởng — vẫn CafeF.
   - AC3: không key, không credential, không phí; chỉ đụng `apps/api/src/routes/moduleA.ts` + test; file <800 dòng; tsc + eslint XANH.
 - **Nghiệm thu**: BA theo AC; review = Cô cô (nhanh).
+
+### B2-N12 — Khai thác tối đa nguồn public free (chỉ đạo sếp 31/10: "rất nhiều nguồn dữ liệu public, tận dụng tối đa")
+
+- **Loại**: A (script + API mở rộng). Tiền đề: B2-N11 (CoinGecko quote) đã gộp. Cô cô đã test các endpoint 31/10 — đều sống (bảng dưới).
+- **Mục tiêu**: khai thác triệt để nguồn public đã có để (a) giá auto-fill cho mọi ticker VN, (b) dataset backtest dày hơn (crypto + CPI + tỷ giá + vàng thế giới), (c) bối cảnh vĩ mô đầy đủ cho trụ Macro GRI (R16 hiện trụ Macro thiếu CPI).
+- **Cô cô đã test 31/10 — kết quả**:
+  | Nguồn | Endpoint | Kết quả | Dùng cho |
+  | --- | --- | --- | --- |
+  | CoinGecko history | `/api/v3/coins/{id}/market_chart?vs_currency=usd&days=365&interval=daily` | 366 điểm BTC daily ✓ | dataset backtest crypto (BTC/ETH + 5-10 coin phổ biến, 1-5 năm) |
+  | World Bank | `api.worldbank.org/v2/country/{USA,VNM}/indicator/FP.CPI.TOTL.ZG?format=json` | annual 2024=2.95%, 2023=4.12% ✓ | CPI Mỹ (thay FRED blocked — B2-N09 nộp 7/8, giờ bổ sung được; annual không monthly — ghi hạn chế) |
+  | CafeF full board | `banggia.cafef.vn/stockhandler.ashx?center=1` (HOSE 400 tickers) + `center=2` (HNX ~307) | 1 call = toàn thị trường ✓ | cache bảng giá 1 request/phút → quote mọi ticker; và daily snapshot toàn thị trường |
+  | Yahoo | `query1.finance.yahoo.com/v8/finance/chart/VND=X` | USD/VND 25,802 ✓ (GC=F, ^VIX cùng scheme) | tỷ giá + vàng thế giới + VIX cho trụ Macro |
+  | SBV portal | — | trống/timeout ✗ | BỎ |
+- **Việc làm**:
+  1. Worktree `fix/baby2-b2n12` rẽ từ develop mới nhất. Đụng: `apps/api/src/routes/moduleA.ts` + `scripts/` (fetch script) + `research/data/` (CSV mới) + README dataset. KHÔNG đụng `packages/backtest/src/`, `docs/`, `review/plan/`.
+  2. **Mục A — CafeF full-board cache**: trong `fetchQuoteMultiSource`, thay call per-symbol bằng load toàn board HOSE+HNX (cache in-memory TTL ~60s — cùng source field `l`) → quote mọi ticker VN (kể cả ticker lạ user nhập), giảm số request gấp hàng trăm lần (nhiều user vẫn 2 request/phút). Giữ CafeF đứng trước FireAnt nếu FIREANT_TOKEN không có; FireAnt primary vẫn ưu tiên khi có token.
+  3. **Mục B — dataset crypto history**: `scripts/fetch-coingecko-history.ts` — fetch daily 1-5 năm cho BTC, ETH + 5-10 coin phổ biến (map id trong script) → `research/data/crypto_*.csv` chuẩn cột `date,ticker,close,open,high,low,volume` (open/high/low/volume để 0 nếu API không trả — parse chỉ cần date+ticker+close). Ghi README nguồn + hạn chế free tier (365 ngày demo; 5 năm phải loop per-day hoặc dùng days=max — thử cả 2, chọn được nhiều nhất).
+  4. **Mục C — CPI World Bank**: `scripts/fetch-worldbank-cpi.ts` → `research/data/cpi_usa.csv` + `cpi_vietnam.csv` (annual, cột `date,ticker,close` với close=%YoY; ticker=CPI_USA/CPI_VNM). README ghi "annual — thay FRED monthly blocked; đủ cho bối cảnh vĩ mô backtest, KHÔNG đủ cho timing hàng tháng".
+  5. **Mục D — Yahoo bổ sung**: tương tự B2-N09 — `VND=X` (usdvnd), `GC=F` (gold_world), `^VIX` (vix) 5 năm daily → 3 CSV mới `research/data/`. Nếu ticker nào Yahoo blocked → mệnh đề ngoại lệ + bảng thử.
+  6. Gate: tsc + eslint XANH; nếu thêm logic quan trọng trong route (cache TTL) → test nhỏ; tổng data mới < 5MB.
+- **AC (BA nghiệm thu)**:
+  - AC1: `GET /api/quote/{mọi ticker HOSE/HNX}` trả giá thật (full-board cache) — test ≥3 ticker ngẫu nhiên không phải TPB/FPT.
+  - AC2: ≥3 file crypto CSV + 2 file CPI + 3 file Yahoo mới, cột chuẩn, README nguồn + hạn chế; tổng <5MB.
+  - AC3: không key/trả phí; cache TTL ≤60s tránh spam nguồn; tsc + eslint XANH; chỉ đụng file nêu trên; file <800 dòng.
+- **Nghiệm thu**: BA theo AC; review = baby3 (khi rảnh) hoặc Cô cô.
+- **Độ ưu tiên**: P2 — sau B2-N11 (B2-N11 nhỏ, baby2 làm tiếp luôn trong phiên nếu còn sức).
