@@ -6,13 +6,14 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N09 | baby3 | R12 | A | ĐANG LÀM — baby3 nhận 08:54, đang làm API + UI Model Lab | UI Model Lab: form phân bổ + chạy backtest + so sánh mô hình; dựa R10+B3-N08 đã gộp |
-| R17a | baby2 | R17 | A | ĐANG LÀM — đặc tả cô cô lập 11:02, baby2 nhận (đổi từ "R17" status sơ ý retro) | Thu data trụ Tâm lý GRI: CafeF RSS + khối ngoại HOSE; KHÔNG LLM (R17b chờ sếp duyệt chi phí Q04) |
+| B3-N09 | baby3 | R12 | A | HOÀN THÀNH — gộp 78809f5, BA nghiệm thu ĐẠT | UI Model Lab đã gộp; baby3 rảnh chờ WP kế |
+| R17a | baby2 | R17 | A | ĐANG LÀM — baby2 nhận 11:07 hôm qua, heartbeat chờ cron kế | Thu data trụ Tâm lý GRI: CafeF RSS + khối ngoại HOSE; KHÔNG LLM (R17b chờ sếp duyệt chi phí Q04) |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
+| P2 | B3-N09b | Timeline annotation — gắn events R14 lên equity curve Model Lab (bonus B3-N09 chưa làm) | baby3 | Có thể giao ngay — baby3 rảnh |
 | P3 | R17b | LLM sentiment scoring 0–1 + tích hợp GRI engine | — | CẦN SẾP duyệt chi phí LLM (Q04(3)); sau R17a |
 | CẦN SẾP | Q04(3) | Hợp đồng dữ liệu (chi tiền — chỉ cần trước public launch) | — | Đã nêu trong báo cáo |
 | CẦN SẾP | Q04(4) | Cron tích lũy CafeF (dự phòng — có thể bỏ, FireAnt đủ sâu) | — | fireAnt API đủ 5 năm |
@@ -42,3 +43,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B2-N09 | baby2 | BA: ĐẠT (mệnh đề ngoại lệ AC1 — CPI FRED blocked) | Gộp `3f52878`; 7/8 chỉ số Mỹ+crypto 5 năm (S&P500/Dow/Nasdaq/Treas10Y/T-bill/Copper/BTC), tổng 1.5MB
 | R14-WP | baby3 | BA: ĐẠT | Gộp `9896f48`; 38 sự kiện kinh tế-địa chính trị 5 năm, 6 cột, 6 region |
 | B2-N10 | baby2 | BA: ĐẠT | Gộp `fe9fa40`; backtest trọng số GRI khớp sụt giảm thật; 4 bộ × 3 ngưỡng; f1=.600 cao nhất (bộ 3-trụ MVP ngưỡng 26); 33/33 backtest test |
+| B3-N09 | baby3 | BA: ĐẠT (Cô cô tái hiện gate + fix csv-loader sau gộp) | Gộp `78809f5`; UI Model Lab form backtest + POST /api/backtest/run + disclaimer; vitest web 9/9; API thật CAGR 11.47% VN-Index 2024 |
