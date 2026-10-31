@@ -229,3 +229,20 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: disclaimer + nguồn events hiển thị; test xanh (vitest web + tsc + eslint).
   - AC4: file <800 dòng; chỉ đụng `apps/web/src/` + `apps/api/src/routes/backtest.ts` + `packages/shared/src/index.ts` (thêm type optional — không sửa type cũ); không thêm dependency.
 - **Nghiệm thu**: review code = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu trên UI thật.
+
+### B3-N10 — UI Goal Planner: form mục tiêu + Monte Carlo P10/P50/P90 (R13 AC2; nền B3-N08 goal-plan engine đã gộp)
+
+- **Loại**: A (UI thuần + 1 route). Tiền đề: B3-N08 (goal-plan engine: Monte Carlo ≥1000 kịch bản + successProbability + suggestedAllocations + disclaimer) + B3-N09 (Model Lab UI pattern + route pattern) đã gộp.
+- **Mục tiêu**: Trang **Goal Planner** (mục E2 plan): người dùng nhập mục tiêu (số tiền cuối HOẶC % return/năm — Q05 đã quyết cả 2 dạng) + thời hạn + vốn ban đầu + đóng góp hàng tháng (optional) → hệ thống chạy Monte Carlo (gọi goal-plan engine) → hiển thị **xác suất đạt mục tiêu** + dải kết quả **P10/P50/P90** + dải phân bổ đề xuất + disclaimer bắt buộc (AC2 R13).
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n10` rẽ từ develop mới nhất. Đụng: `apps/web/src/GoalPlanner.tsx` (file mới) + `App.tsx` (route) + `apps/api/src/routes/` (route mới `goal-plan.ts` hoặc thêm vào backtest.ts) + `apps/api/src/index.ts` (register) + `apps/web/src/GoalPlanner.test.tsx` + `packages/shared/src/index.ts` (type request/response nếu cần — GoalInput/GoalResult có sẵn trong shared từ B3-N08, dùng lại, KHÔNG sửa type cũ).
+  2. Backend: route `POST /api/goal-plan/run` — input GoalInput (targetType amount|return, targetValue, horizonYears, maxDrawdownTolerance, monthlyContribution?, initialCapital) → gọi `runGoalPlan` từ `@smart-invest/backtest` (goal-plan.ts B3-N08) → trả GoalResult (successProbability, p10/p50/p90, suggestedAllocations, disclaimer — constant GOAL_DISCLAIMER nếu có sẵn trong shared, không thì thêm constant mới).
+  3. Frontend `GoalPlanner.tsx`: form nhập mục tiêu (chọn dạng amount/return — Q05), horizon (slider năm), vốn ban đầu, đóng góp tháng; nút "Chạy mô phỏng" → hiển thị: successProbability lớn (% màu xanh/đỏ theo ngưỡng 50%), dải P10/P50/P90 (format tiền VND compact — dùng formatCompact sẵn nếu import được, hoặc formatter cục bộ), suggestedAllocations (bảng % theo asset class), disclaimer cùng kết quả. Ghi rõ nhãn "Mô phỏng xác suất dựa trên dữ liệu lịch sử — KHÔNG phải dự đoán/cam kết" (R13 khung pháp lý).
+  4. Test: ≥3 test — (a) form render + submit gọi API đúng shape, (b) hiển thị successProbability + P10/P50/P90 khi response về, (c) disclaimer hiển thị cùng kết quả.
+  5. Gate: tsc + eslint + vitest web XANH; file <800 dòng; không thêm dependency; smoke API thật bằng curl dán CHO-REVIEW.
+- **AC (BA nghiệm thu)**:
+  - AC1: form nhập cả 2 dạng mục tiêu (amount + % return) + horizon + vốn + đóng góp tháng.
+  - AC2: kết quả hiển thị successProbability + P10/P50/P90 + dải phân bổ đề xuất; disclaimer + nhãn "không phải dự đoán" cùng kết quả.
+  - AC3: test xanh; API smoke thật (curl) dán bằng chứng.
+  - AC4: scope đúng; file <800 dòng; không đụng packages/backtest/src, docs, review/plan.
+- **Nghiệm thu**: review = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu trên UI thật.

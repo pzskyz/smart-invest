@@ -6,18 +6,16 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N09 | baby3 | R12 | A | HOÀN THÀNH — gộp 78809f5, BA nghiệm thu ĐẠT | UI Model Lab đã gộp; baby3 rảnh chờ WP kế |
-| R17a | baby2 | R17 | A | ĐANG LÀM — baby2 nhận 11:07 hôm qua, heartbeat chờ cron kế | Thu data trụ Tâm lý GRI: CafeF RSS + khối ngoại HOSE; KHÔNG LLM (R17b chờ sếp duyệt chi phí Q04) |
+| B2-N11 | baby2 | R15/A3 sếp | A | ĐANG LÀM — gán 09:45 sau GOP R17a | Giá crypto từ CoinGecko free (mở rộng fetchQuoteMultiSource) — đặc tả sẵn |
+| B3-N10 | baby3 | R13 | A | ĐANG LÀM — gán 09:45 sau GOP B3-N09b | UI Goal Planner: Monte Carlo P10/P50/P90 + successProbability + disclaimer |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P1 | B2-N11 | Giá crypto thật từ CoinGecko free (mở rộng fetchQuoteMultiSource) | baby2 | Đặc tả sẵn — baby2 nhận sau R17a |
-| P2 | B2-N12 | Khai thác tối đa nguồn public free: CafeF full-board cache + crypto history + CPI World Bank + Yahoo VND=X/GC=F/^VIX | baby2 | Đặc tả sẵn (Cô cô đã test endpoint 31/10) — sau B2-N11 |
-| P2 | B3-N09b | Timeline annotation — gắn events R14 lên equity curve Model Lab (bonus B3-N09 chưa làm) | baby3 | Đã giao 07:45 |
-| P3 | R17b | LLM sentiment scoring 0–1 + tích hợp GRI engine | — | SẾP CHỈ ĐẠO 31/10: chưa có tiền — dùng free; LLM scoring để backlog, không giao |
-| ĐÃ ĐÓNG | Q04(3) | Hợp đồng dữ liệu chi tiền | — | Sếp chỉ đạo 31/10: "chưa có tiền — tận dụng nguồn free" → đóng đến khi public launch reconsider (QUYET-DINH.md Q04 cập nhật 4) |
+| P2 | B2-N12 | Khai thác tối đa nguồn public free: CafeF full-board cache + crypto history + CPI World Bank + Yahoo VND=X/GC=F/^VIX | baby2 | Đặc tả sẵn — sau B2-N11 |
+| P3 | R17b | LLM sentiment scoring 0–1 + tích hợp GRI engine | — | SẾP CHỈ ĐẠO 31/10: chưa có tiền — dùng free; backlog |
+| ĐÃ ĐÓNG | Q04(3) | Hợp đồng dữ liệu chi tiền | — | Sếp chỉ đạo 31/10: "chưa có tiền — tận dụng nguồn free" → đóng đến khi public launch reconsider |
 | ĐÃ ĐÓNG | Q04(4) | Cron tích lũy CafeF | — | Bỏ (FireAnt đủ sâu) |
 
 ## HOÀN THÀNH (lưu vết)
@@ -46,3 +44,5 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | R14-WP | baby3 | BA: ĐẠT | Gộp `9896f48`; 38 sự kiện kinh tế-địa chính trị 5 năm, 6 cột, 6 region |
 | B2-N10 | baby2 | BA: ĐẠT | Gộp `fe9fa40`; backtest trọng số GRI khớp sụt giảm thật; 4 bộ × 3 ngưỡng; f1=.600 cao nhất (bộ 3-trụ MVP ngưỡng 26); 33/33 backtest test |
 | B3-N09 | baby3 | BA: ĐẠT (Cô cô tái hiện gate + fix csv-loader sau gộp) | Gộp `78809f5`; UI Model Lab form backtest + POST /api/backtest/run + disclaimer; vitest web 9/9; API thật CAGR 11.47% VN-Index 2024 |
+| R17a | baby2 | BA: ĐẠT (mệnh đề ngoại lệ AC1 — foreign_flow 7 nguồn dead có bảng thử) | Gộp `9799c24`; 1197 headlines RSS 4 nguồn VN (Vietnamnet/VnExpress/TuoiTre thay CafeF 404); fetch-sentiment.ts 223 dòng 0 dep |
+| B3-N09b | baby3 | BA: ĐẠT (API thật 10 sự kiện 2022 đúng; CAGR -34.4% khớp VN-Index) | Gộp `368384c`; timeline annotation events R14 lên Model Lab; fix fileURLToPath; web 11/11 |
