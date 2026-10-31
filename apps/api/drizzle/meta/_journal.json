@@ -15,6 +15,13 @@
       "when": 1798233600000,
       "tag": "0001_currency_cashflow",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793455125632,
+      "tag": "0002_unit_column",
+      "breakpoints": true
     }
   ]
 }
