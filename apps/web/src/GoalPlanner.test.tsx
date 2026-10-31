@@ -121,4 +121,45 @@ describe("GoalPlanner — form mục tiêu + Monte Carlo", () => {
     });
     expect(screen.getByText(/Mô phỏng dựa trên dữ liệu lịch sử — kết quả tham khảo/)).toBeTruthy();
   });
+
+  it("B3-N11: nhập GRI 80 → body gửi currentGri + hiển thị hệ số vol ×1.40 drift −1.6%/năm", async () => {
+    const fetchFn = mockFetch(() => SAMPLE_RESULT);
+
+    render(<GoalPlanner />);
+
+    // Nhập GRI 80 vào ô optional
+    const griInput = document.querySelector('input[placeholder="VD: 65"]') as HTMLInputElement;
+    expect(griInput).toBeTruthy();
+    fireEvent.change(griInput, { target: { value: "80" } });
+
+    fireEvent.click(screen.getByText("Chạy mô phỏng"));
+
+    await waitFor(() => {
+      expect(fetchFn).toHaveBeenCalled();
+    });
+
+    // Body gửi currentGri 80
+    const init = fetchFn.mock.calls[0][1] as RequestInit;
+    const body = JSON.parse(String(init.body)) as { goal: { currentGri?: number } };
+    expect(body.goal.currentGri).toBe(80);
+
+    // Kết quả hiển thị dòng hệ số áp dụng (AC2)
+    expect(screen.getByText(/Điều chỉnh theo GRI: vol ×1\.40, drift -1\.6%\/năm/)).toBeTruthy();
+  });
+
+  it("B3-N11: để trống GRI → body không có currentGri, không hiển thị dòng hệ số", async () => {
+    const fetchFn = mockFetch(() => SAMPLE_RESULT);
+
+    render(<GoalPlanner />);
+    fireEvent.click(screen.getByText("Chạy mô phỏng"));
+
+    await waitFor(() => {
+      expect(fetchFn).toHaveBeenCalled();
+    });
+
+    const init = fetchFn.mock.calls[0][1] as RequestInit;
+    const body = JSON.parse(String(init.body)) as { goal: { currentGri?: number } };
+    expect(body.goal.currentGri).toBeUndefined();
+    expect(screen.queryByText(/Điều chỉnh theo GRI/)).toBeNull();
+  });
 });

@@ -39,6 +39,7 @@ export default function GoalPlanner() {
   const [initialCapital, setInitialCapital] = useState("500000000");
   const [monthlyContribution, setMonthlyContribution] = useState("5000000");
   const [selectedClasses, setSelectedClasses] = useState<string[]>(["securities", "gold"]);
+  const [currentGri, setCurrentGri] = useState("");
   const [result, setResult] = useState<GoalResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +74,7 @@ export default function GoalPlanner() {
         monthlyContribution: Number(monthlyContribution) || 0,
         assetMap,
         candidateAssetClasses: selectedClasses,
+        ...(currentGri.trim() !== "" ? { currentGri: Number(currentGri) } : {}),
       };
 
       const res = await fetch(`${API_BASE_URL}/api/goal-plan/run`, {
@@ -93,9 +95,18 @@ export default function GoalPlanner() {
     } finally {
       setLoading(false);
     }
-  }, [targetType, targetAmount, targetReturn, horizonYears, maxDrawdownTolerance, initialCapital, monthlyContribution, selectedClasses]);
+  }, [targetType, targetAmount, targetReturn, horizonYears, maxDrawdownTolerance, initialCapital, monthlyContribution, selectedClasses, currentGri]);
 
   const successPct = result ? Math.round(result.successProbability * 100) : null;
+  // Hệ số GRI hiển thị cạnh kết quả (griFactor = 1 + gri/100*0.5; drift = -gri/100*2%/năm)
+  const griNum = Number(currentGri);
+  const griApplied =
+    currentGri.trim() !== "" && Number.isFinite(griNum) && griNum >= 0 && griNum <= 100
+      ? {
+          factor: 1 + (griNum / 100) * 0.5,
+          drift: -(griNum / 100) * 2,
+        }
+      : null;
 
   return (
     <div className="max-w-4xl mx-auto p-4 space-y-6">
@@ -206,6 +217,26 @@ export default function GoalPlanner() {
           </div>
         </div>
 
+        {/* GRI hiện tại (optional — B3-N11) */}
+        <div>
+          <label className="block text-sm font-medium mb-1">
+            GRI hiện tại (0–100, để trống = bỏ qua)
+          </label>
+          <input
+            type="number"
+            min="0"
+            max="100"
+            value={currentGri}
+            onChange={(e) => setCurrentGri(e.target.value)}
+            placeholder="VD: 65"
+            className="border rounded px-2 py-1 text-sm w-40"
+          />
+          <p className="text-xs text-slate-400 mt-1">
+            GRI cao → volatility phóng đại + drift giảm → dải kết quả dẹt xuống
+            (nhập tay — cron GRI realtime là WP sau).
+          </p>
+        </div>
+
         <button
           onClick={runSimulation}
           disabled={loading}
@@ -239,6 +270,12 @@ export default function GoalPlanner() {
               ({result.scenarios} kịch bản Monte Carlo · max drawdown trung bình{" "}
               {(result.avgMaxDrawdown * 100).toFixed(1)}%)
             </p>
+            {griApplied && (
+              <p className="text-xs mt-2 rounded bg-amber-50 border border-amber-200 px-2 py-1 text-amber-800 inline-block">
+                Điều chỉnh theo GRI: vol ×{griApplied.factor.toFixed(2)}, drift{" "}
+                {griApplied.drift.toFixed(1)}%/năm
+              </p>
+            )}
           </div>
 
           {/* P10/P50/P90 */}

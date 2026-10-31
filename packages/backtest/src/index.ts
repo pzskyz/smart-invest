@@ -8,6 +8,8 @@ export {
 export {
   runGoalPlan,
   runMonteCarlo,
+  griVolFactor,
+  griDriftAnnual,
   GOAL_DISCLAIMER,
   type MonteCarloPath,
 } from "./goal-plan.js";

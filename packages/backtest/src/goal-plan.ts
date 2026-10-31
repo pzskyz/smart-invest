@@ -144,12 +144,49 @@ function percentile(sorted: number[], p: number): number {
 
 // ── Goal planning ───────────────────────────────────────────
 
+// ── GRI adjustment constants (B3-N11 — R13 AC1) ─────────────
+// Cộng biến GRI hiện tại vào Monte Carlo: GRI cao (rủi ro sập gần)
+// → dải kết quả P10/P50/P90 dẹt xuống theo triết lý R13.
+//   griFactor   = 1 + (gri/100) × 0.5   — phóng đại volatility
+//                                          (GRI 100 → vol ×1.5)
+//   driftAnnual = −(gri/100) × 0.02     — shift mean lợi suất xuống
+//                                          (GRI 100 → −2%/NĂM)
+// drift áp vào daily = driftAnnual / 252 (phân bổ đều theo ngày giao dịch).
+const GRI_VOL_FACTOR_MAX = 0.5;    // hệ số phóng đại vol tối đa khi GRI=100
+const GRI_ANNUAL_DRIFT_MAX = 0.02; // drift năm tối đa (giảm) khi GRI=100
+
+export function griVolFactor(currentGri: number): number {
+  return 1 + (currentGri / 100) * GRI_VOL_FACTOR_MAX;
+}
+
+export function griDriftAnnual(currentGri: number): number {
+  return -(currentGri / 100) * GRI_ANNUAL_DRIFT_MAX;
+}
+
+/** Chuyển đổi chuỗi lợi suất daily theo GRI (B3-N11):
+ *  r' = mean + (r − mean) × griFactor + driftDaily
+ *  Phóng đại biến động QUANH mean (demean) — nhân trực tiếp sẽ kéo cả mean
+ *  lên theo, làm dải phình to chứ không dẹt xuống. Drift âm kéo mean xuống.
+ *  Kết quả nghiệp vụ đúng R13: GRI cao → P10 giảm rõ nhất, P50 giảm theo
+ *  drift, dải dẹt xuống. */
+function applyGriAdjustment(
+  dailyReturns: number[],
+  currentGri: number | undefined,
+): number[] {
+  if (currentGri === undefined || dailyReturns.length === 0) return dailyReturns;
+  const factor = griVolFactor(currentGri);
+  const driftDaily = griDriftAnnual(currentGri) / TRADING_DAYS_PER_YEAR;
+  const mean = dailyReturns.reduce((s, r) => s + r, 0) / dailyReturns.length;
+  return dailyReturns.map((r) => mean + (r - mean) * factor + driftDaily);
+}
+
 /**
  * Chạy goal-based planning:
  * 1. Tính lợi suất daily cho dải phân bổ hiện tại
- * 2. Monte Carlo bootstrap ≥1000 kịch bản
- * 3. Tính successProbability + P10/P50/P90
- * 4. Nếu cần đảo ngược → grid search dải phân bổ gần nhất
+ * 2. (optional) Cộng biến GRI hiện tại — phóng đại vol + drift âm (B3-N11)
+ * 3. Monte Carlo bootstrap ≥1000 kịch bản
+ * 4. Tính successProbability + P10/P50/P90
+ * 5. Nếu cần đảo ngược → grid search dải phân bổ gần nhất
  *
  * @param input — GoalInput
  * @param priceData — Map<ticker, PriceSeries> từ CSV loader
@@ -167,13 +204,14 @@ export function runGoalPlan(
   // 1. Lấy tập hợp tất cả dates giao dịch chung
   const allDates = getAllDates(allocations, priceData, input.assetMap);
 
-  // 2. Tính lợi suất daily của danh mục
-  const dailyReturns = computePortfolioDailyReturns(
+  // 2. Tính lợi suất daily của danh mục (+ cộng biến GRI nếu có)
+  const rawReturns = computePortfolioDailyReturns(
     allocations,
     priceData,
     input.assetMap,
     allDates,
   );
+  const dailyReturns = applyGriAdjustment(rawReturns, input.currentGri);
 
   // 3. Monte Carlo
   const paths = runMonteCarlo(

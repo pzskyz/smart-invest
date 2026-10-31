@@ -178,6 +178,13 @@ export interface GoalInput {
   assetMap: Record<string, string>;
   /** Danh sách asset class có thể phân bổ — để grid search đảo ngược */
   candidateAssetClasses: string[];
+  /**
+   * GRI hiện tại (0–100, optional) — cộng biến rủi ro vào Monte Carlo (B3-N11):
+   * GRI cao → volatility phóng đại (×1 + gri/100*0.5) + drift năm giảm
+   * (−gri/100*2%) → dải P10/P50/P90 dẹt xuống. Undefined = không áp
+   * (backward compatible — kết quả B3-N10 giữ nguyên).
+   */
+  currentGri?: number;
 }
 
 /** Kết quả goal-based planning */

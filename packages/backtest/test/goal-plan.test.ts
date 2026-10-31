@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadCsvDir, runGoalPlan, runMonteCarlo, GOAL_DISCLAIMER } from "../src/index.js";
+import { loadCsvDir, runGoalPlan, runMonteCarlo, griVolFactor, griDriftAnnual, GOAL_DISCLAIMER } from "../src/index.js";
 import type { GoalInput, Allocation, PriceSeries } from "@smart-invest/shared";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -214,5 +214,55 @@ describe("dữ liệu thật research/data/", () => {
     expect(result.p10).toBeLessThanOrEqual(result.p50);
     expect(result.p50).toBeLessThanOrEqual(result.p90);
     expect(result.disclaimer).toBe(GOAL_DISCLAIMER);
+  });
+});
+
+// ── GRI cộng biến (B3-N11 — R13 AC1) ────────────────────────
+
+describe("GRI cộng biến vào Monte Carlo (B3-N11)", () => {
+  it("công thức hệ số: GRI 100 → vol ×1.5, drift −2%/năm; GRI 0 → không đổi", () => {
+    expect(griVolFactor(100)).toBeCloseTo(1.5);
+    expect(griDriftAnnual(100)).toBeCloseTo(-0.02);
+    expect(griVolFactor(0)).toBeCloseTo(1.0);
+    expect(griDriftAnnual(0)).toBeCloseTo(0);
+    expect(griVolFactor(80)).toBeCloseTo(1.4);
+    expect(griDriftAnnual(80)).toBeCloseTo(-0.016);
+  });
+
+  it("AC1 backward compat: currentGri undefined → output GIỐNG HỆT không truyền", async () => {
+    const data = await loadFixtures();
+    const withoutField = runGoalPlan(testGoalInput, data, testAllocations, 500, 42);
+    const explicitUndefined = runGoalPlan(
+      { ...testGoalInput, currentGri: undefined },
+      data,
+      testAllocations,
+      500,
+      42,
+    );
+    expect(explicitUndefined.p10).toBe(withoutField.p10);
+    expect(explicitUndefined.p50).toBe(withoutField.p50);
+    expect(explicitUndefined.p90).toBe(withoutField.p90);
+    expect(explicitUndefined.successProbability).toBe(withoutField.successProbability);
+  });
+
+  it("AC1: GRI cao (80) → P10/P50 GIẢM so với GRI 0 cùng seed (dải dẹt xuống)", async () => {
+    const data = await loadFixtures();
+    const baseline = runGoalPlan(
+      { ...testGoalInput, currentGri: 0 },
+      data,
+      testAllocations,
+      1000,
+      42,
+    );
+    const stressed = runGoalPlan(
+      { ...testGoalInput, currentGri: 80 },
+      data,
+      testAllocations,
+      1000,
+      42,
+    );
+    // P10 giảm rõ nhất, P50 cũng giảm
+    expect(stressed.p10).toBeLessThan(baseline.p10);
+    expect(stressed.p50).toBeLessThan(baseline.p50);
   });
 });

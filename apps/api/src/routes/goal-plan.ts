@@ -43,7 +43,7 @@ function defaultAllocations(goal: GoalInput): Allocation[] {
 export function registerGoalPlanRoutes(app: FastifyInstance): void {
   app.post("/api/goal-plan/run", async (request, reply) => {
     const body = request.body as
-      | { goal: GoalInput; allocations?: Allocation[] }
+      | { goal: GoalInput; allocations?: Allocation[]; seed?: number }
       | null;
 
     const goal = body?.goal;
@@ -91,6 +91,13 @@ export function registerGoalPlanRoutes(app: FastifyInstance): void {
         error: "thiếu assetMap — map assetClass → ticker (vd {securities: 'VNINDEX', gold: 'GC=F'})",
       });
     }
+    // B3-N11: currentGri optional (0–100) — undefined = không áp GRI
+    if (
+      goal.currentGri !== undefined &&
+      (!Number.isFinite(goal.currentGri) || goal.currentGri < 0 || goal.currentGri > 100)
+    ) {
+      return reply.status(400).send({ error: "currentGri phải trong [0, 100]" });
+    }
 
     const allocations =
       body.allocations && body.allocations.length > 0
@@ -99,7 +106,15 @@ export function registerGoalPlanRoutes(app: FastifyInstance): void {
 
     try {
       const priceData = await ensurePriceData();
-      const result: GoalResult = runGoalPlan(goal, priceData, allocations);
+      // seed optional — chỉ để tái lập (smoke curl so sánh 2 case cùng seed)
+      const seed = body.seed;
+      const result: GoalResult = runGoalPlan(
+        goal,
+        priceData,
+        allocations,
+        undefined,
+        seed,
+      );
       return reply.send(result);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
