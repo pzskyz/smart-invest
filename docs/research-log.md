@@ -206,3 +206,30 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - **Xu hướng wealthtech AI cần rà lại** lượt tới: đặc biệt "Monte Carlo portfolio" + "AI copilot hỏi tài sản cá nhân" (Phase 3 của plan) — nếu đối thủ lớn đã ra thì cần chốt khác biệt GRI "quan sát được" mạnh hơn.
 
 ---
+
+## 2026-10-31 — Portfolio Performance + Delta/CoinStats + xu hướng AI copilot 2026
+
+**Phát hiện chính**
+
+- **Portfolio Performance** (open-source, desktop Java, miễn phí): benchmark cho đo hiệu suất danh mục — dùng **TTWROR (True Time-Weighted Return) và IRR** làm 2 metric chính, có backtesting, benchmark comparison (S&P 500, MSCI World), dividend tracking, fee analysis, asset allocation charts. Chạy **local, dữ liệu XML mở, không cần cloud account** — góc riêng tư mạnh. Android companion app đọc file desktop. GitHub repo активно maintained, release đều.
+- **Được xếp "go-to nếu muốn số liệu sinh lời chi tiết nhất 2026"** cùng Ghostfolio (open-source tracker tổng thể tốt nhất). InvestGlass (9/2026) cũng được nêu trong nhóm top free tracker châu Âu.
+- **CoinStats** — best overall crypto tracker 2026: đồng bộ **300–400+ wallets/exchanges** (MetaMask, Coinbase, Binance, Ledger, Uniswap…), 8.000+ coins, **AI insights** cho portfolio performance, DeFi/NFT tracking, staking/earn tới 20% APY, price alerts realtime.
+- **Delta** — chọn cho UI sạch + per-asset analytics chi tiết, 300+ coins, alert realtime. CoinTracking mạnh về crypto tax report.
+- **Xu hướng 2026 — AI copilot đã thành main stream**: **Charles Schwab (5/2026) ra tính năng gen-AI đầu tiên cho retail** (giải thích portfolio performance + biến động thị trường bằng ngôn ngữ tự nhiên); thị trường tách 3 mô hình: robo-advisor / AI assistant-copilot / hybrid. **"Agentic AI"** là buzzword 2026 — agent tự điều chỉnh portfolio theo dữ liệu kinh tế realtime. Sản phẩm tiêu biểu: **PortfolioPilot** ("AI Financial Advisor" — tracking + tax optimization + hybrid AI, free start), Origin (~99 USD/năm, AI financial planner toàn diện).
+- **Pháp lý AI advice đang hình thành** (SEC frameworks cho AI advisors) — tín hiệu cho việc smart-invest giữ tư thế "công cụ tham khảo + disclaimer" và review pháp lý trước khi làm AI advice (mục 8 plan).
+
+**Nguồn**
+
+- [portfolio-performance.info/en](https://www.portfolio-performance.info/en), [GitHub portfolio-performance/portfolio](https://github.com/portfolio-performance/portfolio)
+- Tổng hợp crypto tracker 2026: CoinStats, Delta, CoinTracking (tìm kiếm web 2026-10-31)
+- Xu hướng AI copilot: Schwab gen-AI launch 5/2026, PortfolioPilot, dub 2026 ranking, Origin (tìm kiếm web 2026-10-31)
+
+**Hàm ý cho smart-invest**
+
+- **Portfolio Performance xác nhận bộ metric của Model Lab đúng chuẩn ngành** — engine ta đã có CAGR/vol/maxDD/Sharpe; nên bổ sung **TTWROR + IRR** (2 metric họ dùng làm chuẩn tên gọi) vào Module A4 hiển thị hiệu suất — mở R/WP nhỏ, khớp AC đã gộp của B3-N07.
+- **Góc "local-first/privacy"** của Portfolio Performance + TrackWorth (đã chết) cho thấy người dùng tracker chuyên nghiệp coi trọng dữ liệu local — MVP smart-invest nên quảng bá "dữ liệu của bạn, xuất/xoá mọi lúc" (đã có mục 8) và cân nhắc chế độ "local-only" sau MVP.
+- **Crypto: không chạy theo CoinStats** (400 integrations là hào phòng tốn bảo trì); smart-invest giữ crypto = 1 asset class (nhập tay/import + giá tự động CoinGecko đã trong plan) — đủ cho persona P1/P2 Việt Nam.
+- **Phase 3 "AI copilot hội thoại" được thị trường xác nhận là hướng đi đúng** — nhưng năm 2026 đối thủ lớn đã ra (Schwab), nên khác biệt của ta phải là **copilot gắn GRI "quan sát được"** ("tài sản của tôi có an toàn không?" → trả lời bằng điểm rủi ro giải thích được + bối cảnh sự kiện) chứ không phải copilot generic.
+- **Pháp lý AI advice** hình thành (SEC) → củng cố mốc review pháp lý trước khi bật bất kỳ tính năng AI advice nào (Q03(14) đã chốt trước user thật) — giữ nguyên tư thế "mô phỏng tham khảo, không phải tư vấn" của R13/E4.
+
+---

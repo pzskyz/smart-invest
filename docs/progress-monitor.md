@@ -257,3 +257,22 @@ Quy tắc ghi:
 - Lỗ hổng vận hành lượt trước (khe thời gian "chờ ≈ đặc tả tới sau") đã kbấm — Cô coco giờ gieo việc ngay sau khi gộp, không chờ BA.
 - Q04(3) hợp đồng dữ liệu vẫn CẦN SẾP.
 - Phần B bỏ qua — hôm nay đã có entry nghiên cứu.
+
+## 2026-10-31 09:24 — Qua đêm: B3-N09 gộp, Q04(3) chốt FREE (chỉ đạo sếp), R17a + B3-N09b chờ review
+
+**Thay đổi chính**
+- **B3-N09 (UI Model Lab) gộp** `78809f5` + cập nhật điều phối `f4f025e` (diary lượt 07:42) — Module E có UI trên develop. Fix kèm `d1a331a`: csv-loader skip CSV không phải chuỗi giá (events CSV của R14).
+- **Q04(3) CHỐT theo chỉ đạo sếp 31/10** (`d81eb39`): dùng nguồn **FREE**, đóng mục "hợp đồng dữ liệu chi tiền" — mục CẦN SẾP lâu nhất project đã xử lý. Kèm đó gieo **B2-N12** "khai thác tối đa nguồn public free" (`8d02927`).
+- **B3-N09b (timeline annotation) nộp CHO-REVIEW** (baby3, `d25c081`, gate xanh 11/11 web + 2/2 api test + 33/33 engine): gắn 38 sự kiện R14 lên equity curve Model Lab — đúng R10 AC5 + Q06 (neo bối cảnh).
+- **R17a nộp CHO-REVIEW** (baby2, `ad05970`, 07:49, nhắc 09:14 — ~55 phút chưa gộp): sentiment_headlines.csv **1197 dòng** (CafeF RSS 404 cả 5 biến thể → thay nguồn Vietnamnet/VnExpress/TuoiTre; depth chỉ ~4 tháng — mệnh đề ngoại lệ + 3 đề xuất backfill); **foreign_flow.csv header-only** theo mệnh đề ngoại lệ (7 nguồn lịch sử khối ngoại đều dead/realtime-only, bảng thử + 4 đề xuất — khớp rủi ro R-G2). Script TS thuần 0 dependency.
+- **Cảnh báo health develop mới**: baby2 báo `tsc -b` có **2 lỗi pre-existing ở apps/api/src/routes/moduleA.ts** (type cashflow/escrow chưa đồng bộ trên develop) — không liên quan R17a, nhưng gate 0.11 yêu cầu xanh trên develop → cần Cô cô chữa sớm.
+
+**Tiến độ / trạng thái**
+- 21 WP gộp; 2 WP chờ review-gộp (R17a + B3-N09b); B2-N12 chờ đặc tả/giao; không vi phạm heartbeat mới.
+- Lộ trình 31/10: nếu R17a + B3-N09b gộp → trụ Tâm lý có data thô + Model Lab có neo sự kiện → đủ nền cho MVP cut.
+
+**Cần sếp chú ý**
+- Sếp đã chốt Q04(3) FREE — khớp quyết định của sếp, BA ghi nhận; B2-N12 (nguồn public free) cần đặc tả + giao sớm.
+- **2 lỗi tsc pre-existing apps/api** — vi phạm tinh thần gate xanh 0.11 trên develop; đề nghị Cô cô ưu tiên fix trước khi gộp WP mới đụng apps/api.
+- R17b (LLM scoring) vẫn chờ sếp duyệt chi phí Q04.
+- Phần B (nghiên cứu 31/10) ĐANG LÀM trong lượt này — chưa có entry hôm nay.
