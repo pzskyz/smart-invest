@@ -212,3 +212,20 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: disclaimer hiển thị cùng kết quả; test component xanh (vitest web).
   - AC4: file mới <800 dòng; chỉ đụng `apps/web/src/` + `packages/shared/src/index.ts` (nếu thêm type) + `apps/api/src/routes/moduleA.ts` (route mới) + `apps/api/src/index.ts` (register); không thêm dependency nặng (recharts ok nếu nhẹ; SVG inline ưu tiên) — chạy `tsc -b + eslint + vitest web` xanh. KHÔNG đụng `docs/`, `review/plan/`, `packages/backtest/src/` (engine đã ready).
 - **Nghiệm thu**: review code = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu nghiệp vụ từ AC trên UI thật (chức năng ưa dùng): sẽ test bằng browser thực tế.
+
+### B3-N09b — Timeline annotation: gắn events R14 lên equity curve Model Lab (bonus B3-N09; neo R10 AC5 + Q06)
+
+- **Loại**: A (UI + đọc dataset sẵn — không cần slot). Tiền đề: B3-N09 đã gộp `78809f5`.
+- **Mục tiêu**: Trên equity curve của Model Lab, hiển thị marker (vertical line / chấm) tại các ngày có sự kiện kinh tế-địa chính trị (dataset `research/data/events_geopolitical.csv` 38 sự kiện R14 đã gộp `9896f48`) → user hiểu bối cảnh: "vì sao kỳ đó sập/tăng" đúng chỉ đạo sếp Q06 ("data phải có bối cảnh").
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n09b` rẽ từ develop mới nhất. Chỉ đụng `apps/web/src/ModelLab.tsx` (+ file component con nếu tách) + `apps/api/src/routes/backtest.ts` (nếu cần trả events kèm response) + `apps/web/src/ModelLab.test.tsx`.
+  2. Backend: mở rộng `BacktestRunResponse` trong `packages/shared/src/index.ts` — thêm optional `events?: Array<{date, event, category, impactHint}>`. Route `backtest.ts` đọc events_geopolitical.csv (thêm parser nhỏ trong route hoặc package shared — KHÔNG sửa csv-loader engine), lọc events nằm trong [startDate, endDate] của model.
+  3. Frontend: trên equity curve (hiện text/SVG), hiển thị event markers: vertical line + label rút gọn tên sự kiện (hover/tooltip title= impact_hint). Nếu layout text-based → liệt kê bảng "Sự kiện trong kỳ" dưới biểu đồ với ngày + tên + category; màu theo impact_hint (up/down/neutral nếu có).
+  4. Disclaimer giữ nguyên; thêm ghi chú nguồn events ("Nguồn: research/data/events_geopolitical.csv — 38 sự kiện 2020-2025").
+  5. Test: thêm ≥2 test — (a) API trả events đúng kỳ khi có sự kiện trong range, (b) UI hiển thị marker/bảng sự kiện khi response có events.
+- **AC (BA nghiệm thu)**:
+  - AC1: equity curve (hoặc bảng kèm theo) hiển thị sự kiện R14 nằm trong kỳ backtest — có ngày + tên + category.
+  - AC2: events ngoài kỳ không hiển thị; kỳ không có sự kiện → không lỗi.
+  - AC3: disclaimer + nguồn events hiển thị; test xanh (vitest web + tsc + eslint).
+  - AC4: file <800 dòng; chỉ đụng `apps/web/src/` + `apps/api/src/routes/backtest.ts` + `packages/shared/src/index.ts` (thêm type optional — không sửa type cũ); không thêm dependency.
+- **Nghiệm thu**: review code = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu trên UI thật.
