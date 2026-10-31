@@ -246,3 +246,24 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: test xanh; API smoke thật (curl) dán bằng chứng.
   - AC4: scope đúng; file <800 dòng; không đụng packages/backtest/src, docs, review/plan.
 - **Nghiệm thu**: review = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu trên UI thật.
+
+### B3-N11 — Cộng biến GRI hiện tại vào Monte Carlo goal-plan (R13 AC1 còn thiếu; nền B3-N08+B2-N10)
+
+- **Loại**: A (engine + test, thuần TypeScript). Tiền đề: B3-N08 (goal-plan Monte Carlo gộp `b6bcfbd`) + B2-N10 (GRI backtest, trọng số chính thức 3-trụ MVP 43,75/31,25/25 ngưỡng 26 — plan v0.5 mục 4.2) đã gộp.
+- **Mục tiêu**: hoàn tất AC1 của R13 — Monte Carlo hiện tại chỉ bootstrap lịch sử thuần (goal-plan.ts 377 dòng, grep GRI = 0). Thiếu "cộng biến GRI hiện tại": khi GRI ngày hiện tại cao (rủi ro sập gần), dải kết quả P10/P50/P90 phải **dẹt xuống** (volatility phóng đại + shift mean âm nhẹ) — đúng triết lý R13 "trụ rủi ro cao → dải kết quả dẹt xuống".
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n11` rẽ từ develop mới nhất. Đụng: `packages/backtest/src/goal-plan.ts` + `goal-plan.test.ts` + `packages/shared/src/index.ts` (thêm optional field vào GoalInput — KHÔNG sửa field cũ) + `apps/api/src/routes/goal-plan.ts` (nhận + truyền field mới) + `apps/web/src/GoalPlanner.tsx` (hiển thị GRI áp dụng). KHÔNG đụng `docs/`, `review/plan/`, `gri-backtest.ts`.
+  2. Thêm vào `GoalInput`: `currentGri?: number` (0–100, undefined = không áp — backward compatible, kết quả B3-N10 cũ giữ nguyên khi thiếu).
+  3. Công thức điều chỉnh (đặt constant rõ trong code, ghi README):
+     - `griFactor = 1 + (currentGri / 100) * 0.5` — hệ số phóng đại volatility khi GRI cao (GRI 100 → vol ×1.5).
+     - `driftAdjust = -(currentGri / 100) * 0.02` — shift mean lợi suất daily giảm nhẹ khi GRI cao (GRI 100 → −2%/năm).
+     - Áp vào bước bootstrap: mỗi kịch bản resample xong → `returns_i = returns_i * griFactor + driftAdjust` trước khi cộng dồn equity.
+  4. Route `goal-plan.ts`: nhận `currentGri` từ body (validate 0–100, undefined OK) → truyền engine. **Cách lấy GRI hiện tại**: trong WP này chỉ nhận từ client (UI chưa tính GRI realtime — R16 pipeline có `scoreDaily` nhưng chưa chạy cron realtime; ghi mệnh đề "currentGri do client truyền; cron GRI realtime là WP sau").
+  5. UI `GoalPlanner.tsx`: thêm 1 ô optional "GRI hiện tại (0–100, để trống = bỏ qua)" — nhập tay; khi có giá trị → hiển thị dòng "Điều chỉnh theo GRI: vol ×{factor}, drift {drift}%/năm" cạnh kết quả.
+  6. Test ≥3: (a) currentGri undefined → kết quả GIỐNG HỆT trước (backward compat — so output cũ fixture); (b) currentGri cao (vd 80) → P10/P50 GIẢM so với currentGri 0 cùng seed; (c) validate chặn currentGri ngoài 0–100 → 400.
+- **AC (BA nghiệm thu)**:
+  - AC1: currentGri undefined → output bất biến (backward compat); currentGri cao → dải dẹt xuống (P10 giảm rõ nhất).
+  - AC2: route + UI nhận/truyền currentGri; validate 0–100; hiển thị hệ số áp dụng.
+  - AC3: ≥3 test mới xanh; tsc + eslint XANH; smoke curl thật dán CHO-REVIEW (2 case: không GRI vs GRI 80 cùng seed).
+  - AC4: file <800 dòng; đúng scope nêu trên; công thức constant rõ + ghi comment giải thích nghiệp vụ.
+- **Nghiệm thu**: review = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu smoke thật.

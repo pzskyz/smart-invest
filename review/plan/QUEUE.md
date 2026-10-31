@@ -6,8 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N12 | baby2 | Sếp 31/10 | A | ĐANG LÀM — gán 21:10 sau GOP B2-N13 | Khai thác tối đa nguồn public free (CafeF full-board + crypto history + CPI World Bank + Yahoo) |
-| (baby3 rảnh) | baby3 | — | — | RẢNH — review chéo B2-N13 đã gộp trước khi chéo xong; chờ WP kế | B3-N10 đã gộp 3b1e4f8 |
+| B2-N12 | baby2 | Sếp 31/10 | A | ĐANG LÀM — heartbeat treo 2h9m (21:09), YEU-CAU-SUA nhắc lần 1 21:20 | Khai thác nguồn public free; nếu KET lần 2 → VI-PHAM + giao người khác |
+| B3-N11 | baby3 | R13 | A | ĐANG LÀM — gán 21:20 | Cộng biến GRI hiện tại vào Monte Carlo (R13 AC1 còn thiếu); backward compatible |
 
 ## CHỜ NHẬN
 
