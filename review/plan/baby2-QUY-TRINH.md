@@ -280,3 +280,18 @@ Lưu ý: baby2 status.sh đã tự đổi WP thành "R17" trong heartbeat 08:19 
   - AC3: không key/trả phí; cache TTL ≤60s tránh spam nguồn; tsc + eslint XANH; chỉ đụng file nêu trên; file <800 dòng.
 - **Nghiệm thu**: BA theo AC; review = baby3 (khi rảnh) hoặc Cô cô.
 - **Độ ưu tiên**: P2 — sau B2-N11 (B2-N11 nhỏ, baby2 làm tiếp luôn trong phiên nếu còn sức).
+
+### B2-N13 — Migration 0002: ADD COLUMN unit (fix pre-existing test DB fail; baby2 phát hiện khi B2-N11)
+
+- **Loại**: A (nhỏ ~15 phút). **P1** — DB fresh (vitest apps/api) đang fail 12 test `column "unit" of relation asset_item does not exist`: migration 0000 tạo asset_item thiếu cột `unit` (schema.ts có unit dòng 51 từ trước — lệch schema↔migration pre-existing; si_dev đã ALTER tay nên chỉ test/fresh DB lộ).
+- **Việc làm**:
+  1. Worktree `fix/baby2-b2n13` rẽ từ develop mới nhất. Đụng: `apps/api/drizzle/0002_unit_column.sql` (mới) + `apps/api/drizzle/meta/0002_snapshot.json` (copy 0001 + thêm cột unit vào public.asset_item, cập nhật id/prevId như pattern 0001) + `apps/api/drizzle/meta/_journal.json` (thêm entry idx 2).
+  2. SQL: `ALTER TABLE "asset_item" ADD COLUMN IF NOT EXISTS "unit" text;` — đặt sau check 0001.
+  3. Chạy `npx drizzle-kit migrate --config drizzle.config.ts` (DB dev si_dev) — idempotent (IF NOT EXISTS) không phá data.
+  4. Gate: `npx tsc -b` XANH; `npx vitest run --root apps/api` — 12 test repo/route phải PASS trên DB fresh (chú ý: test DB config dùng si_test nếu có, nếu test dùng si_dev thì vẫn phải xanh; báo rõ trong CHO-REVIEW DB nào chạy).
+  5. KHÔNG đụng file khác. KHÔNG xoá/cập nhật migration cũ (0000 bất biến).
+- **AC (BA nghiệm thu)**:
+  - AC1: migration 0002 có ADD COLUMN unit + IF NOT EXISTS (idempotent); drizzle migrate chạy không lỗi.
+  - AC2: vitest apps/api test repo/route không còn fail `column unit does not exist` (báo số test pass trong CHO-REVIEW).
+  - AC3: snapshot/journal đúng pattern 0001 (id/prevId chain); không đụng file khác.
+- **Nghiệm thu**: Cô cô tái hiện migrate + test. Sau B2-N13 → nhận B2-N12 (đặc tả sẵn).
