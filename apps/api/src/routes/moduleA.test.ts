@@ -1,7 +1,8 @@
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../index.js";
+import { resetCafeFBoardCache } from "./moduleA.js";
 import { createDb } from "../db/repo.js";
 
 // Test tích hợp 12 endpoint Module A — chạy trên DB test riêng `si_test`:
@@ -483,5 +484,47 @@ describe("GET /api/quote/:symbol (multi-source B2-N11)", () => {
     const res = await app.inject({ method: "GET", url: "/api/quote/XYZUNKNOWN" });
     expect(res.statusCode).toBe(404);
     expect(res.json().error).toMatch(/XYZUNKNOWN/);
+  });
+});
+
+// B2-N12: CafeF full-board cache TTL 60s — quote mọi ticker VN với ≤2
+// request/phút tới CafeF bất kể số lần gọi.
+describe("GET /api/quote (full-board cache B2-N12)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  beforeEach(() => resetCafeFBoardCache());
+
+  it("2 ticker khác nhau liên tiếp → CafeF chỉ fetch 1 lần (2 center), ticker lạ vẫn tra được", async () => {
+    const BOARD = [
+      { a: "HPG", l: 28.5 },
+      { a: "VNM", l: 68.2 },
+      { a: "MWG", l: 55.0 },
+    ];
+    const fn = vi.fn(async (url: string | URL | Request) => {
+      const u = String(url);
+      const data = u.includes("banggia.cafef.vn")
+        ? // trả board thật cho cả 2 center (center 2 trả phần còn lại giả lập)
+          (u.includes("center=1") ? BOARD : [{ a: "SHB", l: 9.8 }])
+        : {};
+      return { ok: true, status: 200, json: async () => data } as unknown as Response;
+    });
+    vi.stubGlobal("fetch", fn);
+
+    const hpg = await app.inject({ method: "GET", url: "/api/quote/HPG" });
+    expect(hpg.statusCode).toBe(200);
+    expect(hpg.json().source).toBe("cafef");
+    expect(Number(hpg.json().price)).toBe(28500); // 28.5 nghìn → 28,500
+
+    const vnm = await app.inject({ method: "GET", url: "/api/quote/VNM" });
+    expect(vnm.statusCode).toBe(200);
+    expect(Number(vnm.json().price)).toBe(68200);
+
+    const shb = await app.inject({ method: "GET", url: "/api/quote/SHB" });
+    expect(shb.statusCode).toBe(200);
+    expect(Number(shb.json().price)).toBe(9800);
+
+    // 3 lần quote nhưng CafeF chỉ bị gọi đúng 2 lần (1 lần board = 2 center),
+    // còn 1 lần tra từ cache.
+    const cafefCalls = fn.mock.calls.filter((c) => String(c[0]).includes("banggia.cafef.vn"));
+    expect(cafefCalls.length).toBe(2);
   });
 });

@@ -87,9 +87,21 @@ async function fetchFireAntQuote(symbol: string): Promise<{ price: string; sourc
 // API: https://banggia.cafef.vn/stockhandler.ashx?center={1|2}&index=false
 //   center=1 = HOSE, center=2 = HNX, field "a" = ticker, field "l" = giá khớp (đơn vị: nghìn VND)
 //   → nhân 1000 để ra giá VND nguyên (khớp price_snapshot.price vẫn lưu VND nguyên)
-async function fetchVietStockQuote(symbol: string): Promise<{ price: string; source: string } | null> {
-  const sym = symbol.toUpperCase();
+//
+// B2-N12: load TOÀN BỘ board (HOSE 400 + HNX ~307 ticker) 1 lần rồi tra cứu
+// in-memory, cache TTL 60s — nhiều user liên tiếp vẫn chỉ ≤2 request/phút tới
+// CafeF, và mọi ticker VN (kể cả ticker lạ) đều quote được.
+
+const CAFE_F_BOARD_TTL_MS = 60_000;
+
+let cafeFBoard: { rows: Array<{ a?: string; l?: number }>; fetchedAt: number } | null = null;
+
+async function fetchCafeFBoard(): Promise<Array<{ a?: string; l?: number }>> {
+  if (cafeFBoard && Date.now() - cafeFBoard.fetchedAt < CAFE_F_BOARD_TTL_MS) {
+    return cafeFBoard.rows;
+  }
   const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const rows: Array<{ a?: string; l?: number }> = [];
   for (const center of ["1", "2"]) {
     try {
       const url = `https://banggia.cafef.vn/stockhandler.ashx?center=${center}&index=false&curTime=${dateStr}`;
@@ -100,18 +112,33 @@ async function fetchVietStockQuote(symbol: string): Promise<{ price: string; sou
         },
       });
       if (!res.ok) continue;
-      const rows = (await res.json()) as Array<{ a?: string; l?: number }>;
-      if (!Array.isArray(rows)) continue;
-      const row = rows.find((d) => d?.a === sym);
-      if (row && typeof row.l === "number" && row.l > 0) {
-        // "l" = nghìn VND → VND nguyên (vd 12.9 -> 12,900)
-        return { price: String(Math.round(row.l * 1000)), source: "cafef" };
-      }
+      const arr = (await res.json()) as Array<{ a?: string; l?: number }>;
+      if (Array.isArray(arr)) rows.push(...arr);
     } catch {
       // thử center kế tiếp
     }
   }
+  // Chỉ cache khi lấy được ít nhất 1 center — tránh cache rỗng 60s khi CafeF lỗi nhất thời.
+  if (rows.length > 0) {
+    cafeFBoard = { rows, fetchedAt: Date.now() };
+  }
+  return rows;
+}
+
+async function fetchVietStockQuote(symbol: string): Promise<{ price: string; source: string } | null> {
+  const sym = symbol.toUpperCase();
+  const rows = await fetchCafeFBoard();
+  const row = rows.find((d) => d?.a === sym);
+  if (row && typeof row.l === "number" && row.l > 0) {
+    // "l" = nghìn VND → VND nguyên (vd 12.9 -> 12,900)
+    return { price: String(Math.round(row.l * 1000)), source: "cafef" };
+  }
   return null;
+}
+
+/** Test helper: xóa cache board CafeF (vitest cần cache sạch giữa các test). */
+export function resetCafeFBoardCache(): void {
+  cafeFBoard = null;
 }
 
 // CoinGecko free API (không key): ticker crypto → CoinGecko id.

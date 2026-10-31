@@ -346,3 +346,36 @@ Dataset này đi kèm `vnindex.csv` + `vn30.csv` (FireAnt 5 năm) để:
 
 ---
 *baby2 — WP R17a, loại A, nhánh `fix/baby2-r17a`, base develop `ab2b3df`.*
+
+---
+# Cập nhật B2-N12 — khai thác nguồn public free (2026-10-31, ~21:15–21:35 ICT)
+
+## File mới: crypto_*.csv — CoinGecko free (mục B)
+
+- **Nguồn**: `GET https://api.coingecko.com/api/v3/coins/{id}/market_chart?vs_currency=usd&days={max|365}&interval=daily` — không key.
+- **Cột**: `date,ticker,close,open,high,low,volume` — **open/high/low = 0** (market_chart chỉ trả price + total_volumes; close = giá USD cuối ngày UTC, volume = USD volume 24h).
+- **Kết quả** (gọi thật): đủ **8/8 coin** (BTC, ETH, USDT, BNB, SOL, XRP, ADA, DOGE) × **366 điểm 365 ngày** (2025-11-01 → 2026-10-31).
+- **Hạn chế free tier**: (1) `days=max` trả **401** (cần key demo/paid — đã thử, ghi nhận); mỗi coin lấy được 365 ngày qua `days=365`; (2) rate limit market_chart rất gắt — script nghỉ 20–30s/coin, chuỗi 8 coin cần ~2 lượt chạy (4 coin/lượt) vì 429 giữa chừng; (3) 5 năm đầy đủ phải có key demo hoặc loop per-day nhiều phiên. 8 coin × 365 phiên đủ cho backtest demo 1 năm.
+- **Script**: `scripts/fetch-coingecko-history.ts` (map 8 coin BTC/ETH/USDT/BNB/SOL/XRP/ADA/DOGE).
+
+## File mới: cpi_usa.csv + cpi_vietnam.csv — World Bank annual (mục C)
+
+- **Nguồn**: `GET https://api.worldbank.org/v2/country/{USA|VNM}/indicator/FP.CPI.TOTL.ZG?format=json` — không key.
+- **Cột**: `date,ticker,close` — close = CPI inflation %YoY hàng năm; ticker `CPI_USA` / `CPI_VNM`.
+- **Kết quả**: cpi_usa 65 điểm (1960→2024), cpi_vietnam 30 điểm (1996→2025).
+- **Hạn chế**: **annual — thay FRED monthly bị block** (B2-N09 nộp 7/8, giờ đủ 8/8 ở tần suất năm). Đủ cho bối cảnh vĩ mô backtest, KHÔNG đủ cho timing hàng tháng. Khi cần monthly: FRED từ network khác (đề xuất B2-N09 mục 1 vẫn đứng).
+- **Script**: `scripts/fetch-worldbank-cpi.ts`.
+
+## File ghi đè (gia hạn 5 năm đầy đủ): usdvnd.csv + gold_gc.csv + vix.csv (mục D)
+
+- **Nguồn**: Yahoo chart period1=2020-01-01 period2=2026-11-01 (kỹ thuật B2-N09) — không key.
+- **Kết quả** (gọi thật 2026-10-31): usdvnd 1778 phiên (2020-01-01→2026-10-30, USDVND=X); gold_gc 1720 phiên (2020-01-02→2026-10-30, GC=F USD/oz); vix 1719 phiên (2020-01-02→2026-10-30, ^VIX).
+- **Khác B3-N04**: bản cũ dùng range=5y chỉ thấy ~2023-01 trở đi; bản mới đủ **6 năm+** 2020→2026 — trụ Macro GRI (R16) dùng được cho cả giai đoạn COVID.
+- **Script**: `scripts/fetch-yahoo-extra.ts`.
+
+## Mục A (API, không sinh CSV): CafeF full-board cache
+
+`fetchQuoteMultiSource` giờ load TOÀN BỘ board HOSE (400 ticker) + HNX (~307) 1 lần, cache in-memory TTL 60s — quote mọi ticker VN (kể cả ticker lạ user nhập) với ≤2 request/phút tới CafeF bất kể số user/quote. FireAnt vẫn ưu tiên khi có FIREANT_TOKEN; CoinGecko vẫn fallback crypto. Test: 3 ticker liên tiếp → CafeF chỉ bị gọi 1 lần (2 center). Smoke thật: ≥3 ticker ngẫu nhiên HOSE/HNX.
+
+---
+*baby2 — WP B2-N12, loại A, nhánh `fix/baby2-b2n12`, base develop `7ba379a`.*
