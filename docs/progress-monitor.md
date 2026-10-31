@@ -290,3 +290,23 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Kiểm tra lệch giờ heartbeat worker (mtime 20:26 vs giờ hệ thống 09:24) — nếu clock skew thật thì ngưỡng treo 45 phút tính theo heartbeat sẽ sai.
 - Phần B đã hoàn thành trong lượt này (entry research 2026-10-31 + 4 đề xuất mục 13, commit `8d165f8`).
+
+## 2026-11-01 01:20 — Qua đêm: bug 'unit' ĐÃ FIX (B2-N13); Goal Planner + giá crypto gộp; Module E gần trọn
+
+**Thay đổi chính**
+- **B2-N13 gộp** `1745454`: migration 0002 ADD COLUMN unit (idempotent IF NOT EXISTS) — **fix bug pre-existing apps/api test DB fail mà BA đã theo dõi 6 lượt**; vitest apps/api **37/37 lần đầu tiên xanh** (12 test cũ fail cột unit giờ pass). Mục "Cần sếp chú ý" kéo dài nhất project đã đóng.
+- **B2-N11 gộp** `2b6755a`: giá crypto THẬT từ CoinGecko free (BTC/ETH/8 coin, không key) — nút ↻ Giá giờ hoạt động cả tài sản crypto (áp chỉ đạo sếp "tận dụng nguồn free" 31/10).
+- **B3-N10 gộp** `3b1e4f8`: UI Goal Planner — form mục tiêu (cả tiền và % — Q05) + Monte Carlo P10/P50/P90 + successProbability + dải phân bổ đề xuất (R13 AC2, Module E2). Kèm fix `c48c716` validate assetMap.
+- **REVIEW-YC báo nhầm đã xử lý chuẩn quy trình** (`17eb18e`): baby3 review B2-N13 "KHÔNG ĐẠT" vì diff artifact (develop đi trước nhánh → git diff hiện "xóa dòng" ảo); Cô cô chứng minh bằng `git show <head> --stat` (đúng 3 file drizzle) và **ghi phương pháp diff đúng vào tasks/baby3** (dùng merge-base, không diff thẳng develop..HEAD). 0 lần sửa cho baby2. Bài học quy trình có giá trị lâu dài.
+- **B2-N12 gán baby2**: khai thác tối đa nguồn public free — 4 mục (CafeF full-board cache, crypto history CoinGecko, CPI World Bank, Yahoo VND/GC/VIX). baby2 đã nhận, "bắt đầu mục A" (heartbeat 21:09 hôm qua).
+
+**Tiến độ / trạng thái**
+- **Module E (Model Lab) gần trọn**: E1 engine (B3-N07) + E2 goal engine (B3-N08) + Model Lab UI (B3-N09) + Goal Planner UI (B3-N10) + timeline annotation (B3-N09b) — cả 5 đã trên develop. Chỉ còn E3 so-sánh-walk-forward nâng cao + E4 ghép GRI điều biến (Phase 1).
+- 25 WP gộp tính tới nay. Không vi phạm trong sổ.
+- baby2 heartbeat cuối 21:09 hôm qua (~4 giờ trước, đang giữa WP B2-N12 "bắt đầu mục A") — **quá ngưỡng 45 phút, nghi treo, cần theo dõi**; baby3 rảnh chờ WP (bình thường).
+
+**Cần sếp chú ý**
+- **Theo dõi baby2 treo**: heartbeat 21:09 → 01:20 (~4h) không nhịp mới trong khi giữa WP B2-N12 — nếu lượt kế vẫn im lặng thì báo Cô coco can thiệp (không tự xử lý).
+- Lệch giờ heartbeat (lượt trước 20:26 vs hệ thống 09:24) nay không tái hiện — có thể là đọc nhầm một lần; vẫn đề nghị Cô cô đối chiếu clock worker sessions.
+- R17b (LLM scoring) vẫn chờ sếp duyệt chi phí Q04.
+- Phần B bỏ qua lượt này: 01:20 < 08:00 (entry nghiên cứu 31/10 đã có; entry 01/11 sẽ chạy ở lượt đầu sau 08:00).
