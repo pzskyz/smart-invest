@@ -310,3 +310,21 @@ Quy tắc ghi:
 - Lệch giờ heartbeat (lượt trước 20:26 vs hệ thống 09:24) nay không tái hiện — có thể là đọc nhầm một lần; vẫn đề nghị Cô cô đối chiếu clock worker sessions.
 - R17b (LLM scoring) vẫn chờ sếp duyệt chi phí Q04.
 - Phần B bỏ qua lượt này: 01:20 < 08:00 (entry nghiên cứu 31/10 đã có; entry 01/11 sẽ chạy ở lượt đầu sau 08:00).
+
+## 2026-11-01 03:25 — B2-N12 + B3-N11 gộp: Monte Carlo điều biến theo GRI (R13 AC1); baby2 treo tự phục hồi
+
+**Thay đổi chính**
+- **B2-N12 gộp** `23bea1c`: khai thác tối đa nguồn public free — CafeF full-board cache TTL 60s, 8 crypto history (BTC/ETH/BNB/SOL/ADA/XRP/DOGE/USDT), CPI VN + CPI Mỹ (World Bank), Yahoo VND/vàng/VIX 5 năm. Dataset nghiên cứu nay dày hơn đáng kể.
+- **B3-N11 gộp** `c2a71c8`: **cộng biến GRI hiện tại vào Monte Carlo goal-plan** (R13 AC1 — điều chỉnh quanh mean, backward compatible). Đây là mảnh khớp nối Module B ↔ Module E: "dự đoán = mô phỏng xác suất tương lai điều biến theo GRI" theo đúng thiết kế E4 mục 4.5 của plan — rủi ro cao → dải kết quả dẹt xuống.
+- **Baby2 treo tự phục hồi**: Cô cô nhắc heartbeat lần 1 (`c05244c`) → baby2 xong B2-N12 lúc 01:34, nộp, gộp. Cờ "nghi treo" lượt 01:20 đã đóng.
+- baby3 nộp B3-N11 rồi chờ gộp (heartbeat 03:08, gate xanh + smoke xong).
+
+**Tiến độ / trạng thái**
+- 27 WP gộp. Module E giờ có đủ chuỗi: engine → Model Lab UI → Goal Planner UI → **GRI-conditioned Monte Carlo**. Chỉ còn E3 walk-forward nâng cao + UI Lab hoàn thiện (Phase 1).
+- Không vi phạm trong sổ; không ai xin slot.
+- R17b (LLM scoring) vẫn chờ sếp duyệt chi phí Q04.
+
+**Cần sếp chú ý**
+- **E4 "dự đoán" đã đi được nửa đường**: Monte Carlo điều biến GRI đã gộp (engine level) — UI hiển thị dải P10/P50/P90 theo GRI hiện tại cần 1 WP nhỏ kế (nối ModelLab/GoalPlanner UI với GRI query).
+- Với data CPI VN/Mỹ + crypto history mới gộp, backtest GRI (B2-N10) có thể chạy lại đầy đủ 5 trụ gần hơn (trụ Vĩ mô giờ có CPI) — đề xuất Cô coco cân nhắc 1 WP "rerun backtest GRI với dataset mới" để cập nhật plan v0.6.
+- Phần B bỏ qua — 03:25 < 08:00.
