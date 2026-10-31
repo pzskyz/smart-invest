@@ -238,3 +238,19 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
 - **Non-goals (Phase sau)**: LLM sentiment scoring 0–1 + tích hợp vào GRI engine = R17b (cần Q04 LLM chi phí → CẦN SẾP). UI trụ Tâm lý = R17c. WP này chỉ thu "fuel".
 
 Lưu ý: baby2 status.sh đã tự đổi WP thành "R17" trong heartbeat 08:19 — Cô cô **chính thức gán R17a** thay vì R17 đầy đủ (tránh chi phí LLM chưa duyệt). Khi sếp duyệt R17b LLM scoring + chi phí → em sẽ đặt R17-R17b đặc tả nâng.
+
+### B2-N11 — Giá crypto thật từ CoinGecko free API (áp chỉ đạo sếp 31/10 "tận dụng nguồn free")
+
+- **Loại**: A (nhỏ, ~30 phút). Tiền đề: GET /api/quote/:symbol đã có (CafeF cho cổ phiếu VN — chỉ cover HOSE/HNX, KHÔNG có crypto).
+- **Mục tiêu**: mở rộng `fetchQuoteMultiSource` trong `apps/api/src/routes/moduleA.ts` — thêm nguồn CoinGecko free cho ticker crypto (BTC, ETH...) để nút "↻ Giá" hoạt động với tài sản crypto (meta.symbol="BTC" hiện trả 404).
+- **Việc làm**:
+  1. Worktree `fix/baby2-b2n11` rẽ từ develop mới nhất. Chỉ đụng `apps/api/src/routes/moduleA.ts` (+ test nếu có).
+  2. Thêm `fetchCoinGeckoQuote(symbol)`: map ticker → CoinGecko id (`BTC`→`bitcoin`, `ETH`→`ethereum`, giữ map nhỏ 5-10 coin phổ biến trong file; id lạ → null). Endpoint free: `GET https://api.coingecko.com/api/v3/simple/price?ids={id}&vs_currencies=usd,vnd` — KHÔNG cần key.
+  3. Đơn vị: CoinGecko trả theo coin (1 BTC = X USD). Nguồn nào hợp lý? item crypto có qty theo coin, price theo USD → trả USD + ghi source="coingecko". KHÔNG tự quy VND (multi-currency vừa gộp — item crypto mặc định USD theo CLASS_DEFAULTS).
+  4. Chuỗi fallback trong `fetchQuoteMultiSource`: FireAnt (nếu token) → CafeF (cổ phiếu VN) → CoinGecko (crypto) → 404. CafeF sẽ miss crypto → tự lướt qua.
+  5. Gate: tsc + eslint XANH. Smoke test curl: `GET /api/quote/BTC` trả price ~77,000 + source="coingecko"; `/api/quote/TPB` vẫn chạy CafeF như cũ.
+- **AC (BA nghiệm thu)**:
+  - AC1: `GET /api/quote/BTC` (và ETH) trả giá thật từ CoinGecko + insert price_snapshot source="coingecko"; mã không thuộc map → 404 message rõ.
+  - AC2: ticker cổ phiếu VN (TPB...) không bị ảnh hưởng — vẫn CafeF.
+  - AC3: không key, không credential, không phí; chỉ đụng `apps/api/src/routes/moduleA.ts` + test; file <800 dòng; tsc + eslint XANH.
+- **Nghiệm thu**: BA theo AC; review = Cô cô (nhanh).

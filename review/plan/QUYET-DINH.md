@@ -107,3 +107,11 @@ Quy tắc:
 - **Ai quyết**: sếp.
 - **Lý do & giả định**: backtest thuần giá mà không có bối cảnh = curve-fitting thiên lệch — sếp nói rõ "quan trọng hoá quá chỉ 1 con số không hề có giá trị". Data 5 năm (2020-2025) bao gồm nhiều sự kiện lớn (COVID, Fed, chiến tranh, bầu cử) → đủ phong phú để có ý nghĩa nếu gắn ngữ cảnh. Giả định: timeline sự kiện có thể thu từ nguồn công khai (GDELT, RSS, Wikipedia) — không cần付费.
 - **Ảnh hưởng**: B3-N08b (ghi hạn chế README — đã áp); R10 mở AC5 (timeline annotation, phiên bản sau); R11 nhấn mạnh hạn chế bootstrap; R12 (UI) hiển thị bối cảnh cùng đồ thị; **R14 mới** (timeline sự kiện 5 năm — cần sếp duyệt mở); `docs/product-plan.md` mục 4.5/8 cần bổ sung triết lý "giá không ngữ cảnh = thiên lệch".
+- **Cập nhật sếp 2026-10-31 (4)**: "chưa có tiền đâu mày, tận dụng nguồn free nào thì cứ tận dụng đi" → **Chốt**: Q04(3) hợp đồng dữ liệu CHI TIỀN ĐÓNG LẠI đến khi public launch có doanh thu reconsider; mọi nguồn dữ liệu ưu tiên FREE. Hiện trạng nguồn free đã/không dùng:
+  - CafeF bangGia JSON (giá cổ phiếu VN hằng ngày) — FREE không auth → nguồn chính "↻ Giá" UI. ĐANG DÙNG.
+  - FireAnt (tài khoản cá nhân sếp, gói free) — FREE, chỉ nội bộ dev/backtest, KHÔNG dùng cho user public. ĐANG DÙNG (primary khi có token).
+  - CoinGecko free API (giá crypto USD/VND, không key, demo rate ~10-30 req/phút) — ĐÃ TEST 31/10 hoạt động: BTC $77,422 / ₫1,997,724,819. SẮP DÙNG (WP B2-N11).
+  - CryptoCompare — cần key → BỎ.
+  - Yahoo chart API (7 chỉ số Mỹ+crypto, B2-N09) — FREE. ĐANG DÙNG.
+  - FRED CPI — blocked → mệnh đề ngoại lệ, đã nộp 7/8.
+  - Điêu khoản fireAnt cá nhân: KHÔNG cache-bust, KHÔNG gọi hàng loạt cho user — rate limit tự nhiên + cache price_snapshot giúp tránh vượt quota.

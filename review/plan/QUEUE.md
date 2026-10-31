@@ -13,10 +13,11 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P2 | B3-N09b | Timeline annotation — gắn events R14 lên equity curve Model Lab (bonus B3-N09 chưa làm) | baby3 | Có thể giao ngay — baby3 rảnh |
-| P3 | R17b | LLM sentiment scoring 0–1 + tích hợp GRI engine | — | CẦN SẾP duyệt chi phí LLM (Q04(3)); sau R17a |
-| CẦN SẾP | Q04(3) | Hợp đồng dữ liệu (chi tiền — chỉ cần trước public launch) | — | Đã nêu trong báo cáo |
-| CẦN SẾP | Q04(4) | Cron tích lũy CafeF (dự phòng — có thể bỏ, FireAnt đủ sâu) | — | fireAnt API đủ 5 năm |
+| P1 | B2-N11 | Giá crypto thật từ CoinGecko free (mở rộng fetchQuoteMultiSource) | baby2 | Đặc tả sẵn — baby2 nhận sau R17a |
+| P2 | B3-N09b | Timeline annotation — gắn events R14 lên equity curve Model Lab (bonus B3-N09 chưa làm) | baby3 | Đã giao 07:45 |
+| P3 | R17b | LLM sentiment scoring 0–1 + tích hợp GRI engine | — | SẾP CHỈ ĐẠO 31/10: chưa có tiền — dùng free; LLM scoring để backlog, không giao |
+| ĐÃ ĐÓNG | Q04(3) | Hợp đồng dữ liệu chi tiền | — | Sếp chỉ đạo 31/10: "chưa có tiền — tận dụng nguồn free" → đóng đến khi public launch reconsider (QUYET-DINH.md Q04 cập nhật 4) |
+| ĐÃ ĐÓNG | Q04(4) | Cron tích lũy CafeF | — | Bỏ (FireAnt đủ sâu) |
 
 ## HOÀN THÀNH (lưu vết)
 
