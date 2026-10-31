@@ -55,6 +55,20 @@ const SAMPLE_RESULT = {
   ],
   disclaimer: "Kết quả backtest dựa trên dữ liệu lịch sử — tham khảo, không phải cam kết hay tư vấn đầu tư.",
   benchmarkTicker: "VNINDEX",
+  events: [
+    {
+      date: "2020-03-09",
+      event: "Black Monday I — chứng khoán toàn cầu sập",
+      category: "market_crash",
+      impactHint: "Dầu sập 30%+ cộng COVID → VN-Index rơi tự do cùng thế giới",
+    },
+    {
+      date: "2020-03-16",
+      event: "Fed cắt lãi suất về 0%-0.25% + QE 700 tỷ USD",
+      category: "monetary",
+      impactHint: "Fed hạ gấp 100bp → kích thích khổng lồ — thị trường nổi sau sụp",
+    },
+  ],
 };
 
 describe("ModelLab — form + kết quả backtest", () => {
@@ -127,5 +141,46 @@ describe("ModelLab — form + kết quả backtest", () => {
     expect(pctSpans.length).toBeGreaterThanOrEqual(1);
     const firstPct = pctSpans[0].textContent || "";
     expect(firstPct).toMatch(/\d+%/);
+  });
+
+  it("hiển thị bảng sự kiện trong kỳ khi response có events (B3-N09b AC1)", async () => {
+    mockFetch(() => SAMPLE_RESULT);
+
+    render(<ModelLab />);
+    fireEvent.click(screen.getByText("Chạy backtest"));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Sự kiện kinh tế-địa chính trị trong kỳ \(2\)/)).toBeTruthy();
+    });
+
+    // Sự kiện hiển thị đủ ngày + tên + category
+    expect(screen.getByText("2020-03-09")).toBeTruthy();
+    expect(screen.getByText("Black Monday I — chứng khoán toàn cầu sập")).toBeTruthy();
+    expect(screen.getByText("market_crash")).toBeTruthy();
+    expect(screen.getByText("monetary")).toBeTruthy();
+
+    // Tooltip impact_hint qua title attribute
+    const row = screen.getByText("Black Monday I — chứng khoán toàn cầu sập").closest("li");
+    expect(row?.getAttribute("title")).toContain("VN-Index rơi tự do");
+
+    // Nguồn events hiển thị (AC3)
+    expect(screen.getByText(/Nguồn: research\/data\/events_geopolitical\.csv/)).toBeTruthy();
+  });
+
+  it("kỳ không có sự kiện → thông báo rỗng, không lỗi (B3-N09b AC2)", async () => {
+    mockFetch(() => ({
+      ...SAMPLE_RESULT,
+      events: [],
+    }));
+
+    render(<ModelLab />);
+    fireEvent.click(screen.getByText("Chạy backtest"));
+
+    await waitFor(() => {
+      expect(screen.getByText("Kỳ này không có sự kiện nào trong dataset.")).toBeTruthy();
+    });
+    // Vẫn hiển thị kết quả + disclaimer bình thường
+    expect(screen.getAllByText("Mô hình của tôi").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Kết quả backtest dựa trên dữ liệu lịch sử/)).toBeTruthy();
   });
 });

@@ -1,6 +1,10 @@
 import type { FastifyInstance } from "fastify";
+import { promises as fs } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type {
   Allocation,
+  BacktestEvent,
   BacktestModelResult,
   BacktestPeriod,
   BacktestRequest,
@@ -20,13 +24,87 @@ import type { PriceSeries } from "@smart-invest/shared";
 // Cache price data để tránh đọc CSV lại mỗi request
 let priceDataCache: Map<string, PriceSeries> | null = null;
 let priceDataDir: string | null = null;
+let eventsCache: BacktestEvent[] | null = null;
+
+/**
+ * import.meta.url là file:// URL — chuyển sang path hệ thống trước khi
+ * truyền vào findResearchDataDir (resolve() không hiểu file:// scheme,
+ * loop đi lên sẽ miss root và fallback về cwd sai).
+ */
+function routeDir(): string {
+  return fileURLToPath(import.meta.url);
+}
 
 async function ensurePriceData(): Promise<Map<string, PriceSeries>> {
   if (priceDataCache && priceDataDir) return priceDataCache;
 
-  priceDataDir = await findResearchDataDir(import.meta.url);
+  priceDataDir = await findResearchDataDir(routeDir());
   priceDataCache = await loadCsvDir(priceDataDir);
   return priceDataCache;
+}
+
+/**
+ * Parse 1 dòng CSV xử lý quoted field ("..." chứa dấu phẩy).
+ * Trả về mảng cột đã bỏ quote.
+ */
+function parseCsvLine(line: string): string[] {
+  const cols: string[] = [];
+  let cur = "";
+  let inQuote = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') {
+      inQuote = !inQuote;
+      continue;
+    }
+    if (c === "," && !inQuote) {
+      cols.push(cur.trim());
+      cur = "";
+      continue;
+    }
+    cur += c;
+  }
+  cols.push(cur.trim());
+  return cols;
+}
+
+/**
+ * Đọc dataset sự kiện R14 (research/data/events_geopolitical.csv) → BacktestEvent[].
+ * Cột: date,event,category,region,impact_hint,source (bỏ region + source ở output).
+ * Parser riêng trong route — KHÔNG sửa csv-loader của engine (spec B3-N09b).
+ */
+async function ensureEvents(): Promise<BacktestEvent[]> {
+  if (eventsCache) return eventsCache;
+
+  const dir = priceDataDir ?? (await findResearchDataDir(routeDir()));
+  const events: BacktestEvent[] = [];
+  try {
+    const raw = await fs.readFile(join(dir, "events_geopolitical.csv"), "utf-8");
+    const lines = raw.trim().split("\n");
+    // Header: date,event,category,region,impact_hint,source
+    for (let i = 1; i < lines.length; i++) {
+      const cols = parseCsvLine(lines[i]);
+      const [date, event, category, , impactHint] = cols;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !event || !category) continue;
+      events.push({ date, event, category, impactHint: impactHint ?? "" });
+    }
+  } catch {
+    // Không có dataset sự kiện → trả mảng rỗng (AC2: kỳ không có sự kiện → không lỗi)
+    eventsCache = [];
+    return eventsCache;
+  }
+  eventsCache = events;
+  return events;
+}
+
+/** Lọc sự kiện nằm trong [startDate, endDate] — events ngoài kỳ ẩn (AC2) */
+function filterEventsByPeriod(
+  events: BacktestEvent[],
+  period: BacktestPeriod,
+): BacktestEvent[] {
+  return events
+    .filter((e) => e.date >= period.startDate && e.date <= period.endDate)
+    .sort((a, b) => (a.date < b.date ? -1 : 1));
 }
 
 const DEFAULT_FEES: FeePolicy = { rate: 0.0015 }; // 0.15%/lượt
@@ -114,10 +192,14 @@ export function registerBacktestRoutes(app: FastifyInstance): void {
         });
       }
 
+      // Sự kiện R14 trong kỳ backtest (UI gửi cùng period cho mọi model)
+      const events = filterEventsByPeriod(await ensureEvents(), models[0].period);
+
       const response: BacktestRunResponse = {
         models: results,
         disclaimer: BACKTEST_DISCLAIMER,
         benchmarkTicker: models[0].benchmarkTicker,
+        events,
       };
 
       return reply.send(response);
