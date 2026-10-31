@@ -33,10 +33,20 @@ export async function loadCsvDir(
   const actualNames = fileNames ?? (await listCsvs(dir));
   for (const name of actualNames) {
     const full = join(dir, name);
+    // Skip file CSV không phải chuỗi giá (vd events_geopolitical.csv — dataset sự kiện R14
+    // có header date,event,category... không có cột ticker/close) — không throw để dir chung vẫn load được.
+    if (!(await hasPriceHeader(full))) continue;
     const series = await loadCsv(full);
     result.set(series.ticker, series);
   }
   return result;
+}
+
+/** Kiểm tra file CSV có header chuẩn chuỗi giá (ticker + close) không */
+async function hasPriceHeader(filePath: string): Promise<boolean> {
+  const raw = await fs.readFile(filePath, "utf-8");
+  const header = raw.slice(0, raw.indexOf("\n") + 1 || raw.length).split(",").map((h) => h.trim().toLowerCase());
+  return header.includes("ticker") && header.includes("close");
 }
 
 /** Liệt kê tất cả file *.csv trong thư mục */
