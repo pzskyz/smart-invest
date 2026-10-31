@@ -76,4 +76,44 @@ describe("POST /api/goal-plan/run — Monte Carlo (B3-N10)", () => {
     });
     expect(res.statusCode).toBe(400);
   });
+
+  it("B3-N11: currentGri ngoài 0–100 → 400", async () => {
+    for (const gri of [150, -5]) {
+      const body = makeBody();
+      (body.goal as Record<string, unknown>).currentGri = gri;
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/goal-plan/run",
+        payload: body,
+      });
+      expect(res.statusCode).toBe(400);
+      expect((res.json() as { error: string }).error).toContain("currentGri");
+    }
+  });
+
+  it("B3-N11: currentGri 80 + seed → 200, cùng seed tái lập; GRI cao → P10/P50 giảm so GRI 0", async () => {
+    const runWith = async (gri: number | undefined) => {
+      const body = makeBody();
+      if (gri !== undefined) {
+        (body.goal as Record<string, unknown>).currentGri = gri;
+      }
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/goal-plan/run",
+        payload: { ...body, seed: 42 },
+      });
+      expect(res.statusCode).toBe(200);
+      return res.json() as { p10: number; p50: number; p90: number };
+    };
+
+    const baseline = await runWith(0);
+    const stressed = await runWith(80);
+    const stressedRepeat = await runWith(80);
+
+    // cùng seed tái lập
+    expect(stressedRepeat.p50).toBe(stressed.p50);
+    // GRI cao → dải dẹt xuống (P10 giảm rõ nhất)
+    expect(stressed.p10).toBeLessThan(baseline.p10);
+    expect(stressed.p50).toBeLessThan(baseline.p50);
+  });
 });
