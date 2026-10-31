@@ -86,6 +86,11 @@ export function registerGoalPlanRoutes(app: FastifyInstance): void {
         .status(400)
         .send({ error: "candidateAssetClasses cần ≥2 asset class (grid search 2–3 class)" });
     }
+    if (!goal.assetMap || typeof goal.assetMap !== "object" || Object.keys(goal.assetMap).length === 0) {
+      return reply.status(400).send({
+        error: "thiếu assetMap — map assetClass → ticker (vd {securities: 'VNINDEX', gold: 'GC=F'})",
+      });
+    }
 
     const allocations =
       body.allocations && body.allocations.length > 0
