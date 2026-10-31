@@ -20,6 +20,7 @@ const TRANSACTION_TYPES: Record<string, string> = {
   revaluation: "Định giá lại",
   fee: "Phí",
   other: "Khác",
+  escrow: "Vốn góp",
 };
 
 const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
@@ -29,6 +30,105 @@ const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
 });
 
 const FORMAT_NUM = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+
+// ── Multi-currency & cashflow support (sếp feature: 2026-10) ─────────────────
+const CURRENCY_OPTIONS = [
+  { code: "VND", label: "VND ₫", suffix: "₫" },
+  { code: "USD", label: "USD $", suffix: "$" },
+  { code: "SJC", label: "SJC (vàng)", suffix: "đ/pg" },
+  { code: "Khác", label: "Khác...", suffix: "" },
+] as const;
+
+// Asset class → mặc định currency + valuationMode khi tạo mới (sếp chọn auto-suggest)
+// mode = 'auto' → có symbol lấy giá thị trường; 'cashflow' → dòng tiền định kỳ (IRR);
+// undefined → manual (thủ công).
+const CLASS_DEFAULTS: Record<string, { currency: string; mode: "auto" | "cashflow" | undefined }> = {
+  securities: { currency: "VND", mode: "auto" },
+  crypto: { currency: "USD", mode: "auto" },
+  gold: { currency: "SJC", mode: "auto" },
+  cash: { currency: "VND", mode: undefined },
+  insurance: { currency: "VND", mode: undefined },
+  debt: { currency: "VND", mode: undefined },
+  real_estate: { currency: "VND", mode: "cashflow" },
+  loan_receivable: { currency: "VND", mode: "cashflow" },
+  vehicle: { currency: "VND", mode: "cashflow" },
+  other: { currency: "VND", mode: "cashflow" },
+};
+
+function currencySuffix(currency: string): string {
+  return CURRENCY_OPTIONS.find((c) => c.code === currency)?.suffix ?? "";
+}
+
+// Rút gọn số tiền theo currency:
+// VND → "2,5 tr ₫" / "1,5 tỷ ₫"; USD → "$2.5k" / "$1.2M" / "$1.5B";
+// SJC → hiển thị raw "X chỉ Y trăm" (đơn vị VND/lượng chỉ); Khác → raw + unit.
+function formatCompact(val: number, currency: string, unit?: string | null): string {
+  const abs = Math.abs(val);
+  if (currency === "USD") {
+    if (abs >= 1_000_000_000) return `$${FORMAT_NUM.format(val / 1_000_000_000)}B`;
+    if (abs >= 1_000_000) return `$${FORMAT_NUM.format(val / 1_000_000)}M`;
+    if (abs >= 1_000) return `$${FORMAT_NUM.format(val / 1_000)}k`;
+    return `$${FORMAT_NUM.format(val)}`;
+  }
+  if (currency === "SJC") {
+    // Vàng: hiển thị giá trị VND nguyên + đ/lượng/pg để trung tính (dashboard sẽ convert sau)
+    return `${FORMAT_NUM.format(val)} đ/pg${unit ? ` (${unit})` : ""}`;
+  }
+  if (currency === "VND") {
+    if (abs >= 1_000_000_000) return `${FORMAT_NUM.format(val / 1_000_000_000)} tỷ ₫`;
+    if (abs >= 1_000_000) return `${FORMAT_NUM.format(val / 1_000_000)} tr ₫`;
+    if (abs >= 1_000) return `${FORMAT_NUM.format(val / 1_000)}k ₫`;
+    return FORMAT_VND.format(val);
+  }
+  // Khác: hiển thị raw + đơn vị
+  return `${FORMAT_NUM.format(val)} ${unit ?? currencySuffix(currency)}`.trim();
+}
+
+// ── IRR (XIRR) cho tài sản dòng tiền ──────────────────────────────────────
+// Tính XIRR bằng Newton-Raphson trên NPV(dated cashflow) = 0.
+// cashflows: mảng { date, amount } (amount < 0 = dòng vốn ra, > 0 = dòng tiền thu).
+// Trả về null nếu < 2 dòng tiền hoặc không hội tụ.
+function computeXIRR(
+  cashflows: { date: Date; amount: number }[],
+  guess = 0.1,
+  maxIter = 100,
+): number | null {
+  if (cashflows.length < 2) return null;
+  const t0 = cashflows[0].date.getTime();
+  //NPV(x) = sum(amount_i / (1+x)^((t_i - t0)/365))
+  const npv = (x: number): number => {
+    let sum = 0;
+    for (const cf of cashflows) {
+      const years = (cf.date.getTime() - t0) / (365.24 * 24 * 3600 * 1000);
+      sum += cf.amount / Math.pow(1 + x, years);
+    }
+    return sum;
+  };
+  const dnpv = (x: number): number => {
+    let sum = 0;
+    for (const cf of cashflows) {
+      const years = (cf.date.getTime() - t0) / (365.24 * 24 * 3600 * 1000);
+      sum -= (years * cf.amount) / Math.pow(1 + x, years + 1);
+    }
+    return sum;
+  };
+  let x = guess;
+  for (let i = 0; i < maxIter; i++) {
+    const f = npv(x);
+    const df = dnpv(x);
+    if (Math.abs(f) < 1e-6) return x * 100; // %
+    if (Math.abs(df) < 1e-12) break;
+    const xNext = x - f / df;
+    if (!Number.isFinite(xNext)) break;
+    if (Math.abs(xNext - x) < 1e-8) return xNext * 100;
+    x = xNext;
+    // Newton-Raphson diverges guard
+    if (x < -0.9999) x = -0.9999;
+    if (x > 1e6) break;
+  }
+  // Kiểm tra hội tụ cuối
+  return Math.abs(npv(x)) < 1 ? x * 100 : null;
+}
 
 // Format số lượng: bỏ số 0 lẻ, ví dụ "2500000.00000000" → "2.500.000"
 function formatQty(raw: string | null): string {
@@ -46,45 +146,80 @@ function formatPrice(raw: string | null): string {
   return FORMAT_NUM.format(n);
 }
 
-// Rút gọn số tiền: 2.500.000 ₫ → "2,5 tr ₫", 1.500.000.000 ₫ → "1,5 tỷ ₫"
-function formatCompactVND(val: number): string {
-  const abs = Math.abs(val);
-  if (abs >= 1_000_000_000) return `${FORMAT_NUM.format(val / 1_000_000_000)} tỷ ₫`;
-  if (abs >= 1_000_000) return `${FORMAT_NUM.format(val / 1_000_000)} tr ₫`;
-  if (abs >= 1_000) return `${FORMAT_NUM.format(val / 1_000)}k ₫`;
-  return FORMAT_VND.format(val);
-}
-
 // Tính toán tổng quan cho item từ danh sách giao dịch
 type ItemSummary = {
   qtyHeld: number;        // số lượng đang giữ (buy - sell)
   avgCost: number;        // giá vốn trung bình mỗi đơn vị
-  totalCost: number;      // tổng tiền vốn đã bỏ ra
+  totalCost: number;      // tổng tiền vốn đã bỏ ra (buy + escrow + deposit)
   currentPrice: number | null;  // giá hiện tại (latestPrice nếu có)
   currentValue: number | null;  // giá trị hiện tại = qtyHeld × currentPrice
   totalPnl: number | null;      // lãi/lỗ = currentValue - totalCost
   pnlPct: number | null;        // % lãi/lỗ
+  // ── Cashflow-mode fields (cho tài sản dòng tiền: cho thuê, cho vay, điện mặt trời...)
+  totalCashflowReceived: number;  // tổng dòng tiền đã thu (interest+dividend+rental_income)
+  monthsHeld: number;             // số tháng đã vận hành (từ giao dịch đầu tới nay)
+  simpleROIAnnual: number | null;  // ROI năm đơn giản = (cashflow / vốn) × (12 / tháng)
+  irrEstimate: number | null;     // XIRR ước tính trên dòng vốn + dòng tiền dated
 };
 
-function calcItemSummary(txs: Transaction[], latestPrice: string | null): ItemSummary {
+function calcItemSummary(
+  txs: Transaction[],
+  latestPrice: string | null,
+  item?: AssetItemWithPrice,
+): ItemSummary {
   let qtyHeld = 0;
   let totalCost = 0;
+  let totalCashflowReceived = 0;
+  let firstTxDate: Date | null = null;
+  let lastTxDate: Date | null = null;
+  // Cashflow events cho XIRR: dòng vốn ra (âm), dòng tiền thu (dương)
+  const cfEvents: { date: Date; amount: number }[] = [];
   for (const t of txs) {
     const qty = Number(t.qty ?? 0);
     const price = Number(t.price ?? 0);
+    const amount = qty * price; // có thể 0 cho tx chỉ note
+    const d = new Date(t.date);
+    if (!firstTxDate || d < firstTxDate) firstTxDate = d;
+    if (!lastTxDate || d > lastTxDate) lastTxDate = d;
     if (t.type === "buy" || t.type === "deposit") {
       qtyHeld += qty;
-      totalCost += qty * price;
+      totalCost += amount;
+    } else if (t.type === "escrow") {
+      // Vốn góp cho tài sản dòng tiền: không tính qty, chỉ tính vốn
+      totalCost += amount;
+      cfEvents.push({ date: d, amount: -amount }); // dòng vốn ra
     } else if (t.type === "sell" || t.type === "withdraw") {
       qtyHeld -= qty;
+    } else if (t.type === "interest" || t.type === "dividend" || t.type === "rental_income") {
+      totalCashflowReceived += amount;
+      cfEvents.push({ date: d, amount }); // dòng tiền thu
     }
+  }
+  const now = new Date();
+  const baseDate = firstTxDate ?? now;
+  const monthsHeld = Math.max(
+    0,
+    Math.round(((now.getTime() - baseDate.getTime()) / (30.44 * 24 * 3600 * 1000)) * 10) / 10,
+  );
+  // ROI năm đơn giản: (dòng tiền / vốn) × (12 / tháng vận hành)
+  const simpleROIAnnual =
+    totalCost > 0 && totalCashflowReceived > 0 && monthsHeld > 0
+      ? (totalCashflowReceived / totalCost) * (12 / monthsHeld) * 100
+      : null;
+  // IRR chỉ tính cho cashflow mode (cần ≥2 cf events và có cả dòng vốn + dòng thu)
+  let irrEstimate: number | null = null;
+  if (item?.valuationMode === "cashflow" && cfEvents.length >= 2) {
+    irrEstimate = computeXIRR(cfEvents);
   }
   const avgCost = qtyHeld > 0 ? totalCost / qtyHeld : 0;
   const currentPrice = latestPrice ? Number(latestPrice) : null;
   const currentValue = currentPrice !== null ? qtyHeld * currentPrice : null;
   const totalPnl = currentValue !== null ? currentValue - totalCost : null;
   const pnlPct = totalCost > 0 && totalPnl !== null ? (totalPnl / totalCost) * 100 : null;
-  return { qtyHeld, avgCost, totalCost, currentPrice, currentValue, totalPnl, pnlPct };
+  return {
+    qtyHeld, avgCost, totalCost, currentPrice, currentValue, totalPnl, pnlPct,
+    totalCashflowReceived, monthsHeld, simpleROIAnnual, irrEstimate,
+  };
 }
 
 // Ô input có format số khi rời ô (onBlur) — gõ thoải mái, lưu raw
@@ -283,7 +418,7 @@ export default function App() {
 
             <ul className="mt-4 space-y-3">
               {(items[group.id] ?? []).map(({ item, txs, showTxForm, editing, editingTxId }) => {
-                const summary = calcItemSummary(txs, item.latestPrice);
+                const summary = calcItemSummary(txs, item.latestPrice, item);
                 return (
                 <li key={item.id} className="rounded-lg bg-slate-800 p-4">
                   <div className="flex items-start justify-between">
@@ -344,29 +479,42 @@ export default function App() {
                     </div>
                   </div>
 
-                  {summary.qtyHeld > 0 && (
+                  {(summary.qtyHeld > 0 || item.valuationMode === "cashflow") && (
                     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400">
-                      <span>Đang giữ: <span className="font-medium text-slate-200">{formatQty(String(summary.qtyHeld))}{item.unit ? ` ${item.unit}` : ""}</span></span>
-                      <span>Giá vốn TB: <span className="font-medium text-slate-200">{summary.avgCost > 0 ? FORMAT_NUM.format(summary.avgCost) : "—"}</span></span>
-                      <span>Tổng vốn: <span className="font-medium text-slate-200">{summary.totalCost > 0 ? formatCompactVND(summary.totalCost) : "—"}</span></span>
-                      {summary.currentPrice !== null && (
+                      {item.valuationMode !== "cashflow" && (
                         <>
-                          <span>Giá hiện tại: <span className="font-medium text-slate-200">{FORMAT_NUM.format(summary.currentPrice)}</span></span>
-                          <span>Giá trị: <span className="font-medium text-slate-200">{summary.currentValue !== null ? formatCompactVND(summary.currentValue) : "—"}</span></span>
-                          {summary.totalPnl !== null && (
-                            <span className={summary.totalPnl >= 0 ? "font-medium text-emerald-400" : "font-medium text-rose-400"}>
-                              {summary.totalPnl >= 0 ? "▲" : "▼"} {formatCompactVND(Math.abs(summary.totalPnl))}
-                              {summary.pnlPct !== null && ` (${summary.pnlPct >= 0 ? "+" : ""}${FORMAT_NUM.format(summary.pnlPct)}%)`}
+                          <span>Đang giữ: <span className="font-medium text-slate-200">{formatQty(String(summary.qtyHeld))}{item.unit ? ` ${item.unit}` : ""}</span></span>
+                          <span>Giá vốn TB: <span className="font-medium text-slate-200">{summary.avgCost > 0 ? FORMAT_NUM.format(summary.avgCost) : "—"}</span></span>
+                          <span>Tổng vốn: <span className="font-medium text-slate-200">{summary.totalCost > 0 ? formatCompact(summary.totalCost, item.currency, item.unit) : "—"}</span></span>
+                          {summary.currentPrice !== null && (
+                            <>
+                              <span>Giá hiện tại: <span className="font-medium text-slate-200">{FORMAT_NUM.format(summary.currentPrice)}</span></span>
+                              <span>Giá trị: <span className="font-medium text-slate-200">{summary.currentValue !== null ? formatCompact(summary.currentValue, item.currency, item.unit) : "—"}</span></span>
+                              {summary.totalPnl !== null && (
+                                <span className={summary.totalPnl >= 0 ? "font-medium text-emerald-400" : "font-medium text-rose-400"}>
+                                  {summary.totalPnl >= 0 ? "▲" : "▼"} {formatCompact(Math.abs(summary.totalPnl), item.currency, item.unit)}
+                                  {summary.pnlPct !== null && ` (${summary.pnlPct >= 0 ? "+" : ""}${FORMAT_NUM.format(summary.pnlPct)}%)`}
+                                </span>
+                              )}
+                            </>
+                          )}
+                          {summary.currentPrice === null && item.valuationMode === "auto" && (
+                            <span className="italic text-amber-500/70">
+                              {item.meta?.symbol
+                                ? `chưa có giá snapshot cho mã ${item.meta.symbol as string}`
+                                : "chưa có mã CK — bấm Sửa để thêm"}
                             </span>
                           )}
                         </>
                       )}
-                      {summary.currentPrice === null && item.valuationMode === "auto" && (
-                        <span className="italic text-amber-500/70">
-                          {item.meta?.symbol
-                            ? `chưa có giá snapshot cho mã ${item.meta.symbol as string}`
-                            : "chưa có mã CK — bấm Sửa để thêm"}
-                        </span>
+                      {item.valuationMode === "cashflow" && (
+                        <>
+                          <span>Vốn gốc: <span className="font-medium text-slate-200">{summary.totalCost > 0 ? formatCompact(summary.totalCost, item.currency, item.unit) : "—"}</span></span>
+                          <span>Dòng tiền đã thu: <span className="font-medium text-emerald-400">{summary.totalCashflowReceived > 0 ? formatCompact(summary.totalCashflowReceived, item.currency, item.unit) : "—"}</span></span>
+                          <span>Số tháng vận hành: <span className="font-medium text-slate-200">{summary.monthsHeld > 0 ? summary.monthsHeld : "—"}</span></span>
+                          <span title="Tỷ suất sinh lời năm đơn giản = (dòng tiền / vốn) × (12 / tháng)">ROI năm: <span className="font-medium text-slate-200">{summary.simpleROIAnnual !== null ? `${FORMAT_NUM.format(summary.simpleROIAnnual)}%` : "—"}</span></span>
+                          <span title="Tỷ suất sinh lời nội bộ (XIRR) trên dòng vốn + dòng tiền có ngày">IRR: <span className="font-medium text-sky-300">{summary.irrEstimate !== null ? `${FORMAT_NUM.format(summary.irrEstimate)}%` : "—"}</span></span>
+                        </>
                       )}
                     </div>
                   )}
@@ -401,13 +549,13 @@ export default function App() {
                                   <span className="font-mono text-xs text-slate-500">
                                     {new Date(t.date).toLocaleDateString("vi-VN")}
                                   </span>
-                                  <span className="min-w-[80px] font-medium" style={{ color: ["buy", "deposit", "interest", "dividend", "rental_income"].includes(t.type) ? "#34d399" : "#f87171" }}>
+                                  <span className="min-w-[80px] font-medium" style={{ color: ["buy", "deposit", "interest", "dividend", "rental_income", "escrow"].includes(t.type) ? "#34d399" : "#f87171" }}>
                                     {TRANSACTION_TYPES[t.type] ?? t.type}
                                   </span>
                                   {t.qty && <span className="text-slate-400">{formatQty(t.qty)}</span>}
                                   {t.price && <span>@ {formatPrice(t.price)}</span>}
                                   {val > 0 && <span className="font-medium">{FORMAT_VND.format(val)}</span>}
-                                  {val > 0 && <span className="text-xs text-slate-500">({formatCompactVND(val)})</span>}
+                                  {val > 0 && <span className="text-xs text-slate-500">({formatCompact(val, item.currency, item.unit)})</span>}
                                   {t.note && <span className="italic text-slate-500">“{t.note}”</span>}
                                   <button
                                     className="ml-auto rounded bg-slate-700 px-2 py-0.5 text-xs hover:bg-slate-600"
@@ -471,11 +619,28 @@ function ItemForm({
   const [classCode, setClassCode] = useState("securities");
   const [unit, setUnit] = useState("");
   const [symbol, setSymbol] = useState("");
+  const initialDefault = CLASS_DEFAULTS["securities"] ?? { currency: "VND", mode: undefined };
+  const [currency, setCurrency] = useState(initialDefault.currency);
+  const [currencyCustom, setCurrencyCustom] = useState("");
   const [qty, setQty] = useState("");
   const [price, setPrice] = useState("");
   const today = new Date().toISOString().slice(0, 10);
   const [date, setDate] = useState(today);
   const [saving, setSaving] = useState(false);
+  const finalCurrency = currency === "Khác" ? currencyCustom.trim() || "VND" : currency;
+  const defaults = CLASS_DEFAULTS[classCode] ?? { currency: "VND", mode: undefined };
+
+  // Khi đổi class → auto-suggest currency + mode (chỉ khi user chưa tinh chỉnh currency)
+  function onClassChange(code: string) {
+    setClassCode(code);
+    const d = CLASS_DEFAULTS[code] ?? { currency: "VND", mode: undefined };
+    setCurrency(d.currency);
+    if (d.currency !== "Khác") setCurrencyCustom("");
+  }
+
+  // Mode tuyệt quyết: có symbol → auto; không → dùng defaults của class
+  const mode = symbol.trim() ? "auto" : defaults.mode;
+
   return (
     <form
       className="mt-2 space-y-1"
@@ -488,9 +653,11 @@ function ItemForm({
             groupId,
             assetClassCode: classCode,
             name: name.trim(),
+            currency: finalCurrency,
             unit: unit.trim() || undefined,
             // Nếu có symbol → set auto valuation + meta.symbol để truy giá
-            valuationMode: symbol.trim() ? "auto" : undefined,
+            // Nếu không có symbol → dùng default mode của class (vd cashflow cho real_estate)
+            valuationMode: mode,
             meta: symbol.trim() ? { symbol: symbol.trim().toUpperCase() } : undefined,
             qty: qty || undefined,
             price: price || undefined,
@@ -514,7 +681,7 @@ function ItemForm({
         <select
           className="rounded bg-slate-800 px-2 py-1.5"
           value={classCode}
-          onChange={(e) => setClassCode(e.target.value)}
+          onChange={(e) => onClassChange(e.target.value)}
           aria-label="asset class"
         >
           {classes.map((c) => (
@@ -525,7 +692,7 @@ function ItemForm({
         </select>
         <input
           className="flex-1 rounded bg-slate-800 px-3 py-1.5"
-          placeholder="Tên (vd: VCB, FPT, SJC vàng…)"
+          placeholder="Tên (vd: VCB, FPT, SJC vàng, Điện mặt trời...)"
           value={name}
           onChange={(e) => setName(e.target.value)}
           aria-label="tên tài sản"
@@ -544,12 +711,33 @@ function ItemForm({
           onChange={(e) => setUnit(e.target.value)}
           aria-label="đơn vị"
         />
+        <select
+          className="rounded bg-slate-800 px-2 py-1.5"
+          value={CURRENCY_OPTIONS.some((c) => c.code === currency) ? currency : "Khác"}
+          onChange={(e) => setCurrency(e.target.value)}
+          aria-label="currency"
+        >
+          {CURRENCY_OPTIONS.map((c) => (
+            <option key={c.code} value={c.code}>{c.label}</option>
+          ))}
+        </select>
+        {currency === "Khác" && (
+          <input
+            className="w-20 rounded bg-slate-800 px-3 py-1.5"
+            placeholder="mã khác"
+            value={currencyCustom}
+            onChange={(e) => setCurrencyCustom(e.target.value)}
+            aria-label="currency custom"
+          />
+        )}
         <button disabled={saving} className="rounded bg-emerald-600 px-4 py-1.5 hover:bg-emerald-500 disabled:opacity-50">
           {saving ? "Đang thêm…" : "+ Tài sản"}
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
-        <span className="text-xs">Giao dịch mua:</span>
+        <span className="text-xs">
+          {mode === "auto" ? "Định giá tự động (theo mã CK)" : mode === "cashflow" ? "Dòng tiền (IRR)" : "Định giá thủ công"} · Giao dịch{mode === "cashflow" ? " vốn góp" : " mua"}:
+        </span>
         <NumberInput
           value={qty}
           onChange={setQty}
@@ -572,7 +760,7 @@ function ItemForm({
           onChange={(e) => setDate(e.target.value)}
           aria-label="transaction date"
         />
-        <span className="text-xs italic">(để trống số lượng nếu chưa mua)</span>
+        <span className="text-xs italic">(để trống số lượng nếu chưa {mode === "cashflow" ? "góp vốn" : "mua"})</span>
       </div>
     </form>
   );
@@ -585,8 +773,12 @@ function EditForm({ item, onDone }: { item: AssetItemWithPrice; onDone: () => vo
     (item.meta?.symbol as string) ?? "",
   );
   const [currency, setCurrency] = useState(item.currency);
+  const [currencyCustom, setCurrencyCustom] = useState(
+    !CURRENCY_OPTIONS.some((c) => c.code === item.currency) ? item.currency : "",
+  );
   const [mode, setMode] = useState(item.valuationMode);
   const [saving, setSaving] = useState(false);
+  const finalCurrency = currency === "Khác" ? currencyCustom.trim() || "VND" : currency;
   return (
     <form
       className="mt-3 rounded-lg bg-slate-700/50 p-3 text-sm"
@@ -600,7 +792,7 @@ function EditForm({ item, onDone }: { item: AssetItemWithPrice; onDone: () => vo
           await api.updateAssetItem(item.id, {
             name,
             unit: unit || undefined,
-            currency,
+            currency: finalCurrency,
             valuationMode: mode,
             meta,
           });
@@ -626,15 +818,34 @@ function EditForm({ item, onDone }: { item: AssetItemWithPrice; onDone: () => vo
         <label className="text-xs text-slate-400">Đơn vị</label>
         <input className="w-24 rounded bg-slate-800 px-2 py-1" placeholder="(mặc định)" value={unit} onChange={(e) => setUnit(e.target.value)} />
         <label className="text-xs text-slate-400">Tiền tệ</label>
-        <input className="w-16 rounded bg-slate-800 px-2 py-1" value={currency} onChange={(e) => setCurrency(e.target.value)} />
+        <select
+          className="rounded bg-slate-800 px-2 py-1"
+          value={CURRENCY_OPTIONS.some((c) => c.code === currency) ? currency : "Khác"}
+          onChange={(e) => setCurrency(e.target.value)}
+        >
+          {CURRENCY_OPTIONS.map((c) => (
+            <option key={c.code} value={c.code}>{c.label}</option>
+          ))}
+        </select>
+        {currency === "Khác" && (
+          <input
+            className="w-20 rounded bg-slate-800 px-2 py-1"
+            placeholder="mã khác"
+            value={currencyCustom}
+            onChange={(e) => setCurrencyCustom(e.target.value)}
+            aria-label="currency custom"
+          />
+        )}
         <label className="text-xs text-slate-400">Định giá</label>
         <select
           className="rounded bg-slate-800 px-2 py-1"
           value={mode}
-          onChange={(e) => setMode(e.target.value as "auto" | "manual")}
+          onChange={(e) => setMode(e.target.value as "auto" | "manual" | "cashflow")}
+          title="Thủ công: tự nhập giá khi giao dịch. Tự động: có mã CK → lấy giá thị trường. Dòng tiền: tài sản sinh dòng tiền định kỳ (cho thuê, cho vay, điện mặt trời...)"
         >
           <option value="manual">Thủ công</option>
           <option value="auto">Tự động</option>
+          <option value="cashflow">Dòng tiền (IRR)</option>
         </select>
         <button disabled={saving} className="rounded bg-emerald-600 px-3 py-1 disabled:opacity-50">
           {saving ? "Đang lưu…" : "Lưu"}
@@ -645,7 +856,10 @@ function EditForm({ item, onDone }: { item: AssetItemWithPrice; onDone: () => vo
 }
 
 function TransactionForm({ item, onCreated }: { item: AssetItemWithPrice; onCreated: () => void }) {
-  const [type, setType] = useState<string>("buy");
+  // Cashflow item: giao dịch đầu nên là "Vốn góp" (escrow); auto/manual giữ "buy"
+  const [type, setType] = useState<string>(
+    item.valuationMode === "cashflow" ? "escrow" : "buy",
+  );
   const [price, setPrice] = useState("");
   const [qty, setQty] = useState("");
   const today = new Date().toISOString().slice(0, 10);

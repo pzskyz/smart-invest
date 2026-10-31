@@ -36,7 +36,8 @@ export type TransactionType =
   | "rental_income"
   | "revaluation"
   | "fee"
-  | "other";
+  | "other"
+  | "escrow";
 
 export function listAssetClasses(db: Db): Promise<AssetClass[]> {
   return db.select().from(assetClass).orderBy(assetClass.sortOrder);
@@ -78,7 +79,7 @@ export async function createAssetItem(
     name: string;
     currency?: string;
     unit?: string;
-    valuationMode?: "auto" | "manual";
+    valuationMode?: "auto" | "manual" | "cashflow";
     meta?: Record<string, unknown>;
   },
 ): Promise<AssetItem> {

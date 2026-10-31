@@ -180,8 +180,9 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
         groupId: z.number().int().positive(),
         assetClassCode: z.string().min(1).max(40),
         name: z.string().min(1).max(200),
+        currency: z.string().min(1).max(8).optional(),
         unit: z.string().max(50).optional(),
-        valuationMode: z.enum(["auto", "manual"]).optional(),
+        valuationMode: z.enum(["auto", "manual", "cashflow"]).optional(),
         meta: z.record(z.string(), z.unknown()).optional(),
         qty: z.string().optional(),
         price: z.string().optional(),
@@ -197,15 +198,16 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
       classId: cls.id,
       groupId: b.value.groupId,
       name: b.value.name,
+      currency: b.value.currency,
       unit: b.value.unit,
       valuationMode: b.value.valuationMode,
       meta: b.value.meta,
     });
-    // Nếu có qty+price → tạo giao dịch mua luôn
+    // Nếu có qty+price → tạo giao dịch mua (escrow cho cashflow, buy cho phần còn lại)
     if (b.value.qty || b.value.price) {
       await createTransaction(db, {
         itemId: item.id,
-        type: "buy",
+        type: b.value.valuationMode === "cashflow" ? "escrow" : "buy",
         qty: b.value.qty,
         price: b.value.price,
         date: b.value.date ? new Date(b.value.date) : new Date(),

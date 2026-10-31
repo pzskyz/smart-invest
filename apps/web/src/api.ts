@@ -26,7 +26,7 @@ export type AssetItem = {
   name: string;
   currency: string;
   unit?: string | null;
-  valuationMode: "auto" | "manual";
+  valuationMode: "auto" | "manual" | "cashflow";
   meta: Record<string, unknown> | null;
   createdAt: string;
 };
@@ -95,7 +95,7 @@ export const api = {
     name: string;
     currency?: string;
     unit?: string;
-    valuationMode?: "auto" | "manual";
+    valuationMode?: "auto" | "manual" | "cashflow";
     meta?: Record<string, unknown>;
   }) =>
     http<AssetItem>(`${API_BASE_URL}/api/asset-items`, {
@@ -108,8 +108,9 @@ export const api = {
     groupId: number;
     assetClassCode: string;
     name: string;
+    currency?: string;
     unit?: string;
-    valuationMode?: "auto" | "manual";
+    valuationMode?: "auto" | "manual" | "cashflow";
     meta?: Record<string, unknown>;
     qty?: string;
     price?: string;

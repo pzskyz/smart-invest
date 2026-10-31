@@ -103,7 +103,12 @@ export default function Dashboard({ userId = DEFAULT_USER_ID }: { userId?: strin
       const latest = item.latestPrice === null ? null : Number(item.latestPrice);
       let value: number;
       let autoValued: boolean;
-      if (latest !== null && Number.isFinite(latest)) {
+      if (item.valuationMode === "cashflow") {
+        // Tài sản dòng tiền (cho thuê, cho vay, điện mặt trời...):
+        // không mark-to-market — "giá trị" = vốn gốc + tổng dòng tiền đã thu (semi-honest: capital returned).
+        value = itemValueFromTx(txs);
+        autoValued = false;
+      } else if (latest !== null && Number.isFinite(latest)) {
         value = qtyHeldFromTx(txs) * latest;
         autoValued = true;
       } else {
@@ -116,6 +121,8 @@ export default function Dashboard({ userId = DEFAULT_USER_ID }: { userId?: strin
 
   const totalValue = valuations.reduce((s, v) => s + v.value, 0);
   const anyAutoValued = valuations.some((v) => v.autoValued);
+  // Cross-currency check: nếu có item non-VND → tổng chưa quy đổi, báo sếp
+  const hasNonVND = valuations.some((v) => v.item.currency && v.item.currency !== "VND");
 
   // Phân bổ theo asset class
   const allocation = useMemo(() => {
@@ -159,6 +166,7 @@ export default function Dashboard({ userId = DEFAULT_USER_ID }: { userId?: strin
             {anyAutoValued
               ? "một số tài sản đã định giá tự động qua price snapshot."
               : "chưa có tài sản nào định giá tự động qua price snapshot."}
+            {hasNonVND && " · ⚠️ Có tài sản ngoại tệ (USD/SJC/Khác) chưa quy đổi sang VND — tổng trên là cộng ngang đa tiền tệ."}
           </p>
         </div>
 

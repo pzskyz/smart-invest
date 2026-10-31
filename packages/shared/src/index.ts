@@ -21,9 +21,9 @@ export const CreateAssetItemSchema = z.object({
   groupId: z.number().int().positive(),
   assetClassCode: z.string().min(1).max(40),
   name: z.string().min(1).max(200),
-  currency: z.string().min(3).max(3).optional(),
+  currency: z.string().min(1).max(8).optional(),
   unit: z.string().max(50).optional(),
-  valuationMode: z.enum(["auto", "manual"]).optional(),
+  valuationMode: z.enum(["auto", "manual", "cashflow"]).optional(),
   meta: z.record(z.string(), z.unknown()).optional(),
 });
 export type CreateAssetItem = z.infer<typeof CreateAssetItemSchema>;
@@ -31,9 +31,9 @@ export type CreateAssetItem = z.infer<typeof CreateAssetItemSchema>;
 export const UpdateAssetItemSchema = z
   .object({
     name: z.string().min(1).max(200).optional(),
-    currency: z.string().min(3).max(3).optional(),
+    currency: z.string().min(1).max(8).optional(),
     unit: z.string().max(50).optional(),
-    valuationMode: z.enum(["auto", "manual"]).optional(),
+    valuationMode: z.enum(["auto", "manual", "cashflow"]).optional(),
     meta: z.record(z.string(), z.unknown()).optional(),
   })
   .refine((v) => Object.keys(v).length > 0, {
@@ -53,6 +53,7 @@ export const CreateTransactionSchema = z.object({
     "revaluation",
     "fee",
     "other",
+    "escrow",
   ]),
   qty: z.string().optional(), // numeric dạng string (zod không parse decimal trực tiếp)
   price: z.string().optional(),

@@ -55,7 +55,7 @@ export const assetItem = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (t) => [check("asset_item_valuation_mode_ck", sql`${t.valuationMode} in ('auto', 'manual')`)],
+  (t) => [check("asset_item_valuation_mode_ck", sql`${t.valuationMode} in ('auto', 'manual', 'cashflow')`)],
 );
 
 export const transaction = pgTable(
@@ -75,7 +75,7 @@ export const transaction = pgTable(
   (t) => [
     check(
       "transaction_type_ck",
-      sql`${t.type} in ('buy', 'sell', 'deposit', 'withdraw', 'interest', 'dividend', 'rental_income', 'revaluation', 'fee', 'other')`,
+      sql`${t.type} in ('buy', 'sell', 'deposit', 'withdraw', 'interest', 'dividend', 'rental_income', 'revaluation', 'fee', 'other', 'escrow')`,
     ),
   ],
 );
