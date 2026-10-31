@@ -3,6 +3,7 @@ import cors from "@fastify/cors";
 import type { HealthResponse } from "@smart-invest/shared";
 import { registerModuleARoutes } from "./routes/moduleA.js";
 import { registerBacktestRoutes } from "./routes/backtest.js";
+import { registerGoalPlanRoutes } from "./routes/goal-plan.js";
 import { createDb, type Db } from "./db/repo.js";
 
 export function buildApp(db: Db = createDb().db): FastifyInstance {
@@ -17,6 +18,9 @@ export function buildApp(db: Db = createDb().db): FastifyInstance {
 
   // B3-N09: Model Lab — backtest API (gọi engine @smart-invest/backtest)
   registerBacktestRoutes(app);
+
+  // B3-N10: Goal Planner — Monte Carlo goal planning API (R13)
+  registerGoalPlanRoutes(app);
 
   return app;
 }

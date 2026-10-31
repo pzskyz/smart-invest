@@ -1,0 +1,124 @@
+// @vitest-environment jsdom
+import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import GoalPlanner from "./GoalPlanner";
+
+function mockFetch(handler: (url: string, init?: RequestInit) => unknown) {
+  const fn = vi.fn(async (url: string, init?: RequestInit) => {
+    const data = handler(url, init);
+    return { ok: true, status: 200, json: async () => data };
+  });
+  vi.stubGlobal("fetch", fn);
+  return fn;
+}
+
+const SAMPLE_RESULT = {
+  successProbability: 0.62,
+  p10: 620_000_000,
+  p50: 1_450_000_000,
+  p90: 3_100_000_000,
+  suggestedAllocations: [
+    { assetClass: "securities", weight: 0.6 },
+    { assetClass: "gold", weight: 0.4 },
+  ],
+  disclaimer:
+    "Mô phỏng dựa trên dữ liệu lịch sử — kết quả tham khảo, không phải cam kết hay tư vấn đầu tư.",
+  scenarios: 1000,
+  avgMaxDrawdown: 0.18,
+};
+
+describe("GoalPlanner — form mục tiêu + Monte Carlo", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("render form với 2 dạng mục tiêu + nút chạy", () => {
+    render(<GoalPlanner />);
+    expect(screen.getByText("Goal Planner — Mô phỏng xác suất")).toBeTruthy();
+    expect(screen.getByText("Dạng mục tiêu")).toBeTruthy();
+    expect(screen.getByText("Chạy mô phỏng")).toBeTruthy();
+  });
+
+  it("submit gọi POST /api/goal-plan/run đúng shape (targetType amount)", async () => {
+    const fetchFn = mockFetch(() => SAMPLE_RESULT);
+
+    render(<GoalPlanner />);
+    fireEvent.click(screen.getByText("Chạy mô phỏng"));
+
+    await waitFor(() => {
+      expect(fetchFn).toHaveBeenCalledWith(
+        expect.stringContaining("/api/goal-plan/run"),
+        expect.objectContaining({ method: "POST" }),
+      );
+    });
+
+    // Shape body: { goal: { targetType, targetValue, ..., assetMap, candidateAssetClasses } }
+    const init = fetchFn.mock.calls[0][1] as RequestInit;
+    const body = JSON.parse(String(init.body)) as {
+      goal: Record<string, unknown>;
+    };
+    expect(body.goal.targetType).toBe("amount");
+    expect(body.goal.targetValue).toBe(2_000_000_000);
+    expect(body.goal.assetMap).toHaveProperty("securities");
+    expect((body.goal.candidateAssetClasses as string[]).length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("chuyển sang % return → targetValue dạng thập phân (0.1 = 10%/năm)", async () => {
+    const fetchFn = mockFetch(() => SAMPLE_RESULT);
+
+    render(<GoalPlanner />);
+    fireEvent.change(screen.getByDisplayValue("Số tiền cuối kỳ (VND)"), {
+      target: { value: "return" },
+    });
+    fireEvent.click(screen.getByText("Chạy mô phỏng"));
+
+    await waitFor(() => {
+      expect(fetchFn).toHaveBeenCalled();
+    });
+
+    const init = fetchFn.mock.calls[0][1] as RequestInit;
+    const body = JSON.parse(String(init.body)) as { goal: { targetType: string; targetValue: number } };
+    expect(body.goal.targetType).toBe("return");
+    expect(body.goal.targetValue).toBeCloseTo(0.1);
+  });
+
+  it("hiển thị successProbability + P10/P50/P90 + phân bổ đề xuất khi response về", async () => {
+    mockFetch(() => SAMPLE_RESULT);
+
+    render(<GoalPlanner />);
+    fireEvent.click(screen.getByText("Chạy mô phỏng"));
+
+    // Success probability 62% ≥ 50 → màu xanh (text-emerald-600)
+    await waitFor(() => {
+      expect(screen.getByText("62%")).toBeTruthy();
+    });
+
+    // P10/P50/P90 hiển thị
+    expect(screen.getByText("Pessimistic (P10)")).toBeTruthy();
+    expect(screen.getByText("Trung bình (P50)")).toBeTruthy();
+    expect(screen.getByText("Optimistic (P90)")).toBeTruthy();
+    expect(screen.getByText(/620\.0 tr VND/)).toBeTruthy();
+    expect(screen.getByText(/1\.45 tỷ VND/)).toBeTruthy();
+    expect(screen.getByText(/3\.10 tỷ VND/)).toBeTruthy();
+
+    // Phân bổ đề xuất (label cũng xuất hiện ở form → getAllByText)
+    expect(screen.getByText("Phân bổ đề xuất")).toBeTruthy();
+    expect(screen.getAllByText("Cổ phiếu VN (VN-Index)").length).toBeGreaterThanOrEqual(1);
+
+    // Số kịch bản
+    expect(screen.getByText(/1000 kịch bản Monte Carlo/)).toBeTruthy();
+  });
+
+  it("disclaimer + nhãn 'KHÔNG phải dự đoán' hiển thị cùng kết quả (R13)", async () => {
+    mockFetch(() => SAMPLE_RESULT);
+
+    render(<GoalPlanner />);
+    fireEvent.click(screen.getByText("Chạy mô phỏng"));
+
+    await waitFor(() => {
+      expect(screen.getByText(/KHÔNG phải dự đoán hay cam kết/)).toBeTruthy();
+    });
+    expect(screen.getByText(/Mô phỏng dựa trên dữ liệu lịch sử — kết quả tham khảo/)).toBeTruthy();
+  });
+});
