@@ -308,3 +308,41 @@ Dataset này đi kèm `vnindex.csv` + `vn30.csv` (FireAnt 5 năm) để:
 
 ---
 *baby3 — WP R14-WP, loại A, nhánh `fix/baby3-r14wp`, base develop `64c2008`.*
+
+---
+# Cập nhật R17a — data trụ Tâm lý GRI (2026-10-30, ~14:45 ICT)
+
+## File mới: `sentiment_headlines.csv` — 1197 headlines (≥1000 ✓ AC1)
+
+- **Nguồn RSS công khai** (gọi thật 2026-10-30 ~14:40–14:45 ICT, HTTP 200): Vietnamnet `tai-chinh` (1000 tin, 2026-06-26 → 2026-10-31), VnExpress `kinh-doanh` (60) + `tin-moi-nhat` (45), Tuổi Trẻ `chung-khoan` (50) + `kinh-doanh` (50). Dedupe theo link → 1197 dòng duy nhất.
+- **Cột**: `date,channel,source,headline,link` (mới nhất lên đầu). KHÔNG LLM scoring — thu raw, R17b scoring khi sếp duyệt chi phí (Q04).
+- **Mệnh đề ngoại lệ depth**: RSS chỉ giữ tin gần nhất (Vietnamnet tài chính sâu nhất ~4 tháng; VnExpress/Tuổi Trẻ chỉ 1–10 ngày). **KHÔNG đạt 2 năm** — đề xuất backfill Phase sau: (a) archive.org Wayback snapshots RSS/sitemap, (b) VnExpress sitemap theo ngày (đã probe — child sitemap redirect 302 về homepage từ curl/node, cần trình duyệt thật), (c) gom dần bằng cron daily.
+- **CafeF RSS đã chết**: probe 5 biến thể `cafef.vn/rss/*.rss` ngày 2026-10-30 → tất cả HTTP 404 (HTML trang lỗi). Không dùng được nguồn chính spec chỉ định → thay bằng 4 nguồn trên.
+
+## File mới: `foreign_flow.csv` — CHỈ HEADER (mệnh đề ngoại lệ AC1)
+
+**KHÔNG tìm được nguồn lịch sử khối ngoại công khai truy cập được từ môi trường này.** Bảng thử (tất cả gọi thật 2026-10-30 ~14:20–14:40 ICT):
+
+| # | Nguồn | Kết quả | Ghi chú |
+|---|---|---|---|
+| 1 | CafeF bangGia `banggia.cafef.vn/stockhandler.ashx?center=1&index=false` | ✅ HTTP 200, 400 ticker | **REALTIME snapshot** — field `tb`/`ts` (khối ngoại?) toàn 0 lúc 14:45; KHÔNG có history |
+| 2 | VietStock `finance.vietstock.vn/data/foreigntrade` | ✗ 404 (SPA HTML) | Endpoint cũ đã chết |
+| 3 | FireAnt `restv2.fireant.vn/symbols/{s}/foreign-trades` | ✗ 404 | Path không tồn tại; `/api/auth/session` không còn trả token anonymous (khác B3-N08b) |
+| 4 | SSI `iboard-query.ssi.com.vn/stock/foreign?exchange=HOSE` | ⚠️ SUCCESS nhưng `data:null` | Cần bắt request thật từ trình duyệt (giữ nguyên kết luận B3-N05) |
+| 5 | CafeF `s.cafef.vn/Ajax/PageNew/DataHistory/NNbuySell.ashx` | ✗ 404 | Endpoint history khối ngoại đã gỡ |
+| 6 | CafeF `api.cafef.vn/market/foreign` | ✗ fetch failed (DNS/connect) | Host không truy cập được |
+| 7 | HSX `hsx.vn/Modules/Rpt/ForeignTrading` | ⚠️ SPA HTML | Cần render browser + parse |
+
+## Đề xuất cho BA/Cô cô (hoàn thiện foreign_flow)
+
+1. **Cron daily accretion** (chi phí 0, khuyến nghị): chạy `npx tsx scripts/fetch-sentiment.ts` hằng ngày sau phiên (15:15) — script có sẵn logic snapshot; nếu field `tb`/`ts` đúng là khối ngoại thì tự nối dòng mới vào CSV. Sau ~400 ngày là đủ AC1.
+2. **FireAnt foreign endpoint**: nếu Sếp duyệt tài khoản FireAnt (key free) — kiểm tra Swagger restv2.fireant.vn có route foreign-trades (tên đúng có thể khác); token đọc từ env, KHÔNG commit (pattern B3-N08b).
+3. **SSI/VietStock**: cần trình duyệt thật bắt request (F12) tìm đúng endpoint + header — thuộc Phase sau hoặc交给 worker có browser tool.
+4. **Đơn vị tb/ts chưa kiểm chứng**: cần đối chiếu số trên trang CafeF một phiên có giao dịch khối ngoại lớn (VD: FPT/VCB) trước khi tin là VND/lot.
+
+## Kích thước sau cập nhật
+
+`sentiment_headlines.csv` 264 KB (< 1MB); tổng thư mục ~1.9 MB (< 5MB). Không LLM, không credential, không API trả phí (AC2/AC3).
+
+---
+*baby2 — WP R17a, loại A, nhánh `fix/baby2-r17a`, base develop `ab2b3df`.*
