@@ -114,7 +114,40 @@ async function fetchVietStockQuote(symbol: string): Promise<{ price: string; sou
   return null;
 }
 
-// Cố gắng lấy giá từ nhiều nguồn: FireAnt (nếu có token) → VietStock (fallback)
+// CoinGecko free API (không key): ticker crypto → CoinGecko id.
+// Giữ map nhỏ 5-10 coin phổ biến; mã lạ → null (route trả 404).
+const COINGECKO_IDS: Record<string, string> = {
+  BTC: "bitcoin",
+  ETH: "ethereum",
+  USDT: "tether",
+  BNB: "binancecoin",
+  SOL: "solana",
+  XRP: "ripple",
+  ADA: "cardano",
+  DOGE: "dogecoin",
+};
+
+// Giá crypto theo USD (item crypto có qty theo coin, price theo USD theo
+// CLASS_DEFAULTS — KHÔNG tự quy VND). Endpoint free:
+// GET /api/v3/simple/price?ids={id}&vs_currencies=usd
+async function fetchCoinGeckoQuote(symbol: string): Promise<{ price: string; source: string } | null> {
+  const id = COINGECKO_IDS[symbol.toUpperCase()];
+  if (!id) return null;
+  const url = `https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(id)}&vs_currencies=usd`;
+  const res = await fetch(url, {
+    headers: {
+      "User-Agent": "Mozilla/5.0",
+      "Accept": "application/json",
+    },
+  });
+  if (!res.ok) return null;
+  const body = (await res.json()) as Record<string, { usd?: number }>;
+  const usd = body[id]?.usd;
+  if (typeof usd !== "number" || usd <= 0) return null;
+  return { price: String(usd), source: "coingecko" };
+}
+
+// Cố gắng lấy giá từ nhiều nguồn: FireAnt (nếu có token) → CafeF → CoinGecko
 async function fetchQuoteMultiSource(symbol: string): Promise<{ price: string; source: string } | null> {
   // Thử FireAnt trước nếu có token
   if (process.env.FIREANT_TOKEN) {
@@ -124,8 +157,11 @@ async function fetchQuoteMultiSource(symbol: string): Promise<{ price: string; s
       console.warn(`FireAnt failed for ${symbol}:`, e instanceof Error ? e.message : e);
     }
   }
-  // Fallback: VietStock
-  return fetchVietStockQuote(symbol);
+  // Fallback 1: CafeF (cổ phiếu VN — sẽ miss với crypto)
+  const cafef = await fetchVietStockQuote(symbol);
+  if (cafef) return cafef;
+  // Fallback 2: CoinGecko (crypto free, không key)
+  return fetchCoinGeckoQuote(symbol);
 }
 
 export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
