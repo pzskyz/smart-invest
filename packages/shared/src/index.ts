@@ -200,3 +200,52 @@ export interface GoalResult {
   avgMaxDrawdown: number;
 }
 
+// ── Disclaimer (B3-N09) ──────────────────────────────────────
+
+/** Disclaimer bắt buộc cho mọi output backtest — hiển thị cùng kết quả */
+export const BACKTEST_DISCLAIMER =
+  "Kết quả backtest dựa trên dữ liệu lịch sử — tham khảo, không phải cam kết hay tư vấn đầu tư.";
+
+// ── API Backtest types (B3-N09) ──────────────────────────────
+
+/** Yêu cầu chạy backtest từ UI Model Lab */
+export interface BacktestRequest {
+  /** Danh sách phân bổ (asset class → trọng số) */
+  allocations: Allocation[];
+  /** Map assetClass → ticker (VD: { "securities": "VNINDEX", "gold": "GC=F" }) */
+  assetMap: Record<string, string>;
+  /** Giai đoạn backtest */
+  period: BacktestPeriod;
+  /** Chính sách tái cơ cấu */
+  rebalance: RebalancePolicy;
+  /** Phí giao dịch */
+  fees: FeePolicy;
+  /** Vốn ban đầu (VND), mặc định 1.000.000 */
+  initialCapital: number;
+  /** Ticker benchmark (VD: "VNINDEX") */
+  benchmarkTicker: string;
+  /** Tên mô hình (cho bảng so sánh) */
+  label: string;
+}
+
+/** Kết quả 1 mô hình backtest */
+export interface BacktestModelResult {
+  label: string;
+  cagr: number;
+  volatility: number;
+  maxDrawdown: number;
+  sharpe: number;
+  initialCapital: number;
+  rebalanceEvents: number;
+  equityCurve: EquityPoint[];
+  benchmarkEquity: EquityPoint[];
+  period: BacktestPeriod;
+}
+
+/** Response cho POST /api/backtest/run */
+export interface BacktestRunResponse {
+  models: BacktestModelResult[];
+  disclaimer: string;
+  benchmarkTicker: string;
+}
+

@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
 import Dashboard from "./Dashboard";
 import Assets from "./Assets";
+import ModelLab from "./ModelLab";
 
 const DEFAULT_USER_ID = "65804a08-9165-4d0a-a64a-920e1570493a";
 
-type Route = "dashboard" | "assets";
+type Route = "dashboard" | "assets" | "model-lab";
 
 function parseRoute(): Route {
   const h = window.location.hash.replace(/^#/, "");
-  return h === "assets" ? "assets" : "dashboard";
+  if (h === "assets") return "assets";
+  if (h === "model-lab") return "model-lab";
+  return "dashboard";
 }
 
 export default function App() {
@@ -41,6 +44,12 @@ export default function App() {
         >
           Tài sản
         </button>
+        <button
+          className={route === "model-lab" ? "font-semibold text-emerald-400" : "text-slate-300 hover:text-slate-100"}
+          onClick={() => go("model-lab")}
+        >
+          Model Lab
+        </button>
         <span className="ml-auto text-xs text-slate-500">
           UUID:
           <input
@@ -52,7 +61,13 @@ export default function App() {
         </span>
       </nav>
 
-      {route === "dashboard" ? <Dashboard userId={userId} /> : <Assets />}
+      {route === "dashboard" ? (
+        <Dashboard userId={userId} />
+      ) : route === "assets" ? (
+        <Assets />
+      ) : (
+        <ModelLab />
+      )}
     </div>
   );
 }
