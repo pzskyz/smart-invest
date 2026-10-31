@@ -1,6 +1,6 @@
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../index.js";
 import { createDb } from "../db/repo.js";
 
@@ -410,5 +410,78 @@ describe("price-snapshots", () => {
     const res = await app.inject({ method: "GET", url: "/api/price-snapshots" });
     expect(res.statusCode).toBe(400);
     expect(res.json().error).toMatch(/symbol/i);
+  });
+});
+
+// B2-N11: GET /api/quote/:symbol — chuỗi fallback FireAnt → CafeF → CoinGecko.
+// Mock global fetch: CafeF (banggia.cafef.vn) và CoinGecko (api.coingecko.com).
+// FireAnt bị bỏ qua vì test env không có FIREANT_TOKEN.
+describe("GET /api/quote/:symbol (multi-source B2-N11)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function mockFetch(handler: (url: string) => unknown) {
+    const fn = vi.fn(async (url: string | URL | Request) => {
+      const data = handler(String(url));
+      return { ok: true, status: 200, json: async () => data } as unknown as Response;
+    });
+    vi.stubGlobal("fetch", fn);
+    return fn;
+  }
+
+  it("crypto BTC → CoinGecko trả giá USD + snapshot source=coingecko", async () => {
+    const fn = mockFetch((url) => {
+      if (url.includes("banggia.cafef.vn")) return []; // CafeF miss crypto
+      if (url.includes("api.coingecko.com")) return { bitcoin: { usd: 77000 } };
+      return {};
+    });
+    const res = await app.inject({ method: "GET", url: "/api/quote/BTC" });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.source).toBe("coingecko");
+    expect(Number(body.price)).toBe(77000);
+    expect(body.snapshot.symbol).toBe("BTC");
+    expect(body.snapshot.source).toBe("coingecko");
+    // CoinGecko chỉ nhận 1 lần (không thử lung tung), CafeF 2 center.
+    const cgCalls = fn.mock.calls.filter((c) => String(c[0]).includes("api.coingecko.com"));
+    expect(cgCalls.length).toBe(1);
+    expect(String(cgCalls[0]?.[0])).toContain("ids=bitcoin");
+  });
+
+  it("crypto ETH → CoinGecko (map ethereum)", async () => {
+    mockFetch((url) => {
+      if (url.includes("banggia.cafef.vn")) return [];
+      if (url.includes("api.coingecko.com")) return { ethereum: { usd: 3200.5 } };
+      return {};
+    });
+    const res = await app.inject({ method: "GET", url: "/api/quote/ETH" });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.source).toBe("coingecko");
+    expect(Number(body.price)).toBe(3200.5);
+  });
+
+  it("cổ phiếu VN TPB → vẫn CafeF như cũ (không đụng CoinGecko)", async () => {
+    const fn = mockFetch((url) => {
+      if (url.includes("center=1")) return [{ a: "TPB", l: 12.9 }];
+      if (url.includes("center=2")) return [];
+      return {};
+    });
+    const res = await app.inject({ method: "GET", url: "/api/quote/TPB" });
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body.source).toBe("cafef");
+    expect(Number(body.price)).toBe(12900); // l=12.9 nghìn VND → 12,900
+    const cgCalls = fn.mock.calls.filter((c) => String(c[0]).includes("api.coingecko.com"));
+    expect(cgCalls.length).toBe(0); // CafeF match → không fallback CoinGecko
+  });
+
+  it("mã lạ (không thuộc map) → 404 message rõ", async () => {
+    mockFetch((url) => {
+      if (url.includes("banggia.cafef.vn")) return [];
+      return {};
+    });
+    const res = await app.inject({ method: "GET", url: "/api/quote/XYZUNKNOWN" });
+    expect(res.statusCode).toBe(404);
+    expect(res.json().error).toMatch(/XYZUNKNOWN/);
   });
 });
