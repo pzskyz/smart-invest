@@ -54,7 +54,10 @@ describe("GoalPlanner — form mục tiêu + Monte Carlo", () => {
     });
 
     // Shape body: { goal: { targetType, targetValue, ..., assetMap, candidateAssetClasses } }
-    const init = fetchFn.mock.calls[0][1] as RequestInit;
+    // Call[0] giờ là GET /api/gri/current (auto-fill) — tìm call POST goal-plan
+    const init = fetchFn.mock.calls.find(([u]) =>
+      String(u).includes("/api/goal-plan/run"),
+    )![1] as RequestInit;
     const body = JSON.parse(String(init.body)) as {
       goal: Record<string, unknown>;
     };
@@ -77,7 +80,10 @@ describe("GoalPlanner — form mục tiêu + Monte Carlo", () => {
       expect(fetchFn).toHaveBeenCalled();
     });
 
-    const init = fetchFn.mock.calls[0][1] as RequestInit;
+    // Call[0] giờ là GET /api/gri/current (auto-fill) — tìm call POST goal-plan
+    const init = fetchFn.mock.calls.find(([u]) =>
+      String(u).includes("/api/goal-plan/run"),
+    )![1] as RequestInit;
     const body = JSON.parse(String(init.body)) as { goal: { targetType: string; targetValue: number } };
     expect(body.goal.targetType).toBe("return");
     expect(body.goal.targetValue).toBeCloseTo(0.1);
@@ -139,7 +145,10 @@ describe("GoalPlanner — form mục tiêu + Monte Carlo", () => {
     });
 
     // Body gửi currentGri 80
-    const init = fetchFn.mock.calls[0][1] as RequestInit;
+    // Call[0] giờ là GET /api/gri/current (auto-fill) — tìm call POST goal-plan
+    const init = fetchFn.mock.calls.find(([u]) =>
+      String(u).includes("/api/goal-plan/run"),
+    )![1] as RequestInit;
     const body = JSON.parse(String(init.body)) as { goal: { currentGri?: number } };
     expect(body.goal.currentGri).toBe(80);
 
@@ -157,9 +166,59 @@ describe("GoalPlanner — form mục tiêu + Monte Carlo", () => {
       expect(fetchFn).toHaveBeenCalled();
     });
 
-    const init = fetchFn.mock.calls[0][1] as RequestInit;
+    // Call[0] giờ là GET /api/gri/current (auto-fill) — tìm call POST goal-plan
+    const init = fetchFn.mock.calls.find(([u]) =>
+      String(u).includes("/api/goal-plan/run"),
+    )![1] as RequestInit;
     const body = JSON.parse(String(init.body)) as { goal: { currentGri?: number } };
     expect(body.goal.currentGri).toBeUndefined();
     expect(screen.queryByText(/Điều chỉnh theo GRI/)).toBeNull();
+  });
+
+  it("B3-N12: mở form → tự điền GRI từ /api/gri/current + hiển thị 'GRI phiên {date}'", async () => {
+    // Handler phân theo URL: gri/current trả snapshot, goal-plan/run trả kết quả
+    const fn = vi.fn(async (url: string) => {
+      if (url.includes("/api/gri/current")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            gri: 49.8,
+            ts: "2026-11-01T06:30:00.000Z",
+            source: "gri_daily.csv — engine 3-trụ MVP 43,75/31,25/25 (B2-N10), ngưỡng 26 (R16)",
+            threshold: 26,
+            date: "2026-10-28",
+          }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => SAMPLE_RESULT };
+    });
+    vi.stubGlobal("fetch", fn);
+
+    render(<GoalPlanner />);
+
+    // Ô GRI được tự điền giá trị làm tròn 1 chữ số
+    const griInput = (await waitFor(() => {
+      const el = document.querySelector('input[placeholder="VD: 65"]') as HTMLInputElement;
+      expect(el.value).toBe("49.8");
+      return el;
+    })) as HTMLInputElement;
+
+    // Nhãn phiên hiển thị
+    expect(screen.getByText(/GRI phiên 2026-10-28: 49\.8/)).toBeTruthy();
+
+    // User vẫn sửa được — đổi thành 60 rồi chạy → body gửi 60
+    fireEvent.change(griInput, { target: { value: "60" } });
+    fireEvent.click(screen.getByText("Chạy mô phỏng"));
+
+    await waitFor(() => {
+      expect(
+        fn.mock.calls.some(([u]) => String(u).includes("/api/goal-plan/run")),
+      ).toBe(true);
+    });
+    const runCall = fn.mock.calls.find(([u]) => String(u).includes("/api/goal-plan/run"))!;
+    const init = (runCall as unknown as [string, RequestInit])[1];
+    const body = JSON.parse(String(init.body)) as { goal: { currentGri?: number } };
+    expect(body.goal.currentGri).toBe(60);
   });
 });

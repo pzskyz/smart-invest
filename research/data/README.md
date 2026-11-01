@@ -379,3 +379,21 @@ Dataset này đi kèm `vnindex.csv` + `vn30.csv` (FireAnt 5 năm) để:
 
 ---
 *baby2 — WP B2-N12, loại A, nhánh `fix/baby2-b2n12`, base develop `7ba379a`.*
+
+---
+
+## gri_daily.csv — GRI hằng ngày (B3-N12)
+
+- **Cột**: `date,gri,market_component,macro_component` — GRI phiên mới nhất
+  tính từ dataset `research/data/` (engine 3-trụ MVP 43,75/31,25/25 — B2-N10;
+  Tâm lý/Địa chính trị = 0 theo mệnh đề R16; credit trụ chưa data → nền 50×25/100).
+- **Cách sinh**: `npx tsx scripts/gri-daily.ts` — idempotent (chạy lại cùng
+  ngày → thay dòng cũ, không nhân đôi).
+- **Tiêu thụ**: `GET /api/gri/current` (cache 5 phút, CONTRACT cố định
+  `{gri, ts, source, threshold: 26}`; chưa có → `{gri: null, ts: null}`)
+  — B2-N14 Dashboard + Goal Planner auto-fill phụ thuộc.
+- **Ngưỡng cảnh báo**: 26/51/76 (R16 — backtest 2020-2025, không đảm bảo
+  tương lai).
+
+---
+*baby3 — WP B3-N12, loại A, nhánh `fix/baby3-b3n12`, base develop `cb57107`.*
