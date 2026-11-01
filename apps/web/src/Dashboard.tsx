@@ -1,13 +1,34 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   api,
+  fetchGriCurrent,
   type AssetClass,
   type AssetGroup,
   type AssetItemWithPrice,
+  type GriCurrent,
   type Transaction,
 } from "./api";
 
 const DEFAULT_USER_ID = "65804a08-9165-4d0a-a64a-920e1570493a";
+
+// Ngưỡng cảnh báo GRI R16: <26 xanh (thấp), 26–51 vàng (trung bình), >51 đỏ (cao).
+export function griTextClass(v: number): string {
+  if (v < 26) return "text-emerald-300";
+  if (v <= 51) return "text-amber-300";
+  return "text-rose-300";
+}
+
+export function griBadgeClass(v: number): string {
+  if (v < 26) return "bg-emerald-900/60 text-emerald-300";
+  if (v <= 51) return "bg-amber-900/60 text-amber-300";
+  return "bg-rose-900/60 text-rose-300";
+}
+
+export function griLevelLabel(v: number): string {
+  if (v < 26) return "rủi ro thấp";
+  if (v <= 51) return "rủi ro trung bình";
+  return "rủi ro cao";
+}
 
 const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -62,6 +83,7 @@ export default function Dashboard({ userId = DEFAULT_USER_ID }: { userId?: strin
   const [groups, setGroups] = useState<AssetGroup[]>([]);
   const [items, setItems] = useState<AssetItemWithPrice[]>([]);
   const [txsByItem, setTxsByItem] = useState<Record<number, Transaction[]>>({});
+  const [gri, setGri] = useState<GriCurrent>({ value: null, ts: null });
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -89,6 +111,11 @@ export default function Dashboard({ userId = DEFAULT_USER_ID }: { userId?: strin
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       }
     })();
+    // GRI hiện tại (B2-N14): fetch song song, lỗi/null không làm crash trang —
+    // fetchGriCurrent tự normalize về {value: null}.
+    void fetchGriCurrent().then((g) => {
+      if (!cancelled) setGri(g);
+    });
     return () => {
       cancelled = true;
     };
@@ -157,6 +184,34 @@ export default function Dashboard({ userId = DEFAULT_USER_ID }: { userId?: strin
       </header>
 
       <section className="mx-auto max-w-4xl space-y-6">
+        {/* GRI hiện tại (B2-N14 — dải màu ngưỡng R16) */}
+        <div className="rounded-lg bg-slate-900 p-6" data-testid="gri-card">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-slate-400">Chỉ số rủi ro toàn cầu (GRI)</p>
+            {gri.value !== null && (
+              <span className={`rounded px-2 py-0.5 text-xs font-medium ${griBadgeClass(gri.value)}`}>
+                {griLevelLabel(gri.value)}
+              </span>
+            )}
+          </div>
+          {gri.value === null ? (
+            <p className="mt-2 text-lg text-slate-500">Chưa có dữ liệu GRI — engine chưa chạy lần nào</p>
+          ) : (
+            <>
+              <p className={`mt-1 text-4xl font-bold ${griTextClass(gri.value)}`}>
+                {gri.value.toFixed(1)}
+              </p>
+              <div className="mt-3 h-2 overflow-hidden rounded bg-slate-800">
+                <div className="h-2 bg-gradient-to-r from-emerald-500 via-amber-500 to-rose-500" style={{ width: "100%" }} />
+              </div>
+              <p className="mt-2 text-xs text-slate-500">
+                Ngưỡng R16: &lt;26 xanh · 26–51 vàng · &gt;51 đỏ
+                {gri.ts && ` · cập nhật ${new Date(gri.ts).toLocaleString("vi-VN")}`}
+              </p>
+            </>
+          )}
+        </div>
+
         {/* Tổng giá trị */}
         <div className="rounded-lg bg-gradient-to-br from-emerald-900/40 to-slate-900 p-6">
           <p className="text-sm text-slate-400">Tổng giá trị tài sản</p>
