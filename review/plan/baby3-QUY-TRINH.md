@@ -267,3 +267,20 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: ≥3 test mới xanh; tsc + eslint XANH; smoke curl thật dán CHO-REVIEW (2 case: không GRI vs GRI 80 cùng seed).
   - AC4: file <800 dòng; đúng scope nêu trên; công thức constant rõ + ghi comment giải thích nghiệp vụ.
 - **Nghiệm thu**: review = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu smoke thật.
+
+### B3-N12 — GRI hằng ngày: script tính + endpoint /api/gri/current + Goal Planner tự điền (mệnh đề B3-N11; nền R16+B2-N12)
+
+- **Loại**: A (script + route + UI nhỏ). Tiền đề: B2-N10 (runGriBacktest + bộ trọng số chính thức 3-trụ MVP 43,75/31,25/25 ngưỡng 26) + B2-N12 (dataset vĩ mô mới 5 năm) đã gộp.
+- **Mục tiêu**: hoàn tất mệnh đề B3-N11 "currentGri do client truyền — cron GRI realtime là WP sau": script tính GRI phiên mới nhất từ dataset → lưu CSV tích luỹ → endpoint trả GRI mới nhất → Goal Planner tự điền (vẫn sửa tay được).
+- **CONTRACT (B2-N14 phụ thuộc — KHÔNG đổi sau khi commit)**: `GET /api/gri/current` → `{ gri: number(0-100), ts: ISO datetime, source: string, threshold: 26 }`; chưa có snapshot → `{ gri: null, ts: null }` (HTTP 200, không lỗi).
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n12` rẽ từ develop mới nhất. Đụng: `scripts/gri-daily.ts` (mới) + `research/data/gri_daily.csv` (mới) + `research/data/README.md` (cập nhật) + `apps/api/src/routes/gri.ts` (mới) + `apps/api/src/index.ts` (register) + `packages/backtest/src/index.ts` (export helper nếu cần — KHÔNG sửa gri-backtest.ts logic) + `apps/web/src/GoalPlanner.tsx` (tự điền) + test. KHÔNG đụng `docs/`, `review/plan/`, check constraint DB.
+  2. `scripts/gri-daily.ts`: tính GRI phiên gần nhất từ dataset `research/data/` (gọi engine `runGriBacktest`/`scoreDaily` sẵn có với bộ trọng số chính thức 3-trụ MVP) → output dòng CSV `gri_daily.csv` cột `date,gri,market_component,macro_component` (2 trụ có data; Tâm lý/Địa chính trị = 0 theo mệnh đề R16). Chạy idempotent: chạy lại cùng ngày không nhân đôi dòng.
+  3. Route `GET /api/gri/current`: đọc dòng mới nhất `gri_daily.csv` → trả theo CONTRACT; cache in-memory 5 phút.
+  4. UI: Goal Planner khi mở form → fetch `/api/gri/current`; nếu gri != null → tự điền ô GRI (user vẫn sửa/xoá được); hiển thị "GRI phiên {date}: {gri}".
+  5. Test ≥3: (a) route trả đúng dòng mới nhất, (b) CSV rỗng → gri null 200, (c) script idempotent (chạy 2 lần → 1 dòng/ngày).
+- **AC (BA nghiệm thu)**:
+  - AC1: `gri_daily.csv` có ≥1 dòng GRI hôm nay; endpoint theo CONTRACT; Goal Planner tự điền.
+  - AC2: script idempotent; không key/phí; chỉ đụng file nêu trên; tsc + eslint XANH; file <800 dòng.
+  - AC3: smoke curl thật dán CHO-REVIEW (GET /api/gri/current sau khi chạy script).
+- **Nghiệm thu**: review = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu smoke thật.

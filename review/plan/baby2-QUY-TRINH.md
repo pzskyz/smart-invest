@@ -295,3 +295,18 @@ Lưu ý: baby2 status.sh đã tự đổi WP thành "R17" trong heartbeat 08:19 
   - AC2: vitest apps/api test repo/route không còn fail `column unit does not exist` (báo số test pass trong CHO-REVIEW).
   - AC3: snapshot/journal đúng pattern 0001 (id/prevId chain); không đụng file khác.
 - **Nghiệm thu**: Cô cô tái hiện migrate + test. Sau B2-N13 → nhận B2-N12 (đặc tả sẵn).
+
+### B2-N14 — Dashboard hiển thị GRI hiện tại + dải màu ngưỡng R16 (B3-N12 contract)
+
+- **Loại**: A (UI nhỏ + test). Tiền đề: B3-N12 contract `GET /api/gri/current` → `{gri, ts, source, threshold}` (gri null nếu chưa có snapshot). PHỤ THUỘC CONTRACT — code UI theo contract này, endpoint của baby3 song song; nếu UI chạy trước endpoint chưa gộp → test mock fetch (vitest không cần API thật).
+- **Mục tiêu**: Dashboard (trang Tổng quan) hiển thị GRI phiên mới nhất + dải màu theo ngưỡng R16 (xanh <26 / vàng 26–51 / đỏ >51 — "cảnh báo rủi ro sập") đúng triết lý sếp "GRI quan sát được" — người dùng thấy được vì sao hệ thống xếp rủi ro cao/thấp.
+- **Việc làm**:
+  1. Worktree `fix/baby2-b2n14` rẽ từ develop mới nhất. Đụng: `apps/web/src/Dashboard.tsx` + `Dashboard.test.tsx` + `apps/web/src/api.ts` (thêm `fetchGriCurrent()` — KHÔNG sửa hàm cũ). KHÔNG đụng routes API (baby3 làm), `packages/backtest/`, `docs/`, `review/plan/`.
+  2. UI: card "Chỉ số Rủi ro Toàn cầu (GRI)" trên Dashboard — số to + dải màu ngưỡng + timestamp phiên + nhãn "ngưỡng cảnh báo 26/51/76 (R16 — backtest 2020-2025, không đảm bảo tương lai)". gri null → card ẩn hoặc "Chưa có dữ liệu GRI — chạy script gri-daily".
+  3. Test ≥3: (a) gri 15 → xanh + không cảnh báo; (b) gri 60 → đỏ + cảnh báo; (c) gri null → trạng thái trống không lỗi.
+  4. Gate: tsc + eslint + vitest web XANH; file <800 dòng; không thêm dependency.
+- **AC (BA nghiệm thu)**:
+  - AC1: card GRI hiển thị đúng số + màu theo ngưỡng + timestamp.
+  - AC2: gri null → graceful; không break Dashboard khi endpoint lỗi (try/catch → ẩn card).
+  - AC3: ≥3 test; tsc/eslint/vitest XANH; đúng scope.
+- **Nghiệm thu**: review = baby3 (khi rảnh) hoặc Cô cô; BA nghiệm thu UI thật sau khi B3-N12 gộp.
