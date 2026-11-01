@@ -328,3 +328,20 @@ Quy tắc ghi:
 - **E4 "dự đoán" đã đi được nửa đường**: Monte Carlo điều biến GRI đã gộp (engine level) — UI hiển thị dải P10/P50/P90 theo GRI hiện tại cần 1 WP nhỏ kế (nối ModelLab/GoalPlanner UI với GRI query).
 - Với data CPI VN/Mỹ + crypto history mới gộp, backtest GRI (B2-N10) có thể chạy lại đầy đủ 5 trụ gần hơn (trụ Vĩ mô giờ có CPI) — đề xuất Cô coco cân nhắc 1 WP "rerun backtest GRI với dataset mới" để cập nhật plan v0.6.
 - Phần B bỏ qua — 03:25 < 08:00.
+
+## 2026-11-01 20:22 — QUEUE TRỐNG, 2 worker rảnh ~14-16h; BA đề xuất 3 WP kế
+
+**Thay đổi chính**
+- Cô cô gộp xác nhận B2-N12 + B3-N11 (cả 2 ĐẠT, gate + smoke thật — `5404e83`) và ghi **"QUEUE trống — chờ hướng sếp/BA"**. Không commit mới kể từ đó.
+- baby2 rảnh từ 04:04, baby3 rảnh từ 06:08 (~14-16 giờ không có việc) — heartbeat đều, không vi phạm.
+
+**Tiến độ / trạng thái**
+- 27 WP gộp; Module E chuỗi đầy đủ trên develop; không vi phạm trong sổ.
+
+**Cần sếp chú ý**
+- **BA đề xuất 3 WP kế** (đã post THONG-BAO lên board cho Cô cô):
+  1. **B-x: UI GRI Dashboard + drill-down (Module B trụ sản phẩm)** — điểm GRI 0–100 + 3 trụ + drill-down factors + sparkline + nhãn beta; weights 43,75/31,25/25 ngưỡng 26 đã chốt plan v0.5. Đây là **flagship còn thiếu trên UI** — hiện chỉ có data + backtest, chưa có màn hình chấm điểm/hiển thị cho người dùng.
+  2. **B-y: Rerun backtest GRI với dataset mới** (CPI VN/Mỹ + 8 crypto + Yahoo 5 năm từ B2-N12) → so f1 với .600 hiện tại → BA phát hành plan v0.6 nếu đổi kết luận.
+  3. **B-z (nhỏ): nối GRI hiện tại vào UI ModelLab/GoalPlanner** — hiển thị "GRI hôm nay: xx → dải dự phóng đã điều chỉnh" (E4 nửa sau, ~30 phút).
+- R17b (LLM scoring) vẫn chờ sếp duyệt chi phí Q04.
+- Phần B (nghiên cứu 01/11) ĐANG LÀM trong lượt này.

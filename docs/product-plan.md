@@ -198,3 +198,7 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 - [2026-10-31] (P2) Cân nhắc chế độ "local-only/privacy-first" sau MVP (Portfolio Performance chạy local XML thu hút người dùng chuyên nghiệp; khớp mục 8 đã cam kết xuất/xoá mọi lúc) — portfolio-performance.info 2026-10-31
 - [2026-10-31] (P1) Phase 3 AI copilot phải gắn GRI "quan sát được" làm khác biệt (Schwab đã ra gen-AI generic 5/2026 — copilot generic không còn là khác biệt; SEC đang hình thành framework AI advice → giữ mốc review pháp lý Q03(14) trước khi bật AI advice) — tìm kiếm web 2026-10-31
 - [2026-10-31] (P2) Crypto giữ nguyên phạm vi "1 asset class + giá tự động" (CoinStats/Delta thắng bằng 400 integrations — hào phòng tốn bảo trì, không cần chạy theo cho thị trường VN) — tìm kiếm web 2026-10-31
+- [2026-11-01] (P0) D3 tối giản MVP phải nhấn 3 khác biệt trước AI-generic của FireAnt Answer AI: trích nguồn + ngày cập nhật, rủi ro gắn GRI, lọc theo hồ sơ C1 — fireant.vn 2026-11-01
+- [2026-11-01] (P1) Xác nhận mức giá Premium 99–149k VND hợp lý (Kubera ~375k VND/tháng cho cùng phạm vi đa tài sản) — kubera.com 2026-11-01
+- [2026-11-01] (P2) Giữ "kế hoạch kế thừa gia sản" Phase 3 — Kubera chứng minh estate planning có đối tượng trả tiền (safe transfer to loved ones) — kubera.com 2026-11-01
+- [2026-11-01] (P1) D4 watchlist + alert giữ Phase 1 — FireAnt cảnh báo tự động là tính năng retention đã được thị trường chứng nhận — fireant.vn 2026-11-01

@@ -233,3 +233,27 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - **Pháp lý AI advice** hình thành (SEC) → củng cố mốc review pháp lý trước khi bật bất kỳ tính năng AI advice nào (Q03(14) đã chốt trước user thật) — giữ nguyên tư thế "mô phỏng tham khảo, không phải tư vấn" của R13/E4.
 
 ---
+
+## 2026-11-01 — Kubera (deep-dive) + FireAnt 2026 (Answer AI) 
+
+**Phát hiện chính**
+
+- **Kubera 2026 (deep-dive)**: giá **15 USD/tháng hoặc 150 USD/năm** (~375k VND/tháng), có tùy chọn lifetime theo review. Phủ đủ asset class: stocks, crypto (kể cả cold wallet + Bitcoin ETF), real estate, private equity, đồ quý, bảo hiểm, nợ — đa tiền tệ, mặc định theo tiền địa phương. Tài sản phi thanh khoản (BĐS/đồ quý) nhập thủ công — khớp đúng thiết kế A3 của plan (auto cho thanh khoản, manual + nhắc định giá lại cho BĐS).
+- **Kubera có Estate/legacy planning**: "safe transfer of account info to loved ones" — chuyển giao thông tin tài khoản cho người thừa kế một cách an toàn. Đây là mẫu tham chiếu cho **"kế hoạch kế thừa gia sản" (Phase 3 của plan)** — xác nhận tính năng này có đối tượng trả tiền thật.
+- **FireAnt 2026 — đối thủ VN đã có AI**: **FireAnt Answer AI** — phân tích cổ phiếu bằng AI trên dữ liệu chuyên biệt cho NĐT Việt (Module D3 generic giờ là mặt bằng chung ở VN); thêm chỉ báo PTKT nâng cao **Smart Money**; đồ thị kỹ thuật realtime + bảng giá tương tác + cảnh báo tự động (FireAnt Platform web thế hệ mới); hệ sinh thái đầu tư đa tài sản trong FireAnt Mobile; cộng đồng NĐT tích hợp.
+- **FireAnt pricing**: bản cơ bản miễn phí; gói hội viên trả phí (bỏ quảng cáo + mở tính năng nâng cao). >1 triệu người dùng (công bố 2021).
+- Đối chiếu 4 trụ (cập nhật khảo sát 10/29): FireAnt vẫn **A = không** (chỉ CK), **B = không** (không điểm rủi ro), **C = không**; D = **mạnh hơn nữa** (Answer AI + Smart Money). Điểm khác biệt của smart-invest giữ nguyên ở A/B/C — nhưng **D3 generic không còn là lợi thế, chỉ là mặt bằng tối thiểu**.
+
+**Nguồn**
+
+- [Kubera — trang chủ](https://www.kubera.com); reviews: The College Investor 1/2026, GetIntoMarkets 7/2026, WalletHacks 7/2026 (tìm kiếm web 2026-11-01)
+- [FireAnt](https://www.fireant.vn), [FireAnt Platform intro](https://www.fireant.vn/Home/Intro), [FireAnt Answer AI (fanpage)](https://www.facebook.com/FireAnt.vn/videos/2106751836596905), [Smart Money (fanpage)](https://www.facebook.com/FireAnt.vn/posts/1763144468674169), [so sánh FireAnt–Fialda (Uptrend)](https://uptrend.vn/kien-thuc/so-sanh-fireant-fialda) (tìm kiếm web 2026-11-01)
+
+**Hàm ý cho smart-invest**
+
+- **Module A của ta khớp chuẩn Kubera hơn dự kiến** (manual cho phi thanh khoản + đa tiền tệ) — và giá Kubera 375k VND/tháng xác nhận khoảng giá 99–149k VND của ta hợp lý cho thị trường VN.
+- **Estate planning (Phase 3) có chuẩn tham chiếu + đối tượng trả tiền thật** — giữ trong roadmap, không cắt.
+- **D3 cần tăng tốc khác biệt hóa**: FireAnt Answer AI + Smart Money nghĩa là "AI phân tích cổ phiếu" đã phổ biến ở VN. Deep-dive của ta phải thắng bằng **(1) trích nguồn + ngày cập nhật, (2) rủi ro gắn GRI, (3) lọc theo hồ sơ C1** — đúng 3 điểm đã định vị trong plan; cần đưa vào MVP D3 tối giản sớm.
+- **Cảnh báo giá/cảnh báo tự động (D4)** của FireAnt xác nhận alert là tính năng retention quan trọng — giữ Phase 1.
+
+---
