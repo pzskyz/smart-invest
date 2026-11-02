@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { API_BASE_URL } from "./api.js";
 import type { Allocation, GoalResult } from "@smart-invest/shared";
 
@@ -40,9 +40,28 @@ export default function GoalPlanner() {
   const [monthlyContribution, setMonthlyContribution] = useState("5000000");
   const [selectedClasses, setSelectedClasses] = useState<string[]>(["securities", "gold"]);
   const [currentGri, setCurrentGri] = useState("");
+  const [griSnapshot, setGriSnapshot] = useState<{ date: string; gri: number } | null>(null);
   const [result, setResult] = useState<GoalResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // B3-N12: tự điền ô GRI từ /api/gri/current khi mở form — user vẫn sửa/xoá được
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_BASE_URL}/api/gri/current`)
+      .then((r) => r.json())
+      .then((data: { gri: number | null; date?: string }) => {
+        if (cancelled || data.gri === null || data.gri === undefined) return;
+        setCurrentGri(String(Math.round(data.gri * 10) / 10));
+        setGriSnapshot({ date: data.date ?? "", gri: data.gri });
+      })
+      .catch(() => {
+        // endpoint lỗi/đoffline → bỏ qua, user nhập tay như cũ
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const toggleClass = (assetClass: string) => {
     setSelectedClasses((prev) => {
@@ -231,9 +250,13 @@ export default function GoalPlanner() {
             placeholder="VD: 65"
             className="border rounded px-2 py-1 text-sm w-40"
           />
+          {griSnapshot && (
+            <p className="text-xs text-emerald-600 mt-1">
+              GRI phiên {griSnapshot.date}: {griSnapshot.gri.toFixed(1)} (tự điền — có thể sửa)
+            </p>
+          )}
           <p className="text-xs text-slate-400 mt-1">
-            GRI cao → volatility phóng đại + drift giảm → dải kết quả dẹt xuống
-            (nhập tay — cron GRI realtime là WP sau).
+            GRI cao → volatility phóng đại + drift giảm → dải kết quả dẹt xuống.
           </p>
         </div>
 
