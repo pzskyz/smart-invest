@@ -310,3 +310,23 @@ Lưu ý: baby2 status.sh đã tự đổi WP thành "R17" trong heartbeat 08:19 
   - AC2: gri null → graceful; không break Dashboard khi endpoint lỗi (try/catch → ẩn card).
   - AC3: ≥3 test; tsc/eslint/vitest XANH; đúng scope.
 - **Nghiệm thu**: review = baby3 (khi rảnh) hoặc Cô cô; BA nghiệm thu UI thật sau khi B3-N12 gộp.
+
+### B2-N15 (B-RERUN-GRI) — Rerun backtest GRI với dataset mới (BA đặc tả 2026-11-02; nguồn: đề xuất BA 01/11, Cô cô phân công)
+
+- **Loại**: A (script + dataset sẵn có, không cần slot).
+- **Mục tiêu**: dataset đã dày hơn nhiều kể từ backtest B2-N10 (f1=.600): CPI VN + CPI Mỹ (World Bank — B2-N12), 8 crypto history, Yahoo VND/vàng/VIX 5 năm mới. Chạy lại backtest để (1) kiểm tra bộ trọng số 3-trụ 43,75/31,25/25 ngưỡng 26 còn tối ưu không, (2) lần đầu chấm trụ Vĩ mô có CPI thật. Kết quả → BA phát hành plan v0.6 nếu đổi kết luận (mục 12 plan).
+- **Việc làm**:
+  1. Worktree `fix/baby2-r17b-rerun-gri` → đặt tên `fix/baby2-rerun-gri`, rẽ từ develop mới nhất.
+  2. Mở rộng `packages/backtest/src/gri-backtest.ts`: thêm **CPI VN/Mỹ vào pool trụ Vĩ mô** (chuyển monthly CPI → daily bằng ffill, z-score rolling cutoff tại t — không lookahead). Giữ nguyên interface `runGriBacktest` (backward compatible).
+  3. Chạy lại **≥3 bộ trọng số × 3 ngưỡng** trên dataset mới (VN-Index 5 năm FireAnt + S&P 500 + CPI): bộ khởi điểm, bộ 3-trụ MVP 43,75/31,25/25 (hiện tại), 1 bộ có macro tăng weight (ví dụ 40/40/20).
+  4. Output: **bảng so sánh f1 cũ (B2-N10) vs f1 mới** cho từng bộ × ngưỡng, dán CHO-REVIEW + kết luận 1 dòng "bộ tối ưu mới: … hoặc giữ nguyên".
+  5. Cập nhật `packages/backtest/README.md`: ghi dataset mới dùng + nhãn "backtest 2020-2025, không đảm bảo tương lai".
+  6. KHÔNG đụng `apps/`, `docs/`, `research/data/*.csv` (chỉ đọc); test snapshot + no-lookahead giữ xanh; file <800 dòng.
+- **AC (BA nghiệm thu)**:
+  - AC1: bảng ≥3 bộ × 3 ngưỡng với CPI vào pool Macro, so trực tiếp f1 cũ vs mới.
+  - AC2: tái lập + không lookahead (test giữ xanh); output CLI dán thật.
+  - AC3: chỉ đụng `packages/backtest/` (gri-backtest.ts + test + README); không thêm dependency; file <800 dòng.
+- **Nghiệm thu**: BA trực tiếp theo AC; review code = baby3 hoặc Cô cô.
+- **Kết quả dùng để**: BA phát hành plan v0.6 (chốt lại trọng số/ngưỡng nếu f1 đổi đáng kể ≥0.05).
+
+### R17b — SẾP ĐÃ CHỈ ĐẠO 31/10: "chưa có tiền — dùng free" → backlog P3 (ghi nhận của BA vào spec cũ)

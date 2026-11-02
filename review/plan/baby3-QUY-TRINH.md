@@ -284,3 +284,25 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC2: script idempotent; không key/phí; chỉ đụng file nêu trên; tsc + eslint XANH; file <800 dòng.
   - AC3: smoke curl thật dán CHO-REVIEW (GET /api/gri/current sau khi chạy script).
 - **Nghiệm thu**: review = baby2 (khi rảnh) hoặc Cô cô; BA nghiệm thu smoke thật.
+
+### B3-N13 (B-UI-GRI) — Trang GRI drill-down: điểm + 3 trụ + factors + sparkline (BA đặc tả 2026-11-02; nguồn: đề xuất BA 01/11, Cô cô phân công; Module B Flagship mục 4.2 plan)
+
+- **Loại**: A (UI + 1 route đọc file). Tiền đề: B3-N12 (GET /api/gri/current + gri_daily.csv idempotent) + B2-N14 (GRI card) đã gộp.
+- **Mục tiêu**: Module B là flagship (0/6 đối thủ có) nhưng trên web mới chỉ có card số đơn giản. Trang GRI đầy đủ giúp user **hiểu vì sao điểm là那样** — đúng nguyên tắc "không hộp đen" mục 4.2.
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n13`, rẽ từ develop mới nhất.
+  2. **API** `GET /api/gri/history` (route mới trong `apps/api/src/routes/`): đọc `gri_daily.csv` (script gri-daily append hằng ngày), trả `{rows: [{date, gri, source}], contract: "26"}`; mảng rỗng → 200 `{rows: []}` (không lỗi).
+  3. **UI trang GRI** (`apps/web/src/GriPage.tsx` + route `#/gri` trong App.tsx):
+     - Điểm GRI lớn + band màu theo ngưỡng R16 (26/51/76) — tái dùng dải gradient của B2-N14 nếu tiện.
+     - **3 trụ cột**: bar Market 43,75% / Macro 31,25% / (Địa chính trị+Tâm lý+Tín dụng = 0 MVP) — hiển thị trọng số, ghi chú "trụ còn lại = 0 MVP (chờ R17b/R14-tích-hợp)".
+     - **Sparkline lịch sử GRI** (SVG inline, không thêm dependency) từ `/api/gri/history` — 1 điểm vẫn render, ≥2 điểm vẽ line.
+     - **Nhãn bắt buộc**: "beta — đã backtest (f1=.60), mô hình tham khảo, không phải tư vấn đầu tư" + nguồn dữ liệu + ngày chấm.
+     - Drill-down factors: nếu contract sau này trả factors[] thì hiển thị; hiện tại ẩn gracefully (ghi "chi tiết yếu tố — roadmap").
+  4. **Test** (vitest + jsdom): (a) render điểm + band đúng màu theo ngưỡng; (b) sparkline với 1 điểm + nhiều điểm; (c) history rỗng → thông báo không lỗi; (d) nhãn beta hiển thị. API: test route history parse CSV (≥1 test).
+  5. KHÔNG đụng `packages/backtest/src/`, `docs/`, `research/data/`; không thêm dependency; file <800 dòng.
+- **AC (BA nghiệm thu)**:
+  - AC1: trang #/gri hiển thị điểm + band màu + 3 trụ với trọng số 43,75/31,25/25.
+  - AC2: sparkline lịch sử từ /api/gri/history; 1 điểm hoặc rỗng đều graceful.
+  - AC3: nhãn beta + nguồn + ngày chấm hiển thị cùng điểm.
+  - AC4: test component + API xanh; tsc/eslint/build xanh; không thêm dependency; file <800 dòng.
+- **Nghiệm thu**: review code = baby2 hoặc Cô cô; BA nghiệm thu nghiệp vụ trên UI thật (luật 0.20).
