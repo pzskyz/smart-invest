@@ -3,7 +3,7 @@ import { promises as fs } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { buildApp } from "../index.js";
-import { readGriSnapshot, runGriDaily } from "./gri.js";
+import { readGriSnapshot, runGriDaily, readGriHistory } from "./gri.js";
 
 // B3-N12 — test GRI hằng ngày: route CONTRACT + idempotent + snapshot null.
 // Route đọc research/data/gri_daily.csv (file thật được commit cùng WP).
@@ -62,6 +62,44 @@ describe("GET /api/gri/current — CONTRACT (B3-N12)", () => {
       const lines = raw.trim().split("\n");
       expect(lines.length).toBe(2); // header + đúng 1 dòng
       expect(lines[1]).toContain(first!.date);
+    } finally {
+      await fs.rm(emptyDir, { recursive: true, force: true });
+    }
+  });
+
+  it("B3-N13: GET /api/gri/history — rows từ CSV thật + contract '26'", async () => {
+    const res = await app.inject({ method: "GET", url: "/api/gri/history" });
+
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as {
+      rows: Array<{ date: string; gri: number; source: string }>;
+      contract?: string;
+    };
+
+    // gri_daily.csv đã commit với 1 dòng → rows ≥1, sorted tăng dần
+    expect(body.rows.length).toBeGreaterThanOrEqual(1);
+    const dates = body.rows.map((r) => r.date);
+    expect(dates).toContain("2026-10-28");
+    for (let i = 1; i < dates.length; i++) {
+      expect(dates[i] > dates[i - 1]).toBe(true); // tăng dần
+    }
+    for (const r of body.rows) {
+      expect(r.gri).toBeGreaterThanOrEqual(0);
+      expect(r.gri).toBeLessThanOrEqual(100);
+      expect(r.source).toContain("3-trụ MVP");
+    }
+    expect(body.contract).toBe("26");
+  });
+
+  it("B3-N13: history CSV rỗng/file thiếu → 200 {rows: []} không lỗi", async () => {
+    const emptyDir = await fs.mkdtemp(join(tmpdir(), "gri-hist-"));
+    try {
+      const rows = await readGriHistory(emptyDir);
+      expect(rows).toEqual([]);
+
+      // Route cũng phải 200 với dataset thật (file có) — đã test ở trên.
+      // Kiểm parse file thiếu qua helper: không throw.
+      expect(Array.isArray(rows)).toBe(true);
     } finally {
       await fs.rm(emptyDir, { recursive: true, force: true });
     }
