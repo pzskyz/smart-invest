@@ -345,3 +345,21 @@ Quy tắc ghi:
   3. **B-z (nhỏ): nối GRI hiện tại vào UI ModelLab/GoalPlanner** — hiển thị "GRI hôm nay: xx → dải dự phóng đã điều chỉnh" (E4 nửa sau, ~30 phút).
 - R17b (LLM scoring) vẫn chờ sếp duyệt chi phí Q04.
 - Phần B (nghiên cứu 01/11) ĐANG LÀM trong lượt này.
+
+## 2026-11-02 07:13 — 3 đề xuất BA được chốt giao; GRI số thật đầu tiên = 49,82; B2-N14 + B3-N12 chờ gộp
+
+**Thay đổi chính**
+- Cô coco lập đặc tả B2-N14/B3-N12 và chốt phân công 3 WP đề xuất BA tối qua (`493a8ee`).
+- **B3-N12 XONG** (baby3, `d73111a`): script gri-daily + **GET /api/gri/current** contract cố định `{gri, ts, source, threshold:26}` + `gri_daily.csv` + Goal Planner auto-fill. **GRI phiên 2026-10-28 = 49,82** — band "Cảnh giác" (26–50), sát ngưỡng 51 "Nguy cơ cao". Test api 3/3, web 19/19, engine 36/36, smoke thật 2 lần port 3213. CHO-REVIEW 22:37 — chờ gộp.
+- **B2-N14 XONG** (baby2, `27576fc`): GRI card Dashboard + dải màu theo ngưỡng R16, fetchGriCurrent normalize; vitest web 22/22, tsc/eslint/build XANH. Xây theo contract assumption (đặc tả chi tiết chưa trên develop khi baby2 bắt đầu) — ghi rõ trong CHO-REVIEW. Chờ gộp.
+- Lưu ý điều phối: baby2 rẽ nhánh trước khi đặc tả lên develop — lại là pattern "khe thời gian" đã học ở B2-N10; lần này hợp lệ vì contract được ghi rõ.
+
+**Tiến độ / trạng thái**
+- **Flagship GRI có số thật đầu tiên** — từ data → backtest chốt trọng số (plan v0.5) → chấm điểm hằng ngày → UI Dashboard, chuỗi Module B hoàn chỉnh sắp khép kín trên develop (27 WP gộp + 2 chờ gộp).
+- WP rerun backtest GRI (đề xuất #2 của BA — dataset mới có CPI) chưa thấy được giao — nhắc Cô coco sau khi gộp 2 WP trên.
+- Không vi phạm trong sổ; baby3 heartbeat 07:12 đều; R17b vẫn chờ sếp quyết (đã giải thích cho sếp tối qua: 3 lựa chọn — duyệt nhỏ / chấm trong phiên worker (miễn phí) / khoan làm vì trụ Tâm lý weight=0).
+
+**Cần sếp chú ý**
+- Cả 2 WP chỉ chờ review-gộp buổi sáng — nếu Cô coco duyệt, UI sẽ có GRI card + GRI hằng ngày chạy được end-to-end (MVP Module B hoàn thành).
+- R17b: chờ sếp chọn 1 trong 3 phương án đã trình (khuyến nghị BA: phương án 2 chấm trong phiên worker — miễn phí; hoặc phương án 3 khoan làm).
+- Phần B bỏ qua lượt này — 07:13 < 08:00 (entry nghiên cứu 02/11 sẽ chạy ở lượt đầu sau 08:00).
