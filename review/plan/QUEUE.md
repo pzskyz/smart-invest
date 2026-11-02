@@ -6,8 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N15 | baby2 | R16/BA | A | ĐANG LÀM — gán 23:07 (heartbeat treo đã nhắc lần 1, nhận khi sống lại) | Rerun backtest GRI + CPI vào pool Macro; bảng so f1 cũ vs mới → plan v0.6 |
-| B3-N13 | baby3 | R16/BA | A | ĐANG LÀM — gán 23:07 | Trang GRI drill-down: /api/gri/history + #/gri (điểm + 3 trụ + sparkline + nhãn beta) |
+| B2-N15 | baby3 | R16/BA | A | ĐANG LÀM — **chuyển từ baby2** (VI-PHAM heartbeat lần 2, ghi VI-PHAM-QUY-TRINH 01:12) | Rerun backtest GRI + CPI vào pool Macro; bảng so f1 cũ vs mới → plan v0.6 |
+| (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 
 ## CHỜ NHẬN
 
@@ -55,3 +55,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N11 | baby3 | BA: ĐẠT (smoke GRI 80 → P10 dẹt xuống; backward compat deep-equal) | Gộp `c2a71c8`; currentGri optional + điều chỉnh quanh mean (cải tiến đúng so spec) + validate + UI; 7 test mới |
 | B2-N14 | baby2 | BA: ĐẠT (4 test mock; normalize khớp contract B3-N12 thật) | Gộp `25bbfe3`; Dashboard GRI card + dải gradient 3 vùng ngưỡng R16 + fetchGriCurrent |
 | B3-N12 | baby3 | BA: ĐẠT (smoke CONTRACT {gri:49.82, threshold:26}; idempotent CSV 1 dòng) | Gộp `8825e14`; gri-daily.ts + GET /api/gri/current + Goal Planner auto-fill; GRI số thật đầu tiên 49.82 AMBER |
+| B3-N13 | baby3 | BA: ĐẠT (smoke /api/gri/history rows:1 đúng) | Gộp develop; trang GRI drill-down #/gri + GET /api/gri/history + sparkline + nhãn beta; 414 dòng 5 file |
