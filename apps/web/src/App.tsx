@@ -3,16 +3,18 @@ import Dashboard from "./Dashboard";
 import Assets from "./Assets";
 import ModelLab from "./ModelLab";
 import GoalPlanner from "./GoalPlanner";
+import GriPage from "./GriPage";
 
 const DEFAULT_USER_ID = "65804a08-9165-4d0a-a64a-920e1570493a";
 
-type Route = "dashboard" | "assets" | "model-lab" | "goal-planner";
+type Route = "dashboard" | "assets" | "model-lab" | "goal-planner" | "gri";
 
 function parseRoute(): Route {
   const h = window.location.hash.replace(/^#/, "");
   if (h === "assets") return "assets";
   if (h === "model-lab") return "model-lab";
   if (h === "goal-planner") return "goal-planner";
+  if (h === "gri") return "gri";
   return "dashboard";
 }
 
@@ -58,6 +60,12 @@ export default function App() {
         >
           Goal Planner
         </button>
+        <button
+          className={route === "gri" ? "font-semibold text-emerald-400" : "text-slate-300 hover:text-slate-100"}
+          onClick={() => go("gri")}
+        >
+          GRI
+        </button>
         <span className="ml-auto text-xs text-slate-500">
           UUID:
           <input
@@ -75,6 +83,8 @@ export default function App() {
         <Assets />
       ) : route === "goal-planner" ? (
         <GoalPlanner />
+      ) : route === "gri" ? (
+        <GriPage />
       ) : (
         <ModelLab />
       )}

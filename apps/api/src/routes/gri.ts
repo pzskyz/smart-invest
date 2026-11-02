@@ -177,6 +177,29 @@ export async function readGriSnapshot(
 // Cache in-memory 5 phút cho route
 let cache: { at: number; snapshot: GriSnapshot } | null = null;
 
+export interface GriHistoryRow {
+  date: string;
+  gri: number;
+  source: string;
+}
+
+/** Đọc toàn bộ lịch sử gri_daily.csv → rows (sorted theo date tăng dần) */
+export async function readGriHistory(
+  dataDirInput?: string,
+): Promise<GriHistoryRow[]> {
+  const dataDir = dataDirInput ?? (await defaultDataDir());
+  let rows: GriDailyRow[];
+  try {
+    rows = await readGriRows(join(dataDir, GRI_CSV_NAME));
+  } catch {
+    return [];
+  }
+  const source = `gri_daily.csv — engine 3-trụ MVP 43,75/31,25/25 (B2-N10), ngưỡng ${GRI_THRESHOLD} (R16)`;
+  return rows
+    .sort((a, b) => (a.date < b.date ? -1 : 1))
+    .map((r) => ({ date: r.date, gri: r.gri, source }));
+}
+
 export function registerGriRoutes(app: FastifyInstance): void {
   app.get("/api/gri/current", async () => {
     if (cache && Date.now() - cache.at < CACHE_TTL_MS) {
@@ -185,6 +208,14 @@ export function registerGriRoutes(app: FastifyInstance): void {
     const snapshot = await readGriSnapshot();
     cache = { at: Date.now(), snapshot };
     return snapshot;
+  });
+
+  // B3-N13: lịch sử GRI cho trang drill-down + sparkline.
+  // File thiếu/rỗng → 200 {rows: []} (không lỗi — graceful).
+  app.get("/api/gri/history", async () => {
+    const rows = await readGriHistory();
+    if (rows.length === 0) return { rows: [] };
+    return { rows, contract: "26" };
   });
 }
 
