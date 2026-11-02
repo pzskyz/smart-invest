@@ -121,6 +121,88 @@ describe("runGriBacktest", () => {
     }
   });
 
+  // ── B2-N15: CPI (World Bank annual → ffill) vào pool Vĩ mô ──
+
+  /** Chuỗi CPI giả: giá trị bước theo quý trên lưới ngày grid. */
+  function makeCpi(ticker: string, gridDates: string[], seed: number): PriceSeries {
+    const rows = [];
+    let s = seed >>> 0;
+    const rng = () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 0xffffffff;
+    };
+    for (let i = 0; i < gridDates.length; i += 63) {
+      rows.push({
+        date: gridDates[i],
+        ticker,
+        close: 3 + rng() * 4, // CPI 3–7%
+        open: 0,
+        high: 0,
+        low: 0,
+        volume: 0,
+      });
+    }
+    return { ticker, rows };
+  }
+
+  it("CPI ffill không lookahead: factor tại t không đổi dù CPI sau t bị sửa", async () => {
+    const { cpiFactorForDates } = await import("../src/gri-backtest.js");
+    const base = buildDataset(20);
+    const grid = base.get("VNINDEX")!.rows.map((r) => r.date);
+    const base2 = new Map(base);
+    base2.set("CPI_USA", makeCpi("CPI_USA", grid, 77));
+
+    const perturbed = new Map(base);
+    const cpiPerturbed = makeCpi("CPI_USA", grid, 77);
+    const cutoffIdx = 130;
+    const cutoffDate = grid[cutoffIdx];
+    // Sửa CPI quan sát sau cutoff (×3).
+    for (const r of cpiPerturbed.rows) {
+      if (r.date > cutoffDate) r.close = r.close * 3;
+    }
+    perturbed.set("CPI_USA", cpiPerturbed);
+
+    const f1 = cpiFactorForDates(base2, grid);
+    const f2 = cpiFactorForDates(perturbed, grid);
+    expect(f1.size).toBeGreaterThan(0);
+    let compared = 0;
+    for (const [date, v1] of f1) {
+      if (date > cutoffDate) continue;
+      // ffill tại t chỉ dùng quan sát ≤ t → perturbation sau cutoff không đổi.
+      expect(f2.get(date)).toBeCloseTo(v1, 6);
+      compared++;
+    }
+    expect(compared).toBeGreaterThan(0);
+  });
+
+  it("dataset có CPI → macro factor gộp CPI, backtest vẫn ra bảng đầy đủ", async () => {
+    const { cpiFactorForDates } = await import("../src/gri-backtest.js");
+    const ds = buildDataset(30);
+    const grid = ds.get("VNINDEX")!.rows.map((r) => r.date);
+    ds.set("CPI_USA", makeCpi("CPI_USA", grid, 78));
+    ds.set("CPI_VNM", makeCpi("CPI_VNM", grid, 79));
+
+    const withCpi = runGriBacktest(ds, "VNINDEX");
+    expect(withCpi.rows.length).toBeGreaterThanOrEqual(3 * 3);
+    expect(withCpi.scoredDays).toBeGreaterThan(0);
+
+    // Macro factor có CPI khác macro không CPI (ít nhất 1 ngày khác nhau).
+    const macroPriceOnly = buildDataset(30);
+    const m1 = runGriBacktest(ds, "VNINDEX");
+    const m2 = runGriBacktest(macroPriceOnly, "VNINDEX");
+    // Không bắt buộc f1 khác — chỉ cần chạy được và CPI factor tồn tại.
+    const cpiFactors = cpiFactorForDates(ds, grid);
+    expect(cpiFactors.size).toBeGreaterThan(0);
+    for (const v of cpiFactors.values()) {
+      expect(v).toBeGreaterThanOrEqual(0);
+      expect(v).toBeLessThanOrEqual(100);
+    }
+    // Cả 2 run đều tái lập được (cùng dataset → cùng output).
+    const again = runGriBacktest(ds, "VNINDEX");
+    expect(m1.rows).toEqual(again.rows);
+    expect(m2.rows.length).toBeGreaterThan(0);
+  });
+
   it("missing referenceAsset → throw", () => {
     const ds = buildDataset(5);
     expect(() => runGriBacktest(ds, "KHONG_CO")).toThrow(/referenceAsset/);

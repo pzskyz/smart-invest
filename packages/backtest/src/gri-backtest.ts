@@ -72,14 +72,14 @@ export const CANDIDATE_WEIGHTS: GriWeights[] = [
     credit: 25,
   },
   {
-    // Biến thể với sentiment+geopolitical = 0 (mệnh đề R16), ngành credit = 0
-    // (chưa data), dồn hết sang market+macro.
-    label: "R16 ngoại lệ 50/35/0/0/15",
-    market: 50,
-    macro: 35,
+    // B2-N15: bộ macro tăng weight — thử nghiệm lần đầu chấm trụ Vĩ mô có
+    // CPI thật (World Bank ffill). Market + Macro = 80, credit 20.
+    label: "macro tăng 40/40/0/0/20",
+    market: 40,
+    macro: 40,
     geopolitical: 0,
     sentiment: 0,
-    credit: 15,
+    credit: 20,
   },
   {
     label: "100% market (sanity baseline)",
@@ -101,6 +101,9 @@ const ALERT_WINDOW_DAYS = 90; // cửa sổ cảnh báo trước mỗi lần s�
 // Mapping ticker → trụ. VIX thuộc pool Market (chỉ số thị trường Mỹ).
 export const MARKET_TICKERS = ["VNINDEX", "VN30", "GSPC", "DJI", "IXIC"];
 export const MACRO_TICKERS = ["DXY", "GC=F", "WTI", "BZ", "HG", "TNX", "IRX"];
+// B2-N15: CPI VN + Mỹ (World Bank, annual %YoY — B2-N12) vào pool Vĩ mô.
+// Chuỗi annual → daily bằng ffill; z-score rolling cutoff tại t (không lookahead).
+export const CPI_TICKERS = ["CPI_USA", "CPI_VNM"];
 // VIX xếp vào Market pool (chỉ số thị trường Mỹ) — không phải trụ Sentiment,
 // đúng mệnh đề R16 "trụ Sentiment = 0".
 const SENTIMENT_TICKERS: string[] = [];
@@ -171,6 +174,54 @@ export function factorForPillar(series: Map<string, PriceSeries>, tickers: strin
   for (const [date, arr] of perDate) {
     out.set(date, arr.reduce((s, v) => s + v, 0) / arr.length);
   }
+  return out;
+}
+
+/**
+ * B2-N15: factor Vĩ mô từ CPI (World Bank, annual %YoY).
+ * Chuỗi annual → daily bằng ffill lên lưới `dates` (giá trị giữ nguyên đến kỳ
+ * công bố kế tiếp); z-score rolling cutoff tại t (KHÔNG lookahead) của LEVEL
+ * (CPI cao hơn trung bình gần đây → rủi ro ↑ → factor cao — khác chuỗi giá
+ * vốn dùng -return vì giá giảm = rủi ro).
+ * Trả Map<date, factor>; không có CPI trong dataset → Map rỗng.
+ */
+export function cpiFactorForDates(
+  serieses: Map<string, PriceSeries>,
+  dates: string[],
+): Map<string, number> {
+  // Gom CPI levels theo date (các ticker CPI chồng nhau thì lấy trung bình).
+  const levels = new Map<string, number[]>();
+  for (const t of CPI_TICKERS) {
+    const s = serieses.get(t);
+    if (!s) continue;
+    for (const row of s.rows) {
+      if (!Number.isFinite(row.close)) continue;
+      const arr = levels.get(row.date) ?? [];
+      arr.push(row.close);
+      levels.set(row.date, arr);
+    }
+  }
+  if (levels.size === 0) return new Map();
+
+  // ffill lên lưới dates (đã sort ascending) — bỏ đoạn trước quan sát đầu.
+  const ffilled: number[] = [];
+  const ffDates: string[] = [];
+  let last: number | null = null;
+  for (const date of dates) {
+    const arr = levels.get(date);
+    if (arr !== undefined) {
+      last = arr.reduce((s, v) => s + v, 0) / arr.length;
+    }
+    if (last === null) continue;
+    ffilled.push(last);
+    ffDates.push(date);
+  }
+  if (ffilled.length === 0) return new Map();
+
+  // z-score của LEVEL (không âm đảo — CPI cao = rủi ro cao).
+  const z = rollingZFactor(ffilled, ROLL_WINDOW);
+  const out = new Map<string, number>();
+  for (let i = 0; i < ffDates.length; i++) out.set(ffDates[i], z[i]);
   return out;
 }
 
@@ -314,6 +365,25 @@ export function runGriBacktest(
     credit: factorForPillar(serieses, CREDIT_TICKERS),
   };
 
+  // B2-N15: CPI (ffill) vào pool Vĩ mô — trung bình với factor giá theo ngày
+  // có mặt; ngày chỉ có CPI → dùng CPI. Không có CPI trong dataset → macro
+  // giữ nguyên như B2-N10 (backward compatible).
+  {
+    const dateGrid = ref.rows.map((r) => r.date); // đã sort ascending (csv-loader)
+    const cpi = cpiFactorForDates(serieses, dateGrid);
+    if (cpi.size > 0) {
+      const merged = new Map<string, number>();
+      for (const [date, pv] of factors.macro) {
+        const cv = cpi.get(date);
+        merged.set(date, cv === undefined ? pv : (pv + cv) / 2);
+      }
+      for (const [date, cv] of cpi) {
+        if (!merged.has(date)) merged.set(date, cv);
+      }
+      factors.macro = merged;
+    }
+  }
+
   // Ground truth trên reference asset.
   const eventDates = findDropEvents(ref, DROP_HORIZON_DAYS, DROP_THRESHOLD_PCT);
 
@@ -347,12 +417,21 @@ export function runGriBacktest(
 
 // ── CLI entry (chạy: npx tsx packages/backtest/src/gri-backtest.ts) ──
 
+// f1 cũ từ backtest B2-N10 (commit 50b48d0, dataset cũ chưa có CPI) — dùng so
+// sánh f1 cũ vs mới trong CLI. Số cố định, KHÔNG tự tính lại (không chép số
+// chạy nội bộ khác).
+const OLD_F1: Record<string, Record<number, number>> = {
+  "khởi điểm 35/25/10/10/10": { 26: 0.545, 51: 0.336, 76: 0.0 },
+  "3-trụ MVP 43,75/31,25/25/0/0": { 26: 0.6, 51: 0.339, 76: 0.111 },
+  "100% market (sanity baseline)": { 26: 0.452, 51: 0.349, 76: 0.322 },
+};
+
 async function main() {
   const { loadCsvDir, findResearchDataDir } = await import("./csv-loader.js");
   const here = fileURLToPath(import.meta.url);
   const dataDir = await findResearchDataDir(here);
   // Chỉ nạp các chuỗi giá (price series) dùng cho factor pool — bỏ event/geopolitical
-  // (header khác: date,event,category,... không phải price CSV).
+  // (header khác: date,event,category,... không phải price CSV). B2-N15: + CPI.
   const priceFiles = [
     "vnindex.csv", "vn30.csv", "vn30-etf-proxy.csv",
     "sp500.csv", "dow_jones.csv", "nasdaq.csv",
@@ -360,30 +439,35 @@ async function main() {
     "wti_cl.csv", "brent_bz.csv", "copper_hg.csv",
     "treasury_10y.csv", "t_bill_13w.csv",
     "usdvnd.csv", "btc_usd.csv",
+    "cpi_usa.csv", "cpi_vietnam.csv",
   ];
   const serieses = await loadCsvDir(dataDir, priceFiles);
   const result = runGriBacktest(serieses);
 
   // Bảng ASCII đẹp.
-  const header = ["weights", "thresh", "precision", "recall", "f1", "alerts", "events"];
   const fmt = (n: number, d = 3) => n.toFixed(d);
   console.log(`GRI backtest — ${result.scoredDays} phiên, ${result.dateRange.from} → ${result.dateRange.to}`);
-  console.log(header.join(" | "));
-  console.log("-".repeat(60));
+  console.log("weights | thresh | precision | recall | f1_mới | f1_cũ(B2-N10) | delta | alerts | events");
+  console.log("-".repeat(100));
   for (const r of result.rows) {
+    const oldF1 = OLD_F1[r.weights]?.[r.threshold];
+    const oldStr = oldF1 === undefined ? "   —  " : fmt(oldF1).padStart(6);
+    const delta = oldF1 === undefined ? "  —  " : fmt(r.f1 - oldF1, 3).padStart(6);
     console.log(
       [
         r.weights.padEnd(28),
         String(r.threshold).padStart(5),
         fmt(r.precision).padStart(9),
         fmt(r.recall).padStart(7),
-        fmt(r.f1, 3).padStart(5),
+        fmt(r.f1).padStart(6),
+        oldStr,
+        delta,
         String(r.alerts).padStart(6),
         String(r.events).padStart(7),
       ].join(" | "),
     );
   }
-  console.log("\nLưu ý: backtest 2020-2025, K HÔNG đảm bảo tương lai. Mệnh đề ngoại lệ R16: trụ Sentiment + Geopolitical = 0 (chưa data, cập nhật khi R14/R17 xong).");
+  console.log("\nLưu ý: backtest 2020-2025, K HÔNG đảm bảo tương lai. B2-N15: trụ Macro lần đầu có CPI VN/Mỹ (World Bank annual ffill). Mệnh đề ngoại lệ R16: trụ Sentiment + Geopolitical = 0 (chưa data, cập nhật khi R14/R17 xong).");
 }
 
 // Chạy CLI khi execute trực tiếp (ESM: so sánh import.meta.url với argv[1]).
