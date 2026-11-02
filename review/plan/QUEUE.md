@@ -6,15 +6,15 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| (baby2 rảnh — treo nhắc) | baby2 | — | — | RẢNH — B2-N14 đã gộp 25bbfe3 (07:20); heartbeat treo 21h → nhắc lần 1 chuỗi mới 22:55 | Chờ B-RERUN-GRI (BA đặc tả) |
-| (baby3 rảnh) | baby3 | — | — | RẢNH — B3-N12 đã gộp 8825e14 (07:20) | Chờ B-UI-GRI (BA đặc tả) |
+| B2-N15 | baby2 | R16/BA | A | ĐANG LÀM — gán 23:07 (heartbeat treo đã nhắc lần 1, nhận khi sống lại) | Rerun backtest GRI + CPI vào pool Macro; bảng so f1 cũ vs mới → plan v0.6 |
+| B3-N13 | baby3 | R16/BA | A | ĐANG LÀM — gán 23:07 | Trang GRI drill-down: /api/gri/history + #/gri (điểm + 3 trụ + sparkline + nhãn beta) |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P1 | B-RERUN-GRI | Rerun backtest GRI với dataset mới (B2-N12: CPI VN/Mỹ + 8 crypto + Yahoo 5 năm) → so f1 với .600 → BA plan v0.6 nếu đổi | baby2 | **Đang chờ BA nối đặc tả vào baby2-QUY-TRINH** (mời 23:12 — chưa có trên develop; nhắc BA lần 1 22:55) |
-| P1 | B-UI-GRI | Dashboard GRI drill-down (Module B Flagship): điểm + 3 trụ + factors + sparkline + nhãn beta | baby3 | **Đang chờ BA nối đặc tả vào baby3-QUY-TRINH**; endpoint nền /api/gri/current ĐÃ gộp (B3-N12) |
+| ĐÃ ĐÓNG | B-RERUN-GRI | → đổi tên **B2-N15** (BA đặc tả 22:56) — ĐANG LÀM | baby2 | Đóng tên cũ |
+| ĐÃ ĐÓNG | B-UI-GRI | → đổi tên **B3-N13** (BA đặc tả 22:56) — ĐANG LÀM | baby3 | Đóng tên cũ |
 | ĐÃ ĐÓNG | B-E4-UI | GỘP vào B3-N12 (Goal Planner tự điền GRI — đã gộp 8825e14) | — | Đóng |
 | P3 | R17b | LLM sentiment scoring 0–1 + tích hợp GRI engine | — | SẾP CHỈ ĐẠO 31/10: chưa có tiền — dùng free; backlog |
 | ĐÃ ĐÓNG | Q04(3) | Hợp đồng dữ liệu chi tiền | — | Sếp chỉ đạo 31/10: "chưa có tiền — tận dụng nguồn free" → đóng đến khi public launch reconsider |
