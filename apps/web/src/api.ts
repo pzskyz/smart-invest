@@ -197,3 +197,28 @@ export const api = {
     return res.json();
   },
 };
+
+// ── GRI hiện tại (B2-N14, contract GET /api/gri/current — B3-N12 làm song song) ──
+
+export type GriCurrent = { value: number | null; ts: string | null };
+
+/**
+ * Lấy GRI hiện tại. Normalize phòng shape endpoint đổi: chấp nhận
+ * `{gri, ts}` / `{gri, timestamp}` / `{value, ...}` / lồng `{current: {...}}`.
+ * Giá trị thiếu, không phải số, hay endpoint lỗi → trả {value: null} —
+ * Dashboard hiển thị "chưa có dữ liệu" thay vì crash.
+ */
+export async function fetchGriCurrent(): Promise<GriCurrent> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/gri/current`);
+    if (!res.ok) return { value: null, ts: null };
+    const body = (await res.json()) as Record<string, unknown>;
+    const nested = body.current as Record<string, unknown> | undefined;
+    const raw = body.gri ?? body.value ?? nested?.gri;
+    const rawTs = body.ts ?? body.timestamp ?? nested?.ts;
+    const value = typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+    return { value, ts: typeof rawTs === "string" ? rawTs : null };
+  } catch {
+    return { value: null, ts: null };
+  }
+}

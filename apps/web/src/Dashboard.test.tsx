@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Dashboard from "./Dashboard";
+
+// Dọn DOM giữa mọi test — vitest globals off nên @testing-library không tự cleanup.
+afterEach(cleanup);
 
 type RouteHandler = (url: string, init?: RequestInit) => unknown;
 
@@ -144,5 +147,72 @@ describe("Dashboard — tổng quan tài sản", () => {
     await waitFor(() => expect(screen.getAllByText(/50[.,0-9 ]*₫/).length).toBeGreaterThan(0));
     // Có nhãn chưa định giá tự động.
     expect(screen.getAllByText(/chưa định giá tự động/i).length).toBeGreaterThan(0);
+  });
+});
+
+// ── B2-N14: card GRI hiện tại + dải màu ngưỡng R16 (contract GET /api/gri/current) ──
+describe("Dashboard — card GRI (B2-N14)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    cleanup();
+  });
+
+  function mockWithGri(griBody: unknown) {
+    mockFetch((url) => {
+      if (url.includes("/api/gri/current")) return griBody;
+      if (url.endsWith("/api/asset-classes")) return CLASSES;
+      if (url.includes("/api/asset-groups")) return GROUPS;
+      // Đặt transactions TRƯỚC generic items (URL chứa "/api/asset-items/…/transactions").
+      if (url.includes("/api/asset-items/1/transactions")) return [tx(1, "buy", "1", "50000000")];
+      if (url.includes("/api/asset-items/2/transactions")) return [tx(2, "buy", "1", "50000000")];
+      if (url.includes("/api/asset-items")) return ITEMS;
+      return [];
+    });
+  }
+
+  it("gri=38 (vùng 26–51) → card hiện 38.0 + nhãn vàng 'rủi ro trung bình'", async () => {
+    mockWithGri({ gri: 38, ts: "2026-11-01T06:00:00Z" });
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    const card = await waitFor(() => screen.getByTestId("gri-card"));
+    await waitFor(() => expect(card.textContent).toContain("38.0"));
+    const badge = card.querySelector("span.rounded");
+    expect(badge?.textContent).toContain("rủi ro trung bình");
+    expect(badge?.className).toContain("text-amber-300");
+    expect(card.textContent).toContain("Ngưỡng R16");
+  });
+
+  it("gri=76 (>51) → nhãn đỏ 'rủi ro cao'; gri=12 (<26) → xanh 'rủi ro thấp'", async () => {
+    mockWithGri({ gri: 76 });
+    const { unmount } = render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    const card = await waitFor(() => screen.getByTestId("gri-card"));
+    await waitFor(() => expect(card.textContent).toContain("76.0"));
+    expect(card.querySelector("span.rounded")?.className).toContain("text-rose-300");
+    unmount();
+
+    mockWithGri({ gri: 12 });
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    const card2 = await waitFor(() => screen.getByTestId("gri-card"));
+    await waitFor(() => expect(card2.textContent).toContain("12.0"));
+    expect(card2.querySelector("span.rounded")?.className).toContain("text-emerald-300");
+  });
+
+  it("gri null → graceful 'Chưa có dữ liệu GRI', không crash, phần còn lại vẫn render", async () => {
+    mockWithGri({ gri: null, ts: null });
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    await waitFor(() => expect(screen.getByText(/Chưa có dữ liệu GRI/i)).toBeTruthy());
+    // Phần còn lại của Dashboard vẫn hoạt động (tổng 100M từ fallback buy).
+    await waitFor(() => expect(screen.getAllByText(/100[.,0-9 ]*₫/).length).toBeGreaterThan(0));
+    // Không có badge nhãn rủi ro khi null.
+    expect(screen.queryByText(/rủi ro cao/)).toBeNull();
+  });
+
+  it("endpoint trả shape lồng {current:{gri,ts}} → vẫn normalize đúng", async () => {
+    mockWithGri({ current: { gri: 51, ts: "2026-11-01T05:30:00Z" } });
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    const card = await waitFor(() => screen.getByTestId("gri-card"));
+    await waitFor(() => expect(card.textContent).toContain("51.0"));
+    // 51 rơi đúng biên trên dải vàng.
+    expect(card.querySelector("span.rounded")?.className).toContain("text-amber-300");
+    expect(card.textContent).toContain("cập nhật");
   });
 });
