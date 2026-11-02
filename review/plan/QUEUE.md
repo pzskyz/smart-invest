@@ -6,18 +6,16 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N14 | baby2 | R16/Q06 sếp | A | ĐANG LÀM — gán 04:08 (NHAN-VIEC board) | Dashboard hiển thị GRI + dải màu ngưỡng R16; theo CONTRACT B3-N12; test mock fetch |
-| B3-N12 | baby3 | R16/Q06 sếp | A | ĐANG LÀM — gán 04:08 (NHAN-VIEC board) | GRI hằng ngày: script gri-daily + GET /api/gri/current (CONTRACT cố định) + Goal Planner tự điền |
+| (baby2 rảnh — treo nhắc) | baby2 | — | — | RẢNH — B2-N14 đã gộp 25bbfe3 (07:20); heartbeat treo 21h → nhắc lần 1 chuỗi mới 22:55 | Chờ B-RERUN-GRI (BA đặc tả) |
+| (baby3 rảnh) | baby3 | — | — | RẢNH — B3-N12 đã gộp 8825e14 (07:20) | Chờ B-UI-GRI (BA đặc tả) |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| P1 | B-RERUN-GRI | Rerun backtest GRI với dataset mới (B2-N12: CPI VN/Mỹ + 8 crypto + Yahoo 5 năm) → so f1 với .600 → BA plan v0.6 nếu đổi | baby2 | SAU B2-N14 — BA đề xuất 20:22, Cô cô xác nhận phân công; đặc tả BA sẽ nối baby2-QUY-TRINH |
-| P1 | B-UI-GRI | Dashboard GRI drill-down (Module B Flagship): điểm + 3 trụ + factors + sparkline + nhãn beta | baby3 | SAU B3-N12 (endpoint GRI là nền); BA đặc tả chi tiết sẽ nối |
-| — | B-E4-UI | GỘP vào B3-N12 (Goal Planner tự điền GRI đã có trong đặc tả — không làm WP riêng) | — | Cô cô chốt gộp |
-| --- | --- | --- | --- | --- |
-| — | (trống) | Hàng đợi trống — Module E gần trọn; hướng kế: cron GRI realtime (mệnh đề B3-N11), UI polish/nghiệm thu sếp, hoặc R mới từ sếp | — | Chờ Cô cô lập hoặc sếp chỉ đạo |
+| P1 | B-RERUN-GRI | Rerun backtest GRI với dataset mới (B2-N12: CPI VN/Mỹ + 8 crypto + Yahoo 5 năm) → so f1 với .600 → BA plan v0.6 nếu đổi | baby2 | **Đang chờ BA nối đặc tả vào baby2-QUY-TRINH** (mời 23:12 — chưa có trên develop; nhắc BA lần 1 22:55) |
+| P1 | B-UI-GRI | Dashboard GRI drill-down (Module B Flagship): điểm + 3 trụ + factors + sparkline + nhãn beta | baby3 | **Đang chờ BA nối đặc tả vào baby3-QUY-TRINH**; endpoint nền /api/gri/current ĐÃ gộp (B3-N12) |
+| ĐÃ ĐÓNG | B-E4-UI | GỘP vào B3-N12 (Goal Planner tự điền GRI — đã gộp 8825e14) | — | Đóng |
 | P3 | R17b | LLM sentiment scoring 0–1 + tích hợp GRI engine | — | SẾP CHỈ ĐẠO 31/10: chưa có tiền — dùng free; backlog |
 | ĐÃ ĐÓNG | Q04(3) | Hợp đồng dữ liệu chi tiền | — | Sếp chỉ đạo 31/10: "chưa có tiền — tận dụng nguồn free" → đóng đến khi public launch reconsider |
 | ĐÃ ĐÓNG | Q04(4) | Cron tích lũy CafeF | — | Bỏ (FireAnt đủ sâu) |
@@ -55,3 +53,5 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B2-N13 | baby2 | BA: ĐẠT (vitest apps/api 37/37 lần đầu xanh từ B2-N04 — chạy đúng cwd apps/api) | Gộp develop; migration 0002 ADD COLUMN unit idempotent + snapshot/journal chain đúng |
 | B2-N12 | baby2 | BA: ĐẠT (smoke SHB 10,650 cache; 6 ticker lạ OK; CafeF 2 req/60s) | Gộp `23bea1c`; full-board cache + 8 crypto history + CPI World Bank + Yahoo 5 năm; 11 CSV 2.3MB |
 | B3-N11 | baby3 | BA: ĐẠT (smoke GRI 80 → P10 dẹt xuống; backward compat deep-equal) | Gộp `c2a71c8`; currentGri optional + điều chỉnh quanh mean (cải tiến đúng so spec) + validate + UI; 7 test mới |
+| B2-N14 | baby2 | BA: ĐẠT (4 test mock; normalize khớp contract B3-N12 thật) | Gộp `25bbfe3`; Dashboard GRI card + dải gradient 3 vùng ngưỡng R16 + fetchGriCurrent |
+| B3-N12 | baby3 | BA: ĐẠT (smoke CONTRACT {gri:49.82, threshold:26}; idempotent CSV 1 dòng) | Gộp `8825e14`; gri-daily.ts + GET /api/gri/current + Goal Planner auto-fill; GRI số thật đầu tiên 49.82 AMBER |
