@@ -257,3 +257,26 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - **Cảnh báo giá/cảnh báo tự động (D4)** của FireAnt xác nhận alert là tính năng retention quan trọng — giữ Phase 1.
 
 ---
+
+## 2026-11-02 — Monarch Money (deep-dive) + trend: estate planning vào mainstream fintech
+
+**Phát hiện chính**
+
+- **Monarch Money 2026**: Core $14,99/tháng hoặc **99,99 USD/năm**; **tier Plus mới ra 2026: 199,99 USD/năm** — gói cao hơn cho người có "financial lives phức tạp", bundle **forecasting + estate planning tools** (Reddit/DueZen); có free tier hạn chế.
+- **AI advisor/budget bot**: trợ lý AI gợi ý danh mục chi tiêu cần chú ý + hướng dẫn cá nhân hoá — AI đã vào cả budget app phổ thông, không chỉ investing.
+- **Investment tracking + planning**: quản lý đầu tư, savings goals, cash-flow forecasting, goal progress tracking là bộ core.
+- Review độc lập 2026 (Spendalyst) đánh giá đáng tiền ở mức 99,99 USD/năm cho đúng đối tượng; so với ProjectionLab (129 USD/năm premium) vẫn cạnh tranh.
+- **Trend 02/11 — estate planning + forecasting lên mainstream**: sau Kubera (estate transfer, nghiên cứu 01/11) giờ Monarch cũng bundle estate planning vào tier cao nhất — tín hiệu thị trường Mỹ coi "kế thừa gia sản + dự phóng" là tính năng premium có người trả. AI budget bot cũng đã phổ cập.
+
+**Nguồn**
+
+- [monarch.com/features/planning](https://www.monarch.com/features/planning); reviews: Spendalyst 2026, DueZen, Reddit r/MonarchMoney (tìm kiếm web 2026-11-02)
+
+**Hàm ý cho smart-invest**
+
+- **Xác nhận roadmap Phase 3 của ta đúng hướng**: "kế hoạch kế thừa gia sản" + "mô phỏng/dự phóng" là 2 tính năng mà 2 đối thủ lớn (Kubera, Monarch Plus) đều đang monetize ở tier cao — khi ra Phase 3 ta không đi một mình nhưng cũng có chuẩn so.
+- **Monarch Plus 199,99 USD/năm (~5 triệu VND/năm ≈ 417k VND/tháng)** là mốc trần tham chiếu: dải giá ta (99–149k VND/tháng) nằm giữa Monarch Core (~250k VND quy đổi) và Kubera (~375k) — hợp lý, có dư địa tăng nếu thêm estate planning.
+- **AI budget bot xác nhận kỳ vọng R17b/c**: khi làm AI features, mẫu "giải thích + gợi ý trong phạm vi dữ liệu có" (không phải "tự điều chỉnh portfolio") là pattern an toàn pháp lý mà Monarch đang dùng — khớp tư thế "công cụ tham khảo" mục 8.
+- **Không sao chép**: Monarch mạnh ngân sách/chi tiêu Mỹ — smart-invest giữ khác biệt A đa tài sản VN (vàng SJC, BĐS) + GRI quan sát được (vẫn 0/8 đối thủ có).
+
+---

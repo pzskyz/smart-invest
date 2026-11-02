@@ -202,3 +202,6 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 - [2026-11-01] (P1) Xác nhận mức giá Premium 99–149k VND hợp lý (Kubera ~375k VND/tháng cho cùng phạm vi đa tài sản) — kubera.com 2026-11-01
 - [2026-11-01] (P2) Giữ "kế hoạch kế thừa gia sản" Phase 3 — Kubera chứng minh estate planning có đối tượng trả tiền (safe transfer to loved ones) — kubera.com 2026-11-01
 - [2026-11-01] (P1) D4 watchlist + alert giữ Phase 1 — FireAnt cảnh báo tự động là tính năng retention đã được thị trường chứng nhận — fireant.vn 2026-11-01
+- [2026-11-02] (P1) Định giá Premium tham chiếu mới: Monarch Plus 199,99 USD/năm (~417k VND/tháng) là mốc trần cho gói có estate planning sau này; dải 99–149k VND hiện tại hợp lý — monarch.com 2026-11-02
+- [2026-11-02] (P1) Khi làm AI features (R17c/Phase 3) theo pattern Monarch: "giải thích + gợi ý trong phạm vi dữ liệu có" — không "tự điều chỉnh portfolio" — khớp tư thế pháp lý mục 8 — monarch.com 2026-11-02
+- [2026-11-02] (P2) Estate planning (Phase 3) tăng độ tin: 2 đối thủ lớn monetize cùng tính năng — giữ roadmap, không cắt — monarch.com + kubera.com 2026-11-01/02
