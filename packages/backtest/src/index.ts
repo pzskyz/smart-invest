@@ -18,6 +18,7 @@ export {
   CANDIDATE_WEIGHTS,
   GRI_THRESHOLDS,
   factorForPillar,
+  cpiFactorForDates,
   scoreDaily,
   MARKET_TICKERS,
   MACRO_TICKERS,

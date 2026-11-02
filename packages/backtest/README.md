@@ -149,3 +149,37 @@ npx tsx packages/backtest/src/gri-backtest.ts
 
 > **Backtest 2020-2025, KHÔNG đảm bảo tương lai.** Mệnh đề ngoại lệ R16: trụ
 > Sentiment + Geopolitical = 0 (chưa data, cập nhật khi R14/R17 xong).
+
+---
+
+## B2-N15 (B-RERUN-GRI) — Rerun backtest với CPI Vĩ mô (2026-11-03)
+
+**Dataset mới**: VN-Index FireAnt + S&P 500 + CPI VN/Mỹ (World Bank annual %YoY,
+`cpi_usa.csv`/`cpi_vietnam.csv` từ B2-N12) — CPI chuyển annual → daily bằng
+ffill, z-score rolling cutoff tại t (không lookahead), gộp trung bình vào pool
+Vĩ mô theo ngày.
+
+**Kết quả (CLI chạy thật, 1761 phiên 2020-01-03 → 2026-10-28)**:
+
+| Bộ trọng số | Ngưỡng | f1 cũ (B2-N10) | f1 mới | delta |
+|---|---|---|---|---|
+| khởi điểm 35/25/10/10/10 | 26 | .545 | **.667** | +0.122 |
+| **3-trụ MVP 43,75/31,25/25** | **26** | **.600** | **.750** | **+0.150** |
+| 3-trụ MVP | 51 | .339 | .339 | 0.000 |
+| 3-trụ MVP | 76 | .111 | .222 | +0.111 |
+| macro tăng 40/40/0/0/20 | 26 | — (bộ mới) | .667 | — |
+| macro tăng 40/40/0/0/20 | 76 | — | .250 | — |
+| sanity 100% market | 26/51/76 | .452/.349/.322 | như cũ | 0 (CPI không thuộc pool Market — kiểm chứng pipeline) |
+
+**Kết luận**: GIỮ bộ 3-trụ MVP 43,75/31,25/25 + ngưỡng 26 — f1 tăng .600→.750
+(+0.150, vượt mốc đổi kết luận ≥0.05 của BA → plan v0.6 cập nhật số mới, không
+đổi trọng số/ngưỡng). CPI giúp precision tăng (.429→.600 cùng recall 1.00 —
+bớt cảnh báo giả). Bộ macro tăng 40/40/20 không vượt MVP ở ngưỡng 26 (.667 <
+.750).
+
+**Số liệu cũ** (f1 cũ) lấy từ backtest B2-N10 commit `50b48d0` — hằng số
+`OLD_F1` trong `gri-backtest.ts`, không tự tính lại. Bộ "R16 ngoại lệ
+50/35/0/0/15" của B2-N10 đã thay bằng "macro tăng 40/40/0/0/20" theo đặc tả.
+
+> **Backtest 2020-2025, KHÔNG đảm bảo tương lai.** Trụ Sentiment + Geopolitical
+> = 0 MVP (chờ R17b/R14 tích hợp).
