@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N14 | baby3 | plan v0.6/BA | A | ĐANG LÀM — gán 00:15 | Cập nhật nhãn beta UI f1 .60→.75 theo plan v0.6 (071ee85) |
+| (baby3 rảnh) | baby3 | — | — | RẢNH — B3-N14 đã gộp 435776f | Chờ NHAN-VIEC kế |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 
@@ -58,3 +58,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N12 | baby3 | BA: ĐẠT (smoke CONTRACT {gri:49.82, threshold:26}; idempotent CSV 1 dòng) | Gộp `8825e14`; gri-daily.ts + GET /api/gri/current + Goal Planner auto-fill; GRI số thật đầu tiên 49.82 AMBER |
 | B3-N13 | baby3 | BA: ĐẠT (smoke /api/gri/history rows:1 đúng) | Gộp develop; trang GRI drill-down #/gri + GET /api/gri/history + sparkline + nhãn beta; 414 dòng 5 file |
 | B2-N15 | baby3 (thay baby2 VI-PHAM) | BA: ĐẠT (f1 .600→.750 +.150; sanity market không đổi kiểm chứng pipeline) | Gộp `21334ae`; CPI Macro ffill z-score không-lookahead; GIỮ bộ 3-trụ MVP ngưỡng 26 → plan v0.6 |
+| B3-N14 | baby3 | BA: ĐẠT (smoke UI nhãn f1=.75 hiển thị, .60 biến mất) | Gộp `435776f`; nhãn beta nhất quán plan v0.6 |
