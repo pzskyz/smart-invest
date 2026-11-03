@@ -397,3 +397,16 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Điểm MVP còn lại theo plan: polish/nghiệm thu sếp toàn diện + (tuỳ chọn) D3 tối giản; Phase 1: screener D2, alert D4, hộ gia đình A6, R17b/c backlog.
 - Phần B bỏ qua — 00:12 < 08:00 (entry nghiên cứu 04/11 sẽ chạy lượt ≥08:00; 11-03 vẫn thiếu, cần bù).
+
+## 2026-11-04 00:22 — B3-N14 (nhãn beta f1=.75 theo plan v0.6) gieo và nộp trong ~10 phút
+
+**Thay đổi chính**
+- Cô cô gieo `6ec6de5`: B3-N14 — cập nhật nhãn beta UI từ "f1 .60" → "f1 .75" theo plan v0.6 (đồng bộ UI với tài liệu). baby3 xong ngay (commit `6cbd43a`, tsc/eslint XANH, web 27/27), CHO-REVIEW đã post — chờ gộp.
+- Vòng phản hồi plan → UI đồng bộ nhanh: plan v0.6 (00:10) → WP gieo → nộp (00:17) — quy trình 2 chiều đang chạy trơn giữa BA ↔ Cô cô ↔ worker.
+
+**Tiến độ / trạng thái**
+- 31 WP gộp + 1 fix + 1 WP chờ gộp (B3-N14). baby3 hoạt động đều; baby2 vẫn treo (không đổi).
+- Không vi phạm mới trong sổ.
+
+**Cần sếp chú ý**
+- Phần B bỏ qua — 00:22 < 08:00 (entry 11-04 sẽ chạy lượt ≥08:00; nhắc bù 11-03).
