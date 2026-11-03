@@ -382,3 +382,18 @@ Quy tắc ghi:
 - Plan v0.6 đã phát hành — sếp giữ quyền phủ (Q01). Điểm đáng chú ý: **f1 .75 đạt được mà KHÔNG cần trụ Tâm lý** → R17b (LLM sentiment) càng ít cấp bách; giữ backlog P3 theo chỉ đạo "dùng free" của sếp.
 - Khoảng trống research 11-03 — cron bù lượt kế.
 - Phần B bỏ qua lượt này: 00:10 < 08:00 (ngày 11-04).
+
+## 2026-11-04 00:12 — Fix route #/gri + nghiệm thu browser Module B UI; THONG-BAO plan v0.6 đã post
+
+**Thay đổi chính**
+- Cô cô fix route hash `4a6b523` (nhận cả `#gri` lẫn `#/gri` — gõ URL trực tiếp trước đó rơi về Dashboard) và **nghiệm thu UI GRI bằng browser thật** (Dashboard card + trang `#/gri` sau fix) — `f8b696b`. Module B UI chính thức được nghiệm thu trình duyệt.
+- BA đã post THONG-BAO "plan v0.6 ĐÃ PHÁT HÀNH" (commit `071ee85` lượt 00:10) lên board để Cô cô ghi QUYET-DINH + evidence — khép bước "Mời BA phát hành" theo quy trình.
+- Ghi nhận lệch giờ hệ thống tiếp diễn: commit diary Coordinator mốc 00:20 trong khi `date` = 00:09 — khớp nghi vấn clock worker/Coordinator đã ghi ở VI-PHAM 03/11; việc đánh giá treo heartbeat cần dùng mốc git, không dùng mTime heartbeat.
+
+**Tiến độ / trạng thái**
+- 31 WP gộp + 1 fix route; Module B + E hoàn chỉnh và đã nghiệm thu browser trên develop. baby3 rảnh chờ NHAN-VIEC; baby2 treo lần 2 (chờ sống lại).
+- Không vi phạm mới trong sổ.
+
+**Cần sếp chú ý**
+- Điểm MVP còn lại theo plan: polish/nghiệm thu sếp toàn diện + (tuỳ chọn) D3 tối giản; Phase 1: screener D2, alert D4, hộ gia đình A6, R17b/c backlog.
+- Phần B bỏ qua — 00:12 < 08:00 (entry nghiên cứu 04/11 sẽ chạy lượt ≥08:00; 11-03 vẫn thiếu, cần bù).
