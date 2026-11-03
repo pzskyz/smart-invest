@@ -222,7 +222,7 @@ export default function GriPage() {
       {/* ── Nhãn beta bắt buộc ── */}
       <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-xs text-yellow-800">
         <p className="font-semibold">
-          beta — đã backtest (f1=.60), mô hình tham khảo, không phải tư vấn đầu tư.
+          beta — đã backtest (f1=.75, plan v0.6 — CPI Macro), mô hình tham khảo, không phải tư vấn đầu tư.
         </p>
         <p className="mt-1">
           Nguồn: {latestSource ?? "research/data/gri_daily.csv"} · Ngưỡng R16:

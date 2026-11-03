@@ -89,8 +89,8 @@ describe("GriPage — GRI drill-down (B3-N13)", () => {
 
     await waitFor(() => expect(screen.getByTestId("history-empty")).toBeTruthy());
     expect(screen.getByText(/Chưa có lịch sử/)).toBeTruthy();
-    // Nhãn beta bắt buộc + nguồn + ngưỡng R16
-    expect(screen.getByText(/beta — đã backtest \(f1=\.60\), mô hình tham khảo, không phải tư vấn đầu tư/)).toBeTruthy();
+    // Nhãn beta bắt buộc + nguồn + ngưỡng R16 (plan v0.6 — CPI Macro)
+    expect(screen.getByText(/beta — đã backtest \(f1=\.75, plan v0\.6 — CPI Macro\), mô hình tham khảo, không phải tư vấn đầu tư/)).toBeTruthy();
     expect(screen.getByText(/Nguồn: gri_daily\.csv — engine 3-trụ MVP/)).toBeTruthy();
     expect(screen.getByText(/Ngưỡng R16: 26\/51\/76/)).toBeTruthy();
     // Không crash khi điểm vẫn có
