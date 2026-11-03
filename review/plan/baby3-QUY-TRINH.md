@@ -306,3 +306,14 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: nhãn beta + nguồn + ngày chấm hiển thị cùng điểm.
   - AC4: test component + API xanh; tsc/eslint/build xanh; không thêm dependency; file <800 dòng.
 - **Nghiệm thu**: review code = baby2 hoặc Cô cô; BA nghiệm thu nghiệp vụ trên UI thật (luật 0.20).
+
+### B3-N14 — Cập nhật nhãn beta UI theo plan v0.6: f1 .60 → .75 (nhỏ; sau plan v0.6 BA 071ee85)
+
+- **Loại**: A (nhỏ ~15 phút). Tiền đề: plan v0.6 đã phát hành (BA `071ee85` — f1 .600→.750, giữ bộ 3-trụ MVP 43,75/31,25/25 ngưỡng 26).
+- **Mục tiêu**: UI còn hiển thị nhãn cũ "f1=.60" (GriPage.tsx dòng 225) — cập nhật theo số chốt plan v0.6 để nhất quán "quan sát được".
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n14` rẽ từ develop mới nhất. Đụng: `apps/web/src/GriPage.tsx` (nhãn) + `GriPage.test.tsx` (assert nhãn) + có thể `GoalPlanner.tsx` nếu còn nhãn f1 cũ (grep toàn apps/web). KHÔNG đụng file khác.
+  2. Nhãn mới: "beta — đã backtest (f1=.75, plan v0.6 — CPI Macro), mô hình tham khảo, không phải tư vấn đầu tư."
+  3. Test cập nhật assert + gate: tsc + eslint + vitest web XANH.
+- **AC (BA nghiệm thu)**: nhãn nhất quán plan v0.6; test xanh; đúng scope.
+- **Nghiệm thu**: Cô cô review (nhanh).

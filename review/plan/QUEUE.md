@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| (baby3 rảnh) | baby3 | — | — | RẢNH — B2-N15 đã gộp 21334ae (f1 .750) | Chờ plan v0.6 BA + WP kế |
+| B3-N14 | baby3 | plan v0.6/BA | A | ĐANG LÀM — gán 00:15 | Cập nhật nhãn beta UI f1 .60→.75 theo plan v0.6 (071ee85) |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 
