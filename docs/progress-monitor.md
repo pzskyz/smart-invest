@@ -410,3 +410,16 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - Phần B bỏ qua — 00:22 < 08:00 (entry 11-04 sẽ chạy lượt ≥08:00; nhắc bù 11-03).
+
+## 2026-11-04 01:26 — B3-N14 gộp: nhãn beta UI đồng bộ plan v0.6 (f1 .75)
+
+**Thay đổi chính**
+- B3-N14 gộp `435776f`: nhãn beta GRI trên UI cập nhật "f1 .60 → .75 CPI Macro" — UI và tài liệu (plan v0.6) đã đồng bộ hoàn toàn. Vòng plan → code → label khép kín.
+- baby3 heartbeat 01:08 còn ghi "chờ gộp" — stale như thường lệ (merge xảy ra sau đó); baby2 treo không đổi.
+
+**Tiến độ / trạng thái**
+- 32 WP gộp. Không vi phạm mới trong sổ. Cả 2 worker rảnh — QUEUE cần WP kế (Module A chưa có: D3 tối giản? polish MVP? hoặc chờ sếp chỉ đạo).
+
+**Cần sếp chú ý**
+- MVP còn thiếu chính: D3 tối giản (deep-dive cổ phiếu) — là trụ D duy nhất chưa có trên develop; hoặc chốt MVP cut với A+B+C+E trước, D nhường Phase 1. Cần sếp quyết hướng.
+- Phần B bỏ qua — 01:26 < 08:00.
