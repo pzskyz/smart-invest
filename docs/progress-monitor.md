@@ -363,3 +363,22 @@ Quy tắc ghi:
 - Cả 2 WP chỉ chờ review-gộp buổi sáng — nếu Cô coco duyệt, UI sẽ có GRI card + GRI hằng ngày chạy được end-to-end (MVP Module B hoàn thành).
 - R17b: chờ sếp chọn 1 trong 3 phương án đã trình (khuyến nghị BA: phương án 2 chấm trong phiên worker — miễn phí; hoặc phương án 3 khoan làm).
 - Phần B bỏ qua lượt này — 07:13 < 08:00 (entry nghiên cứu 02/11 sẽ chạy ở lượt đầu sau 08:00).
+
+## 2026-11-04 00:10 — Plan v0.6 phát hành (f1 .750 sau khi bổ CPI); baby2 treo lần 2 vào sổ
+
+**Thay đổi chính**
+- **B3-N13 gộp** `d5bf59e`: trang GRI drill-down `#/gri` (điểm + 3 trụ + sparkline + `/api/gri/history`) — Module B flagship UI hoàn chỉnh trên develop.
+- **B2-N15 gộp** `21334ae` (baby3 thay baby2 treo): rerun backtest GRI bổ CPI VN/Mỹ vào pool Macro (monthly ffill) → **f1 .600→.750 (+.150)**, **giữ nguyên bộ 3-trụ MVP 43,75/31,25/25 ngưỡng 26**. Trụ Vĩ mô lần đầu có CPI thật — đúng dự báo "rerun với dataset mới" của BA.
+- **baby2 treo heartbeat lần 2** — ghi sổ VI-PHAM 03/11 (heartbeat cuối 01:43 ngày 02/11, 25h+ không đổi; nhắc lần 1 22:55 02/11). B2-N15 chuyển baby3. KHÔNG kill (0.18). Coordinator nghi lỗi clock worker (status.sh TIME lệch đã biết) — kiểm tra môi trường trước khi đánh giá thêm. QUEUE có 1 dòng baby2 bị lặp 2 lần (lỗi ghi nhỏ của Coordinator — KHÔNG phải của BA, ghi nhận thôi).
+- **BA phát hành plan v0.6** (lượt này): mục 4.2 cập nhật nhãn "đã backtest f1=.75 (CPI vào pool Macro, v0.6)" + mục 14 log. Đây là yêu cầu THONG-BAO của Cô cô `389f06a` — thẩm quyền mục 12.
+- Khoảng trống nghiên cứu: **11-03 không có entry** (automation nghỉ cả ngày) — cron sẽ bù ở lượt ≥08:00 hôm nay (11-04).
+
+**Tiến độ / trạng thái**
+- 31 WP gộp. Module B: data → backtest (f1=.75) → chấm hằng ngày → card + trang drill-down — **hoàn chỉnh trên develop**. Module E: chuỗi đầy đủ. Còn lại MVP: polish + nghiệm thu sếp + (tuỳ chọn) D3 tối giản.
+- baby3 rảnh chờ plan v0.6 + WP kế; baby2 treo chờ sống lại.
+
+**Cần sếp chú ý**
+- **baby2 treo 2 lần liên tiếp** — nếu phiên không sống lại, cân nhắc: (a) kiểm tra lỗi clock/env của phiên đó trước (Coordinator đã ghi), (b) phân công khác tạm thời. Không ai được kill (0.18).
+- Plan v0.6 đã phát hành — sếp giữ quyền phủ (Q01). Điểm đáng chú ý: **f1 .75 đạt được mà KHÔNG cần trụ Tâm lý** → R17b (LLM sentiment) càng ít cấp bách; giữ backlog P3 theo chỉ đạo "dùng free" của sếp.
+- Khoảng trống research 11-03 — cron bù lượt kế.
+- Phần B bỏ qua lượt này: 00:10 < 08:00 (ngày 11-04).

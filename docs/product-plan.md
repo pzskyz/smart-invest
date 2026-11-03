@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | v0.5 — chốt trọng số GRI từ backtest B2-N10 (f1=.600 bộ 3-trụ MVP ngưỡng 26); nhật ký ở mục 14 |
+| Phiên bản | v0.6 — cập nhật backtest GRI sau B2-N15 (CPI vào pool Macro: f1 .600→.750, **giữ nguyên** bộ trọng số); nhật ký ở mục 14 |
 | Ngày | 2026-10-29 |
 | Trạng thái | Baseline làm việc — duyệt theo ủy quyền Q01/Q03 (`review/plan/QUYET-DINH.md`); sếp giữ quyền phủ |
 | Cơ chế cập nhật | Cron nghiên cứu hằng ngày nối đề xuất vào **mục 13**; nhật ký đầy đủ ở [research-log.md](research-log.md). Quy tắc: **chỉ nối, không sửa nội dung cũ** (giữ vết lịch sử như khung `review/plan/`). |
@@ -71,7 +71,7 @@ Thang **0–100** (0 = rất an toàn → 100 = khủng hoảng), 5 trụ cột:
 - **Quan sát được:** mỗi lần chấm lưu `RiskScoreSnapshot` gồm `factors[]` (tên, giá trị, z-score chuẩn hoá, trọng số, nguồn, timestamp) → UI hiển thị lớp từng trụ cột, sparkline 30/90/365 ngày, và log thay đổi tự sinh: *"GRI +6 hôm nay vì: xung đột Biển Đỏ (+4), VIX +3 điểm (+2)"*.
 - **Thang mô tả người dùng:** 0–25 An toàn · 26–50 Cảnh giác · 51–75 Nguy cơ cao · 76–100 Khủng hoảng. Cảnh báo khi vượt ngưỡng **hoặc** bước nhảy Δ ≥ 10 điểm/24h, Δ ≥ 20 điểm/7 ngày *(ngưỡng khởi điểm, chờ hiệu chỉnh sau backtest — Q03)*.
 - **Chuẩn hoá MVP 3 trụ (Q03):** trọng số 3 trụ còn lại chia lại lên đủ 100 (43,75/31,25/25); thang mô tả áp trên điểm đã chuẩn hoá; drill-down hiển thị cả điểm thô trên 80.
-- **Nhãn bắt buộc:** mọi nơi hiển thị GRI ở MVP gắn "beta — mô hình tham khảo"; trọng số chốt từ backtest B2-N10 (`v0.5`): **3-trụ MVP 43,75/31,25/25 ở ngưỡng 26** cho f1=.600 (cao nhất trong 4 bộ ứng viên × 3 ngưỡng trên VN-Index 5 năm, 5 đợt sụt giảm ≥10%/30 ngày thật). Mệnh đề ngoại lệ: trụ Tâm lý/Địa chính trị/Tín dụng = 0 cho MVP, cập nhật khi R17 (sentiment) + R14-tích-hợp (địa chính trị) xong; VIX nằm trong pool Market/Macro (sentiment proxy). Cập nhật qua phiên bản plan mới (mục 12).
+- **Nhãn bắt buộc:** mọi nơi hiển thị GRI ở MVP gắn "beta — mô hình tham khảo"; trọng số chốt từ backtest B2-N10 (`v0.5`) và **xác nhận lại sau B2-N15 (`v0.6`)**: **3-trụ MVP 43,75/31,25/25 ở ngưỡng 26** — khi bổ CPI VN/Mỹ vào pool trụ Vĩ mô (monthly, ffill về daily), f1 tăng **.600 → .750 (+.150)** trên cùng ground truth (VN-Index 5 năm, 5 đợt sụt giảm ≥10%/30 ngày thật) → **giữ nguyên bộ trọng số, pool Macro mở rộng**. Mệnh đề ngoại lệ: trụ Tâm lý/Địa chính trị/Tín dụng = 0 cho MVP, cập nhật khi R17 (sentiment) + R14-tích-hợp (địa chính trị) xong; VIX + CPI nằm trong pool Market/Macro. Cập nhật qua phiên bản plan mới (mục 12).
 - **"Rủi ro của TÔI":** map GRI + sub-score lên danh mục thật (danh mục nhiều cổ phiếu → nhạy với trụ Thị trường; nhiều vàng → nhạy với DXY/lãi suất thật) — đây là câu trả lời cho "tin này ảnh hưởng gì đến túi tiền tôi?".
 
 ### 4.3 Module C — Đề xuất cá nhân hoá theo kỳ vọng
@@ -184,6 +184,8 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 - [2026-10-28] (P2) Theo dõi Investify (AI research VN) — đối thủ trực tiếp gần nhất cho Module D, cần so sánh chi tiết trong 1–2 lượt nghiên cứu tới — investify.vn
 
 ## 14. Nhật ký phiên bản (append-only)
+
+- **v0.6 (2026-11-04)** — sau rerun backtest B2-N15 (baby3 thay baby2 treo, gộp `21334ae`): bổ **CPI VN/Mỹ vào pool trụ Vĩ mô** (monthly ffill về daily, z-score không lookahead) → **f1 .600→.750 (+.150)** trên cùng ground truth; **giữ nguyên bộ trọng số 43,75/31,25/25 ngưỡng 26** (vẫn tối ưu). Kèm theo: B3-N13 (trang GRI drill-down `#/gri` + `/api/gri/history`) gộp `d5bf59e` — Module B UI flagship hoàn chỉnh trên develop. Sự cố điều phối: baby2 treo heartbeat 25h+ lần 2 (ghi sổ VI-PHAM 03/11), không kill (0.18); Coordinator nghi lỗi clock worker — kiểm tra trước khi đánh giá thêm.
 
 - **v0.5 (2026-10-29)** — sau backtest B2-N10 (R16, BA nghiệm thu ĐẠT `fe9fa40`): mục 4.2 chốt trọng số GRI chính thức **3-trụ MVP 43,75/31,25/25 ngưỡng 26** (f1=.600 cao nhất trong 4 bộ ứng viên × 3 ngưỡng trên VN-Index 5 năm FireAnt, 5 đợt sụt giảm ≥10%/30 ngày thật); đổi nhãn từ "chưa backtest" → "đã backtest, mô hình tham khảo"; mệnh đề ngoại lệ: trụ Tâm lý/Địa chính trị/Tín dụng = 0 cho MVP, cập nhật khi R17 + R14-tích-hợp-engine xong; VIX vào pool Market/Macro. R14-WP (timeline 38 sự kiện) đã gộp `9896f48` → trụ Địa chính trị giờ **có dữ liệu** nhưng chưa tích hợp engine (việc B3-N09/B2-N11 kế). Trụ Tâm lý cần R17.
 - **v0.4 (2026-10-29)** — chỉ đạo trực tiếp của sếp ("nhiều tính năng dự đoán và kiểm tra lịch sử... các mô hình phân bố tài sản... % lợi nhuận, % risk... điều kiện đạt mục tiêu"): thêm **Module E — Model Lab** (mục 4.5: E1 backtest engine, E2 goal-based điều kiện đạt mục tiêu, E3 so sánh mô hình walk-forward, E4 mô phỏng xác suất — khung pháp lý "không dự đoán giá"); lộ trình Phase 1 thêm E3/E4/UI, engine E1/E2 chạy sớm Phase 0.5; tách yêu cầu R10–R13 (`YEU-CAU-NGHIEP-VU.md`).
