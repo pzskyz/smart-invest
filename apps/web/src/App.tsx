@@ -10,7 +10,8 @@ const DEFAULT_USER_ID = "65804a08-9165-4d0a-a64a-920e1570493a";
 type Route = "dashboard" | "assets" | "model-lab" | "goal-planner" | "gri";
 
 function parseRoute(): Route {
-  const h = window.location.hash.replace(/^#/, "");
+  // Nhận cả #gri lẫn #/gri (hash-router chuẩn có slash — đặc tả B3-N13 ghi #/gri)
+  const h = window.location.hash.replace(/^#\/?/, "");
   if (h === "assets") return "assets";
   if (h === "model-lab") return "model-lab";
   if (h === "goal-planner") return "goal-planner";
