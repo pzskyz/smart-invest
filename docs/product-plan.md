@@ -207,3 +207,6 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 - [2026-11-02] (P1) Định giá Premium tham chiếu mới: Monarch Plus 199,99 USD/năm (~417k VND/tháng) là mốc trần cho gói có estate planning sau này; dải 99–149k VND hiện tại hợp lý — monarch.com 2026-11-02
 - [2026-11-02] (P1) Khi làm AI features (R17c/Phase 3) theo pattern Monarch: "giải thích + gợi ý trong phạm vi dữ liệu có" — không "tự điều chỉnh portfolio" — khớp tư thế pháp lý mục 8 — monarch.com 2026-11-02
 - [2026-11-02] (P2) Estate planning (Phase 3) tăng độ tin: 2 đối thủ lớn monetize cùng tính năng — giữ roadmap, không cắt — monarch.com + kubera.com 2026-11-01/02
+- [2026-11-04] (P1) Marketing freemium nhấn khác biệt với Empower "free with a catch": "dashboard thật sự của bạn — không bán dữ liệu, không gọi điện chào hàng" (đã cam kết mục 8) — getfinny.app/kubera.com 2026-11-04
+- [2026-11-04] (P0) Rào cấm sản phẩm: KHÔNG làm tính năng "tín hiệu mua/bán" hoặc bất kỳ form cam kết lợi nhuận nào (Finstock-style) — vùng pháp lý đỏ SSC; giữ tư thế mô phỏng tham khảo — play.google.com Finstock + cảnh báo SSC 2026-11-04
+- [2026-11-04] (P2) Tham số phí rebalance 0,15%/lượt của R10 hợp lý so phí thật VN (0,5% trần + thuế 0,1%) — giữ nguyên — upstock.com.vn 2026-11-04

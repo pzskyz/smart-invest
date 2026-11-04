@@ -423,3 +423,17 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - MVP còn thiếu chính: D3 tối giản (deep-dive cổ phiếu) — là trụ D duy nhất chưa có trên develop; hoặc chốt MVP cut với A+B+C+E trước, D nhường Phase 1. Cần sếp quyết hướng.
 - Phần B bỏ qua — 01:26 < 08:00.
+
+## 2026-11-04 22:18 — B3-N15 giao (GRI hằng ngày tự động hoá, sếp duyệt); bù research 03-04/11
+
+**Thay đổi chính**
+- `9c39fbe`: Cô cô giao **B3-N15 — GRI hằng ngày TỰ ĐỘNG HOÁ** (script + cấu hình; **sếp duyệt kích hoạt**). Module B bước sang vận hành: chấm điểm không còn phụ thuộc chạy tay. baby3 được nhắc heartbeat 15h lần 1 (gap trong ngày, sau đó heartbeat 22:15 đều).
+- Cả ngày 11-04 automation nghỉ (nghỉ cả entry nghiên cứu 11-03) — ngày chỉ có 1 commit điều phối; không vi phạm mới trong sổ; baby2 vẫn treo từ 02/11.
+
+**Tiến độ / trạng thái**
+- 32 WP gộp. Module B: data → backtest f1=.75 → chấm hằng ngày → UI → **tự động hoá (đang làm)** — flagship khép kín vận hành.
+- baby3 rảnh chờ nhận B3-N15; baby2 treo.
+
+**Cần sếp chú ý**
+- Sếp đã duyệt kích hoạt GRI hằng ngày tự động — đúng hướng "vận hành" cho MVP; cần theo dõi script chạy thật ngày đầu (gri_daily.csv thêm dòng mới).
+- Phần B (nghiên cứu) ĐANG LÀM lượt này — bù cả khoảng trống 11-03.

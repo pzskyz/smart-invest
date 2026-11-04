@@ -280,3 +280,26 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - **Không sao chép**: Monarch mạnh ngân sách/chi tiêu Mỹ — smart-invest giữ khác biệt A đa tài sản VN (vàng SJC, BĐS) + GRI quan sát được (vẫn 0/8 đối thủ có).
 
 ---
+
+## 2026-11-03/04 — Empower (deep-dive) + Finstock VN + cảnh báo mô hình rủi ro (bù gap 11-03)
+
+**Phát hiện chính**
+
+- **Empower Personal Dashboard 2026 (deep-dive)**: dashboard net-worth **đúng là miễn phí** (cam kết tiếp tục free) — nhưng mô hình kinh doanh là **phễu bán dịch vụ tư vấn tài sản 0,49%–0,89% AUM/năm**; review 2026 gọi thẳng là **"Free, With a Catch"**: dữ liệu dùng cho marketing, user phàn nàn bị gọi điện chào dịch vụ liên tục.
+- Một user dùng 10 năm vẫn hài lòng với phần tracking lõi — xác nhận **dashboard miễn phí là công cụ hút user rất hiệu quả**, phần monetisation nằm ở tầng dịch vụ.
+- **Finstock VN** (tín hiệu giao dịch, cập nhật Google Play ~7/2026): quảng bá **"miễn phí cho đến khi danh mục có lợi nhuận 20%"** + room cộng đồng. **Không có review độc lập đáng tin**; mô hình cam kết lợi nhuận kiểu này **rơi vào vùng SSC từng cảnh báo** (tín hiệu/khuyến nghị đầu tư cần giấy phép; cam kết lợi nhuận là dấu hiệu lừa đảo phổ biến).
+- Phân biệt chú ý: có nhiều thực thể trùng tên (Fstock VN, Finstock Inc. Hong Kong ~HK$45.990/năm, Finstocks.ai TrustScore 3,5/5) — thị trường "AI trading" nhiều品牌 trôi nổi.
+- Tham chiếu phí giao dịch CK VN 2026: tối đa 0,5%, thuế bán 0,1% — hữu ích khi Model Lab tính phí rebalance (tham số 0,15%/lượt mặc định của R10 nằm trong dải thực tế).
+
+**Nguồn**
+
+- [empower.com — transition](https://www.empower.com/empower-personal-wealth-transition), [empower.com/tools](https://www.empower.com/tools), [Empower review 2026 — Finny](https://getfinny.app/blog/empower-personal-dashboard-review-2026), [Empower review — Rob Berger](https://robberger.com/empower-review), [Kubera — Personal Capital free](https://www.kubera.com/blog/personal-capital-free)
+- [Finstock VN — Google Play](https://play.google.com/store/apps/details?id=app.finstocksolutions.com&hl=vi), [phí giao dịch VN — Upstock](https://upstock.com.vn/khoa-hoc/chi-phi-giao-dich-chung-khoan-bao-gom-nhung-khoan-nao-bB) (tìm kiếm web 2026-11-04)
+
+**Hàm ý cho smart-invest**
+
+- **Freemium của ta nên né pattern "free with a catch"**: Empower free nhưng quấy rối bán dịch vụ — smart-invest đã định vị Premium minh bạch 99–149k + "không bán dữ liệu, telemetry opt-in" (mục 8) → **biến điểm yếu của đối thủ thành thông điệp marketing**: "dashboard thật sự của BẠN, không ai gọi điện chào hàng".
+- **Cảnh báo pháp lý củng cố tư thế**: Finstock-style "cam kết lợi nhuận" là vùng đỏ; smart-invest giữ "mô phỏng tham khảo, không cam kết, không tư vấn" (mục 8, R13/E4) — vừa an toàn vừa khác biệt về niềm tin. **Tuyệt đối không làm tính năng "tín hiệu mua/bán"** trong MVP.
+- Tham số phí Model Lab 0,15%/lượt hợp lý so với phí thật VN (môi giới + sở + thuế) — không cần chỉnh.
+
+---
