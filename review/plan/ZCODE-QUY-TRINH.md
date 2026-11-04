@@ -119,3 +119,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 01:30 ICT (4/11): GOP B3-N14 baby3 (435776f — nhãn beta f1=.75 plan v0.6, smoke UI thật ✓, gate 27/27). baby3 rảnh; baby2 VI-PHAM treo tiếp. Disk 47%. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 22:18 ICT (4/11): cron nghỉ cả ngày (lượt trước 01:30); baby3 heartbeat 07:03 15h → nhắc lần 1 + gán B3-N15 (GRI hằng ngày tự động hoá — worker chỉ viết file, KHÔNG kích hoạt cron — sếp duyệt); baby2 VI-PHAM treo tiếp (46h+). Disk 47% ổn. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 22:35 ICT (4/11): GOP B3-N15 baby3 (f70088e — wrapper + plist + README, KHÔNG kích hoạt đúng luật; gate syntax/lint ✓) — 35 WP; baby3 sống lại làm trong 10 phút; baby2 VI-PHAM treo tiếp 47h+; cron GRI chờ SẾP duyệt. Disk 47%.
+- HẾT LƯỢT KIỂM 00:07 ICT (5/11): không có việc mới — cron GRI chờ sếp duyệt (chưa kích hoạt đúng luật); baby3 rảnh heartbeat đều; baby2 VI-PHAM treo tiếp 70h+; develop head 15f3c14 (35 WP). Disk 49% (caches hệ thống). Không vi phạm mới.
