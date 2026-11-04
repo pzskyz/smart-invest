@@ -397,3 +397,85 @@ Dataset này đi kèm `vnindex.csv` + `vn30.csv` (FireAnt 5 năm) để:
 
 ---
 *baby3 — WP B3-N12, loại A, nhánh `fix/baby3-b3n12`, base develop `cb57107`.*
+
+## GRI hằng ngày — TỰ ĐỘNG HOÁ (B3-N15, chưa kích hoạt — SẾP quyết)
+
+Mọi thứ đã sẵn sàng trong repo: wrapper + file cấu hình launchd. **Chưa kích
+hoạt gì trên hệ thống** — làm theo 3 bước dưới đây là SẾP quyết định bật.
+
+**Cảnh báo**: chỉ chạy trên máy dev nội bộ (nơi có dataset `research/data/`).
+KHÔNG bật trên server public — dataset + engine là tài sản nội bộ backtest.
+
+### 3 bước kích hoạt (macOS launchd)
+
+1. **Kiểm tra chạy tay trước** (không đụng hệ thống):
+   ```bash
+   bash scripts/gri-daily-wrapper.sh
+   cat /tmp/gri-daily-$(date +%Y%m%d).log
+   ```
+   Log phải hiện `exit: 0` và `gri_daily.csv` giữ đúng 1 dòng mỗi ngày
+   (idempotent — chạy lại cùng ngày không nhân đôi).
+
+2. **Nạp vào launchd** (chỉ khi bước 1 OK):
+   ```bash
+   cp scripts/gri-daily.launchd.plist ~/Library/LaunchAgents/
+   launchctl load ~/Library/LaunchAgents/vn.smartinvest.gri-daily.plist
+   launchctl list | grep gri-daily   # kiểm tra đã đăng ký
+   ```
+   Lịch chạy trong plist: 16:30 giờ máy hằng ngày (sau đóng cửa phiên HOSE).
+   Nếu repo không ở `/Users/phipham/workspace/smart-invest` — sửa path trong
+   plist trước khi copy.
+
+3. **Kiểm tra + gỡ nếu cần**:
+   ```bash
+   tail /tmp/gri-daily-launchd.log          # log stdout/stderr của launchd
+   launchctl unload ~/Library/LaunchAgents/vn.smartinvest.gri-daily.plist  # gỡ
+   ```
+
+### Phương án thay thế: crontab (1 dòng tương đương)
+
+```
+30 16 * * * /bin/bash /Users/phipham/workspace/smart-invest/scripts/gri-daily-wrapper.sh
+```
+
+(crontab -e thêm dòng trên; wrapper tự lo PATH node/nvm + build lần đầu +
+log `/tmp/gri-daily-YYYYMMDD.log` ghi đè theo ngày.)
+
+---
+
+## GRI hằng ngày — tự động hoá (B3-N15, MẪU — KHÔNG kích hoạt tự động)
+
+File cấu hình chỉ nằm trong repo — **kích hoạt do SẾP quyết**:
+
+1. `scripts/gri-daily-wrapper.sh` — wrapper chạy tay: `bash scripts/gri-daily-wrapper.sh`
+   (log `/tmp/gri-daily-YYYYMMDD.log` ghi đè theo ngày; gri-daily idempotent
+   nên chạy nhiều lần/ngày không nhân đôi dòng CSV).
+2. `scripts/gri-daily.launchd.plist` — cấu hình mẫu launchd: label
+   `vn.smartinvest.gri-daily`, chạy 16:30 giờ local (ICT nếu máy ở VN) sau
+   đóng cửa phiên HOSE.
+
+**3 bước kích hoạt (sếp duyệt rồi mới chạy):**
+
+```bash
+# 1. Kiểm wrapper chạy tay OK trước:
+bash scripts/gri-daily-wrapper.sh && cat /tmp/gri-daily-$(date +%Y%m%d).log
+
+# 2. Copy plist vào LaunchAgents + load:
+cp scripts/gri-daily.launchd.plist ~/Library/LaunchAgents/vn.smartinvest.gri-daily.plist
+launchctl load ~/Library/LaunchAgents/vn.smartinvest.gri-daily.plist
+
+# 3. Kiểm đã lên lịch:
+launchctl list | grep gri-daily
+```
+
+**Crontab tương đương** (nếu thích cron hơn launchd):
+
+```
+30 16 * * 1-5 cd /Users/phipham/workspace/smart-invest && bash scripts/gri-daily-wrapper.sh
+```
+
+**CẢNH BÁO**: chỉ chạy trên **máy dev nội bộ** — KHÔNG server public
+(dataset giá dùng nội bộ backtest — xem mục FireAnt về điều khoản).
+
+---
+*baby3 — WP B3-N15, loại A, nhánh `fix/baby3-b3n15`, base develop `28401ea`.*

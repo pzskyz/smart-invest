@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  B3-N15 — cấu hình MẪU launchd cho GRI hằng ngày (KHÔNG kích hoạt tự động).
+  Kích hoạt do SẾP quyết — xem research/data/README.md mục "GRI hằng ngày".
+  Giờ 16:30 = giờ LOCAL của máy chạy (ICT nếu máy ở Việt Nam) — sau đóng cửa
+  phiên HOSE 15:00 và sau khi dataset giá cập nhật.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>vn.smartinvest.gri-daily</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/phipham/workspace/smart-invest/scripts/gri-daily-wrapper.sh</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>16</integer>
+        <key>Minute</key>
+        <integer>30</integer>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/tmp/gri-daily-launchd.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/gri-daily-launchd.err</string>
+</dict>
+</plist>
