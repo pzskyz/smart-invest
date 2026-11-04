@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N15 | baby3 | plan v0.6 | A | ĐANG LÀM — gán 22:17 (nhắc heartbeat lần 1 15h) | GRI hằng ngày tự động hoá: wrapper + plist mẫu — KHÔNG kích hoạt (sếp duyệt) |
+| (baby3 rảnh) | baby3 | — | — | RẢNH — B3-N15 đã gộp f70088e | Chờ sếp duyệt kích hoạt cron GRI + NHAN-VIEC kế |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 
@@ -59,3 +59,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N13 | baby3 | BA: ĐẠT (smoke /api/gri/history rows:1 đúng) | Gộp develop; trang GRI drill-down #/gri + GET /api/gri/history + sparkline + nhãn beta; 414 dòng 5 file |
 | B2-N15 | baby3 (thay baby2 VI-PHAM) | BA: ĐẠT (f1 .600→.750 +.150; sanity market không đổi kiểm chứng pipeline) | Gộp `21334ae`; CPI Macro ffill z-score không-lookahead; GIỮ bộ 3-trụ MVP ngưỡng 26 → plan v0.6 |
 | B3-N14 | baby3 | BA: ĐẠT (smoke UI nhãn f1=.75 hiển thị, .60 biến mất) | Gộp `435776f`; nhãn beta nhất quán plan v0.6 |
+| B3-N15 | baby3 | BA: ĐẠT (wrapper idempotent + plist lint OK; KHÔNG kích hoạt đúng luật) | Gộp `f70088e`; wrapper 52 dòng + launchd plist + README 3 bước — chờ sếp duyệt bật cron |
