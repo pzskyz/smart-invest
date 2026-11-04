@@ -317,3 +317,18 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   3. Test cập nhật assert + gate: tsc + eslint + vitest web XANH.
 - **AC (BA nghiệm thu)**: nhãn nhất quán plan v0.6; test xanh; đúng scope.
 - **Nghiệm thu**: Cô cô review (nhanh).
+
+### B3-N15 — GRI hằng ngày tự động hoá: script sẵn sàng + file cấu hình cron (KHÔNG kích hoạt — sếp duyệt)
+
+- **Loại**: A (nhỏ). Tiền đề: B3-N12 (gri-daily.ts idempotent) + B2-N15 (f1 .750 plan v0.6) đã gộp.
+- **Mục tiêu**: hoàn tất mệnh đề B3-N12 — GRI cập nhật hằng ngày TỰ ĐỘNG thay vì chạy tay. **Ràng buộc automation (law): worker CHỈ viết script wrapper + file cấu hình mẫu (launchd plist / crontab line) vào `scripts/` + hướng dẫn trong README — KHÔNG kích hoạt, KHÔNG đụng crontab/launchd hệ thống; kích hoạt do SẾP quyết (Cô cô nêu trong báo cáo).**
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n15` rẽ từ develop mới nhất. Đụng: `scripts/gri-daily-wrapper.sh` (mới — gọi gri-daily.ts, log ra file, idempotent) + `scripts/gri-daily.launchd.plist` (mới — cấu hình mẫu chạy 16:30 hàng ngày sau đóng cửa phiên) + `research/data/README.md` (hướng dẫn kích hoạt 3 bước cho sếp) + test nếu có logic. KHÔNG đụng file khác.
+  2. Wrapper: set PATH, cd repo, chạy `npx tsx scripts/gri-daily.ts`, exit code + log `/tmp/gri-daily-YYYYMMDD.log` (ghi đè theo ngày).
+  3. Plist: label `vn.smartinvest.gri-daily`, schedule 16:30 ICT (giờ đóng cửa), stdout/stderr vào log.
+  4. README: 3 bước kích hoạt cho sếp (lệnh `launchctl load` hoặc crontab line tương đương) + cảnh báo "chỉ chạy trên máy dev nội bộ — KHÔNG server public".
+- **AC (BA nghiệm thu)**:
+  - AC1: wrapper chạy tay OK (log sinh đúng, gri_daily.csv không nhân đôi — idempotent).
+  - AC2: plist + crontab line mẫu hợp lệ cú pháp (không kích hoạt — chỉ file trong repo).
+  - AC3: README 3 bước rõ + cảnh báo nội bộ; tsc/eslint XANH; đúng scope.
+- **Nghiệm thu**: Cô ô review; kích hoạt = SẾP quyết (Q mới nếu sếp muốn chạy server khác).

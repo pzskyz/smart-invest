@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| (baby3 rảnh) | baby3 | — | — | RẢNH — B3-N14 đã gộp 435776f | Chờ NHAN-VIEC kế |
+| B3-N15 | baby3 | plan v0.6 | A | ĐANG LÀM — gán 22:17 (nhắc heartbeat lần 1 15h) | GRI hằng ngày tự động hoá: wrapper + plist mẫu — KHÔNG kích hoạt (sếp duyệt) |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 
