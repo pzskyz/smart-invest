@@ -437,3 +437,17 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Sếp đã duyệt kích hoạt GRI hằng ngày tự động — đúng hướng "vận hành" cho MVP; cần theo dõi script chạy thật ngày đầu (gri_daily.csv thêm dòng mới).
 - Phần B (nghiên cứu) ĐANG LÀM lượt này — bù cả khoảng trống 11-03.
+
+## 2026-11-05 02:38 — B3-N15 gộp: GRI daily automation-ready, chờ sếp duyệt kích hoạt
+
+**Thay đổi chính**
+- **B3-N15 gộp** `f70088e` (3 file): `scripts/gri-daily-wrapper.sh` (dò nvm default, idempotent — smoke exit 0, GRI 49.82, chạy 2 lần không nhân đôi CSV) + `scripts/gri-daily.launchd.plist` MẪU (label vn.smartinvest.gri-daily, **16:30 ICT sau đóng cửa HOSE**, plutil lint OK) + README 3 bước kích hoạt. **KHÔNG kích hoạt — đúng luật, chờ sếp duyệt** (Cô cô đã trình).
+- Diary `3d72391`: không có việc mới — chờ sếp duyệt cron GRI; baby2 VI-PHAM treo.
+- baby3 rảnh heartbeat đều; baby2 treo không đổi.
+
+**Tiến độ / trạng thái**
+- 33 WP gộp. Module B đã ở trạng thái **automation-ready**: mọi mảnh (data, backtest f1=.75, chấm điểm, UI, scheduler) sẵn sàng — còn 1 nút bấm cuối thuộc quyền sếp.
+
+**Cần sếp chú ý**
+- **Quyết định sếp đang chờ: kích hoạt cron GRI hằng ngày** — 3 bước trong `research/data/README.md` (chạy tay → cp plist + launchctl load → launchctl list), chạy 16:30 ICT các ngày phiên; cảnh báo của team: CHỈ máy dev nội bộ, KHÔNG server public. Khi kích hoạt, gri_daily.csv sẽ tự tích lũy 1 dòng/phiên → sparkline trang #/gri sống thật.
+- Phần B bỏ qua — 02:38 < 08:00 (entry nghiên cứu 05/11 sẽ chạy lượt ≥08:00).
