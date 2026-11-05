@@ -62,4 +62,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B2-N15 | baby3 (thay baby2 VI-PHAM) | BA: ĐẠT (f1 .600→.750 +.150; sanity market không đổi kiểm chứng pipeline) | Gộp `21334ae`; CPI Macro ffill z-score không-lookahead; GIỮ bộ 3-trụ MVP ngưỡng 26 → plan v0.6 |
 | B3-N14 | baby3 | BA: ĐẠT (smoke UI nhãn f1=.75 hiển thị, .60 biến mất) | Gộp `435776f`; nhãn beta nhất quán plan v0.6 |
 | B3-N15 | baby3 | BA: ĐẠT (wrapper idempotent + plist lint OK; KHÔNG kích hoạt đúng luật) | Gộp `f70088e`; wrapper 52 dòng + launchd plist + README 3 bước — chờ sếp duyệt bật cron |
-| B3-N16 | baby3 | BA: ĐẠT (smoke 6/6: 401/200/login đúng; fix root cause journal chronology) | Gộp develop; app_user scrypt + HMAC token 7 ngày + protect + CORS tighten + rate-limit; api vitest 52/52 |
+| B3-N16 | baby3 | BA: ĐẠT (smoke 6/6: 401/200/login đúng; fix root cause journal chronology) | Gộp develop app_user scrypt + HMAC token 7 ngày + protect + CORS tighten + rate-limit; api vitest 52/52 | + bổ sung `5dee615` (.env.example + fix snapshot uuid)
