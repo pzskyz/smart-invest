@@ -470,3 +470,17 @@ Quy tắc ghi:
 - Lịch 16:30 chạy HẰNG NGÀY (kể cả cuối tuần) — ngày nghỉ chỉ tính lại phiên cũ, vô hại; nếu muốn chỉ ngày phiên đổi Hour/Minute trong plist là đủ.
 - Job chỉ chạy khi máy bật lúc 16:30 (launchd không bắt bù khi máy tắt) — nếu ngày nào máy tắt, chạy tay `bash scripts/gri-daily-wrapper.sh` là bù được.
 - Phần B: hôm nay (05/11) chưa tới 08:00 lúc lượt này — entry nghiên cứu sẽ chạy ở lượt ≥08:00.
+
+## 2026-11-05 22:0x — BA trình 7 tính năng mới (N1–N7); Q07 auth chốt, B3-N16/B2-N16 gieo
+
+**Thay đổi chính**
+- Sếp hỏi thẳng BA về tính năng mới → BA đã soạn **`docs/proposal-tinh-nang-moi-2026-11-05.md`**: 7 đề xuất (N1 Telegram alert P0; N2 Rủi ro của TÔI + X-Ray P1; N3 Quỹ dự phòng P1; N4 thuế/cổ tức; N5 lãi suất sổ; N6 digest; N7 life-stage Phase 2) + 2 thứ chủ động KHÔNG làm (tín hiệu, AI forecast giá). Tóm tắt đã nối mục 13, entry tổng hợp trong research-log.
+- `9911beb`: Cô cô chốt **Q07 auth MVP** + đặc tả **B3-N16** (backend auth — baby3) + **B2-N16** (frontend login — chờ baby2); ghi nhận sếp duyệt cron GRI 16:30.
+- baby3 rảnh heartbeat đều; baby2 vẫn treo.
+
+**Tiến độ / trạng thái**
+- 33 WP gộp; Module B vận hành thật (cron GRI 16:30 đã kích hoạt, có kickstart-verify); auth đang vào — tiền đề có user thật.
+
+**Cần sếp chú ý**
+- **Sếp chọn trình tự 7 đề xuất** (BA khuyến nghị: N1 ngay → N3 → N2 mở Phase 1; chi tiết trong proposal doc). N1 + N3 là 2 WP nhỏ, free, giao được ngay cho baby3.
+- WebSearch hôm nay timeout — entry research 05/11 ghi mệnh đề ngoại lệ (đã tổng hợp từ 8 entry trước).

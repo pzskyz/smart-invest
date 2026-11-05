@@ -303,3 +303,27 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - Tham số phí Model Lab 0,15%/lượt hợp lý so với phí thật VN (môi giới + sở + thuế) — không cần chỉnh.
 
 ---
+
+## 2026-11-05 — Ba kỳ BA: đề xuất 7 tính năng mới (entry tổng hợp)
+
+**Phát hiện chính**
+
+- Phiên nghiên cứu hôm nay có lượt WebSearch timeout — không có dữ liệu đối thủ mới; entry này tổng hợp ngược từ **8 entry nghiên cứu 28/10→04/11** (Kubera, Monarch Plus, Empower "free with a catch", Sharesight, Portfolio Performance, FireAnt Answer AI, Investify credit model, Finstock pháp lý) + engine đã có trên develop để rút ra 7 đề xuất tính năng.
+- Logic chọn đề xuất: (1) tận dụng engine sẵn có (GRI cron vừa kích hoạt, factors, transactions, Monte Carlo) → chi phí thấp; (2) lấp khoảng trống đối thủ đã kiểm chứng; (3) đúng persona VN; (4) né vùng đỏ pháp lý.
+- **N1 GRI Alert Telegram (P0)**: cron 16:30 vừa kích hoạt 05/11 — chỉ thêm check ngưỡng + webhook; biến GRI từ "bị động chờ user mở app" thành kênh chủ động — bài toán retention W4. Telegram free, khớp chỉ đạo "dùng free".
+- **N2 X-Ray chồng lấn rủi ro (P1)**: map tài sản → risk factors → phát hiện trùng lấn + stress test theo trụ GRI. Là tính năng duy nhất đòi hỏi CẢ A (đa tài sản) LẮN B (risk engine) — chỉ ta có cả hai; 0/8 đối thủ.
+- **N3 Quỹ dự phòng 6 tháng (P1)**: lấp đoạn "chi tiêu → số dư thanh khoản → sẵn sàng đầu tư" mà MISA MoneyKeeper bỏ trống (research 29/10).
+- **N4/N5/N6**: báo cáo thuế CK VN (TCBS chỉ làm cho tài sản hệ họ), so lãi suất sổ (class lớn nhất P2/P3), weekly digest — Phase 1–2.
+- **N7 Life-stage timeline (Phase 2)**: Kubera estate + Monarch Plus forecasting xác nhận hướng có người trả.
+- **Kỷ luật — 2 thứ KHÔNG làm**: tín hiệu mua/bán (vùng đỏ SSC, bài học Finstock 04/11); AI forecast giá (Q06 chốt).
+
+**Nguồn**
+
+- Tổng hợp nội bộ: `research-log.md` các entry 2026-10-28→11-04; `docs/proposal-tinh-nang-moi-2026-11-05.md` (chi tiết 7 đề xuất + AC phác).
+- Lượt WebSearch "personal finance app Việt Nam 2026" timeout — mệnh đề ngoại lệ; rà lại lượt kế.
+
+**Hàm ý cho smart-invest**
+
+- Xem đề xuất chi tiết ở `proposal-tinh-nang-moi-2026-11-05.md` — sếp chọn trình tự; N1 có thể giao ngay (1 WP nhỏ, free).
+
+---
