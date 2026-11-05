@@ -6,8 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B2-N16 | baby3 (thay baby2 VI-PHAM 49h+) | Q07 sếp | B | ĐANG LÀM — chuyển 22:40 sau GOP B3-N16 | Frontend Login MVP: LoginPage + token Bearer + guard + logout |
-| (baby2 VI-PHAM) | baby2 | — | — | TREO 49h+ — B2-N16 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
+| (baby3 rảnh) | baby3 | — | — | RẢNH — B2-N16 đã gộp (auth MVP trọn gói Q07) | Chờ NHAN-VIEC kế |
+| (baby2 VI-PHAM) | baby2 | — | — | TREO 49h+ — chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 
