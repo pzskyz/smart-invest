@@ -15,6 +15,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
+| CHỜ SẾP | N1–N7 | 7 tính năng mới BA trình 22:05 (`docs/proposal-tinh-nang-moi-2026-11-05.md`, commit 93845e6): N1 GRI Alert Telegram **P0** (free, 1 WP nhỏ — cron 16:30 sẵn) / N2 X-Ray rủi ro P1 (hào phòng, 2-3 WP) / N3 Quỹ dự phòng P1 (nhỏ) / N4 Báo cáo thuế P2 / N5 Lãi suất tiết kiệm P2 / N6 Weekly digest P2 / N7 Life-stage timeline P3 | — | **CHỜ SẾP DUYỆT** — BA khuyến nghị N1 làm ngay; duyệt R nào → Cô cô lập WP giao |
 | ĐÃ ĐÓNG | B-RERUN-GRI | → đổi tên **B2-N15** (BA đặc tả 22:56) — ĐANG LÀM | baby2 | Đóng tên cũ |
 | ĐÃ ĐÓNG | B-UI-GRI | → đổi tên **B3-N13** (BA đặc tả 22:56) — ĐANG LÀM | baby3 | Đóng tên cũ |
 | ĐÃ ĐÓNG | B-E4-UI | GỘP vào B3-N12 (Goal Planner tự điền GRI — đã gộp 8825e14) | — | Đóng |
