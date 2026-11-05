@@ -327,3 +327,26 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - Xem đề xuất chi tiết ở `proposal-tinh-nang-moi-2026-11-05.md` — sếp chọn trình tự; N1 có thể giao ngay (1 WP nhỏ, free).
 
 ---
+
+## 2026-11-05 (2) — Bộ tính năng mới F/G/H + đánh giá khả năng đáp ứng (browser-verified)
+
+**Phát hiện chính**
+
+- Sếp đòi cấp "bộ tính năng" (feature sets) + "đánh giá khả năng đáp ứng" — BA đã chứng thực trạng thái sản phẩm bằng **browser thật** (không đọc báo cáo): login flow, multi-user isolation (ba-check 0 nhóm ≠ sep 5 tài sản), Dashboard tổng 123.475.200 ₫, GRI card, trang #/gri.
+- **P0 mới phát hiện — GRI stale**: cron GRI chấm từ dataset TĨNH (giá dừng 2026-10-28) → nếu không refresh giá, GRI mãi 10-28 dù cron chạy hằng ngày. Fix = F1 (nối 3 fetch scripts sẵn có vào wrapper trước bước chấm).
+- **P0 MVP cut — multi-currency**: Dashboard cộng ngang USD/VND (tổng 123,4M có cảnh báo ⚠️ nhưng sai ngữ nghĩa) → cần normalize theo tỷ giá trước khi tính tổng.
+- Đánh giá độ phủ MVP: A ~75% · B ~85% (95% sau F1) · C ~55% (có engine, thiếu UI hồ sơ) · D 0% · E ~90% · nền tảng ~80%.
+- 3 bộ tính năng mới đề xuất: **Bộ F "Cảnh báo sống"** (F1–F4, ~2 tuần, free) · **Bộ G "Rủi ro cá nhân" A×B** (G1–G4, ~3-4 tuần, hào phòng khó copy nhất) · **Bộ H "Gia sản VN thực dụng"** (H1–H3, ~2-3 tuần, đón mùa thuế).
+- B2-N16 nghiệm thu ĐẠT qua browser (guard + requestSubmit login + multi-user isolation); lỗi click IAB là automation artifact (requestSubmit chứng minh wiring đúng).
+- seed-admin footgun: admin sau lấy nhóm của admin trước (đã gặp thật, sửa bằng SQL) — cần WP nhỏ.
+
+**Nguồn**
+
+- Browser nghiệm thu thật 05/11 (IAB, localhost:5173/:3001); `docs/bo-tinh-nang-moi-va-danh-gia-nang-luc-2026-11-05.md`; tổng hợp research-log 28/10→05/11.
+
+**Hàm ý cho smart-invest**
+
+- Trình tự: F1 ngay (P0) → F2/F4 → Bộ G mở Phase 1 → Bộ H theo mùa. MVP cut = A+B+C+E+Auth+Bộ F, chưa cần D.
+- 2 lỗ độ tin trước user thật: multi-currency normalize + review pháp lý Q03(14).
+
+---

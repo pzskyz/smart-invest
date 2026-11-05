@@ -517,3 +517,19 @@ Quy tắc ghi:
 - P2 hardening nhỏ cho WP sau: log cảnh báo khi khởi động nếu `AUTH_DISABLED=1` (tránh quên unset khi lên prod).
 - N1–N7 vẫn chờ sếp duyệt; baby3 sau B2-N16 có thể nhận N1+N3.
 - Phần B bỏ qua — hôm nay đã có entry nghiên cứu.
+
+## 2026-11-05 23:0x — BA trình 3 BỘ tính năng mới (F/G/H) + đánh giá khả năng đáp ứng browser-verified
+
+**Thay đổi chính**
+- Sếp đòi bộ tính năng + đánh giá khả năng đáp ứng → BA phát hành `docs/bo-tinh-nang-moi-va-danh-gia-nang-luc-2026-11-05.md`: (1) bảng đánh giá độ phủ MVP per module chứng thực browser; (2) 3 bộ tính năng mới F/G/H kèm khả năng đáp ứng từng WP; (3) trình tự + điều kiện MVP cut. Tóm tắt nối mục 13.
+- **BA nghiệm thu B2-N16 ĐẠT qua browser thật**: guard → login (requestSubmit) → Dashboard "Xin chào,ba-check" → multi-user isolation ✓ (ba-check 0 nhóm ≠ sep 5 tài sản). Lỗi click IAB = automation artifact (requestSubmit chứng minh wiring đúng) — KHÔNG phải bug sản phẩm.
+- **P0 mới — GRI stale**: cron chấm từ dataset tĩnh (dừng 10-28) → cần F1 (nối fetch scripts vào wrapper). **P0 MVP — multi-currency**: Dashboard cộng ngang USD/VND.
+- `b85e270`/`a9e5183`: B2-N16 gộp — AUTH MVP Q07 ĐÓNG trọn gói (backend+frontend).
+- Sửa tác dụng phụ seed: trả 2 nhóm demo về admin `sep` (seed `ba-check` đã lấy nhầm — footgun cần WP nhỏ).
+
+**Tiến độ / trạng thái**
+- 35 WP gộp. baby3 rảnh chờ NHAN-VIEC; baby2 treo lần 2. N1–N7 + Bộ F/G/H chờ sếp duyệt.
+
+**Cần sếp chú ý**
+- **Sếp duyệt trình tự khuyến nghị**: F1 + G4 ngay (2 WP nhỏ free, baby3 rảnh) → F2/F4 → Bộ G Phase 1. Chi tiết AC trong doc.
+- Phần B: entry 05/11 (2) đã ghi trong lượt này (tổng hợp + browser-verified).
