@@ -330,3 +330,18 @@ Lưu ý: baby2 status.sh đã tự đổi WP thành "R17" trong heartbeat 08:19 
 - **Kết quả dùng để**: BA phát hành plan v0.6 (chốt lại trọng số/ngưỡng nếu f1 đổi đáng kể ≥0.05).
 
 ### R17b — SẾP ĐÃ CHỈ ĐẠO 31/10: "chưa có tiền — dùng free" → backlog P3 (ghi nhận của BA vào spec cũ)
+
+### B2-N16 — Frontend Login MVP (Q07; phụ thuộc B3-N16 backend)
+
+- **Loại**: B (UI + wiring token toàn API).
+- **Mục tiêu**: UI login + token storage + mọi API call gắn Bearer; thay user_id hardcode bằng user đăng nhập.
+- **Việc làm**:
+  1. Worktree `fix/baby2-b2n16` rẽ từ develop mới nhất (SAU khi B3-N16 gộp). Đụng: `apps/web/src/LoginPage.tsx` (mới) + `App.tsx` (route + guard) + `api.ts` (token storage + header Bearer mọi call + logout) + `Dashboard.tsx` (UUID → username) + test.
+  2. Login form: username + password → POST /api/auth/login → lưu localStorage `si_token` + `si_user`. 401 → xoá token + hiện login.
+  3. api.ts `http()`: tự gắn header Bearer từ localStorage (nếu có).
+  4. Logout button trong nav: xoá token → về login.
+  5. UUID hardcode `DEFAULT_USER_ID` — xoá; listAssetItemsByUser dùng userId từ token login.
+  6. Test ≥4: render login khi chưa token; login thành công → vào Dashboard; API call gắn Bearer; logout về login.
+- **AC**: guard route (chưa login → login page); token tự gắn mọi call; logout; ≥4 test; tsc/eslint/vitest web XANH; đúng scope apps/web.
+- **Nghiệm thu**: BA theo AC trên UI thật (browser); review = baby3.
+- **Điều phối**: baby2 VI-PHAM treo — nếu lượt kế vẫn không sống → **chuyển baby3 làm tiếp** (Coordinator quyết).

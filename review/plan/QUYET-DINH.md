@@ -115,3 +115,18 @@ Quy tắc:
   - Yahoo chart API (7 chỉ số Mỹ+crypto, B2-N09) — FREE. ĐANG DÙNG.
   - FRED CPI — blocked → mệnh đề ngoại lệ, đã nộp 7/8.
   - Điêu khoản fireAnt cá nhân: KHÔNG cache-bust, KHÔNG gọi hàng loạt cho user — rate limit tự nhiên + cache price_snapshot giúp tránh vượt quota.
+
+### Q07 — Auth/User MVP cho giai đoạn thân hữu thử nghiệm (sếp gật "lên plan giao luôn" 2026-11-05)
+
+- **Vấn đề**: app chưa có auth — `user_id` UUID hardcode trong UI, API không protect, CORS mở toàn bộ → không thể cho ai ngoài sếp dùng (mọi người thấy/huỷ được toàn bộ data).
+- **Đề xuất của BA** (quyết theo ủy quyền Q01): MVP auth = **username/password + HMAC token**, không thêm dependency:
+  1. Bảng `app_user` (id UUID, username UNIQUE, password_hash = scrypt node:crypto builtin — KHÔNG bcrypt dep, salt riêng) + migration `0003_auth_user`.
+  2. `POST /api/auth/login` {username, password} → `{token, userId}`. Token = HMAC-SHA256(`userId.expiry`) ký bằng `APP_TOKEN_SECRET` env — expiry 7 ngày; verify middleware Fastify `onRequest` cho **mọi route trừ** `/api/health` + `/api/auth/login`.
+  3. Seed: user admin đầu tiên từ env `ADMIN_USERNAME`/`ADMIN_PASSWORD` (KHÔNG commit credential); data cũ (`asset_group.user_id` = 65804a08-...) được gán cho admin đó (migration UPDATE).
+  4. CORS thu hẹp: `origin: env APP_ORIGIN ?? 'http://127.0.0.1:5173'` thay vì `true`.
+  5. Rate limit (`@fastify/rate-limit` — dep chính thức duy nhất được thêm trong WP này): 100 req/phút mỗi IP.
+  6. UI (WP B2-N16 sau): trang login + token localStorage + header Bearer + user hiển thị + logout.
+- **Ý kiến của Manager**: tán thống — scrypt builtin đủ an toàn nội bộ, không thêm bcrypt dep; HMAC token tự ký đủ cho thân hữu, khi ra public cân nhắc đổi JWT chuẩn thư viện (ghi hạn chế trong README).
+- **Quyết định**: ĐÃ QUYẾT (BA+Manager theo Q01; sếp gật giao 05/11)
+- **Ai quyết**: BA+Manager; kích hoạt production deploy vẫn chờ Q04(3) sếp.
+- **Ảnh hưởng**: WP B3-N16 (backend auth — baby3) + B2-N16 (frontend login — baby2 khi sống/đổi); mọi route API sau đó yêu cầu token (breaking — UI phải gộp cùng lượt hoặc tạm thời gian-router qua env `AUTH_DISABLED=1` để dev cũ chạy tiếp).

@@ -6,7 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| (baby3 rảnh) | baby3 | — | — | RẢNH — B3-N15 đã gộp f70088e | Chờ sếp duyệt kích hoạt cron GRI + NHAN-VIEC kế |
+| B3-N16 | baby3 | Q07 sếp | B | ĐANG LÀM — gán 22:03 | Backend Auth/User MVP: app_user + login HMAC + middleware protect + CORS/rate-limit (Q07) |
+| B2-N16 | baby2 | Q07 sếp | B | CHỜ baby2 sống lại (VI-PHAM treo 47h+) | Frontend Login MVP — nếu lượt kế baby2 vẫn treo → chuyển baby3 |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 

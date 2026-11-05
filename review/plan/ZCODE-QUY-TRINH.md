@@ -123,3 +123,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 05:24 ICT (5/11): không có việc mới — cron GRI chờ sếp duyệt (chưa kích hoạt); baby3 rảnh heartbeat đều 05:06; baby2 VI-PHAM treo 75h+; develop head a5c334b (monitor BA 02:38); disk 50% dưới ngưỡng. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 07:11 ICT (5/11): không có việc mới — cron GRI chờ sếp duyệt (chưa kích hoạt); baby3 rảnh heartbeat 06:44; baby2 VI-PHAM treo 77h+; develop head 75a0791; disk 51% dưới ngưỡng. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 07:29 ICT (5/11): không có việc mới — cron GRI chờ sếp duyệt (chưa kích hoạt); baby3 rảnh heartbeat 07:27; baby2 VI-PHAM treo 77h+; develop head e9c8a2e; disk 51% dưới ngưỡng. Không vi phạm mới.
+- HẾT LƯỢT KIỂM 22:05 ICT (5/11): SẾP duyệt cron GRI — BA kích hoạt launchd 16:30 verified (4cb6de0). Hoàn tất Q07: đặc tả B3-N16 (backend auth baby3) + B2-N16 (frontend login — chờ baby2, treo thì chuyển baby3) + NHAN-VIEC baby3; QUEUE ĐANG LÀM B3-N16. baby2 VI-PHAM 47h+. Disk 51%.

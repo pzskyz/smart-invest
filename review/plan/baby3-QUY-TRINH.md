@@ -332,3 +332,27 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC2: plist + crontab line mẫu hợp lệ cú pháp (không kích hoạt — chỉ file trong repo).
   - AC3: README 3 bước rõ + cảnh báo nội bộ; tsc/eslint XANH; đúng scope.
 - **Nghiệm thu**: Cô ô review; kích hoạt = SẾP quyết (Q mới nếu sếp muốn chạy server khác).
+
+### B3-N16 — Backend Auth/User MVP (Q07; sếp gật "lên plan giao luôn" 05/11)
+
+- **Loại**: B (migration + dep mới — cần slot gate; tự nhận theo MACHINE-SLOTS).
+- **Mục tiêu**: hoàn tất Q07 backend — app bảo vệ được bằng username/password + token, mở đường cho nhiều user thân dùng thử.
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n16` rẽ từ develop mới nhất. Đụng: `apps/api/src/db/schema.ts` (bảng app_user) + migration `0003_auth_user.sql` + snapshot/journal (pattern 0001/0002) + `apps/api/src/auth.ts` (mới: login route + token sign/verify + middleware) + `apps/api/src/index.ts` (register + CORS tighten + rate-limit) + `apps/api/package.json` (dep `@fastify/rate-limit`) + test `auth.test.ts` + `packages/shared/src/index.ts` (LoginRequest/LoginResponse types). KHÔNG đụng apps/web (B2-N16 làm), `docs/`, `review/plan/`.
+  2. **Schema + migration `0003_auth_user`**:
+     - Bảng `app_user`: `id uuid PK default gen_random_uuid()`, `username text UNIQUE NOT NULL`, `password_hash text NOT NULL` (format `scrypt$<salt>$<hash>` — node:crypto scryptSync), `created_at timestamptz default now()`.
+     - Seed: INSERT admin từ env `ADMIN_USERNAME`/`ADMIN_PASSWORD` khi migrate? — KHÔNG (migration không đọc env). Thay bằng: seed script `scripts/seed-admin.ts` (chạy tay 1 lần, đọc env, INSERT ON CONFLICT DO NOTHING) + UPDATE `asset_group SET user_id = (SELECT id FROM app_user WHERE username = <admin>) WHERE user_id = '65804a08-9165-4d0a-a64a-920e1570493a'` gán data cũ — script ghi trong cùng file, README ghi bước chạy.
+  3. **auth.ts**:
+     - `POST /api/auth/login`: body {username, password} → verify scrypt → sign token HMAC-SHA256(`${userId}.${expiry7days}`) secret `APP_TOKEN_SECRET` env → `{token, userId}`. Sai → 401.
+     - Middleware `onRequest`: mọi route bắt đầu `/api` TRỪ `/api/health` + `/api/auth/login` yêu cầu header `Authorization: Bearer <token>` hợp lệ (verify HMAC + expiry) → sai 401.
+     - **Env `AUTH_DISABLED=1`** → bỏ qua middleware (dev cũ không token vẫn chạy; prod phải unset — ghi README).
+  4. **CORS tighten**: `origin: process.env.APP_ORIGIN ?? 'http://127.0.0.1:5173'` (thay `origin: true`).
+  5. **Rate limit**: `@fastify/rate-limit` register, max 100/phút mỗi IP (login route riêng 10/phút).
+  6. **.env.example** (mới): APP_TOKEN_SECRET, APP_ORIGIN, ADMIN_USERNAME, ADMIN_PASSWORD, AUTH_DISABLED — .env vẫn gitignored.
+  7. Test ≥5: login đúng → token + userId; login sai → 401; route protect không token → 401; token sai/hết hạn → 401; AUTH_DISABLED=1 → không token vẫn qua (test mock env); scrypt hash verify đúng.
+- **AC (BA nghiệm thu)**:
+  - AC1: migration 0003 sạch + seed script gán data cũ cho admin; DB dev migrate không mất data.
+  - AC2: login + middleware protect + 401 chuẩn; AUTH_DISABLED fallback dev.
+  - AC3: CORS origin thu hẹp + rate limit hoạt động; KHÔNG commit credential (env-only).
+  - AC4: ≥5 test; tsc/eslint/vitest api XANH; đúng scope; không thêm dep nào ngoài `@fastify/rate-limit`.
+- **Nghiệm thu**: BA theo AC; review = Cô cô. WP sau: B2-N16 (frontend login — baby2 khi sống, nếu vẫn treo lượt kế chuyển baby3).
