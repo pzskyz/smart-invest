@@ -501,3 +501,19 @@ Quy tắc ghi:
 - BA sẽ nghiệm thu B3-N16 theo AC sau khi Cô cô review-gộp (0.20) — tập trung kiểm: rate-limit login, AUTH_DISABLED không rò rỉ production, credential không vào repo.
 - **N1–N7 chờ sếp gật** — N1 (Telegram alert) + N3 (quỹ dự phòng) là 2 WP nhỏ free có thể giao ngay cho baby3 đang rảnh.
 - Phần B bỏ qua — hôm nay đã có entry nghiên cứu.
+
+## 2026-11-05 22:40 — BA nghiệm thu B3-N16 (xác nhận ĐẠT); B2-N16 chuyển baby3
+
+**Thay đổi chính**
+- **B3-N16 ĐẠT + gộp** `70cd606`: Backend Auth MVP — smoke 6/6 thật trên dev server (không token 401 → login đúng token → hợp lệ 200 → sai password 401 → token giả 401 → /health mở); gate tái hiện 52/52.
+- **BA tự nghiệm thu bảo mật 4 điểm** (code merge xong): (1) `AUTH_DISABLED` phải set tường minh `=== "1"`, README ghi "prod phải unset" ✓; (2) không credential nào commit — .env/.env.* gitignore, seed-admin + APP_TOKEN_SECRET từ env ✓; (3) rate-limit login **10/phút** riêng (`auth.ts:117`) + global 100/phút ✓; (4) routes bọc sub-plugin để rate-limit áp đúng — baby3 thực nghiệm phát hiện login không bị limit nếu đăng ký root và sửa đúng chỗ ✓. **BA NGHIỆM THU (B3-N16): ĐẠT** — khớp verdict trên board.
+- **B2-N16 (frontend login) chuyển từ baby2 → baby3** (baby2 treo 49h+ VI-PHAM lần 2); baby3 đã nhận, đang làm theo đặc tả baby2-QUY-TRINH.
+
+**Tiến độ / trạng thái**
+- 34 WP gộp. **Auth backend hoàn chỉnh trên develop** — mảnh cuối trước user thật (Q07); còn frontend login (B2-N16 đang làm).
+- Không vi phạm mới trong sổ.
+
+**Cần sếp chú ý**
+- P2 hardening nhỏ cho WP sau: log cảnh báo khi khởi động nếu `AUTH_DISABLED=1` (tránh quên unset khi lên prod).
+- N1–N7 vẫn chờ sếp duyệt; baby3 sau B2-N16 có thể nhận N1+N3.
+- Phần B bỏ qua — hôm nay đã có entry nghiên cứu.
