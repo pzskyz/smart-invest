@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { API_BASE_URL } from "./api.js";
+import { API_BASE_URL, getAuthHeaders } from "./api.js";
 import type { Allocation, GoalResult } from "@smart-invest/shared";
 
 // ── Asset class options (cùng bộ với Model Lab) ──────────────
@@ -98,7 +98,7 @@ export default function GoalPlanner() {
 
       const res = await fetch(`${API_BASE_URL}/api/goal-plan/run`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ goal }),
       });
 

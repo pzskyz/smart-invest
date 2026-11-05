@@ -9,8 +9,6 @@ import {
   type Transaction,
 } from "./api";
 
-const DEFAULT_USER_ID = "65804a08-9165-4d0a-a64a-920e1570493a";
-
 // Ngưỡng cảnh báo GRI R16: <26 xanh (thấp), 26–51 vàng (trung bình), >51 đỏ (cao).
 export function griTextClass(v: number): string {
   if (v < 26) return "text-emerald-300";
@@ -78,7 +76,13 @@ type ItemValuation = {
   autoValued: boolean;
 };
 
-export default function Dashboard({ userId = DEFAULT_USER_ID }: { userId?: string }) {
+export default function Dashboard({
+  userId,
+  username,
+}: {
+  userId: string;
+  username?: string;
+}) {
   const [classes, setClasses] = useState<AssetClass[]>([]);
   const [groups, setGroups] = useState<AssetGroup[]>([]);
   const [items, setItems] = useState<AssetItemWithPrice[]>([]);
@@ -175,7 +179,7 @@ export default function Dashboard({ userId = DEFAULT_USER_ID }: { userId?: strin
       <header className="mx-auto mb-6 max-w-4xl">
         <h1 className="text-3xl font-bold tracking-tight">Tổng quan tài sản</h1>
         <p className="mt-1 text-xs text-slate-500">
-          Người dùng: <span className="font-mono">{userId}</span> · {groups.length} nhóm ·{" "}
+          Người dùng: <span className="font-medium">{username ?? userId.slice(0, 8)}</span> · {groups.length} nhóm ·{" "}
           {items.length} tài sản
         </p>
         {error && (

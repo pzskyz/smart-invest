@@ -4,8 +4,8 @@ import Assets from "./Assets";
 import ModelLab from "./ModelLab";
 import GoalPlanner from "./GoalPlanner";
 import GriPage from "./GriPage";
-
-const DEFAULT_USER_ID = "65804a08-9165-4d0a-a64a-920e1570493a";
+import LoginPage from "./LoginPage";
+import { clearAuth, getStoredUser, getToken, type StoredUser } from "./api.js";
 
 type Route = "dashboard" | "assets" | "model-lab" | "goal-planner" | "gri";
 
@@ -21,7 +21,15 @@ function parseRoute(): Route {
 
 export default function App() {
   const [route, setRoute] = useState<Route>(parseRoute);
-  const [userId, setUserId] = useState(DEFAULT_USER_ID);
+  // B2-N16: user đăng nhập — guard route (chưa login → LoginPage)
+  const [user, setUser] = useState<StoredUser | null>(() =>
+    getToken() && getStoredUser() ? getStoredUser() : null,
+  );
+
+  const handleLogout = () => {
+    clearAuth();
+    setUser(null);
+  };
 
   useEffect(() => {
     const onHash = () => setRoute(parseRoute());
@@ -33,6 +41,17 @@ export default function App() {
     window.location.hash = r;
     setRoute(r);
   };
+
+  // Guard: chưa đăng nhập → trang login (B2-N16)
+  if (!user) {
+    return (
+      <LoginPage
+        onLogin={(auth) =>
+          setUser({ userId: auth.userId, username: auth.username })
+        }
+      />
+    );
+  }
 
   return (
     <div>
@@ -68,18 +87,22 @@ export default function App() {
           GRI
         </button>
         <span className="ml-auto text-xs text-slate-500">
-          UUID:
-          <input
-            className="ml-2 rounded bg-slate-800 px-2 py-0.5 font-mono text-xs"
-            value={userId}
-            onChange={(e) => setUserId(e.target.value)}
-            aria-label="user id"
-          />
+          Xin chào,
+          <span className="ml-1 font-medium text-slate-300" aria-label="username">
+            {user?.username}
+          </span>
+          <button
+            className="ml-3 rounded bg-slate-800 px-2 py-0.5 text-xs hover:bg-slate-700"
+            onClick={handleLogout}
+            aria-label="logout"
+          >
+            Đăng xuất
+          </button>
         </span>
       </nav>
 
       {route === "dashboard" ? (
-        <Dashboard userId={userId} />
+        <Dashboard userId={user!.userId} username={user!.username} />
       ) : route === "assets" ? (
         <Assets />
       ) : route === "goal-planner" ? (

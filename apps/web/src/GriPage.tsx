@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { API_BASE_URL } from "./api.js";
+import { API_BASE_URL, getAuthHeaders } from "./api.js";
 
 // ── Types (CONTRACT /api/gri/current + /api/gri/history — B3-N12/B3-N13) ──
 
@@ -112,7 +112,7 @@ export default function GriPage() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`${API_BASE_URL}/api/gri/current`)
+    fetch(`${API_BASE_URL}/api/gri/current`, { headers: getAuthHeaders() })
       .then((r) => r.json())
       .then((d: GriCurrent) => {
         if (!cancelled) setCurrent(d);
@@ -120,7 +120,7 @@ export default function GriPage() {
       .catch(() => {
         if (!cancelled) setCurrent({ gri: null, ts: null });
       });
-    fetch(`${API_BASE_URL}/api/gri/history`)
+    fetch(`${API_BASE_URL}/api/gri/history`, { headers: getAuthHeaders() })
       .then((r) => r.json())
       .then((d: GriHistory) => {
         if (!cancelled) setHistory(d.rows ?? []);
