@@ -484,3 +484,20 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - **Sếp chọn trình tự 7 đề xuất** (BA khuyến nghị: N1 ngay → N3 → N2 mở Phase 1; chi tiết trong proposal doc). N1 + N3 là 2 WP nhỏ, free, giao được ngay cho baby3.
 - WebSearch hôm nay timeout — entry research 05/11 ghi mệnh đề ngoại lệ (đã tổng hợp từ 8 entry trước).
+
+## 2026-11-05 22:33 — B3-N16 (Backend Auth) nộp CHO-REVIEW; fix bug tiềm ẩn migration journal
+
+**Thay đổi chính**
+- **B3-N16 nộp CHO-REVIEW** (baby3, `a02ea77`, 16 file, slot loại B tự nhận đúng quy trình): bảng `app_user` (scrypt node:crypto — không thêm bcrypt), HMAC-SHA256 token 7 ngày, middleware protect mọi /api trừ health/login, rate-limit 100/phút global + 10/phút login (@fastify/rate-limit — dep mới duy nhất), CORS APP_ORIGIN, `AUTH_DISABLED=1` cho dev/test, seed-admin idempotent từ env (kế thừa dữ liệu demo cũ — gán group/item cho admin giữ nguyên).
+- **Bug tiềm ẩn quan trọng đã fix kèm**: journal migration 0001 (baby2 đặt trước đây) có `when` = timestamp tương lai → **drizzle migrator âm thầm bỏ qua mọi migration sau nó** — root cause có thể giải thích một số lỗi DB khó hiểu; entry 0003 đặt `when` lớn hơn để chuỗi tiếp tục. Data demo (2 group + 5 items) giữ nguyên sau migrate.
+- Test api 52/52 XANH; smoke thật: login sai 401, scrypt verify đúng, gán group 1/1.
+- N1–N7 (7 đề xuất tính năng BA) vẫn chờ sếp duyệt — chưa gieo WP nào.
+
+**Tiến độ / trạng thái**
+- 33 WP gộp + 1 WP chờ review (B3-N16). **Auth là mảnh cuối để có user thật** — Q07 chốt; sau B3-N16 + B2-N16 (frontend login, chờ baby2) là đủ onboarding user ngoài sếp (kèm review pháp lý theo Q03(14)).
+- baby3 nộp xong rảnh; baby2 vẫn treo lần 2.
+
+**Cần sếp chú ý**
+- BA sẽ nghiệm thu B3-N16 theo AC sau khi Cô cô review-gộp (0.20) — tập trung kiểm: rate-limit login, AUTH_DISABLED không rò rỉ production, credential không vào repo.
+- **N1–N7 chờ sếp gật** — N1 (Telegram alert) + N3 (quỹ dự phòng) là 2 WP nhỏ free có thể giao ngay cho baby3 đang rảnh.
+- Phần B bỏ qua — hôm nay đã có entry nghiên cứu.
