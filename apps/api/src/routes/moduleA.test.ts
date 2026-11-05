@@ -20,6 +20,9 @@ let app: Awaited<ReturnType<typeof buildApp>>;
 const userId = crypto.randomUUID();
 
 beforeAll(async () => {
+  // B3-N16: middleware auth chặn /api không token — suite này test Module A
+  // không token → bật dev fallback (prod không set).
+  process.env.AUTH_DISABLED = "1";
   adminPool = new Pool({ connectionString: ADMIN_URL });
   await adminPool.query(`DROP DATABASE IF EXISTS ${TEST_DB}`);
   await adminPool.query(`CREATE DATABASE ${TEST_DB}`);

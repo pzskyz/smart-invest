@@ -99,3 +99,14 @@ export type AssetGroup = typeof assetGroup.$inferSelect;
 export type AssetItem = typeof assetItem.$inferSelect;
 export type Transaction = typeof transaction.$inferSelect;
 export type PriceSnapshot = typeof priceSnapshot.$inferSelect;
+
+// Bảng app_user — Auth/User MVP (B3-N16). Password hash format
+// `scrypt$<saltHex>$<hashHex>` — node:crypto scryptSync (KHÔNG bcrypt dep).
+export const appUser = pgTable("app_user", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  username: text("username").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});

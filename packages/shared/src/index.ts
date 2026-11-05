@@ -270,3 +270,17 @@ export interface BacktestEvent {
   impactHint: string;
 }
 
+
+// ── Auth types (B3-N16 — Backend Auth/User MVP) ──────────────
+
+/** Body POST /api/auth/login */
+export interface LoginRequest {
+  username: string;
+  password: string;
+}
+
+/** Response login thành công — token dùng cho header Authorization: Bearer */
+export interface LoginResponse {
+  token: string;
+  userId: string;
+}
