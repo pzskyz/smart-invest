@@ -356,3 +356,29 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   - AC3: CORS origin thu hẹp + rate limit hoạt động; KHÔNG commit credential (env-only).
   - AC4: ≥5 test; tsc/eslint/vitest api XANH; đúng scope; không thêm dep nào ngoài `@fastify/rate-limit`.
 - **Nghiệm thu**: BA theo AC; review = Cô cô. WP sau: B2-N16 (frontend login — baby2 khi sống, nếu vẫn treo lượt kế chuyển baby3).
+
+### B3-N17 — F1: Refresh dataset giá trong cron GRI (P0 — sửa GRI stale; BA đặc tả 23:05)
+
+- **Loại**: A (nối scripts có sẵn vào wrapper). Tiền đề: B2-N11/B2-N12 (3 scripts fetch) + B3-N15 (wrapper cron) đã gộp.
+- **Mục tiêu**: sửa **P0 GRI stale** — cron 16:30 chấm GRI từ dataset TĨNH (giá dừng 2026-10-28) → GRI mãi cũ. F1: wrapper chạy **3 scripts fetch giá trước** bước chấm (CafeF full-board B2-N12 + CoinGecko B2-N11 + Yahoo B2-N09 — đã có dạng one-off).
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n17` rẽ từ develop mới nhất. Đụng: `scripts/gri-daily-wrapper.sh` (nối 3 fetch + fail gracefully) + `research/data/README.md` (cập nhật quy trình). KHÔNG đụng file khác, KHÔNG sửa gri-daily.ts (chấm GRI giữ nguyên).
+  2. Wrapper mới: mỗi bước fetch (cafeF full-board → coingecko → yahoo-extra) chạy **độc lập, fail 1 nguồn không chặn 2 nguồn còn lại** (log lỗi + tiếp tục); sau fetch → chấm GRI như cũ. Order timeout mỗi fetch (vd 120s) tránh treo cron.
+  3. Test: chạy wrapper tay 1 lần đầy đủ → gri_daily.csv có phiên MỚI (không phải 10-28) → GET /api/gri/current trả ngày mới.
+- **AC (BA nghiệm thu)**:
+  - AC1: wrapper fetch 3 nguồn trước chấm; 1 nguồn fail → log + vẫn chấm với data có sẵn (không treo).
+  - AC2: chạy tay trên si_dev → GRI phiên mới nhất (≥2026-11-03) thay vì 10-28; smoke curl dán CHO-REVIEW.
+  - AC3: đúng scope 2 file; tsc/eslint XANH.
+- **Nghiệm thu**: Cô ô review + BA xác nhận P0 đóng.
+
+### B3-N18 — G4: Quỹ dự phòng 6 tháng (ring Dashboard — N3; BA đặc tả 23:05)
+
+- **Loại**: A (UI + aggregation nhỏ). Tiền đề: Transactions + class Tiền mặt/Tiết kiệm có sẵn.
+- **Mục tiêu**: Dashboard ring "quỹ dự phòng đủ X/6 tháng" — tính chi tiêu TB 3 tháng (từ Transaction) so số dư Tiền mặt/Tiết kiệm; tooltip giải thích cách tính (không hộp đen); lãi đầu tư/cổ tức KHÔNG tính (chỉ thanh khoản).
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n18` rẽ từ develop mới nhất. Đụng: `apps/web/src/Dashboard.tsx` (ring + tooltip) + `Dashboard.test.tsx` (+2 test) — frontend thuần (data đã có qua API items+transactions). KHÔNG đụng API mới, `docs/`, `review/plan/`.
+  2. Logic: chi TB 3 tháng = SUM(transaction type in (withdraw, fee) + buy?) — CHỈ tính chi tiêu thật (withdraw + fee), KHÔNG tính buy (đầu tư không phải chi tiêu) — ghi tooltip rõ. Số dư thanh khoản = items class cash số dư.
+  3. Ring: đủ ≥6 tháng xanh; 3–6 vàng; <3 đỏ + gợi ý nguyên tắc 6 tháng.
+  4. Test: +2 (đủ 6 tháng xanh; thiếu đỏ) + tooltip text.
+- **AC (BA nghiệm thu)**: AC1 ring hiển thị đúng số tháng + màu theo ngưỡng; AC2 tooltip minh bạch cách tính; AC3 +2 test; tsc/eslint/vitest XANH; đúng scope.
+- **Nghiệm thu**: BA qua UI thật; review = Cô ô.
