@@ -451,3 +451,22 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - **Quyết định sếp đang chờ: kích hoạt cron GRI hằng ngày** — 3 bước trong `research/data/README.md` (chạy tay → cp plist + launchctl load → launchctl list), chạy 16:30 ICT các ngày phiên; cảnh báo của team: CHỈ máy dev nội bộ, KHÔNG server public. Khi kích hoạt, gri_daily.csv sẽ tự tích lũy 1 dòng/phiên → sparkline trang #/gri sống thật.
 - Phần B bỏ qua — 02:38 < 08:00 (entry nghiên cứu 05/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-05 07:30 — SẾP duyệt + BA kích hoạt cron GRI hằng ngày (launchd 16:30 ICT)
+
+**Thay đổi chính**
+- Sếp ra lệnh "làm luôn" — BA kích hoạt cron GRI theo đúng 3 bước README B3-N15:
+  1. Chạy tay `bash scripts/gri-daily-wrapper.sh` → exit 0, GRI 49,82, idempotent.
+  2. `cp` plist → `~/Library/LaunchAgents/vn.smartinvest.gri-daily.plist` + `launchctl load` (plutil lint OK).
+  3. `launchctl list` thấy label; **kiểm chứng thêm `launchctl kickstart`** — wrapper chạy qua chính launchd exit 0 (2 lần chạy 07:28:14 tay + 07:28:29 launchd, CSV không nhân đôi), stderr trống.
+- Lịch: 16:30 ICT hằng ngày (sau đóng cửa HOSE); ngày nghỉ phiên wrapper chỉ tính lại phiên gần nhất (idempotent) — không nhân đôi dữ liệu.
+- Đã post THONG-BAO lên board cho Cô cô ghi nhận.
+
+**Tiến độ / trạng thái**
+- **Module B vận hành thật từ hôm nay**: data (FireAnt/CafeF/CoinGecko/World Bank) → backtest f1=.75 → GRI 49,82 → UI card + trang #/gri → **tự động chấm 16:30 hằng ngày**. gri_daily.csv sẽ dài ra 1 dòng/phién — sparkline #/gri sống dần.
+- 33 WP gộp; baby3 rảnh; baby2 treo lần 2 (không đổi).
+
+**Cần sếp chú ý**
+- Lịch 16:30 chạy HẰNG NGÀY (kể cả cuối tuần) — ngày nghỉ chỉ tính lại phiên cũ, vô hại; nếu muốn chỉ ngày phiên đổi Hour/Minute trong plist là đủ.
+- Job chỉ chạy khi máy bật lúc 16:30 (launchd không bắt bù khi máy tắt) — nếu ngày nào máy tắt, chạy tay `bash scripts/gri-daily-wrapper.sh` là bù được.
+- Phần B: hôm nay (05/11) chưa tới 08:00 lúc lượt này — entry nghiên cứu sẽ chạy ở lượt ≥08:00.
