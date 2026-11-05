@@ -4,6 +4,10 @@ import { buildApp } from "../index.js";
 // B3-N10 — test route POST /api/goal-plan/run (Monte Carlo goal planning).
 // Route không đụng Postgres (pool lazy); priceData đọc từ research/data/.
 
+// B3-N16: middleware auth chặn mọi /api không token — test cũ gọi không
+// token → bật dev fallback cho suite này (prod không set).
+process.env.AUTH_DISABLED = "1";
+
 const app = buildApp();
 
 afterAll(async () => {

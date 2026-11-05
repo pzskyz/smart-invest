@@ -8,6 +8,10 @@ import { readGriSnapshot, runGriDaily, readGriHistory } from "./gri.js";
 // B3-N12 — test GRI hằng ngày: route CONTRACT + idempotent + snapshot null.
 // Route đọc research/data/gri_daily.csv (file thật được commit cùng WP).
 
+// B3-N16: middleware auth chặn mọi /api không token — test cũ gọi không
+// token → bật dev fallback cho suite này (prod không set).
+process.env.AUTH_DISABLED = "1";
+
 const app = buildApp();
 
 afterAll(async () => {

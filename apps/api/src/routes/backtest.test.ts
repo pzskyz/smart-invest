@@ -5,6 +5,10 @@ import { buildApp } from "../index.js";
 // Route đọc research/data/events_geopolitical.csv (38 sự kiện 2020-2025).
 // Không cần DB thật: backtest route không đụng Postgres (pool lazy).
 
+// B3-N16: middleware auth chặn mọi /api không token — test cũ gọi không
+// token → bật dev fallback cho suite này (prod không set).
+process.env.AUTH_DISABLED = "1";
+
 const app = buildApp();
 
 afterAll(async () => {

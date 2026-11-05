@@ -1,30 +1,51 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
+import rateLimit from "@fastify/rate-limit";
 import type { HealthResponse } from "@smart-invest/shared";
 import { registerModuleARoutes } from "./routes/moduleA.js";
 import { registerBacktestRoutes } from "./routes/backtest.js";
 import { registerGoalPlanRoutes } from "./routes/goal-plan.js";
 import { registerGriRoutes } from "./routes/gri.js";
+import { registerAuth } from "./auth.js";
 import { createDb, type Db } from "./db/repo.js";
 
 export function buildApp(db: Db = createDb().db): FastifyInstance {
   const app = Fastify({ logger: true });
 
-  app.register(cors, { origin: true, methods: ["GET", "HEAD", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"] });
+  app.register(rateLimit, {
+    global: true,
+    max: 100, // mặc định 100 request/phút mỗi IP
+    timeWindow: "1 minute",
+  });
 
-  app.get("/health", async (): Promise<HealthResponse> => ({ ok: true }));
+  // B3-N16: CORS thu APP_ORIGIN (thay origin: true — mọi origin đều qua)
+  app.register(cors, {
+    origin: process.env.APP_ORIGIN ?? "http://127.0.0.1:5173",
+    methods: ["GET", "HEAD", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+  });
 
-  // TODO(Phase sau): auth + xác định userId từ session. Tạm truyền qua body/query.
-  registerModuleARoutes(app, db);
+  // Tất cả route + middleware auth bọc trong 1 sub-plugin đăng ký SAU
+  // rate-limit/cors — routes thuộc scope plugin để hook rate-limit áp đúng
+  // (plugin register không await nhưng route sync trên root nằm ngoài scope
+  // plugin — thực nghiệm cho thấy login không bị limit nếu không bọc).
+  app.register(async function routes(instance) {
+    instance.get("/health", async (): Promise<HealthResponse> => ({ ok: true }));
 
-  // B3-N09: Model Lab — backtest API (gọi engine @smart-invest/backtest)
-  registerBacktestRoutes(app);
+    // B3-N16: Auth — login + middleware bảo vệ mọi /api (trừ health/login).
+    // AUTH_DISABLED=1 → bỏ qua middleware (dev fallback; prod phải unset).
+    registerAuth(instance, db);
 
-  // B3-N10: Goal Planner — Monte Carlo goal planning API (R13)
-  registerGoalPlanRoutes(app);
+    registerModuleARoutes(instance, db);
 
-  // B3-N12: GRI hằng ngày — GET /api/gri/current (CONTRACT B2-N14 phụ thuộc)
-  registerGriRoutes(app);
+    // B3-N09: Model Lab — backtest API (gọi engine @smart-invest/backtest)
+    registerBacktestRoutes(instance);
+
+    // B3-N10: Goal Planner — Monte Carlo goal planning API (R13)
+    registerGoalPlanRoutes(instance);
+
+    // B3-N12: GRI hằng ngày — GET /api/gri/current (CONTRACT B2-N14 phụ thuộc)
+    registerGriRoutes(instance);
+  });
 
   return app;
 }
