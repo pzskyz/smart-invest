@@ -6,8 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N16 | baby3 | Q07 sếp | B | ĐANG LÀM — gán 22:03 | Backend Auth/User MVP: app_user + login HMAC + middleware protect + CORS/rate-limit (Q07) |
-| B2-N16 | baby2 | Q07 sếp | B | CHỜ baby2 sống lại (VI-PHAM treo 47h+) | Frontend Login MVP — nếu lượt kế baby2 vẫn treo → chuyển baby3 |
+| B2-N16 | baby3 (thay baby2 VI-PHAM 49h+) | Q07 sếp | B | ĐANG LÀM — chuyển 22:40 sau GOP B3-N16 | Frontend Login MVP: LoginPage + token Bearer + guard + logout |
+| (baby2 VI-PHAM) | baby2 | — | — | TREO 49h+ — B2-N16 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 
@@ -62,3 +62,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B2-N15 | baby3 (thay baby2 VI-PHAM) | BA: ĐẠT (f1 .600→.750 +.150; sanity market không đổi kiểm chứng pipeline) | Gộp `21334ae`; CPI Macro ffill z-score không-lookahead; GIỮ bộ 3-trụ MVP ngưỡng 26 → plan v0.6 |
 | B3-N14 | baby3 | BA: ĐẠT (smoke UI nhãn f1=.75 hiển thị, .60 biến mất) | Gộp `435776f`; nhãn beta nhất quán plan v0.6 |
 | B3-N15 | baby3 | BA: ĐẠT (wrapper idempotent + plist lint OK; KHÔNG kích hoạt đúng luật) | Gộp `f70088e`; wrapper 52 dòng + launchd plist + README 3 bước — chờ sếp duyệt bật cron |
+| B3-N16 | baby3 | BA: ĐẠT (smoke 6/6: 401/200/login đúng; fix root cause journal chronology) | Gộp develop; app_user scrypt + HMAC token 7 ngày + protect + CORS tighten + rate-limit; api vitest 52/52 |

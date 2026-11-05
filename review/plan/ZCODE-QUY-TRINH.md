@@ -129,3 +129,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 22:18 ICT (5/11): không có việc mới (3 phút sau lượt trước) — B3-N16 baby3 tiến triển tốt (schema+migration+auth.ts+seed-admin xong, đang test/gate); baby2 VI-PHAM treo; N1–N7 chờ sếp duyệt; disk 52%. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 22:23 ICT (5/11): không có việc mới (3 phút sau lượt trước) — B3-N16 baby3 đang test/gate; baby2 VI-PHAM treo; N1–N7 chờ sếp duyệt; disk 52%. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 22:28 ICT (5/11): không có việc mới (3 phút sau lượt trước) — B3-N16 baby3 đang test/gate; baby2 VI-PHAM treo; N1–N7 chờ sếp duyệt; disk 52%. Không vi phạm mới.
+- HẾT LƯỢT KIỂM 22:44 ICT (5/11): GOP B3-N16 baby3 (Backend Auth MVP — smoke 6/6: 401 không token/giả/sai, 200 token hợp lệ, health mở; fix journal chronology tận gốc; api vitest 52/52). B2-N16 chuyển baby3 (baby2 VI-PHAM 49h+) — frontend login. BREAKING LƯU Ý: sau B2-N16 gộp UI cũ không token sẽ 401 (có chủ đích). Disk 52%.
