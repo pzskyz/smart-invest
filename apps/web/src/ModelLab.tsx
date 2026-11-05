@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { API_BASE_URL } from "./api.js";
+import { API_BASE_URL, getAuthHeaders } from "./api.js";
 import { BACKTEST_DISCLAIMER } from "@smart-invest/shared";
 import type {
   Allocation,
@@ -175,7 +175,7 @@ export default function ModelLab() {
 
       const res = await fetch(`${API_BASE_URL}/api/backtest/run`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ models }),
       });
 

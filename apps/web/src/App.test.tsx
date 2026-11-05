@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
@@ -24,11 +24,21 @@ const SAMPLE_GROUPS = [
 ];
 
 describe("App — điều hướng Dashboard↔Assets", () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+    cleanup(); // B2-N16 — dọn DOM giữa test (guard làm test cũ đơm DOM cũ)
+  });
 
   beforeEach(() => {
     vi.stubGlobal("confirm", () => true);
     window.location.hash = "";
+    // B2-N16: guard login — seed token trước khi render
+    localStorage.setItem("si_token", "test-token");
+    localStorage.setItem(
+      "si_user",
+      JSON.stringify({ userId: "test-user-id", username: "tester" }),
+    );
   });
 
   it("mặc định mở Dashboard, bấm 'Tài sản' chuyển sang trang Assets", async () => {
@@ -46,5 +56,48 @@ describe("App — điều hướng Dashboard↔Assets", () => {
     fireEvent.click(screen.getAllByText("Tài sản")[0]);
     await waitFor(() => expect(screen.getByText("Thêm nhóm tài sản")).toBeTruthy());
     expect(window.location.hash).toBe("#assets");
+  });
+
+  it("B2-N16: gọi API gắn header Bearer từ si_token", async () => {
+    const fn = mockFetch((url) => {
+      if (url.endsWith("/api/asset-classes")) return SAMPLE_CLASSES;
+      if (url.includes("/api/asset-groups")) return SAMPLE_GROUPS;
+      if (url.includes("/api/asset-items")) return [];
+      return [];
+    });
+    render(<App />);
+    await waitFor(() => expect(screen.getByText("Tổng quan tài sản")).toBeTruthy());
+
+    // fetch Dashboard gọi asset-classes có header Authorization Bearer
+    const authCall = fn.mock.calls.find(([u]) =>
+      String(u).endsWith("/api/asset-classes"),
+    );
+    const init = (authCall as unknown as [string, RequestInit])[1];
+    const headers = (init?.headers ?? {}) as Record<string, string>;
+    expect(headers.Authorization).toBe("Bearer test-token");
+  });
+
+  it("B2-N16: logout → xoá token + quay về LoginPage", async () => {
+    mockFetch((url) => {
+      if (url.endsWith("/api/asset-classes")) return SAMPLE_CLASSES;
+      if (url.includes("/api/asset-groups")) return SAMPLE_GROUPS;
+      if (url.includes("/api/asset-items")) return [];
+      return [];
+    });
+    render(<App />);
+    await waitFor(() => expect(screen.getByText("Tổng quan tài sản")).toBeTruthy());
+
+    fireEvent.click(screen.getByLabelText("logout"));
+
+    expect(localStorage.getItem("si_token")).toBeNull();
+    expect(screen.getByLabelText("login form")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Đăng nhập" })).toBeTruthy();
+  });
+
+  it("B2-N16: chưa có token → LoginPage hiện thay Dashboard", () => {
+    localStorage.clear();
+    render(<App />);
+    expect(screen.getByRole("button", { name: "Đăng nhập" })).toBeTruthy();
+    expect(screen.queryByText("Tổng quan tài sản")).toBeNull();
   });
 });

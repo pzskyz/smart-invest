@@ -5,6 +5,39 @@ export const API_BASE_URL =
   (import.meta.env.VITE_API_BASE_URL as string | undefined) ??
   "http://127.0.0.1:3001";
 
+// ── Auth token (B2-N16) — localStorage si_token/si_user ─────────
+// http() tự gắn Bearer; 401 → xoá token (token hết hạn/không hợp lệ).
+
+export interface StoredUser {
+  userId: string;
+  username: string;
+}
+
+export function getToken(): string | null {
+  return localStorage.getItem("si_token");
+}
+
+export function getStoredUser(): StoredUser | null {
+  const raw = localStorage.getItem("si_user");
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as StoredUser;
+  } catch {
+    return null;
+  }
+}
+
+export function clearAuth(): void {
+  localStorage.removeItem("si_token");
+  localStorage.removeItem("si_user");
+}
+
+/** Header Bearer cho fetch gọi trực tiếp (ModelLab/GoalPlanner/GriPage). */
+export function getAuthHeaders(): Record<string, string> {
+  const token = getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export type AssetClass = {
   id: number;
   code: string;
@@ -54,7 +87,7 @@ export type Transaction = {
 async function http<T>(url: string, init?: RequestInit): Promise<T> {
   // Chỉ gửi Content-Type: application/json khi có body (POST/PATCH).
   // DELETE không có body → KHÔNG gửi header, tránh Fastify reject "body cannot be empty".
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...getAuthHeaders() }; // B2-N16: Bearer tự gắn
   if (init?.body) headers["Content-Type"] = "application/json";
   if (init?.headers) Object.assign(headers, init.headers);
 
@@ -62,6 +95,8 @@ async function http<T>(url: string, init?: RequestInit): Promise<T> {
   if (res.status === 204) return undefined as T;
   const body = (await res.json()) as T;
   if (!res.ok) {
+    // 401 → token hết hạn/không hợp lệ → xoá để App guard quay về login
+    if (res.status === 401) clearAuth();
     const err = body as { error?: string };
     throw new Error(err.error ?? `HTTP ${res.status}`);
   }
