@@ -168,3 +168,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 18:55 ICT (7/11): không có việc mới (65 phút sau lượt trước) — cron F1 OK=3 FAIL=1 đúng thiết kế; baby3 rảnh heartbeat 18:21 (32p — trong ngưỡng); baby2 VI-PHAM treo 68h+; disk 57% dưới ngưỡng. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 19:52 ICT (7/11): không có việc mới (55 phút sau lượt trước) — cron F1 OK=3 FAIL=1 đúng thiết kế; baby3 rảnh heartbeat 19:50 (đều); baby2 VI-PHAM treo 74h+; disk 57% dưới ngưỡng. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 22:38 ICT (7/11): không có việc mới (2h44 sau lượt trước) — cron F1 OK=3 FAIL=1 đúng thiết kế; baby3 rảnh heartbeat 22:17 (đều); baby2 VI-PHAM treo 80h+; develop head acf3b83; disk 58% dưới ngưỡng. Không vi phạm mới.
+- HẾT LƯỢT KIỂM 00:10 ICT (8/11): không có việc mới (1h30 sau lượt trước) — cron F1 OK=3 FAIL=1 đúng thiết kế; baby3 rảnh heartbeat 23:24 (44p — trong ngưỡng); baby2 VI-PHAM treo 86h+; develop head 5344713; disk 59% dưới ngưỡng. Không vi phạm mới.
