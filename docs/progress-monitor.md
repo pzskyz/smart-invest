@@ -578,3 +578,18 @@ Quy tắc ghi:
 - **Hành động bắt buộc của sếp sau khi B3-N17 gộp**: set `FIREANT_TOKEN` vào env của launchd plist (token nằm /tmp file 600 trên máy — KHÔNG commit) — nếu không, cron hằng ngày WARN-skip FireAnt → VN-Index stale lại (nguồn duy nhất có VN-Index). BABY3 đã ghi hướng dẫn trong README.
 - **GRI 60,49 vùng RED (51-76)** — tín hiệu thật đầu tiên từ dữ liệu tươi: thị trường đang rủi ro hơn đáng kể so với điểm stale 49,82. Đây chính là lúc flagship phát huy: user sẽ thấy cảnh báo + drill-down lý do.
 - Phần B bỏ qua — entry 06-07/11 đã ghi ở lượt 09:06.
+
+## 2026-11-07 10:32 — MỐC: P0 GRI stale ĐÓNG (B3-N17 gộp `a8ee7cd`); B3-N18 gán baby3
+
+**Thay đổi chính**
+- **B3-N17 ĐẠT + gộp** (`a8ee7cd`, 12 file): wrapper 4 nguồn fetch TRƯỚC chấm (fail-gracefully 120s/nguồn) + fetch-fireant END_DATE động + dataset VN +254 dòng (đến 11-06) + gri_daily phiên mới. Smoke trên develop QUA AUTH: `/api/gri/current` → **60,49 ngày 2026-11-06** — không còn stale 10-28. P0 phát hiện 05/11 (browser nghiệm thu) → đóng trong ~2 ngày.
+- Coordinator gán tiếp **B3-N18 (G4 quỹ dự phòng)** cho baby3 (đặc tả sẵn); đã TRÌNH SẾP: cần `FIREANT_TOKEN` trong plist env để cron tự refresh VN-Index hằng ngày.
+
+**Tiến độ / trạng thái**
+- 36 WP gộp. Chuỗi Module B giờ hoàn toàn "sống": refresh giá 4 nguồn → chấm GRI → UI — chỉ còn cấu hình token thuộc quyền sếp.
+- Không vi phạm mới trong sổ; baby3 nhận B3-N18; baby2 treo (không đổi).
+
+**Cần sếp chú ý**
+- **`FIREANT_TOKEN` vào plist env** — việc duy nhất còn lại để cron hằng ngày tự refresh VN-Index (README đã ghi 3 bước). Không set → VN-Index stale lại (WARN skip).
+- **GRI 60,49 vùng RED** — signal thật đầu tiên; nếu duyệt N1 (Telegram alert) thì alert này đáng lẽ đã bắn cho user hôm nay — minh chứng cho thứ tự ưu tiên BA (N1 sau F1 là đúng).
+- Phần B bỏ qua — entry 06-07/11 đã ghi.
