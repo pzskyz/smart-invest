@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Phiên bản | v0.6 — cập nhật backtest GRI sau B2-N15 (CPI vào pool Macro: f1 .600→.750, **giữ nguyên** bộ trọng số); nhật ký ở mục 14 |
+| Phiên bản | v0.7 — sếp duyệt đưa toàn bộ đề xuất (N1–N7 + Bộ F/G/H/I) vào plan: đăng ký đầy đủ ở mục 15, lộ trình bổ sung dưới mục 7; chuyển Cô cô đánh giá & xếp WP. Nhật ký ở mục 14 |
 | Ngày | 2026-10-29 |
 | Trạng thái | Baseline làm việc — duyệt theo ủy quyền Q01/Q03 (`review/plan/QUYET-DINH.md`); sếp giữ quyền phủ |
 | Cơ chế cập nhật | Cron nghiên cứu hằng ngày nối đề xuất vào **mục 13**; nhật ký đầy đủ ở [research-log.md](research-log.md). Quy tắc: **chỉ nối, không sửa nội dung cũ** (giữ vết lịch sử như khung `review/plan/`). |
@@ -133,6 +133,20 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 | **2** | Tháng 5–7 | Mở rộng D (quỹ/ETF/tiền gửi/US), GRI event-driven realtime, báo cáo PDF định kỳ | **Review pháp lý + NĐ 13/2023/NĐ-CP xong trước khi có user thật ngoài sếp**; Premium ra mắt |
 | **3** | Tháng 8+ | AI copilot hội thoại ("tài sản của tôi có an toàn không?"), kết nối CTCK khi có API/licensed aggregator, kế hoạch kế thừa gia sản | — |
 
+### Lộ trình bổ sung v0.7 (sếp duyệt 08/11 — đưa toàn bộ đề xuất vào plan; Cô cô đánh giá & xếp WP)
+
+| Hạng | Nội dung | Phase |
+|---|---|---|
+| 1 | **F2 Telegram alert (N1)** — cron GRI đã sống, thêm check ngưỡng + webhook | Phase 0.5 — ngay |
+| 2 | **F4 Notification center** + **G1 bảng mapping tài sản→factors** (BA soạn) | Phase 1 mở đầu |
+| 3 | **G2 X-Ray chồng lấn + G3 stress test theo trụ** ("Rủi ro của TÔI" — hào phòng khó copy nhất) | Phase 1 |
+| 4 | **I1–I3 Bộ I "Nhập liệu 1 ngày"** (mass-import CSV CTCK/Misa + template + wizard 3 bước — KPI thiết lập <15 phút) | Phase 1 |
+| 5 | **H1 báo cáo thuế/cổ tức FIFO** — đón mùa khai thuế Q1 | Phase 1 (trước Q1) |
+| 6 | **F3 weekly digest** (in-app trước; email → CẦN SẾP chi phí) | Phase 1 |
+| 7 | **H2 so lãi suất sổ + H3 nhắc định giá lại** | Phase 2 |
+| 8 | **N7 life-stage goals timeline** + community feed read-only (getquin-verified) | Phase 2 |
+| Kèm | **Multi-currency normalize** (P0 độ tin — cộng ngang USD/VND hiện tại) + **fix seed-admin footgun** + **AUTH_DISABLED startup warning** — 3 WP nhỏ kỹ thuật | Phase 0.5 — ngay |
+
 ## 8. Bảo mật, riêng tư & tuân thủ
 
 - Dữ liệu tài sản là dữ liệu nhạy cảm nhất của người dùng: mã hoá at rest (per-user key), TLS, 2FA, quản lý session thiết bị, audit log toàn bộ thao tác ghi.
@@ -186,6 +200,7 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 ## 14. Nhật ký phiên bản (append-only)
 
 - **v0.6 (2026-11-04)** — sau rerun backtest B2-N15 (baby3 thay baby2 treo, gộp `21334ae`): bổ **CPI VN/Mỹ vào pool trụ Vĩ mô** (monthly ffill về daily, z-score không lookahead) → **f1 .600→.750 (+.150)** trên cùng ground truth; **giữ nguyên bộ trọng số 43,75/31,25/25 ngưỡng 26** (vẫn tối ưu). Kèm theo: B3-N13 (trang GRI drill-down `#/gri` + `/api/gri/history`) gộp `d5bf59e` — Module B UI flagship hoàn chỉnh trên develop. Sự cố điều phối: baby2 treo heartbeat 25h+ lần 2 (ghi sổ VI-PHAM 03/11), không kill (0.18); Coordinator nghi lỗi clock worker — kiểm tra trước khi đánh giá thêm.
+- **v0.7 (2026-11-08)** — **sếp duyệt đưa toàn bộ đề xuất vào plan** ("đưa hết đề xuất lên và đề nghị cô cô manager đánh giá và đưa vào plan"): thêm **mục 15 — Đăng ký đề xuất tính năng** (tổng hợp N1–N7 + Bộ F/G/H/I + 3 fix nhỏ, trạng thái từng đề xuất); **lộ trình bổ sung dưới mục 7** (F2 ngay → G1-G3 → Bộ I → H1 đón Q1 → N7 Phase 2); chuyển **Cô cô đánh giá khả năng đáp ứng + xếp WP** theo đăng ký. Cron GRI F1 đã vận hành thật 07/11 (OK=3/4 nguồn, chờ FIREANT_TOKEN).
 
 - **v0.5 (2026-10-29)** — sau backtest B2-N10 (R16, BA nghiệm thu ĐẠT `fe9fa40`): mục 4.2 chốt trọng số GRI chính thức **3-trụ MVP 43,75/31,25/25 ngưỡng 26** (f1=.600 cao nhất trong 4 bộ ứng viên × 3 ngưỡng trên VN-Index 5 năm FireAnt, 5 đợt sụt giảm ≥10%/30 ngày thật); đổi nhãn từ "chưa backtest" → "đã backtest, mô hình tham khảo"; mệnh đề ngoại lệ: trụ Tâm lý/Địa chính trị/Tín dụng = 0 cho MVP, cập nhật khi R17 + R14-tích-hợp-engine xong; VIX vào pool Market/Macro. R14-WP (timeline 38 sự kiện) đã gộp `9896f48` → trụ Địa chính trị giờ **có dữ liệu** nhưng chưa tích hợp engine (việc B3-N09/B2-N11 kế). Trụ Tâm lý cần R17.
 - **v0.4 (2026-10-29)** — chỉ đạo trực tiếp của sếp ("nhiều tính năng dự đoán và kiểm tra lịch sử... các mô hình phân bố tài sản... % lợi nhuận, % risk... điều kiện đạt mục tiêu"): thêm **Module E — Model Lab** (mục 4.5: E1 backtest engine, E2 goal-based điều kiện đạt mục tiêu, E3 so sánh mô hình walk-forward, E4 mô phỏng xác suất — khung pháp lý "không dự đoán giá"); lộ trình Phase 1 thêm E3/E4/UI, engine E1/E2 chạy sớm Phase 0.5; tách yêu cầu R10–R13 (`YEU-CAU-NGHIEP-VU.md`).
@@ -224,3 +239,69 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 - [2026-11-08] (P1) **Bộ I — "Nhập liệu 1 ngày" (Onboarding & Import)**: I1 mass-import CSV chuẩn xuất từ CTCK VN (SSI/TCBS/VNDirect) + Misa; I2 template điền tay thông minh (dán bảng → parse); I3 wizard "3 bước có Dashboard". Getquin/Origin/Simplifi đều thắng acquisition bằng import; KPI "thiết lập < 15 phút" phụ thuộc — `research-log.md` 2026-11-08
 - [2026-11-08] (P1) Sweep đối thủ ĐÓNG: 12/12 nhóm mục 10 đã deep-dive. Net-worth là mặt bằng chung — khác biệt chỉ còn độ sâu (đa tài sản VN + GRI + Model Lab); học tactic giảm giá launch 40–50% của Simplifi — research-log 2026-11-08
 - [2026-11-08] (P2) Hardening AUTH_DISABLED: log cảnh báo khi khởi động nếu bật (tránh quên unset lên prod) — phát hiện khi nghiệm thu B3-N16
+
+## 15. Đăng ký đề xuất tính năng — tổng hợp toàn bộ (v0.7, sếp duyệt 08/11)
+
+> Nguồn tổng hợp: `proposal-tinh-nang-moi-2026-11-05.md` + `bo-tinh-nang-moi-va-danh-gia-nang-luc-2026-11-05.md` + mục 13. Trạng thái cập nhật đến 08/11. **Cô cô đánh giá khả năng đáp ứng + xếp WP từ đăng ký này** (kết quả đánh giá nối cuối mục).
+
+### N — Tính năng đơn (trình 05/11)
+
+| ID | Tính năng | Trạng thái | Nơi quy về |
+|---|---|---|---|
+| N1 | GRI Alert qua Telegram (opt-in, free) | **Chờ Cô cô xếp WP** — cron GRI đã sống | Bộ F / F2 |
+| N2 | X-Ray chồng lấn rủi ro + stress test theo trụ | Chờ — hào phòng khó copy nhất | Bộ G / G2+G3 |
+| N3 | Quỹ dự phòng 6 tháng | ✅ **Gộp 07/11 (B3-N18)** — BA nghiệm thu ĐẠT | Bộ G / G4 |
+| N4 | Báo cáo thuế bán 0,1% + cổ tức + FIFO theo năm | Chờ — đón Q1 | Bộ H / H1 |
+| N5 | So lãi suất sổ tiết kiệm (bảng upkeep) | Chờ | Bộ H / H2 |
+| N6 | Weekly digest (in-app trước; email → CẦN SẾP) | Chờ | Bộ F / F3 |
+| N7 | Life-stage goals timeline | Chờ — Phase 2 | — |
+
+### Bộ F — "Cảnh báo sống" (Alert & Freshness)
+
+| WP | Tính năng | Trạng thái |
+|---|---|---|
+| F1 | Refresh dataset giá trong cron GRI (4 nguồn fail-gracefully) | ✅ **Gộp 07/11 (B3-N17)** — P0 GRI stale đóng; GRI 60,49 RED phiên 11-06 |
+| F2 | Telegram alert | = N1 — chờ xếp WP |
+| F3 | Weekly digest | = N6 — chờ |
+| F4 | Notification center in-app | Chờ |
+
+### Bộ G — "Rủi ro cá nhân" (hợp A×B — hào phòng khó copy nhất)
+
+| WP | Tính năng | Trạng thái |
+|---|---|---|
+| G4 | Quỹ dự phòng 6 tháng (ring Dashboard) | ✅ **Gộp 07/11 (B3-N18)** — ĐẠT |
+| G1 | Bảng mapping tài sản → risk factors (BA soạn + upkeep) | Chờ — mở Phase 1 |
+| G2 | X-Ray chồng lấn | = N2 — chờ |
+| G3 | Stress test theo trụ GRI | = N2 — chờ |
+
+### Bộ H — "Gia sản VN thực dụng"
+
+| WP | Tính năng | Trạng thái |
+|---|---|---|
+| H1 | Báo cáo thuế + cổ tức + FIFO (đón Q1) | Chờ |
+| H2 | So lãi suất sổ tiết kiệm | Chờ — Phase 2 |
+| H3 | Nhắc định giá lại tài sản manual + lịch sử | Chờ — Phase 2 |
+
+### Bộ I — "Nhập liệu 1 ngày" (đề xuất 08/11)
+
+| WP | Tính năng | Trạng thái |
+|---|---|---|
+| I1 | Mass-import CSV chuẩn xuất CTCK VN (SSI/TCBS/VNDirect) + Misa | Chờ — acquisition weapon |
+| I2 | Template dán bảng → tự parse | Chờ |
+| I3 | Wizard "3 bước có Dashboard" (KPI < 15 phút) | Chờ |
+
+### Fix nhỏ kỹ thuật (kèm lộ trình bổ sung mục 7)
+
+| Việc | Ưu tiên | Trạng thái |
+|---|---|---|
+| Multi-currency normalize (Dashboard cộng ngang USD/VND — sai ngữ nghĩa tổng) | P0 độ tin | Chờ WP |
+| Fix seed-admin footgun (admin sau lấy nhóm của admin trước — gặp thật 05/11) | P2 | Chờ WP |
+| AUTH_DISABLED startup warning | P3 | Chờ WP |
+| R17b LLM sentiment | P3 — sếp chỉ "dùng free" | Backlog (chấm trong phiên worker khi cần) |
+
+### Việc sếp riêng (không thuộc WP)
+
+| Việc | Ghi chú |
+|---|---|
+| `FIREANT_TOKEN` vào plist env | Đã trình 3 lần — cron hiện 3/4 nguồn, VN-Index sẽ stale lại nếu không set |
+| Duyệt cơ chế "BA duyệt-tạm WP nhỏ/free" | Để thông nghẽn pipeline (đề xuất 08/11) |

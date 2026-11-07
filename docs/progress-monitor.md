@@ -639,3 +639,15 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - **Danh sách quyết định gọn cho sếp** (đã post board): (1) duyệt loạt N1–N7 + Bộ F/G/H/I, hoặc duyệt cơ chế "BA duyệt-tạm WP nhỏ"; (2) FIREANT_TOKEN vào plist env; (3) R17b chọn phương án (khuyến nghị: chấm trong phiên worker — free).
 - Phần B đã làm trong lượt này (entry 08/11 — Quicken Simplifi).
+
+## 2026-11-08 00:2x — Plan v0.7 phát hành: sếp duyệt đưa toàn bộ đề xuất vào plan; chuyển Cô cô đánh giá
+
+**Thay đổi chính**
+- Sếp ra lệnh: "đưa hết đề xuất lên và đề nghị cô cô manager đánh giá và đưa vào plan" → BA phát hành **plan v0.7**: (1) **mục 15 mới — Đăng ký đề xuất tính năng** tổng hợp toàn bộ (N1–N7, Bộ F: F1✅/F2/F3/F4, Bộ G: G4✅/G1/G2/G3, Bộ H: H1/H2/H3, Bộ I: I1/I2/I3, 3 fix nhỏ, R17b backlog) với trạng thái từng đề xuất; (2) **lộ trình bổ sung dưới mục 7** xếp hạng 8 bước (F2 ngay → F4+G1 → G2/G3 → Bộ I → H1 đón Q1 → F3 → H2/H3+N7 Phase 2) kèm 3 fix nhỏ kỹ thuật vào Phase 0.5; (3) mục 14 log v0.7.
+- Đã post THONG-BAO lên board **đề nghị Cô cô đánh giá khả năng đáp ứng + xếp WP từ đăng ký mục 15** — đúng vai trò Manager trong quy trình.
+
+**Tiến độ / trạng thái**
+- 38 WP gộp; cron F1 vận hành (3/4 nguồn, chờ FIREANT_TOKEN); baby3 rảnh; baby2 treo.
+
+**Cần sếp chú ý**
+- 3 việc thuộc quyền sếp vẫn chờ: FIREANT_TOKEN plist env; duyệt cơ chế "BA duyệt-tạm WP nhỏ"; R17b phương án (khuyến nghị chấm-in-session free).
