@@ -651,3 +651,18 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - 3 việc thuộc quyền sếp vẫn chờ: FIREANT_TOKEN plist env; duyệt cơ chế "BA duyệt-tạm WP nhỏ"; R17b phương án (khuyến nghị chấm-in-session free).
+
+## 2026-11-08 02:35 — SẾP DUYỆT LOẠT plan v0.7; Q08 trao quyền tự quyết; B3-N19 nộp, B3-N20 vào việc
+
+**Thay đổi chính**
+- **Sếp duyệt loạt plan v0.7** (`e4e17ef`): Cô cô đánh giá + xếp WP đúng lộ trình BA đề xuất — **B3-N19 (N1/F2 Telegram alert — P0) gán baby3, ĐÃ CHO-REVIEW**; hàng đợi kế: H1 → F4 → G1 → G2+G3 → Bộ I.
+- **Q08: sếp trao quyền tự quyết** (`3487a17`): (1) wrapper đọc FIREANT_TOKEN từ **file ngoài repo** — giải quyết xong việc token (không commit, không lộ); (2) **R17b chốt phương án free** — B3-N20 gán baby3: sentiment **lexicon + rule-based thay LLM trả phí** (đúng khuyến nghị BA). baby3 đã nhận, đang viết lexicon + scorer.
+- B2-N16/B3-N16 auth giữ nguyên trạng thái đã nghiệm thu.
+
+**Tiến độ / trạng thái**
+- 38 WP gộp + 2 WP đang chạy (B3-N19 chờ gộp, B3-N20 đang làm). Cả 3 quyết định chờ sếp trước đó ĐÃ GIẢI QUYẾT (duyệt loạt + token + R17b).
+- Điểm nghẽn cũ hết — pipeline chạy lại đầy đủ.
+
+**Cần sếp chú ý**
+- Không còn quyết định nào chờ sếp. Theo dõi: B3-N19 gộp → Telegram alert sống (cần bot token env khi cấu hình user); B3-N20 gộp → trụ Tâm lý có scorer; sau đó H1 (thuế, đón Q1) theo hàng đợi.
+- Phần B bỏ qua — entry 08/11 đã có (Quicken Simplifi). Phần C không phát sinh đề xuất mới lượt này (đăng ký mục 15 đã đầy đủ, chờ WP chạy).
