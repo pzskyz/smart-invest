@@ -609,3 +609,17 @@ Quy tắc ghi:
 - baby3 rảnh — nếu bạn duyệt **N1 (Telegram alert)** thì Baby3 làm ngay (1 WP nhỏ, free); kèm việc của bạn: set `FIREANT_TOKEN` vào plist env (đã trình 2 lần).
 - 16:30 hôm nay sẽ là lần đầu cron chấm với dataset FRESH (sau F1) — kỳ vọng CSV thêm dòng phiên 07/11. Theo dõi sau 16:30.
 - Phần B bỏ qua — entry 06-07/11 đã ghi ở lượt 09:06.
+
+## 2026-11-07 16:56 — Cron 16:30 chạy pipeline F1 lần đầu: OK=3 FAIL=1 (FireAnt WARN đúng thiết kế); chờ sếp set token
+
+**Thay đổi chính**
+- Cron launchd 16:30 hôm nay fire thành công — **lần đầu pipeline F1 đầy đủ trong production cron**: fetch 3 nguồn OK (CafeF + CoinGecko + Yahoo), FireAnt FAIL 1 (WARN: FIREANT_TOKEN chưa set — bỏ qua VN-Index đúng thiết kế fail-gracefully), chấm GRI phiên 11-06 = 60,49, exit 0, CSV idempotent.
+- Chứng minh toàn chuỗi vận hành tự động: launchd → fetch 4 nguồn (graceful) → chấm GRI → CSV. Chỉ còn 1 cấu hình: **sếp set FIREANT_TOKEN vào plist env** → nguồn thứ 4 OK → VN-Index refresh hằng ngày.
+
+**Tiến độ / trạng thái**
+- 38 WP gộp; không vi phạm mới; baby3 rảnh; baby2 treo.
+
+**Cần sếp chú ý**
+- Việc duy nhất chờ sếp: **`FIREANT_TOKEN` vào plist env** (đã trình 3 lần — README có 3 bước). Sau đó cron tự đầy đủ 4/4 nguồn hằng ngày.
+- Việc duyệt N1–N7 (Telegram alert...) vẫn pending — GRI 60,49 RED hôm nay là bằng chứng N1 đáng duyệt.
+- Phần B bỏ qua — entry 06-07/11 đã ghi.
