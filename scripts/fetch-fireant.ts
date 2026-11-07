@@ -19,8 +19,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const FIREANT_HOST = "https://restv2.fireant.vn";
 const START_DATE = "2020-01-01";
-const END_DATE = "2025-10-29";
-const LIMIT = 1500;
+// B3-N17: END_DATE động — mặc định HÔM NAY (cron refresh hằng ngày cần
+// phiên mới nhất); có thể ghi đè bằng env FIREANT_END_DATE (YYYY-MM-DD).
+const END_DATE = process.env.FIREANT_END_DATE ?? new Date().toISOString().slice(0, 10);
+// B3-N17: 3000 — đủ 2020→hôm nay (~1710 phiên; API hỗ trợ tới 10000
+// theo verify B3-N08b). LIMIT 1500 cũ cắt mất phiên mới khi history dài hơn.
+const LIMIT = 3000;
 
 // FireAnt trả mảng JSON phẳng, mỗi phần tử là 1 phiên.
 // Field mapping: priceOpen→open, priceHigh→high, priceLow→low,
