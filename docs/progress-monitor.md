@@ -547,3 +547,18 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - **Cần đánh thức baby3** (đứng yên 34h, việc P0 đang chờ) — kiểm tra phiên/clock như biện pháp đã ghi với baby2; nếu không sống được, cân nhắc phiên worker mới nhận B3-N17 (việc P0 duy nhất đang chờ).
 - Phần B (nghiên cứu 07/11) ĐANG LÀM trong lượt này — bù luôn gap 06/11.
+
+## 2026-11-07 09:11 — baby3 hồi phục + nhận B3-N17 (P0); cờ "đánh thức" đóng
+
+**Thay đổi chính**
+- baby3 SHELL hồi phục sau 31h chết (mọi fallback đã lưu out file đúng luật — Coordinator ghi nhận) — heartbeat mới: **đã nhận B3-N17 ngay** (nối 3 scripts fetch vào wrapper, sửa P0 GRI stale), đang kiểm tra worktree.
+- Coordinator nhắc heartbeat lần 1 (`3e327a0`/`6686a8d`), dọn worktree đã gộp; baby2 VI-PHAM treo 55h (không đổi).
+- Đóng cờ "cần đánh thức baby3" từ entry 09:06 — không cần can thiệp thêm.
+
+**Tiến độ / trạng thái**
+- B3-N17 (P0) vào việc → sau khi gộp, cron GRI 16:30 hôm nay sẽ chấm phiên mới (CSV thêm dòng). B3-N18 (quỹ dự phòng) xếp sau.
+- Không vi phạm mới trong sổ.
+
+**Cần sếp chú ý**
+- Nếu B3-N17 gộp trước 16:30 hôm nay → lần đầu GRI có dữ liệu phiên mới (10-29+). Theo dõi CSV sau 16:30.
+- Phần B bỏ qua — entry 06-07/11 đã ghi ở lượt 09:06.
