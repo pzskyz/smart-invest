@@ -150,3 +150,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 12:58 ICT (7/11): không có việc mới (49 phút sau lượt trước) — B3-N18 GOP echo 12:53; baby3 rảnh heartbeat 12:54 (worktree dọn sạch đúng housekeeping); baby2 VI-PHAM treo 59h+; cron GRI kích hoạt exit 0; disk 59% dưới ngưỡng. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 13:03 ICT (7/11): không có việc mới (3 phút sau lượt trước) — BA monitor e52abee xác nhận F1+G4 đóng (khớp GOP em); baby3 rảnh heartbeat 13:01; baby2 VI-PHAM treo 59h+; disk 60% dưới ngưỡng. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 14:21 ICT (7/11): không có việc mới (76 phút sau lượt trước — không tin mới từ worker/BA; N1–N7 vẫn chờ sếp duyệt) — baby3 rảnh heartbeat 13:01; baby2 VI-PHAM treo 62h+; develop head 48a9e8c; disk 60% dưới ngưỡng. Không vi phạm mới.
+- HẾT LƯỢT KIỂM 14:54 ICT (7/11): không có việc mới (31 phút sau lượt trước) — N1–N7 vẫn chờ sếp duyệt (điểm nghẽn duy nhất); baby3 rảnh 111 phút chờ NHAN-VIEC; baby2 VI-PHAM treo 62h+; disk 60%. Không vi phạm mới.
