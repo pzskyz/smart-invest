@@ -373,3 +373,26 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - Nhắc lại kỷ luật: AI analysis của đối thủ là generic — khác biệt của ta vẫn là **GRI quan sát được + dữ liệu VN đa tài sản**.
 
 ---
+
+## 2026-11-08 — Quicken Simplifi (deep-dive cuối — ĐÓNG VÒNG SWEEP mục 10) + đề xuất Bộ I
+
+**Phát hiện chính**
+
+- **Quicken Simplifi 2026**: giá khuyến mãi ~2,99–3,99 USD/tháng (trả năm, giảm 42–50%), list ~5,99 USD/tháng (~71,88 USD/năm ≈ **150k VND/tháng** — trùng khớp mép trên Premium của ta); có nguồn ghi tới ~8 USD/tháng.
+- **Tính năng mới đầu 2026: Net Worth tracking** (tổng hợp tài sản + nợ + tiến độ theo thời gian) — app ngân sách thuần cũng phải thêm net-worth để giữ chân user.
+- Investment tracking được review gọi là **"basic but sufficient"** — theo dõi net-worth/hiệu suất ở mức cơ bản; phân tích sâu cần Quicken Classic trả thêm.
+- Được xếp "best budgeting app for net worth tracking 2026" và "best overall investment tracker" trong các roundup — nhờ giá khuyến mãi + all-in-one.
+- Chê phổ biến: công cụ đầu tư cơ bản so với app chuyên; giá không giảm cảm giác đắt.
+
+**Nguồn**
+
+- Roundup "best budgeting/investment apps 2026"; review Finny 2026 (tìm kiếm web 2026-11-08 — sáng sớm, bù nhịp nghiên cứu bị bỏ qua các lượt tối 07/11).
+
+**Hàm ý cho smart-invest**
+
+- **ĐÓNG VÒNG SWEEP: 12/12 nhóm đối thủ trong mục 10 đã deep-dive** (28/10→08/11). Không còn "điểm mù" đối thủ.
+- **Net-worth giờ là mặt bằng chung** của cả nhóm budget app (Monarch, Empower, Origin, Simplifi) — marketing ta không thể khác biệt bằng chữ "net worth"; phải khác biệt bằng **độ sâu: đa tài sản VN + GRI + Model Lab** (Simplifi bị chê "basic" — đúng chỗ ta mạnh).
+- **Mốc giá xác nhận lần 3**: Simplifi list ~150k VND/tháng = mép trên Premium ta (149k) → dải giá đã neo chuẩn ngành; học tactic **giảm giá launch 40–50%** của Simplifi.
+- **Bộ I đề xuất (mới)**: "Nhập liệu 1 ngày" — mass-import CSV từ xuất khẩu CTCK (SSI/TCBS) + Misa + template điền tay; getquin/Origin/Simplifi đều thắng acquisition bằng import; KPI mục 9 "thiết lập < 15 phút" phụ thuộc nó.
+
+---

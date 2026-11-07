@@ -623,3 +623,19 @@ Quy tắc ghi:
 - Việc duy nhất chờ sếp: **`FIREANT_TOKEN` vào plist env** (đã trình 3 lần — README có 3 bước). Sau đó cron tự đầy đủ 4/4 nguồn hằng ngày.
 - Việc duyệt N1–N7 (Telegram alert...) vẫn pending — GRI 60,49 RED hôm nay là bằng chứng N1 đáng duyệt.
 - Phần B bỏ qua — entry 06-07/11 đã ghi.
+
+## 2026-11-08 00:15 — BA đóng vòng sweep đối thủ 12/12; đề xuất Bộ I + quy trình thông nghẽn (trả lời góp ý sếp)
+
+**Thay đổi chính**
+- Sếp góp ý đúng: các lượt tối 07/11 BA trả lời "không có gì mới" trong khi pipeline chìm trong "chờ sếp duyệt" — lỗi thiết kế quy trình của BA. Đã sửa:
+  1. **Nghiên cứu Quicken Simplifi (deep-dive cuối)** — ĐÓNG VÒNG SWEEP 12/12 nhóm đối thủ mục 10 (28/10→08/11, không còn điểm mù). Net-worth giờ là mặt bằng chung cả nhóm budget app; Simplifi bị chê "basic" ở đầu tư — đúng chỗ ta mạnh.
+  2. **Đề xuất Bộ I — "Nhập liệu 1 ngày"** (I1 mass-import CSV CTCK/Misa, I2 template thông minh, I3 wizard 3 bước) — getquin/Origin/Simplifi đều thắng acquisition bằng import; nối mục 13.
+  3. **Đề xuất quy trình thông nghẽn (trình sếp quyết 1 lần)**: BA được duyệt-tạm các WP nhỏ/free/không pháp lý theo mẫu đặc tả sẵn; chỉ 3 nhóm việc mới chờ sếp: chi tiền, pháp lý, dữ liệu nhạy. Nếu duyệt — team không còn idle chờ "gật từng việc".
+- Trạng thái kỹ thuật giữ nguyên: cron F1 OK=3/4 (chờ FIREANT_TOKEN), baby3 rảnh, baby2 treo.
+
+**Tiến độ / trạng thái**
+- 38 WP gộp; N1–N7 + Bộ F/G/H/I chờ sếp duyệt; sweep đối thủ hoàn chỉnh.
+
+**Cần sếp chú ý**
+- **Danh sách quyết định gọn cho sếp** (đã post board): (1) duyệt loạt N1–N7 + Bộ F/G/H/I, hoặc duyệt cơ chế "BA duyệt-tạm WP nhỏ"; (2) FIREANT_TOKEN vào plist env; (3) R17b chọn phương án (khuyến nghị: chấm trong phiên worker — free).
+- Phần B đã làm trong lượt này (entry 08/11 — Quicken Simplifi).

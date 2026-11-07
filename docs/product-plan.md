@@ -221,3 +221,6 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 - [2026-11-07] (P2) Học tactic Origin "$1 năm đầu" cho launch acquisition; xác nhận định giá flat 99 USD/năm cùng dải với ta — useorigin.com 2026-11-07
 - [2026-11-07] (P2) Cân nhắc "community feed chia sẻ portfolio read-only" Phase 2 (mở rộng tự nhiên của A6; getquin chứng minh retention; opt-in + ẩn số liệu nhạy) — getquin.com 2026-11-07
 - [2026-11-07] (P1) Onboarding nhấn "import đa nguồn" (getquin/Origin đều dẫn đầu bằng import brokers/ngân hàng/nợ/bảo hiểm — class chuẩn A của ta đã cover, cần mass-import để cạnh tranh) — getquin.com 2026-11-07
+- [2026-11-08] (P1) **Bộ I — "Nhập liệu 1 ngày" (Onboarding & Import)**: I1 mass-import CSV chuẩn xuất từ CTCK VN (SSI/TCBS/VNDirect) + Misa; I2 template điền tay thông minh (dán bảng → parse); I3 wizard "3 bước có Dashboard". Getquin/Origin/Simplifi đều thắng acquisition bằng import; KPI "thiết lập < 15 phút" phụ thuộc — `research-log.md` 2026-11-08
+- [2026-11-08] (P1) Sweep đối thủ ĐÓNG: 12/12 nhóm mục 10 đã deep-dive. Net-worth là mặt bằng chung — khác biệt chỉ còn độ sâu (đa tài sản VN + GRI + Model Lab); học tactic giảm giá launch 40–50% của Simplifi — research-log 2026-11-08
+- [2026-11-08] (P2) Hardening AUTH_DISABLED: log cảnh báo khi khởi động nếu bật (tránh quên unset lên prod) — phát hiện khi nghiệm thu B3-N16
