@@ -593,3 +593,19 @@ Quy tắc ghi:
 - **`FIREANT_TOKEN` vào plist env** — việc duy nhất còn lại để cron hằng ngày tự refresh VN-Index (README đã ghi 3 bước). Không set → VN-Index stale lại (WARN skip).
 - **GRI 60,49 vùng RED** — signal thật đầu tiên; nếu duyệt N1 (Telegram alert) thì alert này đáng lẽ đã bắn cho user hôm nay — minh chứng cho thứ tự ưu tiên BA (N1 sau F1 là đúng).
 - Phần B bỏ qua — entry 06-07/11 đã ghi.
+
+## 2026-11-07 12:58 — B3-N18 (G4 quỹ dự phòng) ĐẠT + gộp — cả 2 WP khuyến nghị BA (F1 + G4) đã đóng
+
+**Thay đổi chính**
+- **B3-N18 ĐẠT + gộp** (`38a5c26`/`0b816a3`, 2 file apps/web): ring SVG Quỹ dự phòng 6 tháng — ≥6 tháng emerald / 3–6 amber / <3 rose; logic minh bạch: chi TB 3 tháng = SUM(withdraw+fee), KHÔNG tính buy/lãi/cổ tức; monthlySpend 0 → "chưa đủ dữ liệu" graceful; tooltip giải thích cách tính (không hộp đen). Web vitest 35/35; smoke UI thật. **BA NGHIỆM THU (B3-N18): ĐẠT** (theo verdict trên board).
+- **Cả 2 WP khuyến nghị BA ngày 05/11 (F1 + G4) đã đóng trong 2 ngày** — đúng như trình tự trình sếp.
+- Diary `af357b6`: cron GRI 16:30 exit 0 (ngày 06-07 đều fire đúng); baby3 rảnh kỷ luật.
+
+**Tiến độ / trạng thái**
+- 38 WP gộp. **Bộ G mở màn bằng G4 xong**; F1 (P0) xong sáng nay. Còn lại Bộ G: G1 mapping → G2 X-Ray → G3 stress test; Bộ F: F2 Telegram + F4 notification center — **đều chờ sếp duyệt N1–N7/Bộ F**.
+- baby2 treo (không đổi); không vi phạm mới.
+
+**Cần sếp chú ý**
+- baby3 rảnh — nếu bạn duyệt **N1 (Telegram alert)** thì Baby3 làm ngay (1 WP nhỏ, free); kèm việc của bạn: set `FIREANT_TOKEN` vào plist env (đã trình 2 lần).
+- 16:30 hôm nay sẽ là lần đầu cron chấm với dataset FRESH (sau F1) — kỳ vọng CSV thêm dòng phiên 07/11. Theo dõi sau 16:30.
+- Phần B bỏ qua — entry 06-07/11 đã ghi ở lượt 09:06.
