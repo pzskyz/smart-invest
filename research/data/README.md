@@ -410,7 +410,22 @@ GRI vẫn diễn ra với data có sẵn. CoinGecko rate-limit có thể ngắt 
 file per-coin đã ghi giữ nguyên, lần chạy sau tiếp tục. Log tổng kết
 `fetch tổng kết: OK=n FAIL=n` cuối mỗi lượt.
 
-**Để GRI fresh hằng ngày (đóng P0 triệt để)**: VN-Index (dataset reference
+**Để GRI fresh hằng ngày (đóng P0 triệt để)**
+
+**B3-N19 — GRI Alert Telegram (opt-in)**: sau khi ghi CSV, wrapper chạy
+`gri-alert-telegram.ts` — GRI vượt 76 / vượt 51 / Δ≥10 điểm so phiên trước →
+gửi tin Telegram (chat từ env). KHÔNG set env → skip im lặng (không fail
+pipeline). Idempotent qua `/tmp/gri-alert-last.json` (cùng ngày + lý do đã gửi
+→ không gửi lại). Wording bắt buộc có disclaimer không tư vấn.
+
+Tạo bot + env cho Sếp (3 bước):
+1. Nhắn @BotFather trong Telegram: `/newbot` → đặt tên → nhận
+   `TELEGRAM_BOT_TOKEN` (format `123456:ABC-...`).
+2. Nhắn bot 1 tin bất kỳ rồi mở
+   `https://api.telegram.org/bot<TOKEN>/getUpdates` → lấy
+   `TELEGRAM_CHAT_ID` (field `chat.id`).
+3. Set 2 biến vào launchd env (plist EnvironmentVariables) hoặc `.env` —
+   KHÔNG commit. Test chạy tay: `npx tsx scripts/gri-alert-telegram.ts`.: VN-Index (dataset reference
 của GRI) chỉ refresh được qua FireAnt — Sếp thêm dòng env vào plist khi kích
 hoạt: `<key>EnvironmentVariables</key><dict><key>FIREANT_TOKEN</key>
 <string><token></string></dict>` (token lấy như B3-N08b — KHÔNG commit).
