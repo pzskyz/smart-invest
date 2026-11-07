@@ -382,3 +382,15 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   4. Test: +2 (đủ 6 tháng xanh; thiếu đỏ) + tooltip text.
 - **AC (BA nghiệm thu)**: AC1 ring hiển thị đúng số tháng + màu theo ngưỡng; AC2 tooltip minh bạch cách tính; AC3 +2 test; tsc/eslint/vitest XANH; đúng scope.
 - **Nghiệm thu**: BA qua UI thật; review = Cô ô.
+
+### B3-N19 — N1/F2: GRI Alert qua Telegram (P0 — plan v0.7 mục 15; cron GRI sống sẵn)
+
+- **Loại**: A (1 WP nhỏ — free). Tiền đề: cron GRI 16:30 đã kích hoạt verified; Telegram Bot API free.
+- **Mục tiêu**: user opt-in nhận tin Telegram khi GRI vượt ngưỡng 51/76 hoặc nhảy ≥10 điểm/24h — biến flagship từ bị động thành chủ động (retention W4).
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n19` rẽ từ develop mới nhất. Đụng: `scripts/gri-daily-wrapper.sh` (thêm bước check ngưỡng + gửi sau khi ghi CSV) + `scripts/gri-alert-telegram.ts` (mới) + `research/data/README.md` (hướng dẫn sếp tạo bot + TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID env — KHÔNG commit credential) + `.env.example` (thêm 2 var).
+  2. Logic: GRI mới vs snapshot trước → vượt 51 / vượt 76 / Δ≥10 → POST `https://api.telegram.org/bot<TOKEN>/sendMessage` (chat_id từ env) — wording bắt buộc: "GRI hôm nay X (+Δ) — vượt ngưỡng Y. Xem chi tiết: #/gri" (KHÔNG tư vấn mua/bán).
+  3. Không token/chat_id env → skip im lặng (giống FireAnt fallback — KHÔNG fail pipeline).
+  4. Test: chạy tay với TELEGRAM_BOT_TOKEN test → nhận tin thật dán bằng chứng; không env → skip im lặng; idempotent (chạy 2 lần không gửi trùng).
+- **AC (BA nghiệm thu)**: AC1 alert gửi đúng điều kiện (3 case test); AC2 wording có disclaimer không tư vấn; AC3 token env-only; AC4 không env → skip không fail pipeline; tsc/eslint XANH.
+- **Nghiệm thu**: BA qua tin Telegram thật; review = Cô ô.

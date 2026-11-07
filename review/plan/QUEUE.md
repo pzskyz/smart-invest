@@ -20,7 +20,11 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | ĐÃ ĐÓNG | B-UI-GRI | → đổi tên **B3-N13** (BA đặc tả 22:56) — ĐANG LÀM | baby3 | Đóng tên cũ |
 | ĐÃ ĐÓNG | B-E4-UI | GỘP vào B3-N12 (Goal Planner tự điền GRI — đã gộp 8825e14) | — | Đóng |
 | P3 | R17b | LLM sentiment scoring 0–1 + tích hợp GRI engine | — | SẾP CHỈ ĐẠO 31/10: chưa có tiền — dùng free; backlog |
-| **CẦN SẾP QUYẾT 1 LẦN** | 4 quyết định từ THONG-BAO BA 00:15 (sweep 12/12 đối thủ ĐÓNG; đề xuất Bộ I "Nhập liệu 1 ngày" mass-import CSV CTCK/Misa) | (a) duyệt loạt N1–N7 + Bộ F/G/H/I, hoặc (b) duyệt **cơ chế BA-duyệt-tạm** (WP nhỏ/free/không-pháp-lý do BA duyệt — chỉ chi tiền/pháp lý/dữ-liệu-nhạy chờ sếp); (c) FIREANT_TOKEN plist env; (d) R17b phương án chấm-in-session (free) | — | **Điểm nghẽn lớn nhất — cả 2 worker idle chờ** |
+| B3-N19 | baby3 | plan v0.7 N1/F2 | A | ĐANG LÀM — gán 00:20 | GRI Alert Telegram (P0 — sếp duyệt loạt; cron sống sẵn); đánh giá kế tiếp: H1 (đón Q1) → F4/N6 → G1 (BA mapping) → G2+G3 → Bộ I |
+| (b) CHỜ SẾP QUYẾT CÒN LẠI | — | FIREANT_TOKEN plist env (cron 4/4 nguồn) | — | Sếp set token 1 lần |
+| (b) CHỜ SẾP QUYẾT CÒN LẠI | R17b | phương án chấm-in-session (free — thay LLM trả phí) | — | Chờ sếp duyệt |
+| ĐÃ ĐÓNG | Q04(3) | Hợp đồng dữ liệu chi tiền | — | Sếp chỉ đạo 31/10: "chưa có tiền — tận dụng nguồn free" → đóng đến khi public launch reconsider |
+| ĐÃ ĐÓNG | Q04(4) | Cron tích lũy CafeF | — | Bỏ (FireAnt đủ sâu) |
 | ĐÃ ĐÓNG | Q04(3) | Hợp đồng dữ liệu chi tiền | — | Sếp chỉ đạo 31/10: "chưa có tiền — tận dụng nguồn free" → đóng đến khi public launch reconsider |
 | ĐÃ ĐÓNG | Q04(4) | Cron tích lũy CafeF | — | Bỏ (FireAnt đủ sâu) |
 
