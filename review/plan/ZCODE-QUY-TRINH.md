@@ -146,3 +146,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 11:59 ICT (7/11): không có việc mới (giống lượt 11:58) — B3-N18 baby3 đang implement; baby2 VI-PHAM treo 57h+; disk 59% dưới ngưỡng. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 11:59 ICT (7/11, lượt cron trùng): không có việc mới — B3-N18 baby3 đang implement; baby2 VI-PHAM treo 57h+; disk 59% dưới ngưỡng. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 11:59 ICT (7/11, cron trùng tiếp): không có việc mới — B3-N18 baby3 đang implement; baby2 VI-PHAM treo 57h+; disk 59%. Không vi phạm mới.
+- HẾT LƯỢT KIỂM 12:07 ICT (7/11): GOP B3-N18 baby3 (G4 Quỹ dự phòng 6 tháng ring SVG + tooltip minh bạch + 2 test; smoke UI fallback graceful ✓) — 39 WP; Bộ G4 đóng; baby3 rảnh; baby2 VI-PHAM treo 57h+; disk 53%.

@@ -6,8 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N18 | baby3 | Bộ G BA | A | ĐANG LÀM — gán tiếp 10:35 sau GOP B3-N17 | G4 quỹ dự phòng 6 tháng ring Dashboard (đặc tả sẵn) |
-| (baby2 VI-PHAM) | baby2 | — | — | TREO 55h+ — chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
+| (baby3 rảnh) | baby3 | — | — | RẢNH — B3-N18 đã gộp (Bộ G4 đóng) | Chờ NHAN-VIEC kế |
+| (baby2 VI-PHAM) | baby2 | — | — | TREO 57h+ — chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 | (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
 
@@ -63,4 +63,5 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N14 | baby3 | BA: ĐẠT (smoke UI nhãn f1=.75 hiển thị, .60 biến mất) | Gộp `435776f`; nhãn beta nhất quán plan v0.6 |
 | B3-N15 | baby3 | BA: ĐẠT (wrapper idempotent + plist lint OK; KHÔNG kích hoạt đúng luật) | Gộp `f70088e`; wrapper 52 dòng + launchd plist + README 3 bước — chờ sếp duyệt bật cron |
 | B3-N17 | baby3 | BA: ĐẠT (P0 GRI stale ĐÓNG — smoke GRI 60.49 phiên 2026-11-06 qua auth) | Gộp develop; wrapper 4 nguồn fetch fail-gracefully timeout 120s + FireAnt END_DATE động + VN refresh +254 dòng |
+| B3-N18 | baby3 | BA: ĐẠT (smoke UI ring render + fallback graceful) | Gộp develop; Quỹ dự phòng 6 tháng ring SVG + tooltip minh bạch + 2 test; Bộ G4 đóng |
 | B3-N16 | baby3 | BA: ĐẠT (smoke 6/6: 401/200/login đúng; fix root cause journal chronology) | Gộp develop app_user scrypt + HMAC token 7 ngày + protect + CORS tighten + rate-limit; api vitest 52/52 | + bổ sung `5dee615` (.env.example + fix snapshot uuid)
