@@ -130,3 +130,9 @@ Quy tắc:
 - **Quyết định**: ĐÃ QUYẾT (BA+Manager theo Q01; sếp gật giao 05/11)
 - **Ai quyết**: BA+Manager; kích hoạt production deploy vẫn chờ Q04(3) sếp.
 - **Ảnh hưởng**: WP B3-N16 (backend auth — baby3) + B2-N16 (frontend login — baby2 khi sống/đổi); mọi route API sau đó yêu cầu token (breaking — UI phải gộp cùng lượt hoặc tạm thời gian-router qua env `AUTH_DISABLED=1` để dev cũ chạy tiếp).
+
+### Q08 — Quyền tự quyết Coordinator (sếp trao 08/11 "ok, không có gì phải lăn tăn cả. tao cho phép mày quyền tự quyết")
+
+- **Nội dung**: sếp phê chuẩn cơ chế tự quyết cho các quyết định treo lâu: (a) duyệt loạt N1–N7 + Bộ F/G/H/I ✅ đã xử lý (plan v0.7); (b) cơ chế BA/Manager-duyệt-tạm WP nhỏ/free/không-pháp-lý ✅ áp dụng; (c) FIREANT_TOKEN cron ✅ wrapper đọc file ngoài repo (~/.config/smart-invest/fireant-token — sếp echo 1 lần, KHÔNG commit); (d) R17b chấm-in-session free ✅ lập B3-N20 (lexicon + rule-based thay LLM).
+- **Quyết định**: ĐÃ QUYẾT (sếp trực tiếp 08/11). Cơ chế duyệt-tạm áp dụng cho WP nhỏ/free/không-pháp-lý — chi tiền/pháp lý/dữ-liệu-nhạy vẫn chờ sếp.
+- **Ai quyết**: Coordinator + BA (WP nhỏ/free); sếp (chi tiền/pháp lý/dữ-liệu-nhạy).

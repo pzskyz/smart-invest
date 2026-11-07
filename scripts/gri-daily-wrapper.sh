@@ -93,6 +93,11 @@ FETCH_TIMEOUT=120
   # 4. FireAnt (VN-Index/VN30 — nguồn giá VN duy nhất; cần FIREANT_TOKEN trong
   #    env — launchd plist sếp bổ sung khi kích hoạt; không token → WARN skip,
   #    GRI chấm với dataset VN hiện có)
+  # FIREANT_TOKEN lấy từ env hoặc file ngoài repo (~/.config/smart-invest/fireant-token —
+  # sếp echo 1 lần, KHÔNG commit credential; đọc file giữ token khỏi plist/launchd env)
+  if [ -z "${FIREANT_TOKEN:-}" ] && [ -f "$HOME/.config/smart-invest/fireant-token" ]; then
+    FIREANT_TOKEN="$(tr -d '[:space:]' < "$HOME/.config/smart-invest/fireant-token")"
+  fi
   if [ -n "${FIREANT_TOKEN:-}" ]; then
     run_fetch "fireant (fetch-fireant.ts — VN-Index/VN30)" npx tsx scripts/fetch-fireant.ts
   else
@@ -105,6 +110,17 @@ FETCH_TIMEOUT=120
   npx tsx scripts/gri-daily.ts
   EXIT_CODE=$?
   echo "=== exit: $EXIT_CODE ==="
+
+  # B3-N19: GRI Alert Telegram — check ngưỡng (51/76/Δ≥10) SAU khi ghi CSV.
+  # Thiếu TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID → skip im lặng (không fail).
+  if [ "$EXIT_CODE" = "0" ]; then
+    echo "=== B3-N19: GRI alert Telegram (check ngưỡng) ==="
+    if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]; then
+      run_fetch "gri-alert-telegram" npx tsx scripts/gri-alert-telegram.ts
+    else
+      echo "    skip: TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID chưa set (opt-in — sếp thêm env khi kích hoạt)"
+    fi
+  fi
 } > "$LOG_FILE" 2>&1
 
 exit $EXIT_CODE

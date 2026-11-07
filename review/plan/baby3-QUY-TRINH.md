@@ -394,3 +394,16 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   4. Test: chạy tay với TELEGRAM_BOT_TOKEN test → nhận tin thật dán bằng chứng; không env → skip im lặng; idempotent (chạy 2 lần không gửi trùng).
 - **AC (BA nghiệm thu)**: AC1 alert gửi đúng điều kiện (3 case test); AC2 wording có disclaimer không tư vấn; AC3 token env-only; AC4 không env → skip không fail pipeline; tsc/eslint XANH.
 - **Nghiệm thu**: BA qua tin Telegram thật; review = Cô ô.
+
+### B3-N20 — R17b: Sentiment chấm-in-session FREE (lexicon + rule-based VN — thay LLM trả phí)
+
+- **Loại**: A (thuần TypeScript). Tiền đề: R17a (1197 headlines đã gộp) + sếp trao quyền tự quyết 08/11 — phương án free thay LLM trả phí.
+- **Mục tiêu**: chấm sentiment 0–1 cho headlines đã thu (R17a) bằng **lexicon tiếng Việt tài chính + rule-based** (negation "không/giảm/rơi" đảo dấu, intensifier "rất/cực", cả nhóm từ tăng/giảm/lợi nhuận/lỗ/lãi suất/cảnh báo...) — chạy in-session, KHÔNG gọi LLM API, KHÔNG chi tiền.
+- **Việc làm**:
+  1. Worktree `fix/baby3-b3n20` rẽ từ develop mới nhất. Đụng: `packages/backtest/src/sentiment-lexicon.ts` (mới: lexicon + hàm scoreHeadline → 0–1 + dấu negation) + `sentiment-lexicon.test.ts` + `scripts/sentiment-score.ts` (đọc sentiment_headlines.csv → score từng dòng → ghi `research/data/sentiment_scored.csv` cột `date,channel,source,headline,link,sentiment`) + README mục lexicon (nguồn từ, hạn chế rule-based). KHÔNG đụng file khác.
+  2. Lexicon tối thiểu: ~80 từ/phrase tăng-giờ (lãi, lợi nhuận, tăng, phục hồi, bứt phá, kỷ lục, đầu tư, khớp lệnh mạnh...) vs ~80 giảm-giờ (lỗ, sụt, giảm, chôn chân, thanh khoản, chốt lời, bán ròng, phá sản, cảnh báo, kiện tụng...) + negation (không/chưa/đẳng trước 3 từ đảo dấu) + intensifier (rất/cực/quá ×1.3).
+  3. scoreHeadline: đếm từ tăng vs giảm (trọng số intensifier) → điểm −1..+1 → normalize 0–1. Không khớp từ nào → 0.5 trung tính.
+  4. Test ≥6: (a) headline rõ tăng → >0.6; (b) rõ giảm → <0.4; (c) negation "không tăng" → đảo dấu; (d) không từ khóa → 0.5; (e) CSV score xong cột mới đúng số dòng; (f) trung bình sentiment theo ngày khớp tổng.
+  5. README ghi hạn chế rõ: "rule-based — độ chính xác ~tham khảo, KHÔNG thay LLM; dùng cho trụ Tâm lý GRI thô; nâng cấp LLM khi sếp duyệt chi phí (backlog R17b-LLM)".
+- **AC (BA nghiệm thu)**: AC1 lexicon ≥160 từ + negation + intensifier; AC2 script score CSV xong (≥1197 dòng có điểm); AC3 ≥6 test; AC4 tsc/eslint XANH; file <800 dòng; đúng scope.
+- **Nghiệm thu**: BA theo AC (so mẫu headline thật); review = Cô ô.
