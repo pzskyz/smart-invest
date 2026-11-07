@@ -533,3 +533,17 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - **Sếp duyệt trình tự khuyến nghị**: F1 + G4 ngay (2 WP nhỏ free, baby3 rảnh) → F2/F4 → Bộ G Phase 1. Chi tiết AC trong doc.
 - Phần B: entry 05/11 (2) đã ghi trong lượt này (tổng hợp + browser-verified).
+
+## 2026-11-07 09:06 — Cả team đứng yên ~34h; cron GRI chạy đúng lịch (verified); bù research 06-07/11
+
+**Thay đổi chính**
+- `b4df884` (23:02 ngày 05/11): Cô cô **giao B3-N17 (F1 — P0 GRI stale) + B3-N18 (G4 quỹ dự phòng)** cho baby3 đúng trình tự BA khuyến nghị; N1–N7 còn lại chờ sếp duyệt.
+- **Nhưng cả team đứng yên ~34 giờ**: baby3 heartbeat dừng 22:57 ngày 05/11 — CHƯA nhận B3-N17/N18 (không worktree, không nhánh); baby2 treo từ 02/11 (worktree b2n14 còn sót). Automation giám sát cũng nghỉ (thiếu entry 06/11).
+- **Cron GRI chạy đúng lịch — verified**: `/tmp/gri-daily-20261106.log` tồn tại (16:30 ngày 06/11, exit 0), launchctl vẫn giữ label. CSV 1 dòng là ĐÚNG (idempotent — chỉ thêm dòng mới khi F1 dataset refresh gộp).
+
+**Tiến độ / trạng thái**
+- 35 WP gộp; AUTH MVP đóng; Module B vận hành (cron fire đúng) nhưng GRI vẫn stale 10-28 cho tới khi B3-N17 gộp.
+
+**Cần sếp chú ý**
+- **Cần đánh thức baby3** (đứng yên 34h, việc P0 đang chờ) — kiểm tra phiên/clock như biện pháp đã ghi với baby2; nếu không sống được, cân nhắc phiên worker mới nhận B3-N17 (việc P0 duy nhất đang chờ).
+- Phần B (nghiên cứu 07/11) ĐANG LÀM trong lượt này — bù luôn gap 06/11.

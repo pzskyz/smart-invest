@@ -350,3 +350,26 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - 2 lỗ độ tin trước user thật: multi-currency normalize + review pháp lý Q03(14).
 
 ---
+
+## 2026-11-06/07 — Origin Financial + getquin (bù gap 06/11; automation nghỉ cả ngày 06/11)
+
+**Phát hiện chính**
+
+- **Origin Financial 2026**: **99 USD/năm flat** (không phí theo tính năng, không add-on), **khuyến mãi năm đầu 1 USD**; CFP® người thật 119 USD/phiên. Bộ tính năng "super app": AI budgeting + subscription tracking + net worth + **AI Financial Advisor** (gợi ý tiết kiệm chủ động) + forecasting (mô hình hoá sự kiện đời sống lên tài chính dài hạn) + **tax filing + estate planning + investment tools**. Roundups 2026 xếp Origin là "most comprehensive all-in-one".
+- **getquin 2026**: all-in-one tracking — import brokers, ngân hàng, tài sản, **nợ phải trả và bảo hiểm** vào net-worth duy nhất; giá realtime đa broker; **AI portfolio analysis** (insights cá nhân hoá, phân tích tự động); dividend tracker; benchmark; **community feed — chia sẻ portfolio để nhận feedback**; free plan + Premium (phân tích sâu + dividend nâng cao).
+- Xác nhận thêm cho xu hướng đã ghi: "AI analysis/portfolio insights" giờ là mặt bằng chung (Investify VN, FireAnt Answer AI, CoinStats, getquin, Origin) — khác biệt chỉ còn ở dữ liệu độc quyền hoặc minh bạch giải thích.
+- Tham chiếu tactics: Origin "$1 năm đầu" là kỹ thuật acquisition đáng học cho launch; getquin community feed là tính năng retention đã được chứng minh ở châu Âu.
+
+**Nguồn**
+
+- [Origin — useorigin.com](https://www.useorigin.com) (trang chính thức + reviews 2026; App Store listing)
+- [getquin — portfolio tracker](https://www.getquin.com/portfolio-tracker); so sánh getquin vs Capitally (mycapitally.com) (tìm kiếm web 2026-11-07)
+
+**Hàm ý cho smart-invest**
+
+- **Origin xác nhận hướng "super app tài chính" của ta (A+B+C+E trong một)** và mức giá flat: dải 99–149k VND/năm-tháng của ta cạnh tranh; học tactic **"1k VND tháng đầu" cho launch** (P2).
+- **getquin xác nhận phạm vi A của ta đúng**: nợ phải trả + bảo hiểm đã có trong class chuẩn — giữ nguyên; cộng điểm nếu ghi rõ "import đa nguồn" trong onboarding.
+- **Community feed chia sẻ portfolio (read-only)** — P2 Phase 2: mở rộng tự nhiên của A6 hộ gia đình; getquin chứng minh retention; lưu ý quyền riêng tư (opt-in, ẩn số liệu nhạy).
+- Nhắc lại kỷ luật: AI analysis của đối thủ là generic — khác biệt của ta vẫn là **GRI quan sát được + dữ liệu VN đa tài sản**.
+
+---
