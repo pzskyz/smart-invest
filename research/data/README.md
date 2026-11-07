@@ -458,6 +458,23 @@ log `/tmp/gri-daily-YYYYMMDD.log` ghi đè theo ngày.)
 
 ---
 
+## GRI hằng ngày — refresh dataset TRƯỚC chấm (B3-N17, sửa P0 GRI stale)
+
+Wrapper `scripts/gri-daily-wrapper.sh` chạy **4 nguồn fetch giá độc lập
+TRƯỚC bước chấm GRI** — 1 nguồn fail (timeout 120s hoặc lỗi) chỉ log WARN,
+2 nguồn còn lại vẫn chạy, GRI vẫn chấm với data có sẵn (không treo cron):
+
+1. `fetch-sentiment.ts` — CafeF: khối ngoại HOSE + RSS headlines (R17a)
+2. `fetch-coingecko-history.ts` — 8 crypto (B2-N11; rate limit → fail per-coin bình thường)
+3. `fetch-yahoo-extra.ts` — USD/VND, vàng GC=F, VIX (B2-N12)
+4. `fetch-fireant.ts` — **VN-Index + VN30** (nguồn DUY NHẤT có index VN lịch
+   sử — B3-N08b). END_DATE động = hôm nay, LIMIT 3000. Cần env
+   `FIREANT_TOKEN` (token KHÔNG commit — sếp set trong launchd plist khi
+   kích hoạt; thiếu token → WARN skip, GRI chấm với dataset cũ hơn).
+
+Kết quả chạy tay 06/11 (AC2): vnindex/vn30 **1708 phiên → 2026-11-06**,
+GRI phiên **2026-11-06 = 60.49** (thay vì 10-28 stale 49.82).
+
 ## GRI hằng ngày — tự động hoá (B3-N15, MẪU — KHÔNG kích hoạt tự động)
 
 File cấu hình chỉ nằm trong repo — **kích hoạt do SẾP quyết**:
