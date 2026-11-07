@@ -6,10 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| (baby3 rảnh) | baby3 | — | — | RẢNH — B3-N18 đã gộp (Bộ G4 đóng) | Chờ NHAN-VIEC kế |
-| (baby2 VI-PHAM) | baby2 | — | — | TREO 57h+ — chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
-| (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
-| (baby2 treo VI-PHAM) | baby2 | — | — | TREO lần 2 — 25h+ không heartbeat; B2-N15 chuyển đi; chờ sống lại → XIN-VIEC | KHÔNG kill phiên (0.18) |
+| B3-N20 | baby3 | R17b (Q08 quyền tự quyết) | Loại B | ĐANG LÀM — nhận 00:28 08/11 | sentiment lexicon+rule-based free; nhắc heartbeat lần 1 lúc 05:45 (00:28→5h16m) |
+| (baby2 VI-PHAM) | baby2 | — | — | TREO 6 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
 
@@ -20,9 +18,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | ĐÃ ĐÓNG | B-UI-GRI | → đổi tên **B3-N13** (BA đặc tả 22:56) — ĐANG LÀM | baby3 | Đóng tên cũ |
 | ĐÃ ĐÓNG | B-E4-UI | GỘP vào B3-N12 (Goal Planner tự điền GRI — đã gộp 8825e14) | — | Đóng |
 | P3 | R17b | LLM sentiment scoring 0–1 + tích hợp GRI engine | — | SẾP CHỈ ĐẠO 31/10: chưa có tiền — dùng free; backlog |
-| B3-N19 | baby3 | plan v0.7 N1/F2 | A | ĐANG LÀM — gán 00:20 | GRI Alert Telegram (P0 — sếp duyệt loạt; cron sống sẵn); đánh giá kế tiếp: H1 (đón Q1) → F4/N6 → G1 (BA mapping) → G2+G3 → Bộ I |
-| (b) CHỜ SẾP QUYẾT CÒN LẠI | — | FIREANT_TOKEN plist env (cron 4/4 nguồn) | — | Sếp set token 1 lần |
-| (b) CHỜ SẾP QUYẾT CÒN LẠI | R17b | phương án chấm-in-session (free — thay LLM trả phí) | — | Chờ sếp duyệt |
+| CHỜ SẾP | — | FIREANT_TOKEN: cơ chế xong (wrapper đọc file `~/.config/smart-invest/fireant-token` — commit 3487a17); sếp echo JWT vào file 1 lần là cron refresh VN đủ 4 nguồn | — | Chờ sếp paste token |
+| ĐÃ ĐÓNG | R17b-LLM | → phương án free chấm-in-session ĐÃ TỰ QUYẾT (Q08) — giao **B3-N20** (đang làm) | — | Đóng |
 | ĐÃ ĐÓNG | Q04(3) | Hợp đồng dữ liệu chi tiền | — | Sếp chỉ đạo 31/10: "chưa có tiền — tận dụng nguồn free" → đóng đến khi public launch reconsider |
 | ĐÃ ĐÓNG | Q04(4) | Cron tích lũy CafeF | — | Bỏ (FireAnt đủ sâu) |
 | ĐÃ ĐÓNG | Q04(3) | Hợp đồng dữ liệu chi tiền | — | Sếp chỉ đạo 31/10: "chưa có tiền — tận dụng nguồn free" → đóng đến khi public launch reconsider |
@@ -70,3 +67,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N17 | baby3 | BA: ĐẠT (P0 GRI stale ĐÓNG — smoke GRI 60.49 phiên 2026-11-06 qua auth) | Gộp develop; wrapper 4 nguồn fetch fail-gracefully timeout 120s + FireAnt END_DATE động + VN refresh +254 dòng |
 | B3-N18 | baby3 | BA: ĐẠT (smoke UI ring render + fallback graceful) | Gộp develop; Quỹ dự phòng 6 tháng ring SVG + tooltip minh bạch + 2 test; Bộ G4 đóng |
 | B3-N16 | baby3 | BA: ĐẠT (smoke 6/6: 401/200/login đúng; fix root cause journal chronology) | Gộp develop app_user scrypt + HMAC token 7 ngày + protect + CORS tighten + rate-limit; api vitest 52/52 | + bổ sung `5dee615` (.env.example + fix snapshot uuid)
+| B3-N19 | baby3 | BA: ĐẠT (tái hiện gate: tsc ✓ eslint ✓ api 52/52 ✓ bash -n ✓; chạy thật không env → skip exit 0; tin thật chờ sếp bot @BotFather) | Gộp `8510534` (merge resolve wrapper giữ exit-0 gate + check env + timeout run_fetch); GRI Alert Telegram ngưỡng 51/76/Δ≥10, idempotent /tmp state 0600, env-only, .env.example commented-out |

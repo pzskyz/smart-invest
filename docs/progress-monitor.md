@@ -666,3 +666,16 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Không còn quyết định nào chờ sếp. Theo dõi: B3-N19 gộp → Telegram alert sống (cần bot token env khi cấu hình user); B3-N20 gộp → trụ Tâm lý có scorer; sau đó H1 (thuế, đón Q1) theo hàng đợi.
 - Phần B bỏ qua — entry 08/11 đã có (Quicken Simplifi). Phần C không phát sinh đề xuất mới lượt này (đăng ký mục 15 đã đầy đủ, chờ WP chạy).
+
+## Lượt QC 05:45 08/11
+
+**Số liệu lượt**
+- B3-N19 (GRI Alert Telegram) review ĐẠT → gộp develop `8510534` — gate tái hiện: tsc api/web ✓, eslint ✓, api vitest 52/52 ✓, bash -n wrapper ✓, chạy thật không env → skip exit 0 ✓.
+- Merge conflict wrapper (nhánh B3-N19 rẽ trước commit 3487a17): giữ phiên exit-0 gate + check env + bọc `run_fetch` timeout 120s — đúng spec AC4 + chống treo cron; script `gri-alert-telegram.ts` nguyên vẹn.
+- Cron 16:30 tự refresh dataset — commit `0008ef6` (6 CSV: 5 crypto CoinGecko + RSS sentiment headlines). Pipeline tự chạy đúng thiết kế.
+- 39 WP gộp + 1 WP đang chạy (B3-N20 baby3).
+
+**Cần sếp chú ý**
+- FIREANT_TOKEN: sếp echo JWT vào `~/.config/smart-invest/fireant-token` 1 lần (wrapper tự đọc — commit 3487a17) → cron đủ 4 nguồn.
+- Telegram: sếp tạo bot @BotFather (3 bước trong research/data/README.md đã gộp) + set TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID → tin alert thật.
+- baby2 treo 6 ngày+ (VI-PHAM đã ghi) — chờ sếp khởi động lại phiên nếu muốn dùng lại worker này.
