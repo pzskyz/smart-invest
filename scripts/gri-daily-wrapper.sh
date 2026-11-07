@@ -105,6 +105,13 @@ FETCH_TIMEOUT=120
   npx tsx scripts/gri-daily.ts
   EXIT_CODE=$?
   echo "=== exit: $EXIT_CODE ==="
+
+  # B3-N19: GRI Alert Telegram — sau khi ghi CSV. Không TELEGRAM_BOT_TOKEN/
+  # TELEGRAM_CHAT_ID → skip im lặng (không fail pipeline). Alert riêng idempotent
+  # theo state /tmp/gri-alert-last.json — lỗi alert KHÔNG đổi EXIT_CODE của cron.
+  echo "=== GRI Alert Telegram (B3-N19) ==="
+  npx tsx scripts/gri-alert-telegram.ts
+  echo "=== alert exit: $? (không ảnh hưởng exit cron) ==="
 } > "$LOG_FILE" 2>&1
 
 exit $EXIT_CODE
