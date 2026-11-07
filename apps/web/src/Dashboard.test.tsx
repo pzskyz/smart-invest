@@ -215,4 +215,42 @@ describe("Dashboard — card GRI (B2-N14)", () => {
     expect(card.querySelector("span.rounded")?.className).toContain("text-amber-300");
     expect(card.textContent).toContain("cập nhật");
   });
+
+  // ── B3-N18 (G4): Quỹ dự phòng 6 tháng — ring + tooltip ──
+  it("G4: đủ ≥6 tháng → ring xanh; thiếu <3 tháng → đỏ + tooltip cách tính", async () => {
+    const { emergencyFundMonths, fundRingClass } = await import("./Dashboard");
+
+    // Helper logic: 120M thanh khoản / 10M chi TB = 12 tháng → xanh
+    expect(emergencyFundMonths(10_000_000, 120_000_000)).toBeCloseTo(12);
+    expect(fundRingClass(12).label).toContain("Đủ nguyên tắc 6 tháng");
+    expect(fundRingClass(12).ring).toContain("emerald");
+
+    // 20M / 10M = 2 tháng → đỏ
+    expect(emergencyFundMonths(10_000_000, 20_000_000)).toBeCloseTo(2);
+    expect(fundRingClass(2).label).toContain("Thiếu");
+    expect(fundRingClass(2).ring).toContain("rose");
+  });
+
+  it("G4: UI ring hiển thị số tháng + màu theo số dư cash vs chi withdraw/fee", async () => {
+    // Item cash giá trị 60M (buy 60M); tx withdraw 3M/tháng trong 3 tháng qua
+    // → chi TB 3M → 60M/3M = 20 tháng → xanh (≥6). Withdraw date mặc định
+    // helper tx() là 2026-10-01 — nằm trong 90 ngày cutoff.
+    mockFetch((url) => {
+      if (url.endsWith("/api/asset-classes")) return CLASSES;
+      if (url.includes("/api/asset-groups")) return GROUPS;
+      if (url.includes("/api/asset-items/1/transactions"))
+        return [tx(1, "buy", "1", "60000000"), tx(1, "withdraw", "1", "3000000")];
+      if (url.includes("/api/asset-items")) return [ITEMS[0]];
+      return [];
+    });
+
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    await waitFor(() => {
+      expect(screen.getByTestId("fund-ring")).toBeTruthy();
+    });
+    // Ring SVG render
+    expect(screen.getByTestId("fund-ring-svg")).toBeTruthy();
+    // Tooltip minh bạch cách tính
+    expect(screen.getByTestId("fund-tooltip").textContent).toMatch(/số dư thanh khoản/i);
+  });
 });
