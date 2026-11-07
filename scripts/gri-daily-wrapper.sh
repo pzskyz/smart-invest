@@ -1,5 +1,10 @@
 #!/bin/bash
-# B3-N15 — wrapper GRI hằng ngày: gọi gri-daily.ts, log theo ngày, idempotent.
+# B3-N15/B3-N17 — wrapper GRI hằng ngày:
+#   1. (B3-N17) Refresh dataset giá: 3 fetch độc lập (CafeF/sentiment →
+#      CoinGecko → Yahoo-extra) TRƯỚC bước chấm — 1 nguồn FAIL không chặn
+#      2 nguồn còn lại (log WARN + tiếp tục); timeout 120s mỗi fetch tránh
+#      treo cron.
+#   2. Chấm GRI (gri-daily.ts — idempotent, không đổi).
 #
 # KHÔNG tự kích hoạt — file cấu hình launchd/crontab chỉ là MẪU trong repo;
 # kích hoạt do SẾP quyết (xem research/data/README.md mục "GRI hằng ngày").
@@ -41,9 +46,62 @@ fi
 # Log ghi đè theo ngày (idempotent về log — mỗi ngày 1 file)
 LOG_FILE="/tmp/gri-daily-$(date +%Y%m%d).log"
 
+# B3-N17: chạy 1 lệnh với timeout giây (GNU timeout nếu có; macOS fallback
+# perl alarm — perl có sẵn trên macOS, exec thay tiến trình).
+run_with_timeout() {
+  local secs="$1"; shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$secs" "$@"
+  elif command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "$secs" "$@"
+  else
+    perl -e "alarm $secs; exec @ARGV or die \"exec failed\"" "$@"
+  fi
+}
+
+FETCH_OK=0
+FETCH_FAIL=0
+
+# Bước fetch độc lập: fail 1 nguồn không chặn nguồn khác (B3-N17 P0 GRI stale).
+run_fetch() {
+  local name="$1"; shift
+  echo "--- fetch: $name (timeout ${FETCH_TIMEOUT}s) ---"
+  if run_with_timeout "$FETCH_TIMEOUT" "$@"; then
+    echo "    OK: $name"
+    FETCH_OK=$((FETCH_OK + 1))
+  else
+    local code=$?
+    echo "    WARN: $name FAIL (exit $code — timeout hoặc nguồn lỗi) — tiếp tục với data có sẵn"
+    FETCH_FAIL=$((FETCH_FAIL + 1))
+  fi
+}
+
+FETCH_TIMEOUT=120
+
 {
   echo "=== GRI daily run $(date '+%Y-%m-%d %H:%M:%S %Z') ==="
   echo "repo: $REPO_ROOT"
+
+  echo "=== B3-N17: refresh dataset giá (3 nguồn, độc lập) ==="
+  # 1. CafeF (bangGia snapshot + khối ngoại + RSS headlines — B2-N12/R17a)
+  run_fetch "cafef (fetch-sentiment.ts)" npx tsx scripts/fetch-sentiment.ts
+  # 2. CoinGecko (crypto history — B2-N11; rate limit nên 1 lượt ngắt giữa
+  #    chừng là bình thường — file per-coin đã ghi giữ nguyên, lần sau tiếp)
+  run_fetch "coingecko (fetch-coingecko-history.ts)" npx tsx scripts/fetch-coingecko-history.ts
+  # 3. Yahoo (VND/X, GC=F, ^VIX 5 năm — B2-N12 mục D)
+  run_fetch "yahoo (fetch-yahoo-extra.ts)" npx tsx scripts/fetch-yahoo-extra.ts
+  # 4. FireAnt (VN-Index/VN30 — nguồn giá VN duy nhất; cần FIREANT_TOKEN trong
+  #    env — launchd plist sếp bổ sung khi kích hoạt; không token → WARN skip,
+  #    GRI chấm với dataset VN hiện có)
+  if [ -n "${FIREANT_TOKEN:-}" ]; then
+    run_fetch "fireant (fetch-fireant.ts — VN-Index/VN30)" npx tsx scripts/fetch-fireant.ts
+  else
+    echo "    WARN: FIREANT_TOKEN không set — bỏ qua refresh VN-Index/VN30 (GRI chấm với dataset VN hiện có)"
+    FETCH_FAIL=$((FETCH_FAIL + 1))
+  fi
+  echo "=== fetch tổng kết: OK=$FETCH_OK FAIL=$FETCH_FAIL ==="
+
+  echo "=== chấm GRI (gri-daily.ts — idempotent) ==="
   npx tsx scripts/gri-daily.ts
   EXIT_CODE=$?
   echo "=== exit: $EXIT_CODE ==="

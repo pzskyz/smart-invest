@@ -398,7 +398,22 @@ Dataset này đi kèm `vnindex.csv` + `vn30.csv` (FireAnt 5 năm) để:
 ---
 *baby3 — WP B3-N12, loại A, nhánh `fix/baby3-b3n12`, base develop `cb57107`.*
 
-## GRI hằng ngày — TỰ ĐỘNG HOÁ (B3-N15, chưa kích hoạt — SẾP quyết)
+## GRI hằng ngày — TỰ ĐỘNG HOÁ (B3-N15, đã kích hoạt; B3-N17 refresh dataset)
+
+**B3-N17 (F1, sửa P0 GRI stale)**: wrapper giờ chạy **fetch giá TRƯỚC khi
+chấm** — CafeF (`fetch-sentiment.ts`: bangGia + khối ngoại + RSS) → CoinGecko
+(`fetch-coingecko-history.ts`: crypto) → Yahoo (`fetch-yahoo-extra.ts`:
+VND/vàng/VIX) → FireAnt (`fetch-fireant.ts`: VN-Index/VN30 — CHỈ chạy khi env
+`FIREANT_TOKEN` đã set; không token → WARN skip). Mỗi bước độc lập: 1 nguồn
+FAIL (timeout 120s hoặc lỗi) chỉ log WARN, các nguồn còn lại vẫn chạy, chấm
+GRI vẫn diễn ra với data có sẵn. CoinGecko rate-limit có thể ngắt giữa chừng —
+file per-coin đã ghi giữ nguyên, lần chạy sau tiếp tục. Log tổng kết
+`fetch tổng kết: OK=n FAIL=n` cuối mỗi lượt.
+
+**Để GRI fresh hằng ngày (đóng P0 triệt để)**: VN-Index (dataset reference
+của GRI) chỉ refresh được qua FireAnt — Sếp thêm dòng env vào plist khi kích
+hoạt: `<key>EnvironmentVariables</key><dict><key>FIREANT_TOKEN</key>
+<string><token></string></dict>` (token lấy như B3-N08b — KHÔNG commit).
 
 Mọi thứ đã sẵn sàng trong repo: wrapper + file cấu hình launchd. **Chưa kích
 hoạt gì trên hệ thống** — làm theo 3 bước dưới đây là SẾP quyết định bật.
@@ -442,6 +457,23 @@ KHÔNG bật trên server public — dataset + engine là tài sản nội bộ 
 log `/tmp/gri-daily-YYYYMMDD.log` ghi đè theo ngày.)
 
 ---
+
+## GRI hằng ngày — refresh dataset TRƯỚC chấm (B3-N17, sửa P0 GRI stale)
+
+Wrapper `scripts/gri-daily-wrapper.sh` chạy **4 nguồn fetch giá độc lập
+TRƯỚC bước chấm GRI** — 1 nguồn fail (timeout 120s hoặc lỗi) chỉ log WARN,
+2 nguồn còn lại vẫn chạy, GRI vẫn chấm với data có sẵn (không treo cron):
+
+1. `fetch-sentiment.ts` — CafeF: khối ngoại HOSE + RSS headlines (R17a)
+2. `fetch-coingecko-history.ts` — 8 crypto (B2-N11; rate limit → fail per-coin bình thường)
+3. `fetch-yahoo-extra.ts` — USD/VND, vàng GC=F, VIX (B2-N12)
+4. `fetch-fireant.ts` — **VN-Index + VN30** (nguồn DUY NHẤT có index VN lịch
+   sử — B3-N08b). END_DATE động = hôm nay, LIMIT 3000. Cần env
+   `FIREANT_TOKEN` (token KHÔNG commit — sếp set trong launchd plist khi
+   kích hoạt; thiếu token → WARN skip, GRI chấm với dataset cũ hơn).
+
+Kết quả chạy tay 06/11 (AC2): vnindex/vn30 **1708 phiên → 2026-11-06**,
+GRI phiên **2026-11-06 = 60.49** (thay vì 10-28 stale 49.82).
 
 ## GRI hằng ngày — tự động hoá (B3-N15, MẪU — KHÔNG kích hoạt tự động)
 
