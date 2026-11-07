@@ -76,6 +76,44 @@ type ItemValuation = {
   autoValued: boolean;
 };
 
+// ── G4: Quỹ dự phòng 6 tháng (B3-N18) ────────────────────────
+// Chi tiêu TB 3 tháng = SUM(withdraw + fee) trong 90 ngày qua ÷ 3 —
+// KHÔNG tính buy (đầu tư không phải chi tiêu), KHÔNG tính lãi/cổ tức
+// (chỉ dòng tiền ra thật). Số dư thanh khoản = value items class cash.
+export function emergencyFundMonths(
+  monthlySpend: number,
+  liquidityBalance: number,
+): number {
+  if (monthlySpend <= 0) return Infinity;
+  return liquidityBalance / monthlySpend;
+}
+
+export function fundRingClass(months: number): {
+  ring: string;
+  text: string;
+  label: string;
+} {
+  if (months >= 6) {
+    return {
+      ring: "text-emerald-400",
+      text: "text-emerald-300",
+      label: "Đủ nguyên tắc 6 tháng",
+    };
+  }
+  if (months >= 3) {
+    return {
+      ring: "text-amber-400",
+      text: "text-amber-300",
+      label: "Trung bình — nên tích thêm lên 6 tháng",
+    };
+  }
+  return {
+    ring: "text-rose-400",
+    text: "text-rose-300",
+    label: "Thiếu — dưới 3 tháng chi tiêu",
+  };
+}
+
 export default function Dashboard({
   userId,
   username,
@@ -174,6 +212,29 @@ export default function Dashboard({
       .sort((a, b) => b.value - a.value);
   }, [valuations, classes, totalValue]);
 
+  // ── G4: Quỹ dự phòng (B3-N18) — chi TB 3 tháng vs thanh khoản ──
+  const emergencyFund = useMemo(() => {
+    const cashClass = classes.find((c) => c.code === "cash");
+    const cashClassId = cashClass?.id;
+    const liquidityBalance = cashClassId
+      ? valuations
+          .filter((v) => v.item.classId === cashClassId)
+          .reduce((s, v) => s + v.value, 0)
+      : 0;
+
+    const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
+    let spend90 = 0;
+    for (const txs of Object.values(txsByItem)) {
+      for (const tx of txs) {
+        if (tx.type !== "withdraw" && tx.type !== "fee") continue;
+        const t = new Date(tx.date).getTime();
+        if (Number.isFinite(t) && t >= cutoff) spend90 += Number(tx.qty) * Number(tx.price);
+      }
+    }
+    const monthlySpend = spend90 / 3;
+    const months = emergencyFundMonths(monthlySpend, liquidityBalance);
+    return { liquidityBalance, monthlySpend, months };
+  }, [valuations, classes, txsByItem]);
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100">
       <header className="mx-auto mb-6 max-w-4xl">
@@ -211,6 +272,65 @@ export default function Dashboard({
               <p className="mt-2 text-xs text-slate-500">
                 Ngưỡng R16: &lt;26 xanh · 26–51 vàng · &gt;51 đỏ
                 {gri.ts && ` · cập nhật ${new Date(gri.ts).toLocaleString("vi-VN")}`}
+              </p>
+            </>
+          )}
+        </div>
+
+        {/* G4: Quỹ dự phòng 6 tháng (B3-N18) — ring + tooltip minh bạch */}
+        <div className="rounded-lg bg-slate-900 p-6" data-testid="fund-ring">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-slate-400">Quỹ dự phòng</p>
+            {emergencyFund.months !== Infinity && (
+              <span
+                className={`rounded px-2 py-0.5 text-xs font-medium ${fundRingClass(emergencyFund.months).text}`}
+                data-testid="fund-months"
+              >
+                {emergencyFund.months.toFixed(1)} tháng
+              </span>
+            )}
+          </div>
+          {emergencyFund.monthlySpend <= 0 ? (
+            <p className="mt-2 text-lg text-slate-500">
+              Chưa đủ dữ liệu chi tiêu (cần giao dịch withdraw/fee trong 3 tháng qua)
+            </p>
+          ) : (
+            <>
+              <p className={`mt-1 text-3xl font-bold ${fundRingClass(emergencyFund.months).text}`}>
+                {emergencyFund.months.toFixed(1)} / 6 tháng
+              </p>
+              <p className={`mt-1 text-sm font-medium ${fundRingClass(emergencyFund.months).text}`}>
+                {fundRingClass(emergencyFund.months).label}
+              </p>
+              <svg
+                viewBox="0 0 120 120"
+                className="mt-3 h-24 w-24"
+                role="img"
+                aria-label="Ring quỹ dự phòng"
+                data-testid="fund-ring-svg"
+              >
+                <circle cx="60" cy="60" r="50" fill="none" stroke="#334155" strokeWidth="10" />
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="50"
+                  fill="none"
+                  stroke="currentColor"
+                  className={fundRingClass(emergencyFund.months).ring}
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeDasharray={`${Math.min(emergencyFund.months / 6, 1) * 314} 314`}
+                  transform="rotate(-90 60 60)"
+                />
+              </svg>
+              <p
+                className="mt-2 text-xs text-slate-500"
+                data-testid="fund-tooltip"
+                title="Cách tính: số dư thanh khoản (Tiền mặt/Tiết kiệm) ÷ chi tiêu TB 3 tháng gần nhất. Chi tiêu = withdraw + fee; KHÔNG tính buy (đầu tư), KHÔNG tính lãi/cổ tức (không phải thanh khoản)."
+              >
+                Số dư thanh khoản: {FORMAT_VND.format(emergencyFund.liquidityBalance)} · Chi
+                TB/tháng: {FORMAT_VND.format(emergencyFund.monthlySpend)} · Nguyên tắc: đủ 6 tháng
+                chi tiêu
               </p>
             </>
           )}
