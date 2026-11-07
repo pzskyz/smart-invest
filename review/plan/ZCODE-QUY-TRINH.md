@@ -156,3 +156,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 16:58 ICT (7/11): không có việc mới (43 phút sau lượt trước) — N1–N7 chờ sếp duyệt (điểm nghẽn); baby3 rảnh heartbeat 16:48; baby2 VI-PHAM treo 64h+; disk 61% dưới ngưỡng. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 16:59 ICT (7/11, cron trùng): không có việc mới — N1–N7 chờ sếp duyệt (điểm nghẽn); baby3 rảnh heartbeat liên tục; baby2 VI-PHAM treo 64h+; disk 61% dưới ngưỡng. Không vi phạm mới.
 - HẾT LƯỢT KIỂM 17:03 ICT (7/11): không có việc mới (2 phút sau lượt trước) — cron 16:30 chạy pipeline F1 lần đầu OK=3 FAIL=1 (FireAnt WARN đúng thiết kế — chờ sếp set token); baby3 rảnh heartbeat liên tục; baby2 VI-PHAM treo 64h+; disk 61% dưới ngưỡng. Không vi phạm mới.
+- HẾT LƯỢT KIỂM 17:08 ICT (7/11): không có việc mới (3 phút sau lượt trước) — cron F1 OK=3 FAIL=1 (đúng thiết kế); baby3 rảnh heartbeat liên tục; baby2 VI-PHAM treo 64h+; disk 56% (caches tự dọn — giảm). Không vi phạm mới.
