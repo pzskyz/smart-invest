@@ -26,3 +26,10 @@ export {
   type GriBacktestRow,
   type GriBacktestResult,
 } from "./gri-backtest.js";
+export {
+  scoreHeadline,
+  POSITIVE_WORDS,
+  NEGATIVE_WORDS,
+  NEGATION_WORDS,
+  INTENSIFIER_WORDS,
+} from "./sentiment-lexicon.js";

@@ -511,3 +511,42 @@ launchctl list | grep gri-daily
 
 ---
 *baby3 — WP B3-N15, loại A, nhánh `fix/baby3-b3n15`, base develop `28401ea`.*
+
+## sentiment_scored.csv — chấm sentiment lexicon FREE (B3-N20, R17b)
+
+- **Nguồn**: chấm `sentiment_headlines.csv` (R17a) bằng lexicon rule-based
+  tiếng Việt tài chính — `packages/backtest/src/sentiment-lexicon.ts`
+  (`scoreHeadline`), KHÔNG gọi LLM, KHÔNG chi tiền (sếp trao quyền tự quyết
+  08/11 — phương án free thay R17b-LLM).
+- **Cột**: `date,channel,source,headline,link,sentiment` — sentiment 0–1
+  (0.5 trung tính; <0.5 nghiêng tiêu cực; >0.5 nghiêng tích cực).
+- **Kết quả**: 1208 headlines chấm xong (đầy đủ, không skip).
+- **Cách tái hiện**: `npx tsx scripts/sentiment-score.ts`.
+- **HẠN CHẾ (ghi rõ)**: rule-based — độ chính xác chỉ mức **tham khảo**,
+  KHÔNG thay LLM; dùng cho trụ Tâm lý GRI thô (điểm TB theo ngày).
+  Nâng cấp LLM khi sếp duyệt chi phí (backlog R17b-LLM). Lexicon 181 từ
+  (77 tăng + 104 giảm) + negation (không/chưa/... trước ≤30 ký tự đảo dấu) +
+  intensifier (rất/cực/quá/... ×1.3) + word-boundary tiếng Việt (tránh "khó"
+  khớp trong "khóa").
+
+---
+*baby3 — WP B3-N20, loại A, nhánh `fix/baby3-b3n20`, base develop `3487a17`.*
+
+---
+
+## sentiment_scored.csv — R17b chấm sentiment FREE (B3-N20)
+
+- **Cột**: `date,channel,source,headline,link,sentiment` — sentiment 0–1
+  (0.5 trung tính; <0.5 tiêu cực; >0.5 tích cực) chấm bằng **lexicon rule-based
+  VN** (`packages/backtest/src/sentiment-lexicon.ts` — ~165 từ/phrase tăng/giảm
+  + negation đảo dấu + intensifier ×1.3). KHÔNG LLM, KHÔNG chi tiền.
+- **Cách tái hiện**: `npx tsx scripts/sentiment-score.ts` (đọc
+  sentiment_headlines.csv R17a → ghi file này; chạy lại ghi đè idempotent).
+- **HẠN CHẾ (đọc kỹ)**: rule-based — độ chính xác chỉ mức **tham khảo**,
+  KHÔNG thay LLM; dùng cho trụ Tâm lý GRI **thô**; lexicon không bắt được
+  ngữ cảnh phức tạp (irony, số liệu, quan hệ từ xa). Nâng cấp LLM khi sếp
+  duyệt chi phí (backlog R17b-LLM).
+- **Số liệu**: 1208 headlines chấm (snapshot 2026-11-07).
+
+---
+*baby3 — WP B3-N20, loại A, nhánh `fix/baby3-b3n20`, base develop `3487a17`.*
