@@ -562,3 +562,19 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Nếu B3-N17 gộp trước 16:30 hôm nay → lần đầu GRI có dữ liệu phiên mới (10-29+). Theo dõi CSV sau 16:30.
 - Phần B bỏ qua — entry 06-07/11 đã ghi ở lượt 09:06.
+
+## 2026-11-07 10:30 — B3-N17 (P0 GRI stale) nộp + BA nghiệm thu ĐẠT; GRI phiên mới 60,49 vùng RED
+
+**Thay đổi chính**
+- **B3-N17 (F1) nộp CHO-REVIEW** (baby3, 3 commit `eb1574d`/`442b19f`/`86d1a72`): wrapper chạy 4 nguồn fetch TRƯỚC chấm (CafeF → CoinGecko → Yahoo → FireAnt), fail gracefully timeout 120s/nguồn (kiểm chứng: CoinGecko rate-limit FAIL → script vẫn exit 0), FireAnt không token → WARN skip.
+- **Root cause thật của P0 được phát hiện khi smoke**: `fetch-fireant.ts` hardcode `END_DATE=2025-10-29` + LIMIT 1500 — dataset FireAnt dừng 1 năm trước, CafeF ghim 248 phiên → GRI mãi stale. Đã sửa END_DATE động (hôm nay, có override env) + LIMIT 3000.
+- **BA nghiệm thu độc lập trên nhánh** (`fix/baby3-b3n17`): vnindex.csv dòng cuối **2026-11-06 (1725,36)** ✓; gri_daily.csv 2 phiên **49,82 (10-28) → 60,49 (11-06)** — market 19,07→32,36 (vùng RED, thị trường rủi ro hơn thật) ✓; END_DATE động ✓. **BA NGHIỆM THU (B3-N17): ĐẠT** — AC1-AC3 khớp bằng chứng dán thật.
+- Server develop (chưa merge) vẫn trả dữ liệu cũ — merge xong mới thấy 60,49 trên UI.
+
+**Tiến độ / trạng thái**
+- 35 WP gộp + 1 WP chờ gộp (B3-N17 — P0). baby3 rảnh sau nộp — có thể nhận B3-N18 (quỹ dự phòng, đặc tả sẵn).
+
+**Cần sếp chú ý**
+- **Hành động bắt buộc của sếp sau khi B3-N17 gộp**: set `FIREANT_TOKEN` vào env của launchd plist (token nằm /tmp file 600 trên máy — KHÔNG commit) — nếu không, cron hằng ngày WARN-skip FireAnt → VN-Index stale lại (nguồn duy nhất có VN-Index). BABY3 đã ghi hướng dẫn trong README.
+- **GRI 60,49 vùng RED (51-76)** — tín hiệu thật đầu tiên từ dữ liệu tươi: thị trường đang rủi ro hơn đáng kể so với điểm stale 49,82. Đây chính là lúc flagship phát huy: user sẽ thấy cảnh báo + drill-down lý do.
+- Phần B bỏ qua — entry 06-07/11 đã ghi ở lượt 09:06.
