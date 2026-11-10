@@ -396,3 +396,26 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - **Bộ I đề xuất (mới)**: "Nhập liệu 1 ngày" — mass-import CSV từ xuất khẩu CTCK (SSI/TCBS) + Misa + template điền tay; getquin/Origin/Simplifi đều thắng acquisition bằng import; KPI mục 9 "thiết lập < 15 phút" phụ thuộc nó.
 
 ---
+
+## 2026-11-09/10 — Tin wealthtech VN 11/2026: thị trường gia sản tăng, AI agent 2030 (bù gap 09-10/11)
+
+**Phát hiện chính**
+
+- **Thị trường quản lý gia sản VN tăng mạnh**: số cá nhân sở hữu tài sản r-net ≥30 triệu USD dự kiến 1.233 người (2026) → ~2.000 người (2031, **+59%**) — VPBankS đón đầu bằng hệ sinh thái AI (lsvn.vn, ~11/2026).
+- **Chuyển giao gia sản thành bài toán hiện hữu**: The Wealth Report 2026 (Knight Frank) — nhu cầu giải pháp quản lý & chuyển giao tài sản cá nhân tăng lớn tại VN → **xác nhận Phase 3 "kế hoạch kế thừa gia sản" + persona P2 có thị trường thật và đang lớn**.
+- **TCBS lợi nhuận kỷ lục Q3/2026**: vượt 2.100 tỷ; 9 tháng 5.708 tỷ (+13%); mở mới 38.747 tài khoản, tổng 1,3 triệu (+14% YoY) — **đối thủ số 1 cho trụ C đang tăng tốc**, cạnh tranh xoay quanh tốc độ giao dịch + dữ liệu/AI cho NĐT cá nhân (CafeF).
+- **Fintech Global (23/10/2026): đến 2030 nhiều khách hàng sẽ có "AI agent" riêng** biết rõ tài sản, nghĩa vụ, nhu cầu thanh khoản — **dự báo toàn cầu xác nhận Phase 3 AI copilot của ta là hướng đi đúng** và nên sớm định vị "AI agent biết GRI của gia sản bạn".
+- **AI tài chính vượt xa chatbot/eKYC**: chấm điểm tín dụng, phát hiện gian lận, cá nhân hoá sản phẩm đầu tư — các ngân hàng VN (PVCombank) đầu tư mạnh → nhân lực AI tài chính VN sẵn, lợi thế tuyển dụng.
+- Mệnh đề ngoại lệ: lượt search FireAnt Answer AI (follow-up đối thủ D) bị lỗi song song — rà lại lượt kế.
+
+**Nguồn**
+
+- [VPBankS — quản lý gia sản](https://lsvn.vn/vpbanks-don-dau-nhu-cau-quan-ly-gia-san-nho-suc-manh-he-sinh-thai-a182002.html); [TCBS — báo cáo Q3/2026](https://www.tcbs.com.vn/tin-tuc/thong-cao-bao-chi/tcbc-tcbs-bao-lai-quy-3-2026-cao-nhat-lich-su-loi-nhuan-vuot-2-100-ty-dong); The Wealth Report 2026 (Knight Frank, qua tổng hợp VPBankS); Fintech Global 23/10/2026; CafeF (tìm kiếm web 2026-11-10).
+
+**Hàm ý cho smart-invest**
+
+- **Định vị thị trường (P2 persona) mạnh hơn dự đoán**: UHNW +59%/5 năm + chuyển giao gia sản hiện hữu → giữ "kế hoạch kế thừa" Phase 3 và cân nhắc **"báo cáo gia sản cho người thân" (read-only, opt-in)** như mở rộng A6 — nối Bộ H khi làm.
+- **TCBS tăng tốc (1,3 triệu tài khoản)** → cửa sổ khác biệt còn mở nhưng đang hẹp dần: ưu tiên Bộ G ("Rủi ro của TÔI" — họ không có) sớm hơn dự kế hoạch.
+- **Phase 3 AI copilot**: định vị "AI agent gia sản" theo dự báo 2030 — nhân lực AI VN sẵn; giữ khung pháp lý (R13).
+
+---

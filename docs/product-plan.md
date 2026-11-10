@@ -305,3 +305,6 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 |---|---|
 | `FIREANT_TOKEN` vào plist env | Đã trình 3 lần — cron hiện 3/4 nguồn, VN-Index sẽ stale lại nếu không set |
 | Duyệt cơ chế "BA duyệt-tạm WP nhỏ/free" | Để thông nghẽn pipeline (đề xuất 08/11) |
+- [2026-11-10] (P1) Ưu tiên Bộ G sớm hơn kế hoạch (TCBS 1,3 triệu tài khoản +14% YoY đang tăng tốc — cửa sổ khác biệt hẹp dần; G1 mapping là WP nhỏ) — tcbs.com.vn 2026-11-10
+- [2026-11-10] (P2) Xác nhận thị trường P2: UHNW VN +59% đến 2031 + chuyển giao gia sản thành bài toán hiện hữu (Knight Frank) — giữ Phase 3 kế thừa, cân nhắc "báo cáo gia sản cho người thân read-only" nối Bộ H — lsvn.vn 2026-11-10
+- [2026-11-10] (P2) Phase 3 AI copilot định vị "AI agent gia sản" theo dự báo Fintech Global 2030 (mỗi người có agent biết tài sản/nghĩa vụ/thanh khoản) — Fintech Global 2026-11-10

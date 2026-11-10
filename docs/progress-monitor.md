@@ -679,3 +679,19 @@ Quy tắc ghi:
 - FIREANT_TOKEN: sếp echo JWT vào `~/.config/smart-invest/fireant-token` 1 lần (wrapper tự đọc — commit 3487a17) → cron đủ 4 nguồn.
 - Telegram: sếp tạo bot @BotFather (3 bước trong research/data/README.md đã gộp) + set TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID → tin alert thật.
 - baby2 treo 6 ngày+ (VI-PHAM đã ghi) — chờ sếp khởi động lại phiên nếu muốn dùng lại worker này.
+
+## 2026-11-10 22:12 — B3-N19 (Telegram) gộp ĐẠT; B3-N20 chờ review 2,5 ngày — cờ chậm; automation nghỉ 09-10/11
+
+**Thay đổi chính**
+- **B3-N19 (N1/F2 Telegram alert) ĐẠT + gộp** `8510534` + `c90535e`: ngưỡng 51/76/Δ≥10, idempotent (state file mode 600), env-only, wrapper nối sau chấm (exit riêng) — BA nghiệm thu ĐẠT logic/AC1-AC4; điều kiện "tin thật" còn treo chờ sếp tạo bot @BotFather (3 bước README đã gộp). Kèm `0008ef6`: cron 16:30 ngày 07/11 **tự refresh crypto + RSS headlines** — pipeline tự chạy đúng thiết kế F1 lần đầu không cần can thiệp.
+- **B3-N20 (R17b sentiment FREE) nộp CHO-REVIEW từ 08/11 05:44** (`d6f8872`) — **2,5 ngày chưa được review/gộp**: lexicon 181 từ VN tài chính (negation + intensifier, TANH scoring — fix 2 bug turn nháp), sentiment_scored.csv 1.208 dòng, test 7/7, README ghi rõ hạn chế rule-based. Nghiệm thu BA cần làm khi gộp.
+- Automation giám sát + nghiên cứu nghỉ cả 09-10/11 (giờ hệ thống nhảy — queue dồn); research-log thiếu entry 09-10/11 — bù trong lượt này (Phần B).
+
+**Tiến độ / trạng thái**
+- 39 WP gộp (đếm B3-N19). Module B tự vận hành + alert logic sẵn (chờ bot token sếp). Trụ Tâm lý: R17a data + R17b-free scorer chờ gộp → gần đủ "4 trụ thật".
+- baby3 chờ review B3-N20; baby2 treo (không đổi).
+
+**Cần sếp chú ý**
+- **B3-N20 chờ review 2,5 ngày** — đề nghị Cô cô review-gộp; BA sẽ nghiệm thu theo AC khi gộp.
+- Việc sếp còn treo: tạo bot @BotFather (bật tin thật cho Telegram alert).
+- Phần B ĐANG LÀM lượt này (bù 09-10/11).
