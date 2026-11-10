@@ -431,3 +431,17 @@ Nguồn: plan v0.7 mục 15 (N4/Bộ H H1 — sếp duyệt 08/11) + `bo-tinh-na
 - AC5 tsc/eslint XANH, file <800 dòng, ≥6 test, đúng scope packages/backtest + apps/api (KHÔNG UI, KHÔNG migration — schema đã đủ).
 
 Post `CHO-REVIEW B3-N21` khi xong. WP kế sau B3-N21: B3-N22 UI trang thuế + export CSV (đặc tả sau).
+
+### B3-N23 — R17b-GRI (G1-lite): nối scorer sentiment vào GRI + rerun backtest chốt weight trụ Tâm lý (Q09 duyệt-tạm; BA đặc tả 01:00 11/11)
+
+Nguồn: Q09 (`review/plan/QUYET-DINH.md` — Coordinator duyệt-tạm theo Q08 khi BA đề xuất a21ad98); lexicon B3-N20 đã gộp (`1191f9f`); pipeline gri-daily-wrapper có bước fetch sentiment sẵn.
+
+**Nội dung (3 phần, theo điều kiện chặt Q09 — KHÔNG chốt weight bằng tay):**
+
+1. **Nối scorer vào pipeline**: sau bước fetch sentiment (CafeF RSS), chấm `sentiment_headlines.csv` bằng `scoreHeadline` (B3-N20) → sentiment_component phiên gần nhất = trung bình score tin của ngày phiên (không có tin ngày đó → ffill ngày gần nhất ≤7 ngày; không có gì → 0 graceful). Ghi thêm cột `sentiment_component` vào `gri_daily.csv` (BACKWARD COMPATIBLE — append cột cuối, không đổi cột cũ; script idempotent giữ nguyên).
+2. **Rerun backtest chốt weight từ bằng chứng**: chạy lại backtest GRI với sentiment component thật trên dataset có tin (sentiment_scored.csv từ 11-07 snapshot + cron hằng ngày) — grid weight trụ Tâm lý {0, 10, 15, 25} × ngưỡng 26 (bộ 3-trụ MVP plan v0.6) → bảng so f1 đầy đủ. Kết luận CHỈ THEO SỐ: nếu weight >0 có f1 cao hơn rõ (≥ +0.02) → đề xuất weight mới + BA phát hành plan v0.8; ngược lại → GIỮ 0 và ghi "giữ 0 có bằng chứng".
+3. **Cập nhật engine + nhãn**: nếu weight đổi — gri-backtest composite dùng weight mới, UI nhãn plan v0.8 (pattern B3-N14); nếu giữ 0 — chỉ thêm cột component vào CSV + README ghi rõ chưa dùng vào composite.
+
+**AC**: AC1 script chấm + ghi sentiment_component idempotent, CSV cũ không vỡ (test đọc file cũ); AC2 bảng so f1 ≥4 weight có số thật (dán vào CHO-REVIEW); AC3 quyết định theo quy tắc Q09 ghi 1 dòng rõ; AC4 ≥6 test (average/normalize/ffill/graceful/CSV compat); AC5 tsc/eslint XANH, file <800 dòng, đúng scope packages/backtest + scripts (+ gri route nếu thêm field — không phá contract hiện có).
+
+Post `CHO-REVIEW B3-N23` khi xong.
