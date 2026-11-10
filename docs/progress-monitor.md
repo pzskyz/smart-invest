@@ -748,3 +748,19 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Sau gộp B3-N21 → BA nghiệm thu theo AC (0.20) — tập trung FIFO đa lô + disclaimer thuế; UI tax-report là B3-N22.
 - Phần B bỏ qua — 01:56 < 08:00.
+
+## 2026-11-11 01:57 — B3-N21 ĐẠT + gộp `90cc5eb` (H1 p1); B3-N23 (G1-lite) gán — quyết định weight Tâm lý theo số
+
+**Thay đổi chính**
+- **B3-N21 ĐẠT + gộp** `90cc5eb` (7 file 562 dòng): Coordinator tái hiện gate + **SMOKE ENGINE THẬT khớp toán tay** (pnl 2.200.000, tax 8.400, dividend 2.000.000, openLots 1) — FIFO đa lô, parameterized query (0 SQLi), disclaimer thuế bắt buộc. **BA NGHIỆM THU (B3-N21): ĐẠT** (theo verdict board — AC1-AC5 ✓). API thuế sống trên develop; UI tax-report = B3-N22 sau.
+- **Bài học quy trình ghi nhận**: lần gate đầu sau merge 2 test api FAIL do dist @smart-invest/backtest cũ — rebuild trước gate; Cô cô ghi vào quy trình (mỗi lần gộp WP đụng packages/* thì rebuild).
+- **B3-N23 (G1-lite) gán baby3** — Q09 duyệt-tạm: nối scorer sentiment vào pipeline GRI + **grid weight Tâm lý {0,10,15,25} × ngưỡng 26 → bảng f1 → quyết định CHỈ THEO SỐ** (≥+0.02 f1 → đề xuất weight mới + plan v0.8; ngược lại giữ 0 có bằng chứng). Đúng thiết kế "quyết định từ bằng chứng" của BA.
+
+**Tiến độ / trạng thái**
+- 42 WP gộp. Bộ H mở màn (H1 p1 xong); G1-lite đang chạy — sau gộp, GRI có thể bật trụ thứ 4 nếu số đẹp.
+- baby3 làm B3-N23; baby2 treo. Không vi phạm mới.
+
+**Cần sếp chú ý**
+- Kết quả B3-N23 sẽ quyết định plan v0.8 (weight Tâm lý). Nếu f1 tăng ≥0.02 → BA phát hành v0.8 cập nhật mục 4.2.
+- Việc sếp còn lại: FIREANT_TOKEN file + bot @BotFather.
+- Phần B bỏ qua — 01:57 < 08:00.
