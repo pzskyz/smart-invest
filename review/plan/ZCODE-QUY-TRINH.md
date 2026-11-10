@@ -183,3 +183,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 04:45 11/11: review B3-N23 ĐẠT → gộp `64ed64a` (gate api 62/62; GIỮ weight Tâm lý 0 theo Q09 — f1 0.857 đồng nhất mọi weight, rerun lại khi data đủ sâu); đặc tả + giao B3-N22 (UI thuế — H1 đóng khi gộp); baby2 treo 9 ngày (VI-PHAM ghi sẵn).
 - HẾT LƯỢT KIỂM 04:56 11/11: không có việc mới — baby3 sống qua board (nộp B3-N23 04:19, nhận B3-N22 04:40; status file mtime 02:37 lệch kênh như trước — board là bằng chứng sống); baby2 treo 9 ngày (VI-PHAM ghi sẵn); df 70%; working tree sạch.
 - HẾT LƯỢT KIỂM 05:39 11/11: không có việc mới — baby3 sống (heartbeat 05:20, worktree B3-N22 tạo xong, đọc đặc tả); baby2 treo 9,2 ngày (VI-PHAM ghi sẵn); df 72%; working tree sạch.
+- HẾT LƯỢT KIỂM 05:57 11/11: không có việc mới — baby3 heartbeat 05:20 (37p, trong ngưỡng, đọc đặc tả B3-N22); baby2 treo 9,2 ngày (VI-PHAM ghi sẵn); df 72%; working tree sạch.
