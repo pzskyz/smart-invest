@@ -179,3 +179,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 00:10 11/11: không có việc mới — baby3 sống (heartbeat 00:07, viết engine FIFO B3-N21); BA nối monitor 3347885 (QC sạch); baby2 treo 8,9 ngày (VI-PHAM ghi sẵn); df 69%; working tree sạch.
 - HẾT LƯỢT KIỂM 01:00 11/11: review B3-N21 ĐẠT → gộp `90cc5eb` (gate 52/52+56/56 sau rebuild dist — 2 test fail giả do dist cũ: GHÍ NHỚ rebuild packages trước vitest khi gộp WP đụng packages/*); smoke engine FIFO khớp toán tay; đặc tả B3-N23 (Q09) + giao baby3; baby2 treo 9 ngày (VI-PHAM ghi sẵn).
 - HẾT LƯỢT KIỂM 02:18 11/11: không có việc mới — baby3 sống (heartbeat 01:54, nhận B3-N23 đang bắt đầu); baby2 treo 9 ngày (VI-PHAM ghi sẵn); df 65%; working tree sạch.
+- HẾT LƯỢT KIỂM 02:55 11/11: không có việc mới — baby3 sống (02:37, worktree B3-N23 đã tạo, đọc đặc tả); baby2 treo 9 ngày (VI-PHAM ghi sẵn); df 65%; working tree sạch.
