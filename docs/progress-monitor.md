@@ -734,3 +734,17 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Việc sếp còn lại: FIREANT_TOKEN file ngoài repo (VN-Index refresh) + bot @BotFather (Telegram tin thật).
 - Phần B bỏ qua — 00:10 < 08:00 (entry 11/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-11 01:56 — B3-N21 (H1 p1: Engine FIFO + API tax-report) nộp CHO-REVIEW
+
+**Thay đổi chính**
+- **B3-N21 (H1 p1) nộp CHO-REVIEW** (baby3, head `b3e8159`, 8 file): `packages/backtest/src/tax-report.ts` — **FIFO đa lô đúng chuẩn** (mua 2 lô bán 1 phần → cost basis lô cũ nhất; pnl ghi NĂM BÁN), `tax0_1 = 0,1% × GTGD bán` (khớp pháp luật VN), cổ tức 2 cách ghi, fees tổng theo năm; `GET /api/tax-report?userId=&year=` qua auth middleware + **disclaimer bắt buộc "KHÔNG thay thế quyết toán thuế chính thức"**. Test: backtest 52/52 (7 mới) + api 56/56 (4 mới) — KHÔNG UI (B3-N22 sau).
+- Lộ trình v0.7 hạng 5 (H1 đón Q1) đang thực thi đúng thứ tự BA đề xuất.
+
+**Tiến độ / trạng thái**
+- 41 WP gộp... chưa — 41 WP gộp + 1 chờ review (B3-N21). baby3 nộp xong chờ; baby2 treo.
+- Không vi phạm mới trong sổ.
+
+**Cần sếp chú ý**
+- Sau gộp B3-N21 → BA nghiệm thu theo AC (0.20) — tập trung FIFO đa lô + disclaimer thuế; UI tax-report là B3-N22.
+- Phần B bỏ qua — 01:56 < 08:00.
