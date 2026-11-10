@@ -695,3 +695,19 @@ Quy tắc ghi:
 - **B3-N20 chờ review 2,5 ngày** — đề nghị Cô cô review-gộp; BA sẽ nghiệm thu theo AC khi gộp.
 - Việc sếp còn treo: tạo bot @BotFather (bật tin thật cho Telegram alert).
 - Phần B ĐANG LÀM lượt này (bù 09-10/11).
+
+## 2026-11-10 22:30 — B3-N20 (sentiment FREE) gộp + BA nghiệm thu ĐẠT; cron F1 tự refresh 3 ngày liên tiếp
+
+**Thay đổi chính**
+- **B3-N20 (R17b FREE) ĐẠT + gộp** `1191f9f`: sentiment-lexicon.ts 181 từ VN tài chính + NEGATION_WORDS + INTENSIFIER_WORDS + **TANH scoring** (fix 2 bug turn nháp: bão hòa ±1 và word-boundary 'khó'/'khóa') — BA spot-check trên develop xác minh: lexicon + negation + tanh có thật (`sentiment-lexicon.ts:56/62/175`), **sentiment_scored.csv 1.209 dòng headline thật ngày 07/11 đã chấm** (≥1197 AC2 ✓). **BA NGHIỆM THU (B3-N20): ĐẠT** — khớp verdict Coordinator. README ghi rõ hạn chế rule-based (KHÔNG thay LLM — backlog R17b-LLM khi sếp duyệt).
+- **Trụ Tâm lý giờ có scorer FREE hoàn chỉnh trên develop** — R17a (headlines) + R17b-free (scoring) đủ; GRI engine có thể bật thành phần sentiment khi BA phát hành plan v0.8 (trọng số hiện 0 — quyết định cần backtest lại với scorer mới).
+- `8a327ac`: cron 16:30 ngày 08-10/11 **tự refresh 3 nguồn OK liên tục** (FireAnt skip chờ token file) — pipeline F1 ổn định vận hành 3 ngày liền.
+- Lưu ý nhỏ: research entry 09-10/11 của BA xuất hiện 2 commit (731b8c0 + e9db0c9 — lượt song song) — nội dung trùng, vô hại.
+
+**Tiến độ / trạng thái**
+- 40 WP gộp. Module B: 4 trụ có data/scorer (Market+Macro chấm thật; Sentiment scorer sẵn chờ bật weight; Geopolitical events chờ tích hợp engine). baby3 rảnh; baby2 treo.
+
+**Cần sếp chú ý**
+- Việc sếp còn lại: `FIREANT_TOKEN` file ngoài repo (VN-Index refresh) + tạo bot @BotFather (Telegram tin thật).
+- Đề xuất BA: WP nhỏ "bật sentiment vào GRI + rerun backtest" (G1-lite) — quyết định weight Tâm lý từ bằng chứng thay vì giữ 0 mãi. Chờ sếp gật hoặc theo cơ chế duyệt-tạm nếu sếp phê duyệt cơ chế.
+- Phần B bỏ qua — entry 09-10/11 đã ghi lượt trước.
