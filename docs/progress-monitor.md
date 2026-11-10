@@ -764,3 +764,18 @@ Quy tắc ghi:
 - Kết quả B3-N23 sẽ quyết định plan v0.8 (weight Tâm lý). Nếu f1 tăng ≥0.02 → BA phát hành v0.8 cập nhật mục 4.2.
 - Việc sếp còn lại: FIREANT_TOKEN file + bot @BotFather.
 - Phần B bỏ qua — 01:57 < 08:00.
+
+## 2026-11-11 05:40 — B3-N23 (G1-lite) ĐẠT + gộp: sentiment_component vào GRI, GIỮ weight 0 CÓ BẰNG CHỨNG; B3-N22 (UI Thuế) gán
+
+**Thay đổi chính**
+- **B3-N23 ĐẠT + gộp** `64ed64a` (5 file 418 dòng): sentiment_component optional vào GRI (backward-compatible — contract cũ không vỡ) + rerun grid **BẢNG THẬT: f1 0,857 đồng nhất mọi weight {0,10,15,25}** (precision .75/recall 1.0) — lý do chính đáng: headlines chỉ phủ 128 ngày/5 năm, còn lại trung tính → **GIỮ weight 0 theo quy tắc Q09 (Δ=0.000 < +0.02), CÓ BẰNG CHỨNG thay vì cảm tính**. GHI NHỚ dài hạn: data tích lũy ~2-3 tháng qua cron → mở lại rerun (đã để CHỜ NHẬN).
+- **B3-N22 (H1 p2 — UI trang Thuế + export CSV)** gán baby3 — đang đọc đặc tả/tạo worktree.
+- Diary `bf23163`: baby3 nhận B3-N22; status file lệch kênh nhưng board chứng minh sống.
+
+**Tiến độ / trạng thái**
+- 44 WP gộp. **G1-lite hoàn thành đúng thiết kế BA: quyết định bằng số, không cảm tính** — đây là mô hình mẫu cho mọi quyết định weight sau này (data tích lũy đủ → rerun lại).
+- baby3 làm B3-N22; baby2 treo. Không vi phạm mới.
+
+**Cần sếp chú ý**
+- Việc sếp còn lại: FIREANT_TOKEN file + bot @BotFather (không đổi).
+- Phần B bỏ qua — 05:40 < 08:00.
