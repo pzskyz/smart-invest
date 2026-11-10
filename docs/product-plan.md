@@ -248,7 +248,7 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 
 | ID | Tính năng | Trạng thái | Nơi quy về |
 |---|---|---|---|
-| N1 | GRI Alert qua Telegram (opt-in, free) | **Chờ Cô cô xếp WP** — cron GRI đã sống | Bộ F / F2 |
+| N1 | GRI Alert qua Telegram (opt-in, free) | ✅ **Gộp 08/11 (B3-N19 `8510534`)** — logic ĐẠT; "tin thật" chờ sếp tạo bot @BotFather | Bộ F / F2 |
 | N2 | X-Ray chồng lấn rủi ro + stress test theo trụ | Chờ — hào phòng khó copy nhất | Bộ G / G2+G3 |
 | N3 | Quỹ dự phòng 6 tháng | ✅ **Gộp 07/11 (B3-N18)** — BA nghiệm thu ĐẠT | Bộ G / G4 |
 | N4 | Báo cáo thuế bán 0,1% + cổ tức + FIFO theo năm | Chờ — đón Q1 | Bộ H / H1 |
@@ -261,7 +261,7 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 | WP | Tính năng | Trạng thái |
 |---|---|---|
 | F1 | Refresh dataset giá trong cron GRI (4 nguồn fail-gracefully) | ✅ **Gộp 07/11 (B3-N17)** — P0 GRI stale đóng; GRI 60,49 RED phiên 11-06 |
-| F2 | Telegram alert | = N1 — chờ xếp WP |
+| F2 | Telegram alert | ✅ **Gộp 08/11 (B3-N19)** — chờ bot token sếp để gửi tin thật |
 | F3 | Weekly digest | = N6 — chờ |
 | F4 | Notification center in-app | Chờ |
 
