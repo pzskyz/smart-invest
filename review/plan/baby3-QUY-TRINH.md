@@ -407,3 +407,27 @@ Quy tắc: mỗi WP một mục `### <WP>` nối cuối file; ghi chú/nhật k�
   5. README ghi hạn chế rõ: "rule-based — độ chính xác ~tham khảo, KHÔNG thay LLM; dùng cho trụ Tâm lý GRI thô; nâng cấp LLM khi sếp duyệt chi phí (backlog R17b-LLM)".
 - **AC (BA nghiệm thu)**: AC1 lexicon ≥160 từ + negation + intensifier; AC2 script score CSV xong (≥1197 dòng có điểm); AC3 ≥6 test; AC4 tsc/eslint XANH; file <800 dòng; đúng scope.
 - **Nghiệm thu**: BA theo AC (so mẫu headline thật); review = Cô ô.
+
+### B3-N21 — H1 (phần 1): Engine FIFO lãi/lỗ + API báo cáo thuế theo năm (N4 — đón Q1; BA đặc tả 10/11)
+
+Nguồn: plan v0.7 mục 15 (N4/Bộ H H1 — sếp duyệt 08/11) + `bo-tinh-nang-moi-va-danh-gia-nang-luc-2026-11-05.md` phần Bộ H. Schema đã đủ: transaction (buy/sell/dividend/fee, qty/price/fee/date — `apps/api/src/db/schema.ts`).
+
+**Nội dung WP 1/2 của H1 (KHÔNG UI — UI là WP kế):**
+
+1. Engine FIFO thuần `packages/backtest/src/tax-report.ts` (export cho test + API): input mảng giao dịch `{type, qty, price, fee, date}` của 1 tài sản CK → output theo năm:
+   - `realizedPnl` FIFO: match sell với buy lots theo thứ tự thời gian (lô cũ nhất trước); sell khi hết buy lot của năm trước thì dùng lot sang năm (FIFO toàn lịch sử, báo cáo phân theo năm bán);
+   - `sellProceeds` = SUM(qty×price) các sell trong năm → `tax0_1` = sellProceeds × 0.001 (GTGD 0,1% — để đối chiếu sao kê CTCK, KHÔNG phải kê khai lại);
+   - `dividends` = SUM dividend tiền trong năm (qty null/0 → amount = price; qty set → qty×price; worker xác minh cách Assets UI ghi dividend thật và ghi chú trong README);
+   - `fees` = SUM fee mọi transaction trong năm.
+   Rounding: giữ số thập phân precision 24/scale 4 như DB; không làm tròn dấu tiền (USD/VND formatting là việc UI).
+2. API `GET /api/tax-report?userId=<uuid>&year=<n>` (apps/api/src/routes/tax-report.ts, đăng ký trong index, qua auth middleware sẵn có): đọc transaction join asset_item theo userId, group theo item → chạy engine → response `{ years: [{year, sellProceeds, tax0_1, dividends, fees, realizedPnl, byItem: [...]}] }`; year thiếu → trả tất cả năm có dữ liệu. Response kèm field `disclaimer` bắt buộc: "Báo cáo tham khảo — KHÔNG thay thế quyết toán thuế chính thức."
+3. Test ≥6 (engine thuần — FIFO đa lô, FIFO sang năm, thuế 0.1%, dividend 2 cách ghi, fee, năm không giao dịch).
+
+**AC**:
+- AC1 FIFO đúng: mua 2 lô giá khác nhau, bán 1 phần → cost basis lấy lô cũ nhất (test khẳng định số);
+- AC2 tax0_1 = 0.1% × tổng giá trị bán trong năm;
+- AC3 dividend + fee tổng đúng theo năm (cả 2 cách ghi dividend);
+- AC4 GET /api/tax-report trả shape đúng + disclaimer (smoke curl qua auth dán bằng chứng);
+- AC5 tsc/eslint XANH, file <800 dòng, ≥6 test, đúng scope packages/backtest + apps/api (KHÔNG UI, KHÔNG migration — schema đã đủ).
+
+Post `CHO-REVIEW B3-N21` khi xong. WP kế sau B3-N21: B3-N22 UI trang thuế + export CSV (đặc tả sau).

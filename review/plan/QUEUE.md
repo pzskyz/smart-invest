@@ -6,8 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N20 | baby3 | R17b (Q08 quyền tự quyết) | Loại B | ĐANG LÀM — nhận 00:28 08/11 | sentiment lexicon+rule-based free; nhắc heartbeat lần 1 lúc 05:45 (00:28→5h16m) |
-| (baby2 VI-PHAM) | baby2 | — | — | TREO 6 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
+| B3-N21 | baby3 | N4/Bộ H (plan v0.7 — sếp duyệt) | Loại B | ĐANG LÀM — giao 22:15 10/11 | H1 phần 1: engine FIFO + GET /api/tax-report (KHÔNG UI); B3-N22 UI sau |
+| (baby2 VI-PHAM) | baby2 | — | — | TREO 8 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
 
@@ -68,3 +68,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N18 | baby3 | BA: ĐẠT (smoke UI ring render + fallback graceful) | Gộp develop; Quỹ dự phòng 6 tháng ring SVG + tooltip minh bạch + 2 test; Bộ G4 đóng |
 | B3-N16 | baby3 | BA: ĐẠT (smoke 6/6: 401/200/login đúng; fix root cause journal chronology) | Gộp develop app_user scrypt + HMAC token 7 ngày + protect + CORS tighten + rate-limit; api vitest 52/52 | + bổ sung `5dee615` (.env.example + fix snapshot uuid)
 | B3-N19 | baby3 | BA: ĐẠT (tái hiện gate: tsc ✓ eslint ✓ api 52/52 ✓ bash -n ✓; chạy thật không env → skip exit 0; tin thật chờ sếp bot @BotFather) | Gộp `8510534` (merge resolve wrapper giữ exit-0 gate + check env + timeout run_fetch); GRI Alert Telegram ngưỡng 51/76/Δ≥10, idempotent /tmp state 0600, env-only, .env.example commented-out |
+| B3-N20 | baby3 | BA: ĐẠT (tái hiện develop: backtest 45/45 + tsc ×3 + eslint ✓; soi scored CSV hợp lý) | Gộp `1191f9f`; sentiment-lexicon 181 từ + negation + intensifier; sentiment_scored.csv 1208 dòng; ghi nhận 'Hết đà tăng' chấm sai — hạn chế rule-based đã khai báo README, R17b-LLM backlog |

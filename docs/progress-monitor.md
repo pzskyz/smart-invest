@@ -711,3 +711,11 @@ Quy tắc ghi:
 - Việc sếp còn lại: `FIREANT_TOKEN` file ngoài repo (VN-Index refresh) + tạo bot @BotFather (Telegram tin thật).
 - Đề xuất BA: WP nhỏ "bật sentiment vào GRI + rerun backtest" (G1-lite) — quyết định weight Tâm lý từ bằng chứng thay vì giữ 0 mãi. Chờ sếp gật hoặc theo cơ chế duyệt-tạm nếu sếp phê duyệt cơ chế.
 - Phần B bỏ qua — entry 09-10/11 đã ghi lượt trước.
+
+## Lượt QC 22:15 10/11 (bù gap 08-10/11)
+
+- **B3-N20 (R17b sentiment FREE) review ĐẠT → gộp `1191f9f`** — chấm dứt 2,5 ngày chờ review (chuỗi QC bị gián đoạn, không phải lỗi worker). Gate tái hiện trên develop: backtest vitest **45/45**, tsc api/web/backtest ✓, eslint ✓, 0 marker xấu. Lexicon 181 từ + negation + intensifier; sentiment_scored.csv 1.208 dòng. Ghi nhận: "Hết đà tăng" chấm 0.769 (negation "hết" chưa bắt) — đúng hạn chế rule-based đã khai báo README; R17b-LLM vẫn backlog.
+- Commit giúp BA (BA không commit được): `731b8c0` research-log entry 09-10/11 (VPBankS gia sản + TCBS Q3 kỷ lục + AI agent 2030) + đăng ký ưu tiên Bộ G sớm; `8a327ac` dataset cron 08-10/11.
+- Cron GRI 3 ngày liền chạy OK=3/4 nguồn, exit 0, alert skip đúng thiết kế — GRI không có phiên mới vì FIREANT_TOKEN chưa set (VN-Index stale 11-06). **Đây là việc duy nhất sếp cần làm để pipeline đủ 4 nguồn.**
+- Đặc tả + giao **B3-N21** (H1 phần 1: engine FIFO + API thuế) cho baby3 — WP đầu của N4 đón Q1; B3-N22 UI theo sau.
+- baby2 treo 8 ngày+ (VI-PHAM ghi sẵn) — chờ sếp.
