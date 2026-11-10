@@ -565,3 +565,18 @@ launchctl list | grep gri-daily
 
 ---
 *baby3 — WP B3-N20, loại A, nhánh `fix/baby3-b3n20`, base develop `3487a17`.*
+
+## sentiment_component trong gri_daily.csv (B3-N23, R17b-GRI G1-lite)
+
+- **Bổ sung cột `sentiment_component`** (append cuối — backward compatible,
+  file cũ 4 cột đọc không vỡ): component trụ Tâm lý 0–1 cho ngày phiên —
+  trung bình score tin NGÀY PHIÊN từ `sentiment_scored.csv` (B3-N20); không
+  có tin ngày đó → ffill ngày gần nhất **≤7 ngày**; không có gì → 0 graceful.
+- **Weight trong composite GRI = 0** (plan v0.6 giữ nguyên) — cột chỉ GHI
+  để lưu data cho rerun; chưa dùng vào composite.
+- **Rerun grid weight {0,10,15,25} × ngưỡng 26** (script
+  `scripts/gri-sentiment-rerun.ts`, dataset 5 năm + sentiment 128 ngày có tin):
+  **f1 GIỐNG HỆT 0.857 mọi weight** — kết luận theo quy tắc Q09 (Δ ≥ +0.02
+  mới đổi): **GIỮ 0 có bằng chứng**. Lý do: tin chỉ phủ ~4 tháng (2026-07→11)
+  trong backtest 5 năm — phần còn lại trụ trung tính 50, không thay đổi cảnh
+  báo. Data tích lũy đủ sâu (R17a backfill/cron) sẽ rerun lại.

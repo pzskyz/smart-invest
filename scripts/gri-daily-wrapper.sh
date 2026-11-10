@@ -106,6 +106,12 @@ FETCH_TIMEOUT=120
   fi
   echo "=== fetch tổng kết: OK=$FETCH_OK FAIL=$FETCH_FAIL ==="
 
+  # B3-N23: chấm sentiment headlines (R17a) thành sentiment_scored.csv — TRƯỚC
+  # bước chấm GRI để runGriDaily gắn sentiment_component phiên mới nhất.
+  # Fail (không headlines file) → log + GRI vẫn chấm (component ffill graceful).
+  echo "=== B3-N23: score sentiment (lexicon free) ==="
+  run_fetch "sentiment-score (lexicon B3-N20)" npx tsx scripts/sentiment-score.ts
+
   echo "=== chấm GRI (gri-daily.ts — idempotent) ==="
   npx tsx scripts/gri-daily.ts
   EXIT_CODE=$?

@@ -28,6 +28,8 @@ export interface GriDailyRow {
   gri: number;
   market_component: number;
   macro_component: number;
+  /** B3-N23: component trụ Tâm lý 0–1 (TB score tin ngày phiên; ffill ≤7 ngày; 0 graceful) */
+  sentiment_component?: number;
 }
 
 /** Snapshot theo CONTRACT /api/gri/current */
@@ -103,24 +105,105 @@ export async function runGriDaily(
   // Component riêng từng trụ có data (scoreDaily đã clamps tổng 0–100)
   const marketRaw = factors.market.get(latest.date) ?? 50;
   const macroRaw = factors.macro.get(latest.date) ?? 50;
+  // B3-N23: sentiment component từ sentiment_scored.csv (TB score tin ngày
+  // phiên; không có tin ngày đó → ffill ngày gần nhất ≤7 ngày; không có gì → 0)
+  const sentimentComponent = await computeSentimentComponent(dataDir, latest.date);
   const row: GriDailyRow = {
     date: latest.date,
     gri: latest.gri,
     market_component: Math.round(marketRaw * weights.market) / 100,
     macro_component: Math.round(macroRaw * weights.macro) / 100,
+    sentiment_component: sentimentComponent,
   };
 
-  // Idempotent: bỏ dòng cũ cùng date rồi append dòng mới
+  // Idempotent: bỏ dòng cũ cùng date rồi append dòng mới (giữ sentiment
+  // component cũ của các dòng chưa có cột mới — undefined → không ghi)
   const existing = await readGriRows(outFile).catch(() => []);
   const kept = existing.filter((r) => r.date !== row.date);
-  const lines = ["date,gri,market_component,macro_component"];
+  const hasNewCol =
+    row.sentiment_component !== undefined ||
+    existing.some((r) => r.sentiment_component !== undefined);
+  const lines = [
+    hasNewCol
+      ? "date,gri,market_component,macro_component,sentiment_component"
+      : "date,gri,market_component,macro_component",
+  ];
   for (const r of [...kept, row]) {
+    const base = `${r.date},${r.gri},${r.market_component},${r.macro_component}`;
     lines.push(
-      `${r.date},${r.gri},${r.market_component},${r.macro_component}`,
+      r.sentiment_component !== undefined
+        ? `${base},${r.sentiment_component}`
+        : base,
     );
   }
   await fs.writeFile(outFile, lines.join("\n") + "\n", "utf-8");
   return row;
+}
+
+/**
+ * B3-N23 — sentiment component 0–1 cho ngày phiên:
+ * trung bình score tin của NGÀY PHIÊN từ sentiment_scored.csv (đọc file
+ * quoted CSV an toàn); không có tin ngày đó → ffill giá trị ngày gần nhất
+ * ≤7 ngày; không có gì → 0 (graceful — trụ chưa có data theo mệnh đề cũ).
+ */
+export async function computeSentimentComponent(
+  dataDir: string,
+  sessionDate: string,
+): Promise<number> {
+  const csvPath = join(dataDir, "sentiment_scored.csv");
+  try {
+    const raw = await fs.readFile(csvPath, "utf-8");
+    const lines = raw.trim().split("\n");
+    if (lines.length < 2) return 0;
+
+    // Parse quoted CSV (headline có dấu phẩy) — cột date (0) và sentiment (5)
+    const byDate = new Map<string, number[]>();
+    for (let i = 1; i < lines.length; i++) {
+      const cols: string[] = [];
+      let cur = "";
+      let inQuote = false;
+      for (const c of lines[i]) {
+        if (c === '"') {
+          inQuote = !inQuote;
+          continue;
+        }
+        if (c === "," && !inQuote) {
+          cols.push(cur);
+          cur = "";
+          continue;
+        }
+        cur += c;
+      }
+      cols.push(cur);
+      const date = cols[0]?.trim();
+      const sentiment = Number(cols[5]);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(sentiment)) continue;
+      const arr = byDate.get(date) ?? [];
+      arr.push(sentiment);
+      byDate.set(date, arr);
+    }
+    if (byDate.size === 0) return 0;
+
+    // Ngày phiên có tin → TB; ngược lại ffill gần nhất ≤7 ngày (đi lùi)
+    const avg = (d: string): number | null => {
+      const arr = byDate.get(d);
+      return arr && arr.length > 0 ? arr.reduce((x, y) => x + y, 0) / arr.length : null;
+    };
+
+    const direct = avg(sessionDate);
+    if (direct !== null) return Number(direct.toFixed(4));
+
+    for (let back = 1; back <= 7; back++) {
+      const d = new Date(sessionDate + "T00:00:00Z");
+      d.setUTCDate(d.getUTCDate() - back);
+      const key = d.toISOString().slice(0, 10);
+      const v = avg(key);
+      if (v !== null) return Number(v.toFixed(4));
+    }
+    return 0;
+  } catch {
+    return 0; // file thiếu/hỏng → graceful 0 (trụ chưa có data)
+  }
 }
 
 /** Đọc các dòng gri_daily.csv (bỏ header, parse số an toàn). */
