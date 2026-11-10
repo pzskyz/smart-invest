@@ -33,3 +33,9 @@ export {
   NEGATION_WORDS,
   INTENSIFIER_WORDS,
 } from "./sentiment-lexicon.js";
+export {
+  computeTaxReport,
+  type TaxTx,
+  type YearTaxRow,
+  type TaxReportResult,
+} from "./tax-report.js";

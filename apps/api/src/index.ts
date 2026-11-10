@@ -6,6 +6,7 @@ import { registerModuleARoutes } from "./routes/moduleA.js";
 import { registerBacktestRoutes } from "./routes/backtest.js";
 import { registerGoalPlanRoutes } from "./routes/goal-plan.js";
 import { registerGriRoutes } from "./routes/gri.js";
+import { registerTaxReportRoutes } from "./routes/tax-report.js";
 import { registerAuth } from "./auth.js";
 import { createDb, type Db } from "./db/repo.js";
 
@@ -45,6 +46,9 @@ export function buildApp(db: Db = createDb().db): FastifyInstance {
 
     // B3-N12: GRI hằng ngày — GET /api/gri/current (CONTRACT B2-N14 phụ thuộc)
     registerGriRoutes(instance);
+
+    // B3-N21: báo cáo thuế theo năm — GET /api/tax-report (FIFO, disclaimer)
+    registerTaxReportRoutes(instance, db);
   });
 
   return app;
