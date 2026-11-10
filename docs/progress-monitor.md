@@ -719,3 +719,18 @@ Quy tắc ghi:
 - Cron GRI 3 ngày liền chạy OK=3/4 nguồn, exit 0, alert skip đúng thiết kế — GRI không có phiên mới vì FIREANT_TOKEN chưa set (VN-Index stale 11-06). **Đây là việc duy nhất sếp cần làm để pipeline đủ 4 nguồn.**
 - Đặc tả + giao **B3-N21** (H1 phần 1: engine FIFO + API thuế) cho baby3 — WP đầu của N4 đón Q1; B3-N22 UI theo sau.
 - baby2 treo 8 ngày+ (VI-PHAM ghi sẵn) — chờ sếp.
+
+## 2026-11-11 00:10 — B3-N20 gộp chính thức; QUEUE mới theo lộ trình v0.7 (H1 engine + Q09 duyệt-tạm G1-lite)
+
+**Thay đổi chính**
+- **B3-N20 gộp chính thức** `007be23` — sentiment FREE trên develop (BA nghiệm thu ĐẠT lượt trước).
+- **QUEUE mới theo lộ trình bổ sung v0.7**: **B3-N21 (H1 engine FIFO — thuế/cổ tức/lãi-lỗ)** baby3 đang làm (worktree xong, viết engine); **B3-N23 (G1-lite — sentiment vào GRI)** được Coordinator **duyệt-tạm qua Q09** đúng đề xuất WP nhỏ của BA; B3-N22 xếp sau.
+- Cơ chế duyệt-tạm (Q08/Q09) lần đầu vận hành trơn — không còn điểm nghẽn chờ sếp từng việc.
+
+**Tiến độ / trạng thái**
+- 40 WP gộp. Module B gần trọn 4 trụ; Bộ H mở màn bằng H1 engine.
+- baby3 đang làm B3-N21; baby2 treo (không đổi). Không vi phạm mới trong sổ.
+
+**Cần sếp chú ý**
+- Việc sếp còn lại: FIREANT_TOKEN file ngoài repo (VN-Index refresh) + bot @BotFather (Telegram tin thật).
+- Phần B bỏ qua — 00:10 < 08:00 (entry 11/11 sẽ chạy lượt ≥08:00).
