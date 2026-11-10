@@ -136,3 +136,9 @@ Quy tắc:
 - **Nội dung**: sếp phê chuẩn cơ chế tự quyết cho các quyết định treo lâu: (a) duyệt loạt N1–N7 + Bộ F/G/H/I ✅ đã xử lý (plan v0.7); (b) cơ chế BA/Manager-duyệt-tạm WP nhỏ/free/không-pháp-lý ✅ áp dụng; (c) FIREANT_TOKEN cron ✅ wrapper đọc file ngoài repo (~/.config/smart-invest/fireant-token — sếp echo 1 lần, KHÔNG commit); (d) R17b chấm-in-session free ✅ lập B3-N20 (lexicon + rule-based thay LLM).
 - **Quyết định**: ĐÃ QUYẾT (sếp trực tiếp 08/11). Cơ chế duyệt-tạm áp dụng cho WP nhỏ/free/không-pháp-lý — chi tiền/pháp lý/dữ-liệu-nhạy vẫn chờ sếp.
 - **Ai quyết**: Coordinator + BA (WP nhỏ/free); sếp (chi tiền/pháp lý/dữ-liệu-nhạy).
+
+## Q09 — Duyệt-tạm WP "bật sentiment vào GRI + rerun backtest" (G1-lite) [Cô ô quyết 22:30 10/11 theo Q08]
+
+BA đề xuất (progress-monitor a21ad98): dùng scorer B3-N20 tính sentiment component thật cho composite GRI + rerun backtest để chốt weight Tâm lý từ bằng chứng (hiện 0 vì không có scorer). Nhận xét: WP nhỏ (lexicon + pipeline sẵn), free (không gọi dịch vụ), không pháp lý (chỉ nội bộ/backtest — KHÔNG đổi khuyến nghị đầu tư) → **đúng tiêu chí Q08 duyệt-tạm**.
+
+**Quyết định (Cô ô, ủy quyền Q08):** DUYỆT — lập **B3-N23** (R17b-GRI: nối scorer vào gri-daily + rerun backtest chốt weight trụ Tâm lý) xếp hàng **ngay sau B3-N21**, trước B3-N22 (UI thuế) — vì nhỏ hơn và đóng trụ Tâm lý để GRI đủ 3 trụ thật (flagship). Điều kiện chặt: (a) weight mới PHẢI đến từ rerun backtest có bằng chứng (không tay-air); (b) nếu weight đổi → BA phát hành plan v0.8 + nhãn UI cập nhật (như v0.6); (c) nếu kết quả không ổn định (f1 kém hơn) → GIỮ weight hiện tại và ghi "sentiment weight 0 có bằng chứng" — không ép thay đổi.
