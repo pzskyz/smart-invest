@@ -445,3 +445,18 @@ Nguồn: Q09 (`review/plan/QUYET-DINH.md` — Coordinator duyệt-tạm theo Q08
 **AC**: AC1 script chấm + ghi sentiment_component idempotent, CSV cũ không vỡ (test đọc file cũ); AC2 bảng so f1 ≥4 weight có số thật (dán vào CHO-REVIEW); AC3 quyết định theo quy tắc Q09 ghi 1 dòng rõ; AC4 ≥6 test (average/normalize/ffill/graceful/CSV compat); AC5 tsc/eslint XANH, file <800 dòng, đúng scope packages/backtest + scripts (+ gri route nếu thêm field — không phá contract hiện có).
 
 Post `CHO-REVIEW B3-N23` khi xong.
+
+### B3-N22 — H1 (phần 2): UI trang Thuế + export CSV (N4/Bộ H — dùng API B3-N21; BA đặc tả 04:45 11/11)
+
+Nguồn: plan v0.7 mục 15 N4; API `GET /api/tax-report?userId=&year=` đã sống từ B3-N21 (`90cc5eb`).
+
+**Nội dung (thuần apps/web — KHÔNG đụng API/engine):**
+
+1. Route mới `#/tax` + nav "Thuế" trong App.tsx (guard login sẵn có; đăng nhập mới thấy — qua middleware đã bảo vệ API).
+2. Trang TaxPage: dropdown chọn năm (lấy từ data trả về; option "Tất cả các năm") → gọi API với userId từ getStoredUser → bảng theo năm: Giá trị bán, Thuế GTGD 0,1%, Cổ tức, Phí, Lãi/lỗ FIFO (tham khảo) + expand byItem (itemName + các số cùng cột). **Disclaimer bắt buộc hiển thị** — lấy đúng field `disclaimer` từ response, render nổi bật (KHÔNG hardcode lại nội dung).
+3. Export CSV: nút tải theo năm đang chọn — generate client-side (Blob download, UTF-8 BOM để Excel mở tiếng Việt đúng), cột khớp bảng; rỗng (user chưa có giao dịch) → hiển thị thông báo graceful, nút export disable.
+4. Format tiền: dùng formatCompact/số có phân cách đã có trong codebase; KHÔNG tự chế mới.
+
+**AC**: AC1 route + nav + guard (test chưa login → LoginPage); AC2 bảng đúng shape `years[]` + byItem expand + disclaimer render từ response; AC3 export CSV BOM + cột khớp (test generator function); AC4 rỗng graceful; AC5 ≥4 test (web), tsc/eslint/vite build XANH, file <800 dòng, đúng scope apps/web.
+
+Post `CHO-REVIEW B3-N22` khi xong.
