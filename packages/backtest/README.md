@@ -183,3 +183,16 @@ bớt cảnh báo giả). Bộ macro tăng 40/40/20 không vượt MVP ở ngư�
 
 > **Backtest 2020-2025, KHÔNG đảm bảo tương lai.** Trụ Sentiment + Geopolitical
 > = 0 MVP (chờ R17b/R14 tích hợp).
+
+---
+
+## FIFO thuế (B3-N21 — H1 phần 1)
+
+`computeTaxReport(txs)` — engine FIFO lãi/lỗ cho 1 tài sản CK:
+- **realizedPnl FIFO**: sell khớp buy lots cũ nhất trước (đa lô + sang năm — pnl ghi vào NĂM BÁN).
+- **tax0_1** = 0.1% × sellProceeds (GTGD — để đối chiếu sao kê CTCK, KHÔNG phải kê khai lại).
+- **dividends 2 cách ghi**: qty null/0 → amount = `price`; qty set → `qty × price`.
+  Assets UI ghi dividend tiền bằng qty=0/null + price=amount (worker đã xác minh —
+  form Assets dividend dùng price làm số tiền).
+- **fees** = SUM fee mọi transaction trong năm (kể cả buy/dividend).
+- **Sell vượt buy (không lot)**: phần thừa cost 0 → PnL = proceeds trừ phần khớp (ghi chú hạn chế).
