@@ -474,3 +474,17 @@ Nguồn: plan v0.7 mục 15 Bộ G — lộ trình "Mở Phase 1: G1→G2→G3" 
 **AC**: AC1 mapping đủ ≥7 class chuẩn khớp CLASS_DEFAULTS thật; AC2 validate bắt đủ 3 loại lỗi (test khẳng định); AC3 ≥6 test; AC4 tsc/eslint XANH, file <800 dòng, đúng scope packages/backtest + README; AC5 KHÔNG thay đổi composite/weight GRI hiện hành (plan v0.6 giữ nguyên).
 
 Post `CHO-REVIEW B3-N24` khi xong. G2/G3 (X-Ray + stress) sẽ dùng mapping này sau.
+
+### B3-N25 — G2 (phần 1): Engine X-Ray chồng lấn + API /api/risk-xray (N2/Bộ G; BA đặc tả 04:15 12/11)
+
+Nguồn: plan v0.7 mục 15 N2/G2 ("ETF VN30 + 3 CP ngân hàng = 61% cùng nhạy lãi suất VN" — hào phòng); nền tảng RISK_MAPPING B3-N24 đã gộp + Dashboard aggregates theo class.
+
+**Nội dung (KHÔNG UI — UI là WP kế):**
+
+1. Engine `packages/backtest/src/risk-xray.ts`: input `{ classAllocations: Array<{assetClass, amount}> }` (tổng giá trị danh mục theo class — worker đối chiếu shape aggregation thật của Dashboard/repo) → output per-factor composite exposure: `byFactor: [{factor, exposure 0–1, amountEquivalent}]` (exposure = Σ classWeight × classAmount / totalAmount) + `overlapWarnings: [{factor, exposure, message}]` khi exposure ≥ 0.6 ("~x% danh mục cùng nhạy [factor]") + portfolio-level `diversificationScore 0–100` (100 = đều 5 trụ). Message mẫu như plan (không khuyến nghị mua/bán — chỉ mô tả).
+2. API `GET /api/risk-xray?userId=` (route tax-report pattern): đọc phân bổ theo class thật của user (join asset_item + asset_group theo userId, group class) → engine → `{byFactor, overlapWarnings, diversificationScore, disclaimer}` — disclaimer bắt buộc: "Phân tích tham khảo — KHÔNG phải khuyến nghị mua/bán đầu tư." User không có tài sản → `{byFactor:[], overlapWarnings:[], diversificationScore:0}` graceful.
+3. Test ≥6 (engine thuần: exposure đúng số, ngưỡng 0.6 cảnh báo, 1 class duy nhất, danh mục đều → score 100, graceful rỗng) + test API qua auth (pattern tax-report.test).
+
+**AC**: AC1 engine exposure khớp số test; AC2 cảnh báo ≥0.6 đúng ngưỡng; AC3 API scope userId + disclaimer + graceful rỗng (smoke/test); AC4 ≥6 test; AC5 tsc/eslint XANH + <800 dòng + đúng scope packages/backtest + apps/api; KHÔNG đổi composite GRI.
+
+Post `CHO-REVIEW B3-N25` khi xong. B3-N26 (UI trang X-Ray) sẽ theo sau.
