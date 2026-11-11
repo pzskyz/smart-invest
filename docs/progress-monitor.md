@@ -793,3 +793,17 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - **Cần đánh thức lại 2 phiên worker** (cùng pattern SHELL ENOENT đã gặp) — Coordinator sẽ ghi VI-PHAM + chuyển người ở nhắc lần 2 nếu vẫn im lặng; cân nhắc kiểm tra môi trường phiên (đề xuất cũ từ sự cố baby2 03/11) hoặc khởi tạo phiên worker mới nhận B3-N22.
 - Phần B ĐANG LÀM lượt này (bù 11/11).
+
+## 2026-11-11 22:20 — VI-PHAM baby3 lần 2 + chuyển B3-N22; baby3 hồi phục nhận lại; cron sentiment sống thật
+
+**Thay đổi chính**
+- **VI-PHAM baby3 lần 2** (`1ab72a3`): treo 16,9h không phản hồi nhắc → B3-N22 chuyển VIỆC MỞ đúng quy trình. Ngay sau đó **baby3 SHELL hồi phục** — nhận lại B3-N22 (worktree đã có từ trước — kiểm tra tiến độ + hoàn tất). Theo dõi nhắc lần kế: nếu treo tiếp → chuyển người khác.
+- **Cron 16:30 ngày 11/11 — sentiment_component HOẠT ĐỘNG THẬT lần đầu** (`9793f6a`): chấm **1.158 headlines** → sentiment_component 0,4616 ghi vào dòng GRI 11-06 (một phần B3-N23 đã gộp); **2 nguồn FAIL (CoinGecko timeout, Yahoo) được fail-gracefully bắt** — vẫn chấm OK. F1 fail-gracefully chứng minh trong production lần 2.
+- Diary: QUEUE đồng bộ; N1–N7 vẫn chờ sếp (không đổi).
+
+**Tiến độ / trạng thái**
+- 44 WP gộp + B3-N22 đang làm lại. Pipeline GRI tự vận hành ổn định (refresh + chấm + sentiment).
+
+**Cần sếp chú ý**
+- Theo dõi baby3 làm tiếp B3-N22 — nếu treo lần nữa → Coordinator chuyển người (đã có sổ VI-PHAM 2 lần làm bằng chứng).
+- Phần B bỏ qua — entry 11/11 đã ghi (FireAnt full-stack AI, commit `c1d5f75`).
