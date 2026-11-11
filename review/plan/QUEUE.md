@@ -6,14 +6,15 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N22 | baby3 | N4/Bộ H (plan v0.7) | Loại B | ĐANG LÀM — giao 04:45 11/11 | H1 phần 2: UI trang Thuế #/tax + export CSV (dùng API B3-N21) — H1 đóng khi gộp |
-| (baby2 VI-PHAM) | baby2 | — | — | TREO 9 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
+| (baby3 VI-PHAM lần 2) | baby3 | — | — | TREO 16,9h+ (heartbeat cuối 05:20 — nhắc lần 1 06:57 không phản hồi) — VI-PHAM đã ghi sổ 22:17 | KHÔNG kill phiên (0.18) — sống lại → XIN-VIEC |
+| (baby2 VI-PHAM) | baby2 | — | — | TREO 10 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
 
 | Ưu tiên | WP | Mô tả | Nhận bởi | Trạng thái |
 | --- | --- | --- | --- | --- |
-| 1 (Q09 duyệt-tạm) | B3-N23 | R17b-GRI G1-lite: nối scorer B3-N20 vào gri-daily (trụ Tâm lý thật) + rerun backtest chốt weight từ bằng chứng — điều kiện chặt trong Q09 (không tay-air; đổi weight → plan v0.8; kém → giữ 0 có bằng chứng) | — | Xếp sau B3-N21 — đặc tả khi giao |
+| 1 — VIỆC MỞ (VI-PHAM baby3 lần 2) | B3-N22 | H1 phần 2: UI trang Thuế #/tax + export CSV (dùng API B3-N21 đã sống) — đặc tả `### B3-N22` trong baby3-QUY-TRINH | — (worker nào sống lại → XIN-VIEC nhận) | Chờ worker sống |
+| ĐÃ ĐÓNG | B3-N23 | G1-lite sentiment vào GRI — GIỮ weight 0 có bằng chứng, gộp `64ed64a` 04:40 11/11 | baby3 | Đóng |
 | ĐÃ ĐÓNG | N1–N7 trình 22:05 | N1✅ (B3-N19 gộp 8510534) · N3✅ (B3-N18) · N4 đang B3-N21 · còn lại đã đăng ký plan v0.7 mục 15 (sếp duyệt 08/11) — theo lộ trình mục 7 | — | Đóng row trình |
 | ĐÃ ĐÓNG | B-RERUN-GRI | → đổi tên **B2-N15** (BA đặc tả 22:56) — ĐANG LÀM | baby2 | Đóng tên cũ |
 | ĐÃ ĐÓNG | B-UI-GRI | → đổi tên **B3-N13** (BA đặc tả 22:56) — ĐANG LÀM | baby3 | Đóng tên cũ |
