@@ -4,10 +4,11 @@ import Assets from "./Assets";
 import ModelLab from "./ModelLab";
 import GoalPlanner from "./GoalPlanner";
 import GriPage from "./GriPage";
+import TaxPage from "./TaxPage";
 import LoginPage from "./LoginPage";
 import { clearAuth, getStoredUser, getToken, type StoredUser } from "./api.js";
 
-type Route = "dashboard" | "assets" | "model-lab" | "goal-planner" | "gri";
+type Route = "dashboard" | "assets" | "model-lab" | "goal-planner" | "gri" | "tax";
 
 function parseRoute(): Route {
   // Nhận cả #gri lẫn #/gri (hash-router chuẩn có slash — đặc tả B3-N13 ghi #/gri)
@@ -16,6 +17,7 @@ function parseRoute(): Route {
   if (h === "model-lab") return "model-lab";
   if (h === "goal-planner") return "goal-planner";
   if (h === "gri") return "gri";
+  if (h === "tax") return "tax";
   return "dashboard";
 }
 
@@ -86,6 +88,12 @@ export default function App() {
         >
           GRI
         </button>
+        <button
+          className={route === "tax" ? "font-semibold text-emerald-400" : "text-slate-300 hover:text-slate-100"}
+          onClick={() => go("tax")}
+        >
+          Thuế
+        </button>
         <span className="ml-auto text-xs text-slate-500">
           Xin chào,
           <span className="ml-1 font-medium text-slate-300" aria-label="username">
@@ -109,6 +117,8 @@ export default function App() {
         <GoalPlanner />
       ) : route === "gri" ? (
         <GriPage />
+      ) : route === "tax" ? (
+        <TaxPage />
       ) : (
         <ModelLab />
       )}
