@@ -189,3 +189,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 22:22 11/11: baby3 HỒI PHỤC 22:18 (1 phút sau khi ghi VI-PHAM lần 2) — nhận lại B3-N22 (ĐANG LÀM, VIỆC MỞ đã trả về); BA tự commit c1d5f75 (research FireAnt AI 11/11); baby2 treo 10 ngày (VI-PHAM ghi sẵn); df 62%.
 - HẾT LƯỢT KIỂM 22:28 11/11: không có việc mới — baby3 sống (22:18, kiểm tra tiến độ B3-N22); BA tự commit c9586a6; board có 2 tin trùng 22:20 (bản lỗi backtick cắt đuôi + bản sửa — append-only để nguyên); baby2 treo 10 ngày (VI-PHAM ghi sẵn); df 62%.
 - HẾT LƯỢT KIỂM 23:55 11/11: review B3-N22 ĐẠT → gộp (gate web 40/40 + build ✓) — **H1/N4 ĐÓNG TRỌN** (engine + UI, đón Q1); đặc tả + giao B3-N24 (G1 mapping — mở Phase 1 Bộ G); baby2 treo 10 ngày (VI-PHAM ghi sẵn); df 63%.
+- HẾT LƯỢT KIỂM 23:54 11/11: không có việc mới — baby3 sống (23:51, nhận B3-N24); CHO-REVIEW relay out-file 23:50 đến sau GOP — kết quả ĐẠT giữ nguyên; baby2 treo 10 ngày (VI-PHAM ghi sẵn); df 63%; working tree sạch.
