@@ -186,3 +186,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 05:57 11/11: không có việc mới — baby3 heartbeat 05:20 (37p, trong ngưỡng, đọc đặc tả B3-N22); baby2 treo 9,2 ngày (VI-PHAM ghi sẵn); df 72%; working tree sạch.
 - HẾT LƯỢT KIỂM 06:57 11/11: nhắc heartbeat baby3 lần 1 (05:20→1h36m, chưa commit B3-N22); baby2 treo 9,2 ngày (VI-PHAM ghi sẵn); df 72%; working tree sạch.
 - HẾT LƯỢT KIỂM 22:20 11/11 (bù gap 07:00-22:00): baby3 treo 16,9h → VI-PHAM lần 2 (nhắc 1 06:57) — B3-N22 chuyển VIỆC MỞ chờ worker sống; cron 16:30 chạy: sentiment_component HOẠT ĐỘNG THẬT 0.4616 (B3-N23 live) + chấm 1158 headlines, 2 nguồn FAIL fail-gracefully, GRI idempotent exit 0; dataset commit; baby2 treo 10 ngày (VI-PHAM ghi sẵn).
+- HẾT LƯỢT KIỂM 22:22 11/11: baby3 HỒI PHỤC 22:18 (1 phút sau khi ghi VI-PHAM lần 2) — nhận lại B3-N22 (ĐANG LÀM, VIỆC MỞ đã trả về); BA tự commit c1d5f75 (research FireAnt AI 11/11); baby2 treo 10 ngày (VI-PHAM ghi sẵn); df 62%.
