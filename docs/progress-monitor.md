@@ -807,3 +807,16 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Theo dõi baby3 làm tiếp B3-N22 — nếu treo lần nữa → Coordinator chuyển người (đã có sổ VI-PHAM 2 lần làm bằng chứng).
 - Phần B bỏ qua — entry 11/11 đã ghi (FireAnt full-stack AI, commit `c1d5f75`).
+
+## 2026-11-11 23:48 — B3-N22 (UI trang Thuế + export CSV) nộp CHO-REVIEW
+
+**Thay đổi chính**
+- baby3 nộp **B3-N22 (H1 p2 — UI trang Thuế)**: head `d6c7e44` nhánh `fix/baby3-b3n22`, heartbeat "chờ review/gộp" (breath đều). Chi tiết AC trong CHO-REVIEW sẽ có trên board lượt kế.
+- Sau gộp: **H1 (Bộ H — báo cáo thuế/cổ tức FIFO) hoàn chỉnh trọn gói** (engine B3-N21 + UI B3-N22) — đúng lộ trình v0.7 hạng 5 "đón mùa khai thuế Q1".
+
+**Tiến độ / trạng thái**
+- 44 WP gộp + 1 chờ review (B3-N22). baby3 rảnh sau nộp; baby2 treo.
+
+**Cần sếp chú ý**
+- BA sẽ nghiệm thu B3-N22 theo AC sau khi gộp (0.20) — kiểm UI route #/tax + export CSV BOM + disclaimer render từ response.
+- Phần B bỏ qua — entry 11/11 đã ghi (FireAnt full-stack AI).
