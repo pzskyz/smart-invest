@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N22 | baby3 | N4/Bộ H (plan v0.7) | Loại B | ĐANG LÀM — nhận lại 22:18 11/11 (hồi phục sau VI-PHAM lần 2, sổ 22:17) | H1 phần 2: UI trang Thuế #/tax + export CSV — H1 đóng khi gộp |
+| B3-N24 | baby3 | G1/Bộ G (plan v0.7) | Loại B | ĐANG LÀM — giao 23:55 11/11 | Mapping tài sản → risk factors (nền tảng X-Ray G2/G3); H1 đã ĐÓNG (B3-N21+N22) |
 | (baby2 VI-PHAM) | baby2 | — | — | TREO 10 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
@@ -72,3 +72,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N20 | baby3 | BA: ĐẠT (tái hiện develop: backtest 45/45 + tsc ×3 + eslint ✓; soi scored CSV hợp lý) | Gộp `1191f9f`; sentiment-lexicon 181 từ + negation + intensifier; sentiment_scored.csv 1208 dòng; ghi nhận 'Hết đà tăng' chấm sai — hạn chế rule-based đã khai báo README, R17b-LLM backlog |
 | B3-N21 | baby3 | BA: ĐẠT (gate develop sau merge: backtest 52/52 + api 56/56 + tsc ×2 + eslint ✓; smoke engine thật pnl 2,2M/tax 8.400 khớp toán tay; route scope userId parameterized) | Gộp `90cc5eb`; engine FIFO 140 dòng + GET /api/tax-report + disclaimer bắt buộc; ghi nhớ: dist packages cũ sau merge → rebuild trước vitest (2 test fail giả đã xử lý) |
 | B3-N23 | baby3 | BA: ĐẠT (gate develop: api 62/62 + tsc + bash + eslint ✓; contract optional không vỡ — gri.test 5/5) | Gộp `64ed64a`; sentiment_component cột mới backward compatible + wrapper bước chấm trước GRI; KẾT LUẬN GIỮ weight 0 theo Q09 — f1 0.857 đồng nhất mọi weight (tin phủ 128 ngày/5 năm); rerun lại khi data đủ sâu (CHỜ NHẬN dài hạn) |
+| B3-N22 | baby3 | BA: ĐẠT (gate develop: web vitest 40/40 + tsc + vite build ✓; soi disclaimer từ response + BOM uFEFF + rỗng graceful) | Gộp develop (merge 3 file 454 dòng); UI trang Thuế #/tax + export CSV BOM — **H1/N4 ĐÓNG TRỌN** (engine 90cc5eb + UI), đón Q1 khai thuế |

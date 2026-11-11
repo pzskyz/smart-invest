@@ -460,3 +460,17 @@ Nguồn: plan v0.7 mục 15 N4; API `GET /api/tax-report?userId=&year=` đã s�
 **AC**: AC1 route + nav + guard (test chưa login → LoginPage); AC2 bảng đúng shape `years[]` + byItem expand + disclaimer render từ response; AC3 export CSV BOM + cột khớp (test generator function); AC4 rỗng graceful; AC5 ≥4 test (web), tsc/eslint/vite build XANH, file <800 dòng, đúng scope apps/web.
 
 Post `CHO-REVIEW B3-N22` khi xong.
+
+### B3-N24 — G1: Bảng mapping tài sản → risk factors (nền tảng X-Ray/stress G2+G3; BA đặc tả 23:55 11/11)
+
+Nguồn: plan v0.7 mục 15 Bộ G — lộ trình "Mở Phase 1: G1→G2→G3" (sếp duyệt 08/11); BA đánh giá effort NHỎ (`bo-tinh-nang-moi-...md` bảng Bộ G: nền tảng = factor engine gri-backtest, còn thiếu bảng mapping + upkeep).
+
+**Nội dung (thuần data + helpers — KHÔNG đụng engine composite GRI):**
+
+1. `packages/backtest/src/risk-mapping.ts` — bảng mapping `assetClass → factors[]` với weight (số 0–1, tổng mỗi asset = 1 hoặc ghi chú normalize). Factor ID DÙNG TÊN CÓ SẴN trong GRI engine (khớp registry factor của gri-backtest/gri-daily — worker đối chiếu code thật, không đặt tên mới ngoài registry). Class tối thiểu: `securities`, `crypto`, `gold`, `cash`, `savings`, `real-estate`, `other` (bộ CLASS_DEFAULTS của Assets UI — worker đối chiếu để khớp).
+2. Helper `getRiskFactors(assetClass)` + `validateRiskMapping()` (bắt lỗi: class lạ, factorId không có trong registry, weight ngoài (0,1], tổng ≠1 không normalize được).
+3. README (research/data hoặc package README): quy trình upkeep — BA cập nhật mapping khi thêm class mới, ghi nguồn quyết định từng dòng.
+
+**AC**: AC1 mapping đủ ≥7 class chuẩn khớp CLASS_DEFAULTS thật; AC2 validate bắt đủ 3 loại lỗi (test khẳng định); AC3 ≥6 test; AC4 tsc/eslint XANH, file <800 dòng, đúng scope packages/backtest + README; AC5 KHÔNG thay đổi composite/weight GRI hiện hành (plan v0.6 giữ nguyên).
+
+Post `CHO-REVIEW B3-N24` khi xong. G2/G3 (X-Ray + stress) sẽ dùng mapping này sau.
