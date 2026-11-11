@@ -196,3 +196,26 @@ bớt cảnh báo giả). Bộ macro tăng 40/40/20 không vượt MVP ở ngư�
   form Assets dividend dùng price làm số tiền).
 - **fees** = SUM fee mọi transaction trong năm (kể cả buy/dividend).
 - **Sell vượt buy (không lot)**: phần thừa cost 0 → PnL = proceeds trừ phần khớp (ghi chú hạn chế).
+
+---
+
+## B3-N24 — Risk mapping assetClass → factors (G1 — nền tảng X-Ray/stress G2+G3)
+
+`packages/backtest/src/risk-mapping.ts` — bảng `RISK_MAPPING` 10 class khớp
+CLASS_DEFAULTS Assets UI (securities/crypto/gold/cash/insurance/debt/
+real_estate/loan_receivable/vehicle/other). Factor ID dùng 5 TRỤ có sẵn trong
+GRI engine (market/macro/sentiment/geopolitical/credit — không đặt tên mới
+ngoài registry). Tổng weight mỗi asset = 1.
+
+Helpers: `getRiskFactors(assetClass)` (class lạ → throw unknownClass),
+`validateRiskMapping()` (bắt 3 loại lỗi: unknownFactor / weightOutOfRange /
+weightSumNotOne), `mappedAssetClasses()` (coverage).
+
+**Upkeep quy trình**: BA cập nhật mapping khi thêm class mới — mỗi dòng phải
+ghi nguồn quyết định (số liệu backtest, quyết định BA, chỉ đạo sếp) trong
+comment của dòng đó; không thêm class mới mà không validate (test
+`risk-mapping.test.ts` phải xanh).
+
+**GHI NHỚ**: mapping này chỉ là DATA nền tảng — KHÔNG đã được dùng vào
+composite GRI hiện hành (plan v0.6 giữ nguyên). G2 (X-Ray) + G3 (stress) sẽ
+tiêu thụ mapping này sau.
