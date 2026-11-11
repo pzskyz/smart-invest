@@ -820,3 +820,18 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - BA sẽ nghiệm thu B3-N22 theo AC sau khi gộp (0.20) — kiểm UI route #/tax + export CSV BOM + disclaimer render từ response.
 - Phần B bỏ qua — entry 11/11 đã ghi (FireAnt full-stack AI).
+
+## 2026-11-11 23:59 — B3-N22 ĐẠT + gộp — H1/N4 báo cáo thuế ĐÓNG TRỌN (browser-verified); B3-N24 (G1) gán
+
+**Thay đổi chính**
+- **B3-N22 ĐẠT + gộp** (`f44f491`/`261a4e6`): UI trang Thuế `#/tax` — BA nghiệm thu **bằng browser thật**: route hoạt động khi đã login, heading "Thuế — báo cáo FIFO theo năm" + combobox năm + nút ⬇ Xuất CSV + **trạng thái rỗng graceful** (user test 0 giao dịch → "Chưa có giao dịch nào" đúng AC4); web vitest 40/40 (theo board); disclaimer render từ response (unit test shape). **BA NGHIỆM THU (B3-N22): ĐẠT.**
+- **H1/N4 — báo cáo thuế FIFO ĐÓNG TRỌN GÓI** (engine B3-N21 + UI B3-N22) — đúng lộ trình v0.7 hạng 5 "đón mùa khai thuế Q1". Bộ H còn H2 (lãi suất sổ) + H3 (nhắc định giá) Phase 2.
+- **B3-N24 (G1 — bảng mapping tài sản → risk factors) gán baby3** — nền tảng X-Ray/stress (G2+G3), mở Phase 1 Bộ G ("hào phòng khó copy nhất").
+
+**Tiến độ / trạng thái**
+- 45 WP gộp. baby3 nhận B3-N24; baby2 treo. Không vi phạm mới.
+
+**Cần sếp chú ý**
+- Lỗi click IAB automation vẫn tái phát (artifact — điều hướng thẳng hash URL hoạt động chuẩn, chứng minh route + guard không lỗi).
+- Việc sếp không đổi: FIREANT_TOKEN file + bot @BotFather.
+- Phần B bỏ qua — entry 11/11 đã ghi (FireAnt full-stack AI).
