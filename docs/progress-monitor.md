@@ -848,3 +848,17 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Theo dõi nhắc lần 2 — nếu baby3 treo tiếp, đề nghị Coordinator kiểm tra môi trường phiên (đề xuất cũ) hoặc khởi tạo phiên mới.
 - Phần B bỏ qua — 03:25 < 08:00.
+
+## 2026-11-12 04:30 — B3-N24 (G1 mapping) ĐẠT + gộp — nền tảng "Rủi ro của TÔI" hoàn tất; baby3 hồi phục
+
+**Thay đổi chính**
+- **B3-N24 (G1) ĐẠT + gộp** `6e9888e` (2 commit + fix worktree hỏng của turn song song): `RISK_MAPPING` **10 class khớp CLASS_DEFAULTS thật của Assets UI** → 5 factor ID **dùng đúng registry GRI có sẵn** (market/macro/sentiment/geopolitical/credit — không đặt tên mới); tổng weight mỗi class = 1; `validateRiskMapping` bắt đủ 3 loại lỗi (test khẳng định); **NGUỐN từng dòng ghi comment** (crypto sentiment 0.4 tâm lý chi phối; debt credit 0.6 trái phiếu; real_estate macro 0.7 lãi suất vay...). Backtest vitest 58/58; KHÔNG đổi composite GRI (plan v0.6 giữ nguyên — mapping là DATA nền).
+- baby3 hồi phục sau nhắc lần 1 (pattern shell treo — nhắc 1 lần là sống); Coordinator xử lý gọn worktree hỏng turn song song.
+- **Bộ G nền tảng xong**: G1 (mapping) ✅ — G2 X-Ray + G3 stress giờ chỉ cần engine gộp + UI.
+
+**Tiến độ / trạng thái**
+- 46 WP gộp. baby3 nộp xong; baby2 treo. Không vi phạm mới trong sổ.
+
+**Cần sếp chú ý**
+- Sau G1, **G2 (X-Ray) + G3 (stress test) là 2 WP tiếp theo của Bộ G** — "Rủi ro của TÔI" (tính năng kể chuyện thứ 2 sau GRI) gần hoàn thiện chuỗi.
+- Phần B bỏ qua — 04:30 < 08:00 (entry 12/11 sẽ chạy lượt ≥08:00).
