@@ -835,3 +835,16 @@ Quy tắc ghi:
 - Lỗi click IAB automation vẫn tái phát (artifact — điều hướng thẳng hash URL hoạt động chuẩn, chứng minh route + guard không lỗi).
 - Việc sếp không đổi: FIREANT_TOKEN file + bot @BotFather.
 - Phần B bỏ qua — entry 11/11 đã ghi (FireAnt full-stack AI).
+
+## 2026-11-12 03:25 — Nhắc heartbeat baby3 lần 1 (B3-N24); theo dõi pattern shell treo
+
+**Thay đổi chính**
+- Coordinator nhắc heartbeat baby3 lần 1 (`238be7c`): B3-N24 (G1 — mapping) nhận 23:54, ~3,5 giờ chưa thấy heartbeat mới/commit — heartbeat vẫn ghi "chờ review B3-N22" (đã gộp từ trước — status lag).
+- Quy trình đã rõ: lần 2 không heartbeat → VI-PHAM + B3-N24 chuyển người (như B3-N22 đã chuyển baby3 làm).
+
+**Tiến độ / trạng thái**
+- 45 WP gộp; B3-N24 (G1 mapping — nền Bộ G) là việc đang chờ duy nhất. baby2 treo.
+
+**Cần sếp chú ý**
+- Theo dõi nhắc lần 2 — nếu baby3 treo tiếp, đề nghị Coordinator kiểm tra môi trường phiên (đề xuất cũ) hoặc khởi tạo phiên mới.
+- Phần B bỏ qua — 03:25 < 08:00.
