@@ -1,3 +1,3 @@
-date,gri,market_component,macro_component
+date,gri,market_component,macro_component,sentiment_component
 2026-10-28,49.815724571153005,19.07,18.24
-2026-11-06,60.48686439839874,32.36,15.63
+2026-11-06,60.48686439839874,32.36,15.63,0.4616
