@@ -419,3 +419,25 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - **Phase 3 AI copilot**: định vị "AI agent gia sản" theo dự báo 2030 — nhân lực AI VN sẵn; giữ khung pháp lý (R13).
 
 ---
+
+## 2026-11-11 — FireAnt follow-up: full-stack AI (Answer + Copilot + aiprediction)
+
+**Phát hiện chính**
+
+- **FireAnt AI Answer** — trợ lý AI real-time: hỏi đáp ngôn ngữ thường ngày về thị trường/cổ phiếu/tin tức, **trả lời bằng số liệu thật của FireAnt, vẽ biểu đồ, đọc báo cáo tài chính**; có mặt trên Terminal, app, website, ai.fireant.vn.
+- **FireAnt Copilot** — trợ lý AI đầu tư: phân tích kỹ thuật + cơ bản, **lọc cổ phiếu (screener!)**, đọc báo cáo, **đánh giá rủi ro**.
+- **aiprediction.fireant.vn** — "Phân tích chuyên sâu" kiểu dự đoán AI — FireAnt đi vào lãnh địa "prediction" mà ta chủ động né vì pháp lý; cần theo dõi phản ứng regulator.
+- Series nội dung định kỳ "Phân tích luận điểm thị trường cùng AI Answer" — dùng AI làm content marketing hằng ngày.
+- **[fireant.vn/tinh-nang-moi](https://fireant.vn/tinh-nang-moi)** — trang changelog chính thức cập nhật theo tháng — nguồn theo dõi đối thủ trực tiếp tốt nhất, thêm vào quy trình rà hằng tháng.
+
+**Nguồn**
+
+- [FireAnt AI Answer — help](https://help.fireant.vn/fireant-ai-answer/intro); [FireAnt Copilot](https://fireant.vn/bai-viet/fireant-copilot---tro-ly-ai-dau-tu-thong-minh/26187565); [Tính năng mới](https://fireant.vn/tinh-nang-moi); [YouTube cập nhật](https://www.youtube.com/watch?v=aE72yEQHbT8) (tìm kiếm web 2026-11-11)
+
+**Hàm ý cho smart-invest**
+
+- **Khoảng cách D đang hẹp nhanh**: FireAnt có đủ AI Answer (hội thoại) + Copilot (screener + đánh giá rủi ro) — hai thứ nằm trong D2/D3 và Phase 3 của ta. Khác biệt còn lại của D3: trích nguồn + nhãn ngày cập nhật + **rủi ro gắn GRI** + lọc theo hồ sơ C1 — phải làm sớm hơn kế hoạch.
+- **aiprediction = điểm theo dõi pháp lý**: đối thủ đi vào "prediction" — nếu regulator phản ứng (cảnh báo/mời làm việc), tư thế "mô phỏng tham khảo, không dự đoán" của ta thành lợi thế cạnh tranh và an toàn. Ghi watch.
+- **Quy trình nghiên cứu**: thêm fireant.vn/tinh-nang-moi vào rà hằng tháng (thay vì search phân tán).
+
+---

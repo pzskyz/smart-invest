@@ -308,3 +308,6 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 - [2026-11-10] (P1) Ưu tiên Bộ G sớm hơn kế hoạch (TCBS 1,3 triệu tài khoản +14% YoY đang tăng tốc — cửa sổ khác biệt hẹp dần; G1 mapping là WP nhỏ) — tcbs.com.vn 2026-11-10
 - [2026-11-10] (P2) Xác nhận thị trường P2: UHNW VN +59% đến 2031 + chuyển giao gia sản thành bài toán hiện hữu (Knight Frank) — giữ Phase 3 kế thừa, cân nhắc "báo cáo gia sản cho người thân read-only" nối Bộ H — lsvn.vn 2026-11-10
 - [2026-11-10] (P2) Phase 3 AI copilot định vị "AI agent gia sản" theo dự báo Fintech Global 2030 (mỗi người có agent biết tài sản/nghĩa vụ/thanh khoản) — Fintech Global 2026-11-10
+- [2026-11-11] (P1) Khoảng cách D hẹp nhanh — FireAnt có Copilot (screener + đánh giá rủi ro) + AI Answer; D3 tối giản của ta phải nhấn 3 khác biệt (trích nguồn + GRI + lọc theo hồ sơ) và làm sớm hơn kế hoạch — fireant.vn 2026-11-11
+- [2026-11-11] (P2) Theo dõi pháp lý aiprediction.fireant.vn (đối thủ vào lãnh địa "dự đoán") — nếu regulator phản ứng thì tư thế "mô phỏng tham khảo" của ta thành lợi thế — fireant.vn 2026-11-11
+- [2026-11-11] (P2) Thêm fireant.vn/tinh-nang-moi vào rà hằng tháng (changelog chính thức đối thủ trực tiếp nhất) — fireant.vn 2026-11-11

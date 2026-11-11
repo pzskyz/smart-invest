@@ -779,3 +779,17 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Việc sếp còn lại: FIREANT_TOKEN file + bot @BotFather (không đổi).
 - Phần B bỏ qua — 05:40 < 08:00.
+
+## 2026-11-11 22:17 — Cảnh báo: baby3 không phản hồi nhắc lần 1 (17h); automation nghỉ 15h trong ngày; B3-N22 chưa nộp
+
+**Thay đổi chính**
+- Automation giám sát + nghiên cứu nghỉ 06:41→22:16 (~15 giờ) — ngày 11/11 chưa có entry nghiên cứu (bù trong lượt này).
+- **baby3 không phản hồi nhắc heartbeat lần 1** (Cô cô nhắc 06:57 — heartbeat dừng 05:20, giờ 17h+ không đổi): B3-N22 (UI Thuế) giao 04:40 chưa thấy commit/CHO-REVIEW. Theo quy trình: lần 2 không heartbeat → VI-PHAM + B3-N22 chuyển người. baby2 vẫn treo dài hạn.
+- Không có commit mới kể từ `32ab6de` (06:57) — cả ngày không có tiến triển WP.
+
+**Tiến độ / trạng thái**
+- 44 WP gộp (không đổi từ sáng). Cả 2 worker đứng — B3-N22 (UI Thuế) là việc đang chờ duy nhất.
+
+**Cần sếp chú ý**
+- **Cần đánh thức lại 2 phiên worker** (cùng pattern SHELL ENOENT đã gặp) — Coordinator sẽ ghi VI-PHAM + chuyển người ở nhắc lần 2 nếu vẫn im lặng; cân nhắc kiểm tra môi trường phiên (đề xuất cũ từ sự cố baby2 03/11) hoặc khởi tạo phiên worker mới nhận B3-N22.
+- Phần B ĐANG LÀM lượt này (bù 11/11).
