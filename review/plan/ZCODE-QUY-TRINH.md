@@ -190,3 +190,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 22:28 11/11: không có việc mới — baby3 sống (22:18, kiểm tra tiến độ B3-N22); BA tự commit c9586a6; board có 2 tin trùng 22:20 (bản lỗi backtick cắt đuôi + bản sửa — append-only để nguyên); baby2 treo 10 ngày (VI-PHAM ghi sẵn); df 62%.
 - HẾT LƯỢT KIỂM 23:55 11/11: review B3-N22 ĐẠT → gộp (gate web 40/40 + build ✓) — **H1/N4 ĐÓNG TRỌN** (engine + UI, đón Q1); đặc tả + giao B3-N24 (G1 mapping — mở Phase 1 Bộ G); baby2 treo 10 ngày (VI-PHAM ghi sẵn); df 63%.
 - HẾT LƯỢT KIỂM 23:54 11/11: không có việc mới — baby3 sống (23:51, nhận B3-N24); CHO-REVIEW relay out-file 23:50 đến sau GOP — kết quả ĐẠT giữ nguyên; baby2 treo 10 ngày (VI-PHAM ghi sẵn); df 63%; working tree sạch.
+- HẾT LƯỢT KIỂM 03:24 12/11: nhắc heartbeat baby3 lần 1 (23:55→3,5h, chưa commit B3-N24); baby2 treo 10,2 ngày (VI-PHAM ghi sẵn); df 64%; working tree sạch.
