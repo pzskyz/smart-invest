@@ -39,3 +39,10 @@ export {
   type YearTaxRow,
   type TaxReportResult,
 } from "./tax-report.js";
+export {
+  computeRiskXray,
+  type ClassAllocation,
+  type FactorExposure,
+  type OverlapWarning,
+  type RiskXrayResult,
+} from "./risk-xray.js";
