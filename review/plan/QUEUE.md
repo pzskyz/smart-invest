@@ -6,8 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N26 | baby3 | N2/G2 (plan v0.7) | Loại B | ĐANG LÀM — giao 08:20 12/11 | X-Ray phần 2: UI trang #/xray (dùng API B3-N25) — G2 đóng khi gộp |
-| (baby2 VI-PHAM) | baby2 | — | — | TREO 10,2 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
+| B3-N27 | baby3 | N2/G3 (plan v0.7) | Loại B | ĐANG LÀM — giao 23:55 12/11 | Stress test theo trụ GRI + API — WP cuối Bộ G (sensitivity PHẢI từ bằng chứng backtest) |
+| (baby2 VI-PHAM) | baby2 | — | — | TREO 10,9 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
 
@@ -75,3 +75,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N22 | baby3 | BA: ĐẠT (gate develop: web vitest 40/40 + tsc + vite build ✓; soi disclaimer từ response + BOM uFEFF + rỗng graceful) | Gộp develop (merge 3 file 454 dòng); UI trang Thuế #/tax + export CSV BOM — **H1/N4 ĐÓNG TRỌN** (engine 90cc5eb + UI), đón Q1 khai thuế |
 | B3-N24 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 58/58 + tsc + eslint ✓; XÁC MINH registry: geopolitical/credit CÓ SẴN trong gri-backtest scoreDaily — không đặt tên mới; CLASS_DEFAULTS khớp thật) | Gộp develop (merge 3 file 247 dòng); mapping 10 class + validate 3 lỗi + nguồn từng dòng; G1 ĐÓNG — nền tảng G2/G3 |
 | B3-N25 | baby3 | BA: ĐẠT (gate develop sau rebuild: api 65/65 + backtest 64/64 + tsc ×3 + eslint ✓; soi engine HHI 5 trụ đúng toán + route UUID regex chặt + net invested đúng nghiệp vụ) | Gộp develop (merge 6 file 449 dòng); engine X-Ray + GET /api/risk-xray + disclaimer không khuyến nghị — nền UI B3-N26 |
+| B3-N26 | baby3 | BA: ĐẠT (gate develop: web vitest 44/44 + tsc + vite build ✓; soi warnings/disclaimer render từ response + graceful) | Gộp develop (merge 3 file 280 dòng); UI trang X-Ray #/xray + badge score 3 màu — **G2 ĐÓNG TRỌN** (engine B3-N25 + UI) |

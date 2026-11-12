@@ -507,3 +507,17 @@ Nguồn: plan v0.7 mục 15 N2 — "Rủi ro của TÔI" hào phòng khó copy n
 **AC**: AC1 route + nav + guard; AC2 score badge + bảng byFactor + warnings từ response; AC3 disclaimer từ response; AC4 rỗng graceful; AC5 ≥4 test web (render score/warnings/disclaimer/graceful), tsc/eslint/vite build XANH, file <800 dòng, đúng scope apps/web.
 
 Post `CHO-REVIEW B3-N26` khi xong. G2 đóng khi gộp; G3 (stress test theo trụ) đặc tả sau.
+
+### B3-N27 — G3: Stress test danh mục theo trụ GRI + API (N2/Bộ G — WP cuối Bộ G; BA đặc tả 23:55 12/11)
+
+Nguồn: plan v0.7 mục 15 N2/G3 ("trụ Market lên 70 → danh mục dự kiến −x%" — neo backtest f1=.75); nền tảng RISK_MAPPING B3-N24 + computeRiskXray B3-N25 + gri_daily.csv có market/macro component thật.
+
+**Nội dung (engine + API — KHÔNG UI):**
+
+1. Engine `packages/backtest/src/stress-test.ts`: input `{classAllocations, pillarScores: {market, macro, sentiment}}` → cho mỗi trụ GRI: scenario "trụ lên 70" (mức RED sát ngưỡng) → portfolioImpact % = sensitivity(trụ) × exposure(trụ từ RISK_MAPPING × allocations) × (70 − 50)/50. **CHẶT (pattern Q09): sensitivity mỗi trụ PHẢI dẫn xuất từ bằng chứng backtest thật** — worker dẫn xuất từ gri-backtest (quan hệ điểm trụ → sụt giảm danh mục VN-Index trong dataset; ghi số + nguồn vào comment/README, KHÔNG tay-air; nếu data không đủ kết luận → dùng mệnh đề tham chiếu cố định ghi rõ "giả định tham chiếu plan v0.6" và đánh dấu conservative).
+2. API `GET /api/stress-test?userId=` (pattern risk-xray): net invested per class + pillar scores ĐỌC TỪ gri_daily.csv mới nhất (engine computeSentimentComponent sẵn có cho sentiment; market/macro từ component thật CSV) → response `{scenarios:[{pillar, currentScore, stressedScore, portfolioImpact, message}], disclaimer}` — disclaimer: "Mô phỏng dựa trên dữ liệu lịch sử — tham khảo, KHÔNG phải tư vấn mua/bán đầu tư." Message chỉ mô tả.
+3. Test ≥6 (engine: impact đúng số với sensitivity cố định, ngưỡng scenario, graceful CSV thiếu/rỗng, API auth + scope userId + disclaimer).
+
+**AC**: AC1 sensitivity có nguồn bằng chứng ghi rõ (comment/README); AC2 engine impact khớp số test; AC3 API scope userId + disclaimer + graceful CSV thiếu; AC4 ≥6 test; AC5 tsc/eslint XANH + <800 dòng + đúng scope packages/backtest + apps/api; KHÔNG đổi composite GRI.
+
+Post `CHO-REVIEW B3-N27` khi xong. G3 đóng → Bộ G hoàn chỉnh (G1-G4) — UI stress (nếu cần) WP kế.
