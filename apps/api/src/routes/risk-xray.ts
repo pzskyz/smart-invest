@@ -17,7 +17,7 @@ import { computeRiskXray } from "@smart-invest/backtest";
 import type { Db } from "../db/repo.js";
 
 export const XRAY_DISCLAIMER =
-  "Phân tích tham khảo mức độ tập trung rủi ro — KHÔNG phải khuyến nghị đầu tư.";
+  "Phân tích tham khảo — KHÔNG phải khuyến nghị mua/bán đầu tư.";
 
 interface ClassAmountRow {
   class_code: string;

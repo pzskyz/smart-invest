@@ -116,7 +116,7 @@ describe("GET /api/risk-xray (B3-N25 — G2 phần 1)", () => {
     };
     expect(body.totalAmount).toBe(0);
     expect(body.byFactor).toEqual([]);
-    expect(body.disclaimer).toContain("KHÔNG phải khuyến nghị đầu tư");
+    expect(body.disclaimer).toContain("KHÔNG phải khuyến nghị mua/bán đầu tư");
   });
 
   it("userId có data → byFactor exposure đúng (securities 60M + debt 40M → 1M)", async () => {
@@ -153,6 +153,6 @@ describe("GET /api/risk-xray (B3-N25 — G2 phần 1)", () => {
     expect(body.diversificationScore).toBeGreaterThanOrEqual(0);
     expect(body.diversificationScore).toBeLessThanOrEqual(100);
     // disclaimer từ response
-    expect(body.disclaimer).toContain("KHÔNG phải khuyến nghị đầu tư");
+    expect(body.disclaimer).toContain("KHÔNG phải khuyến nghị mua/bán đầu tư");
   });
 });
