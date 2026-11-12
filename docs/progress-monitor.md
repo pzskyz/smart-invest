@@ -876,3 +876,17 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Việc bạn: **FIREANT_TOKEN file ngoài repo** (cái duy nhất còn treo — VN-Index refresh) + bot @BotFather (Telegram tin thật).
 - Phần B bỏ qua — 07:25 < 08:00 (entry 12/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-12 23:10 — Automation nghỉ phần lớn ngày; B3-N25 (G2 X-Ray) chờ review 16h; bù research 12/11
+
+**Thay đổi chính**
+- Automation giám sát + nghiên cứu nghỉ phần lớn ngày 12/11 (queue dồn lúc tối) — không commit mới kể từ `8c19f14` (07:14).
+- **B3-N25 (G2 — X-Ray engine + API risk-xray) nộp CHO-REVIEW 07:19 — chờ review/gộp 16 giờ**: computeRiskXray (Σ classWeight×amount/total qua mapping G1) + overlapWarnings (≥0.6) + diversificationScore (1−HHI chuẩn hóa 5 trụ) + API qua auth + disclaimer. Đề xuất giá trị nhất của BA đang chờ.
+- baby3 heartbeat lag nhẹ (chờ gộp); baby2 treo.
+
+**Tiến độ / trạng thái**
+- 47 WP gộp (đếm B3-N24 gộp chính thức). Không vi phạm mới trong sổ.
+
+**Cần sếp chú ý**
+- **B3-N25 chờ review 16h** — đề nghị Coordinator review-gộp sớm (nội dung AC đầy đủ trên board 07:19); BA sẽ nghiệm thu khi gộp.
+- Phần B ĐANG LÀM lượt này (bù 12/11).

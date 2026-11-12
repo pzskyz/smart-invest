@@ -311,3 +311,6 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 - [2026-11-11] (P1) Khoảng cách D hẹp nhanh — FireAnt có Copilot (screener + đánh giá rủi ro) + AI Answer; D3 tối giản của ta phải nhấn 3 khác biệt (trích nguồn + GRI + lọc theo hồ sơ) và làm sớm hơn kế hoạch — fireant.vn 2026-11-11
 - [2026-11-11] (P2) Theo dõi pháp lý aiprediction.fireant.vn (đối thủ vào lãnh địa "dự đoán") — nếu regulator phản ứng thì tư thế "mô phỏng tham khảo" của ta thành lợi thế — fireant.vn 2026-11-11
 - [2026-11-11] (P2) Thêm fireant.vn/tinh-nang-moi vào rà hằng tháng (changelog chính thức đối thủ trực tiếp nhất) — fireant.vn 2026-11-11
+- [2026-11-12] (P1) Định vị marketing G2: "X-Ray kiểu Morningstar cho TOÀN BỘ gia sản Việt (vàng/BĐS/sổ tiết kiệm/crypto) — nối điểm rủi ro backtested" — category chứng minh nhu cầu (6+ tool retail) nhưng không ai làm factor-based đa lớp VN — guardfolio.ai/parqet.com/mezzi.com 2026-11-12
+- [2026-11-12] (P2) UI G2 thêm mục giáo dục "bẫy đa dạng hóa" (pattern Morningstar 11/2026 — khớp tinh thần không hộp đen) — morningstar.com 2026-11-12
+- [2026-11-12] (P2) Synergy Phase 2: gắn tax H1 vào UI X-Ray (pattern Mezzi: exposure + costs + tax constraints chung 1 màn) — mezzi.com 2026-11-12

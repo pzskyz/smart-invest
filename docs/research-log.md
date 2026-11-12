@@ -441,3 +441,24 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - **Quy trình nghiên cứu**: thêm fireant.vn/tinh-nang-moi vào rà hằng tháng (thay vì search phân tán).
 
 ---
+
+## 2026-11-12 — X-Ray overlap thành hạng mục cạnh tranh quốc tế (Parqet/AskMarkets/Mezzi/Ziggma)
+
+**Phát hiện chính**
+
+- **Portfolio X-Ray là category cạnh tranh sôi động 2026 cho retail**: cạnh Morningstar X-Ray kinh điển có **Parqet X-Ray** (3 bước ETF overlap), **AskMarkets Portfolio X-Ray** (exact fund overlap — công ty nền chung), **Mezzi** (exposure + overlap + costs + tax constraints), **Ziggma Portfolio X-Ray**, **Guardfolio** (so sánh 7 công cụ), BotMinds (advisor-oriented) — đa số free holdings analysis + concentration breakdown.
+- Morningstar (11/2026) đăng bài giáo dục chính hãng về **"diversification trap"** — dùng X-Ray + Screener tránh bẫy đa dạng hóa → content marketing giáo dục là pattern hiệu quả cho category này.
+- **Giới hạn của tất cả đối thủ X-Ray hiện có**: chỉ phân tích **trùng cổ phần ETF/quỹ** (shared underlying companies) — không có (a) gia sản đa lớp ngoài chứng khoán (BĐS/vàng/sổ tiết kiệm/crypto chung một chỗ), (b) factor-based economic exposure, (c) gắn điểm rủi ro backtested.
+- Bài giáo dục Morningstar chỉ ra pattern: giáo dục "bẫy đa dạng hóa" giúp user nhận ra cần công cụ → có thể tái sử dụng cho UI tooltip/toast của G2 (khớp tinh thần "không hộp đen").
+
+**Nguồn**
+
+- [Guardfolio — 7 công cụ so sánh](https://www.guardfolio.ai/best-portfolio-risk-analysis-tools); [Ziggma](https://ziggma.com/best-portfolio-analysis-tools); [Parqet X-Ray](https://parqet.com/en/x-ray); [AskMarkets](https://www.askmarkets.ai/features/portfolio-analysis); [Mezzi](https://www.mezzi.com/blog/portfolio-x-ray-tool-etfs-mutual-funds); [Morningstar — diversification trap](https://www.morningstar.com/whats-new/how-to-spot-hidden-overlap-in-your-funds-and-avoid-the-diversification-trap); [Ones.com](https://ones.com/blog/7-best-portfolio-management-tools-for-securities-in-2026) (tìm kiếm web 2026-11-12)
+
+**Hàm ý cho smart-invest**
+
+- **Định vị G2 đã có "bằng chứng category" + "khoảng trống khác biệt"**: category chứng minh nhu cầu (6+ công cụ retail 2026) nhưng tất cả chỉ làm ETF-holdings overlap — **G2 của ta là factor-based trên gia sản đa lớp VN + gắn GRI backtested = duy nhất**. Marketing: "X-Ray kiểu Morningstar cho TOÀN BỘ gia sản Việt (kể cả vàng, BĐS, sổ tiết kiệm) — và nối điểm rủi ro thật".
+- **Học pattern giáo dục**: UI G2 nên có tooltip/mục "bẫy đa dạng hóa" giải thích (khớp "không hộp đen") — nối vào WP UI G2 kế tiếp.
+- **Synergy tiềm năng**: Mezzi gắn costs + tax constraints vào X-Ray — sau này UI G2 có thể điểm tax H1 cạnh exposure (Phase 2).
+
+---
