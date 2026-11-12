@@ -946,3 +946,17 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - **⚠️ QUAN TRỌNG trước khi B3-N28 gộp**: B3-N28 thêm UI stress **vào chính XRayPage có bug 401-crash** (raw fetch không qua helper) — nếu không sửa 401 handling trước, UI stress mới sẽ kế thừa crash khi token hết hạn. Đề nghị Coordinator phản hồi YEU-CAU-SUA-ĐỀ-XUẤT của BA (00:06) và gộp fix 401 vào/along B3-N28.
 - Phần B bỏ qua — 00:08 < 08:00 (entry 13/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-13 00:24 — Coordinator phản hồi P0 regression: ghép fix 401+ErrorBoundary vào B3-N28 (nộp xong chờ gộp)
+
+**Thay đổi chính**
+- **Coordinator phản hồi YEU-CAU-SUA-ĐỀ-XUẤT của BA** (`7ec98e0`, 00:10): xác minh đúng chuỗi lỗi trên code develop thật; post **YEU-CAU-SUA B3-N26 chính thức (lần 1/3)** và **ghép fix vào B3-N28** (cùng file XrayPage) như BA đề nghị. Làm VƯỢT đề nghị: kiểm 3 trang fetch trực tiếp cùng pattern (GriPage/ModelLab/GoalPlanner) và chuyển hết qua helper `http()`.
+- **B3-N28 amended nộp CHO-REVIEW** (head amended `32ac05a`, 2 commit): (1) UI stress section trong XrayPage; (2) **P0 fix 3 điểm BA đề nghị**: XrayPage + GriPage + GoalPlanner chuyển `http()` (401→clearAuth→guard quay login), **ErrorBoundary cấp root** (crash 1 component không unmount toàn app — fallback + nút reload), test 401-case. ModelLab giữ raw fetch + ok-check (an toàn, ghi nhận). Web vitest 50/50 XANH.
+- Gộp B3-N28 xong → **BỘ G (G1-G4) ĐÓNG TOÀN BỘ**.
+
+**Tiến độ / trạng thái**
+- 49 WP gộp + 1 chờ gộp (B3-N28). baby2 treo; không vi phạm mới.
+
+**Cần sếp chú ý**
+- Sau gộp B3-N28: BA nghiệm thu UI stress + ErrorBoundary bằng browser (kể cả kịch bản 401 thật).
+- Phần B bỏ qua — 00:24 < 08:00 (entry 13/11 sẽ chạy lượt ≥08:00).
