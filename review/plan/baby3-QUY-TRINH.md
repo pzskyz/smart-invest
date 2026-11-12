@@ -531,3 +531,16 @@ Nguồn: đặc tả B3-N27 ghi "UI stress (nếu cần) WP kế" — cần đ�
 **AC**: AC1 section render scenarios từ response; AC2 màu impact theo mức; AC3 disclaimer từ response; AC4 lỗi API ẩn graceful không phá trang; AC5 ≥3 test web, gate XANH, <800 dòng, scope apps/web.
 
 Post `CHO-REVIEW B3-N28` khi xong. Gộp xong → Bộ G toàn bộ ĐÓNG.
+
+### B3-N29 — I1 (phần 1): Parser mass-import CSV CTCK (SSI/TCBS/VNDirect) — engine thuần (Bộ I; BA đặc tả 00:35 13/11)
+
+Nguồn: plan v0.7 mục 15 Bộ I — "I1 mass-import CSV chuẩn xuất từ CTCK VN + Misa"; BA đánh giá acquisition weapon (getquin/Origin/Simplifi đều thắng bằng import).
+
+**Nội dung (thuần packages/backtest — KHÔNG UI, KHÔNG DB):**
+
+1. `packages/backtest/src/import-parser.ts`: nhận nội dung CSV (string) + định danh nguồn → trả `ImportResult { transactions: ParsedTx[], errors: ParseError[], meta }`. ParsedTx shape chuẩn khớp transaction DB (type buy/sell/dividend/fee, qty, price, fee, date ISO, note gốc).
+2. Hỗ trợ ≥3 format CTCK: SSI, TCBS, VNDirect (mỗi format 1 profile cột — header VN khác nhau, date format khác nhau; **fixture tự tạo file mẫu nhỏ trong test — KHÔNG dùng dữ liệu user thật**, cấu trúc cột tham chiếu tài liệu công khai; nếu không tra được format thật → mệnh đề ghi rõ "giả định cột theo tài liệu phổ biến" + đánh dấu CẦN XÁC MINH user thật khi làm UI).
+3. Chống lỗi: thiếu cột bắt buộc, date sai format, qty/price không parse được → ParseError {line, reason} — KHÔNG dừng toàn file (skip dòng lỗi, báo cuối).
+4. Test ≥8 (mỗi format 1 happy path + ghép lỗi + BOM UTF-8 + header trùng tên khác thứ tự cột).
+
+**AC**: AC1 ≥3 format profile; AC2 shape khớp transaction DB; AC3 lỗi theo dòng không dừng file; AC4 ≥8 test; AC5 tsc/eslint XANH + <800 dòng + scope packages/backtest + README. Post `CHO-REVIEW B3-N29` khi xong. UI wizard (dán file → preview → import) là WP kế.
