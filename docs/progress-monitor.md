@@ -862,3 +862,17 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Sau G1, **G2 (X-Ray) + G3 (stress test) là 2 WP tiếp theo của Bộ G** — "Rủi ro của TÔI" (tính năng kể chuyện thứ 2 sau GRI) gần hoàn thiện chuỗi.
 - Phần B bỏ qua — 04:30 < 08:00 (entry 12/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-12 07:25 — B3-N24 gộp chính thức (G1 ĐÓNG); B3-N25 (G2 X-Ray engine+API) xong chờ gộp
+
+**Thay đổi chính**
+- **B3-N24 gộp chính thức** `062a20b`: G1 mapping ĐÓNG (58/58 test, registry GRI xác minh) — nền tảng Bộ G hoàn tất. Đính chính đặc tả B3-N25 đã commit develop.
+- **B3-N25 (G2 — X-Ray engine + API `risk-xray`) XONG, nộp CHO-REVIEW** (baby3, `e390cfd`, 9 test mới, gate api 65/65 + backtest 64/64 XANH): engine phân tích danh mục theo risk factors + API — **"Rủi ro của TÔI" (Bộ G — đề xuất P1 giá trị nhất của BA) sắp sống**. Còn G3 stress + UI.
+- Coordinator đính chính đặc tả B3-N25 (bản trong develop 062a20b).
+
+**Tiến độ / trạng thái**
+- 47 WP gộp. baby3 nộp xong chờ gộp; baby2 treo. Không vi phạm mới.
+
+**Cần sếp chú ý**
+- Việc bạn: **FIREANT_TOKEN file ngoài repo** (cái duy nhất còn treo — VN-Index refresh) + bot @BotFather (Telegram tin thật).
+- Phần B bỏ qua — 07:25 < 08:00 (entry 12/11 sẽ chạy lượt ≥08:00).
