@@ -521,3 +521,13 @@ Nguồn: plan v0.7 mục 15 N2/G3 ("trụ Market lên 70 → danh mục dự ki�
 **AC**: AC1 sensitivity có nguồn bằng chứng ghi rõ (comment/README); AC2 engine impact khớp số test; AC3 API scope userId + disclaimer + graceful CSV thiếu; AC4 ≥6 test; AC5 tsc/eslint XANH + <800 dòng + đúng scope packages/backtest + apps/api; KHÔNG đổi composite GRI.
 
 Post `CHO-REVIEW B3-N27` khi xong. G3 đóng → Bộ G hoàn chỉnh (G1-G4) — UI stress (nếu cần) WP kế.
+
+### B3-N28 — G3 (phần 2): UI stress test gộp trang X-Ray (N2/Bộ G — dùng API B3-N27; BA đặc tả 00:00 13/11)
+
+Nguồn: đặc tả B3-N27 ghi "UI stress (nếu cần) WP kế" — cần để người dùng thấy G3; API GET /api/stress-test đã sống.
+
+**Nội dung (thuần apps/web):** trong XrayPage thêm section "Stress test theo trụ GRI": gọi GET /api/stress-test?userId= → bảng scenarios (trụ, score hiện tại → 70, portfolioImpact % tô màu theo mức: ≥−10% rose / −5..−10 amber / >−5 slate; message từ response) + disclaimer render từ response (KHÔNG hardcode); lỗi API (CSV thiếu) → ẩn section + không phá trang X-Ray hiện có; KHÔNG khuyến nghị mua/bán.
+
+**AC**: AC1 section render scenarios từ response; AC2 màu impact theo mức; AC3 disclaimer từ response; AC4 lỗi API ẩn graceful không phá trang; AC5 ≥3 test web, gate XANH, <800 dòng, scope apps/web.
+
+Post `CHO-REVIEW B3-N28` khi xong. Gộp xong → Bộ G toàn bộ ĐÓNG.

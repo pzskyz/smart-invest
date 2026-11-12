@@ -6,8 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N27 | baby3 | N2/G3 (plan v0.7) | Loại B | ĐANG LÀM — giao 23:55 12/11 | Stress test theo trụ GRI + API — WP cuối Bộ G (sensitivity PHẢI từ bằng chứng backtest) |
-| (baby2 VI-PHAM) | baby2 | — | — | TREO 10,9 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
+| B3-N28 | baby3 | N2/G3 (plan v0.7) | Loại B | ĐANG LÀM — giao 00:00 13/11 | UI stress test gộp trang X-Ray — gộp xong **BỘ G (G1-G4) ĐÓNG TOÀN BỘ** |
+| (baby2 VI-PHAM) | baby2 | — | — | TREO 11 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
 
@@ -76,3 +76,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N24 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 58/58 + tsc + eslint ✓; XÁC MINH registry: geopolitical/credit CÓ SẴN trong gri-backtest scoreDaily — không đặt tên mới; CLASS_DEFAULTS khớp thật) | Gộp develop (merge 3 file 247 dòng); mapping 10 class + validate 3 lỗi + nguồn từng dòng; G1 ĐÓNG — nền tảng G2/G3 |
 | B3-N25 | baby3 | BA: ĐẠT (gate develop sau rebuild: api 65/65 + backtest 64/64 + tsc ×3 + eslint ✓; soi engine HHI 5 trụ đúng toán + route UUID regex chặt + net invested đúng nghiệp vụ) | Gộp develop (merge 6 file 449 dòng); engine X-Ray + GET /api/risk-xray + disclaimer không khuyến nghị — nền UI B3-N26 |
 | B3-N26 | baby3 | BA: ĐẠT (gate develop: web vitest 44/44 + tsc + vite build ✓; soi warnings/disclaimer render từ response + graceful) | Gộp develop (merge 3 file 280 dòng); UI trang X-Ray #/xray + badge score 3 màu — **G2 ĐÓNG TRỌN** (engine B3-N25 + UI) |
+| B3-N27 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 72/72 + api 69/69 + tsc + eslint ✓ — khớp đúng số báo; AC1 sensitivity EMPIRICAL market từ dataset VNINDEX 5 năm + conservative ghi rõ) | Gộp develop (merge 6 file 601 dòng); stress test theo trụ + GET /api/stress-test — nền UI B3-N28 |
