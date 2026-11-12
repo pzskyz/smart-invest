@@ -488,3 +488,22 @@ Nguồn: plan v0.7 mục 15 N2/G2 ("ETF VN30 + 3 CP ngân hàng = 61% cùng nh�
 **AC**: AC1 engine exposure khớp số test; AC2 cảnh báo ≥0.6 đúng ngưỡng; AC3 API scope userId + disclaimer + graceful rỗng (smoke/test); AC4 ≥6 test; AC5 tsc/eslint XANH + <800 dòng + đúng scope packages/backtest + apps/api; KHÔNG đổi composite GRI.
 
 Post `CHO-REVIEW B3-N25` khi xong. B3-N26 (UI trang X-Ray) sẽ theo sau.
+
+### B3-N26 — G2 (phần 2): UI trang X-Ray "Rủi ro của TÔI" (N2/Bộ G — dùng API B3-N25; BA đặc tả 08:20 12/11)
+
+Nguồn: plan v0.7 mục 15 N2 — "Rủi ro của TÔI" hào phòng khó copy nhất; API GET /api/risk-xray đã sống từ B3-N25.
+
+**Nội dung (thuần apps/web — KHÔNG đụng API/engine):**
+
+1. Route mới `#/xray` + nav "Rủi ro" trong App.tsx (guard login sẵn có).
+2. XrayPage: gọi GET /api/risk-xray?userId= (user hiện tại từ getStoredUser) → hiển thị:
+   - DiversificationScore nổi bật (0–100, badge màu: ≥70 emerald / 40–69 amber / <40 rose — worker tự chọn màu hợp hệ Design已有);
+   - Bảng byFactor: trụ, exposure %, giá trị tương đương (format tiền vi-VN có sẵn), sort giảm như API trả;
+   - overlapWarnings render dưới dạng cảnh báo amber mỗi dòng message TỪ response (KHÔNG hardcode);
+   - disclaimer render TỪ response field (data-testid) — KHÔNG hardcode nội dung;
+   - totalAmount 0 → "Chưa có tài sản để phân tích" graceful.
+3. KHÔNG thêm chức năng khuyến nghị mua/bán — chỉ mô tả (nghiệp vụ hào phòng: mô tả rủi ro tập trung, không tư vấn).
+
+**AC**: AC1 route + nav + guard; AC2 score badge + bảng byFactor + warnings từ response; AC3 disclaimer từ response; AC4 rỗng graceful; AC5 ≥4 test web (render score/warnings/disclaimer/graceful), tsc/eslint/vite build XANH, file <800 dòng, đúng scope apps/web.
+
+Post `CHO-REVIEW B3-N26` khi xong. G2 đóng khi gộp; G3 (stress test theo trụ) đặc tả sau.
