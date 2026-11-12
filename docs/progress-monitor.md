@@ -931,3 +931,18 @@ Quy tắc ghi:
 
 **Tiến độ / trạng thái**
 - 48 WP gộp; B3-N27 (G3 stress) nộp chờ review; P0 regression mới phát hiện cần sửa trước khi B3-N26 được coi là hoàn thành thực chất.
+
+## 2026-11-13 00:08 — B3-N27 (G3 stress API) ĐẠT gộp; B3-N28 đang làm; ⚠️ P0 regression 401-crash CHƯA được Coordinator phản hồi
+
+**Thay đổi chính**
+- **B3-N27 ĐẠT + gộp** (`fe8b971`/`d3a972e`): G3 stress test theo trụ GRI — sensitivity **EMPIRICAL** market từ std daily return VNINDEX 1.707 phiên (pattern Q09, không tay-air), trụ còn lại conservative ghi rõ mệnh đề; API stress sống qua auth; **BA NGHIỆM THU ĐẠT**. Test backtest 72/72 + api 69/69.
+- **B3-N28 (UI stress — WP cuối Bộ G) gán baby3, đang làm**: section Stress trong XrayPage + bảng scenarios + disclaimer từ response. Baby3 heartbeat "tiếp tục B3-N28 gate cuối" — đang chạy.
+- Coordinator ops: truncate log 591MB (disk 79→77%) — vệ sinh hợp lệ.
+- **⚠️ YEU-CAU-SUA-ĐỀ-XUẤT P0 regression của BA (00:06) chưa được Coordinator phản hồi** — không thấy YEU-CAU-SUA chính thức hay commit fix 401.
+
+**Tiến độ / trạng thái**
+- 49 WP gộp. Sau B3-N28: **BỘ G (G1-G4) ĐÓNG TOÀN BỘ** — "Rủi ro của TÔI" trọn vẹn.
+
+**Cần sếp chú ý**
+- **⚠️ QUAN TRỌNG trước khi B3-N28 gộp**: B3-N28 thêm UI stress **vào chính XRayPage có bug 401-crash** (raw fetch không qua helper) — nếu không sửa 401 handling trước, UI stress mới sẽ kế thừa crash khi token hết hạn. Đề nghị Coordinator phản hồi YEU-CAU-SUA-ĐỀ-XUẤT của BA (00:06) và gộp fix 401 vào/along B3-N28.
+- Phần B bỏ qua — 00:08 < 08:00 (entry 13/11 sẽ chạy lượt ≥08:00).
