@@ -903,3 +903,16 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Việc duy nhất chờ: Coordinator review-gộp B3-N25 (nội dung AC đã đầy đủ 2 lần post). Sau gộp → BA nghiệm thu + B3-N26 UI X-Ray theo hàng đợi.
 - Phần B bỏ qua — entry 12/11 đã ghi (X-Ray category cạnh tranh quốc tế).
+
+## 2026-11-12 23:40 — B3-N25 (G2 X-Ray engine+API) ĐẠT gộp; B3-N26 (UI X-Ray) đã nộp
+
+**Thay đổi chính**
+- **B3-N25 ĐẠT + gộp** (`4da6bfd`/`6cccc8d`): **G2 p1 — engine X-Ray chồng lấn + GET /api/risk-xray ĐÓNG** (65/65 api + 64/64 backtest). computeRiskXray quy class → 5 trụ qua mapping G1, overlapWarnings ≥0.6 chỉ mô tả, diversificationScore 1−HHI, graceful rỗng/class lạ, disclaimer từ response.
+- **B3-N26 (G2 p2 — UI X-Ray) đã nộp CHO-REVIEW** (head `29321bd` nhánh `fix/baby3-b3n26`) — chờ review/gộp. Sau gộp: **"Rủi ro của TÔI" (Bộ G — đề xuất giá trị nhất của BA) có cả engine + UI trên develop**.
+
+**Tiến độ / trạng thái**
+- 48 WP gộp + 1 chờ gộp. baby3 nhịp liên tục; baby2 treo (không đổi).
+
+**Cần sếp chú ý**
+- Khi B3-N26 gộp → BA nghiệm thu UI bằng browser (0.20) — đây là màn hình "X-Ray kiểu Morningstar cho gia sản VN" đã định vị trong research 12/11.
+- Phần B bỏ qua — entry 12/11 đã ghi (X-Ray category cạnh tranh quốc tế).
