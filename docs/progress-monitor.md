@@ -890,3 +890,16 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - **B3-N25 chờ review 16h** — đề nghị Coordinator review-gộp sớm (nội dung AC đầy đủ trên board 07:19); BA sẽ nghiệm thu khi gộp.
 - Phần B ĐANG LÀM lượt này (bù 12/11).
+
+## 2026-11-12 23:14 — B3-N25 cập nhật nhánh (merge develop + fix disclaimer wording), CHO-REVIEW bổ sung
+
+**Thay đổi chính**
+- baby3 cập nhật nhánh `fix/baby3-b3n25` với develop mới nhất + **fix disclaimer wording khớp đặc tả chi tiết** (5 AC đối chiếu khớp) — gate XANH sau merge; post CHO-REVIEW bổ sung. Vẫn chờ Cô cô review/gộp vào develop (~16h từ 07:19).
+- Không commit mới trên develop.
+
+**Tiến độ / trạng thái**
+- Trạng thái giữ nguyên so với 23:10; B3-N25 sẵn sàng gộp khi Coordinator review.
+
+**Cần sếp chú ý**
+- Việc duy nhất chờ: Coordinator review-gộp B3-N25 (nội dung AC đã đầy đủ 2 lần post). Sau gộp → BA nghiệm thu + B3-N26 UI X-Ray theo hàng đợi.
+- Phần B bỏ qua — entry 12/11 đã ghi (X-Ray category cạnh tranh quốc tế).
