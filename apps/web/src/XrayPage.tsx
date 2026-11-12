@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { API_BASE_URL, getAuthHeaders } from "./api.js";
+import { API_BASE_URL, http, getStoredUser } from "./api.js";
 
 // ── B3-N26 — G2 phần 2: trang X-Ray "Rủi ro của TÔI" ──────────
 // Dùng GET /api/risk-xray (B3-N25). KHÔNG khuyến nghị mua/bán — chỉ mô tả
@@ -16,6 +16,21 @@ interface OverlapWarning {
   factor: string;
   exposure: number;
   message: string;
+}
+
+interface StressScenario {
+  pillar: string;
+  currentScore: number;
+  stressedScore: number;
+  portfolioImpact: number;
+  empirical: boolean;
+  message: string;
+}
+
+interface StressResponse {
+  scenarios: StressScenario[];
+  pillarScores: { market: number; macro: number; sentiment: number };
+  disclaimer: string;
 }
 
 interface XrayResponse {
@@ -56,12 +71,13 @@ export default function XrayPage() {
   const [xray, setXray] = useState<XrayResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  // B3-N28 — G3 phần 2: stress test (API B3-N27). Lỗi → stressError ẩn section.
+  const [stress, setStress] = useState<StressResponse | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`${API_BASE_URL}/api/risk-xray`, { headers: getAuthHeaders() })
-      .then((r) => r.json())
-      .then((d: XrayResponse) => {
+    http<XrayResponse>(`${API_BASE_URL}/api/risk-xray`)
+      .then((d) => {
         if (!cancelled) setXray(d);
       })
       .catch((e) => {
@@ -69,6 +85,16 @@ export default function XrayPage() {
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
+      });
+    const user = getStoredUser();
+    if (!user) return; // chưa login — ẩn section stress
+    http<StressResponse>(`${API_BASE_URL}/api/stress-test?userId=${encodeURIComponent(user.userId)}`)
+      .then((d) => {
+        if (!cancelled) setStress(d);
+      })
+      .catch(() => {
+        // CSV thiếu / lỗi nguồn / 401 (http đã clearAuth) → ẩn section stress,
+        // không phá trang X-Ray
       });
     return () => {
       cancelled = true;
@@ -169,6 +195,59 @@ export default function XrayPage() {
           </div>
         </>
       )}
+      {/* B3-N28 — G3 phần 2: Stress test theo trụ GRI (API B3-N27).
+          Lỗi API → ẩn section, không phá trang X-Ray. */}
+      {stress?.scenarios && stress.scenarios.length > 0 && (
+        <div className="rounded-lg bg-slate-900 p-6" data-testid="stress-section">
+          <p className="text-sm text-slate-400">Stress test theo trụ GRI</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Kịch bản: mỗi trụ lên 70 (mức RED sát ngưỡng) — danh mục dự kiến
+            ảnh hưởng bao nhiêu (mô phỏng conservative).
+          </p>
+          <table className="mt-3 w-full text-sm" data-testid="stress-table">
+            <thead className="text-left text-slate-400">
+              <tr>
+                <th className="py-2">Trụ</th>
+                <th className="py-2 text-right">Điểm</th>
+                <th className="py-2 text-right">Kịch bản</th>
+                <th className="py-2 text-right">Ảnh hưởng</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stress.scenarios.map((s) => (
+                <tr key={s.pillar} className="border-t border-slate-800">
+                  <td className="py-2 capitalize">{s.pillar}</td>
+                  <td className="py-2 text-right tabular-nums">
+                    {s.currentScore.toFixed(1)} → {s.stressedScore}
+                  </td>
+                  <td
+                    className={`py-2 text-right font-medium tabular-nums ${
+                      s.portfolioImpact * 100 <= -10
+                        ? "text-rose-300"
+                        : s.portfolioImpact * 100 <= -5
+                          ? "text-amber-300"
+                          : "text-slate-300"
+                    }`}
+                    data-testid={`stress-impact-${s.pillar}`}
+                  >
+                    {(s.portfolioImpact * 100).toFixed(1)}%
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {stress.scenarios.map((s) => (
+            <p key={`${s.pillar}-msg`} className="mt-2 text-xs text-slate-500">
+              {s.message}
+            </p>
+          ))}
+          {/* Disclaimer render TỪ response — KHÔNG hardcode */}
+          <p className="mt-3 text-xs text-slate-500" data-testid="stress-disclaimer">
+            {stress.disclaimer}
+          </p>
+        </div>
+      )}
+      {/* stressError / scenarios rỗng → ẩn section (không render gì) */}
     </div>
   );
 }

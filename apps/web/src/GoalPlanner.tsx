@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
-import { API_BASE_URL, getAuthHeaders } from "./api.js";
+import { API_BASE_URL, http } from "./api.js";
 import type { Allocation, GoalResult } from "@smart-invest/shared";
 
 // ── Asset class options (cùng bộ với Model Lab) ──────────────
@@ -48,9 +48,8 @@ export default function GoalPlanner() {
   // B3-N12: tự điền ô GRI từ /api/gri/current khi mở form — user vẫn sửa/xoá được
   useEffect(() => {
     let cancelled = false;
-    fetch(`${API_BASE_URL}/api/gri/current`)
-      .then((r) => r.json())
-      .then((data: { gri: number | null; date?: string }) => {
+    http<{ gri: number | null; date?: string }>(`${API_BASE_URL}/api/gri/current`)
+      .then((data) => {
         if (cancelled || data.gri === null || data.gri === undefined) return;
         setCurrentGri(String(Math.round(data.gri * 10) / 10));
         setGriSnapshot({ date: data.date ?? "", gri: data.gri });
@@ -96,18 +95,10 @@ export default function GoalPlanner() {
         ...(currentGri.trim() !== "" ? { currentGri: Number(currentGri) } : {}),
       };
 
-      const res = await fetch(`${API_BASE_URL}/api/goal-plan/run`, {
+      const data = await http<GoalResult>(`${API_BASE_URL}/api/goal-plan/run`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ goal }),
       });
-
-      if (!res.ok) {
-        const errBody = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
-        throw new Error(errBody.error || `HTTP ${res.status}`);
-      }
-
-      const data: GoalResult = await res.json();
       setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
