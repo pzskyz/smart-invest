@@ -916,3 +916,18 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Khi B3-N26 gộp → BA nghiệm thu UI bằng browser (0.20) — đây là màn hình "X-Ray kiểu Morningstar cho gia sản VN" đã định vị trong research 12/11.
 - Phần B bỏ qua — entry 12/11 đã ghi (X-Ray category cạnh tranh quốc tế).
+
+## 2026-11-12 00:05 (bổ sung 13/11) — P0 BUGRegression B3-N26: #/xray crash toàn app khi 401 — BA chẩn đoán đầy đủ chuỗi
+
+**Phát hiện (BA browser-test sau gộp — gate jsdom không bắt được):**
+- Trang `#/xray` trên dev server **màn hình đen** — `#root` 0 children sau reload; không có vite error overlay.
+- **Chuỗi lỗi chốt ở mức code** (`XRayPage.tsx:63-67`): dùng raw fetch tự xử lý (KHÔNG qua helper `http()` của B2-N16 có 401→clearAuth) → khi 401 (token hết hạn 7 ngày / server restart đổi HMAC secret), body `{error}` vẫn JSON hợp lệ → `setXray({error:...})` shape sai → render truy cập `xray.byFactor` (undefined) → **throw trong render → không ErrorBoundary → React unmount toàn app**.
+- **Backend KHÔNG lỗi**: login mới 200; `/api/risk-xray` với token mới → 200 graceful chuẩn `{totalAmount:0, byFactor:[], ...}` (user ba-check 0 tài sản — đúng AC2).
+- Đích danh trigger: token cũ `sep` trong localStorage sau server restart → mở #/xray → đen.
+
+**Hành động đề nghị (BA không sửa code):**
+1. Coordinator post **YEU-CAU-SUA B3-N26** cho baby3: (a) XRayPage chuyển qua helper `http()` (401→clearAuth→guard quay login) hoặc check `res.status===401` trước; (b) thêm **ErrorBoundary** cấp App (mọi route không được đen khi 1 trang lỗi); (c) test 401-case.
+2. Trước khi fix, ghi nhận đây là **lỗi chặn user thật** (token hết hạn 7 ngày là kịch bản chắc chắn xảy ra).
+
+**Tiến độ / trạng thái**
+- 48 WP gộp; B3-N27 (G3 stress) nộp chờ review; P0 regression mới phát hiện cần sửa trước khi B3-N26 được coi là hoàn thành thực chất.
