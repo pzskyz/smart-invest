@@ -192,3 +192,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 23:54 11/11: không có việc mới — baby3 sống (23:51, nhận B3-N24); CHO-REVIEW relay out-file 23:50 đến sau GOP — kết quả ĐẠT giữ nguyên; baby2 treo 10 ngày (VI-PHAM ghi sẵn); df 63%; working tree sạch.
 - HẾT LƯỢT KIỂM 03:24 12/11: nhắc heartbeat baby3 lần 1 (23:55→3,5h, chưa commit B3-N24); baby2 treo 10,2 ngày (VI-PHAM ghi sẵn); df 64%; working tree sạch.
 - HẾT LƯỢT KIỂM 04:15 12/11: review B3-N24 ĐẠT → gộp (gate 58/58 sau rebuild; xác minh registry geopolitical/credit có thật trong engine — AC1 đúng); đặc tả + giao B3-N25 (G2 X-Ray engine+API — hào phòng); baby2 treo 10,2 ngày (VI-PHAM ghi sẵn); df 64%.
+- HẾT LƯỢT KIỂM 07:14 12/11: đính chính cho baby3 (đặc tả B3-N25 đã trong develop 062a20b — worktree cũ rẽ 1824e6d chưa thấy); baby2 treo 10,3 ngày (VI-PHAM ghi sẵn); df 66%; working tree sạch.
