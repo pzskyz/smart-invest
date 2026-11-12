@@ -46,3 +46,12 @@ export {
   type OverlapWarning,
   type RiskXrayResult,
 } from "./risk-xray.js";
+export {
+  computeStressTest,
+  marketSensitivityFromSeries,
+  STRESS_DISCLAIMER,
+  type ClassAllocation as StressClassAllocation,
+  type PillarScores,
+  type StressScenario,
+  type StressTestResult,
+} from "./stress-test.js";

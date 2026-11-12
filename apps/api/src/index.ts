@@ -7,6 +7,7 @@ import { registerBacktestRoutes } from "./routes/backtest.js";
 import { registerGoalPlanRoutes } from "./routes/goal-plan.js";
 import { registerGriRoutes } from "./routes/gri.js";
 import { registerTaxReportRoutes } from "./routes/tax-report.js";
+import { registerStressTestRoutes } from "./routes/stress-test.js";
 import { registerRiskXrayRoutes } from "./routes/risk-xray.js";
 import { registerAuth } from "./auth.js";
 import { createDb, type Db } from "./db/repo.js";
@@ -50,6 +51,9 @@ export function buildApp(db: Db = createDb().db): FastifyInstance {
 
     // B3-N21: báo cáo thuế theo năm — GET /api/tax-report (FIFO, disclaimer)
     registerTaxReportRoutes(instance, db);
+
+    // B3-N27: G3 stress test theo trụ GRI — GET /api/stress-test (Bộ G cuối)
+    registerStressTestRoutes(instance, db);
 
     // B3-N25: G2 phần 1 — GET /api/risk-xray (exposure theo factor + overlap)
     registerRiskXrayRoutes(instance, db);
