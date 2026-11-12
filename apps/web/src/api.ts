@@ -84,7 +84,7 @@ export type Transaction = {
   note: string | null;
 };
 
-async function http<T>(url: string, init?: RequestInit): Promise<T> {
+export async function http<T>(url: string, init?: RequestInit): Promise<T> {
   // Chỉ gửi Content-Type: application/json khi có body (POST/PATCH).
   // DELETE không có body → KHÔNG gửi header, tránh Fastify reject "body cannot be empty".
   const headers: Record<string, string> = { ...getAuthHeaders() }; // B2-N16: Bearer tự gắn

@@ -184,3 +184,94 @@ describe("XrayPage — Stress test section (B3-N28)", () => {
     expect(screen.getByText("72")).toBeTruthy();
   });
 });
+
+// ── B3-N28 fix P0 B3-N26 (ghép kèm): 401 → không crash + về login ──
+
+describe("XrayPage — 401 fix P0 B3-N26 (ghép B3-N28)", () => {
+  it("401 → http() clearAuth + XrayPage renders 'Lỗi' không crash; token đã xoá", async () => {
+    seedAuth();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        return {
+          ok: false,
+          status: 401,
+          json: async () => ({ error: "Chưa xác thực — cần Bearer token" }),
+        } as unknown as Response;
+      }),
+    );
+    render(<XrayPage />);
+
+    // http() 401 → clearAuth (token xoá) + throw → XrayPage catch → "Lỗi:" render
+    await waitFor(() =>
+      expect(screen.getByText(/Lỗi:/)).toBeTruthy(),
+    );
+    // Token đã bị clearAuth xoá → ErrorBoundary/guard "về login" ở lần render kế
+    expect(localStorage.getItem("si_token")).toBeNull();
+    // Không crash — trang vẫn render cấu trúc (h1 tồn tại)
+    expect(screen.getByText(/Rủi ro của TÔI/)).toBeTruthy();
+  });
+});
+
+// ── B3-N28 — ErrorBoundary cấp App (test riêng) ──
+import ErrorBoundary from "./ErrorBoundary";
+
+function Boom(): null {
+  throw new Error("boom-test-crash");
+}
+
+describe("ErrorBoundary — P0 fix B3-N26 (ghép B3-N28)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    cleanup();
+    localStorage.clear();
+  });
+
+  it("crash component → fallback 'Đã xảy ra lỗi' render, KHÔNG unmount toàn app", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {}); // Ẩn lỗi log test
+    render(
+      <ErrorBoundary>
+        <Boom />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByText(/Đã xảy ra lỗi hiển thị/)).toBeTruthy();
+    expect(screen.getByText(/Tải lại trang/)).toBeTruthy();
+    vi.restoreAllMocks();
+  });
+});
+
+describe("XrayPage — fix P0 401 (B3-N28)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    cleanup();
+    localStorage.clear();
+  });
+
+  function seedAuth(): void {
+    localStorage.setItem("si_token", "expired-token");
+    localStorage.setItem(
+      "si_user",
+      JSON.stringify({ userId: "00000000-0000-0000-0000-000000000001", username: "user401" }),
+    );
+  }
+
+  it("401 → http() clearAuth + hiển thị lỗi KHÔNG crash (chữ từ response)", async () => {
+    void 0;
+    seedAuth();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: false,
+        status: 401,
+        json: async () => ({ error: "Chưa xác thực — token hết hạn (401 cố ý test)" }),
+      }) as unknown as Response),
+    );
+    render(<XrayPage />);
+    // http() throw Error("...401 cố ý test...") → XrayPage catch → setError (không crash)
+    await waitFor(() => expect(screen.getByText(/401 cố ý test/)).toBeTruthy());
+    // Token đã bị clearAuth xoá → App guard sẽ quay về login ở render kế
+    expect(localStorage.getItem("si_token")).toBeNull();
+    // Không có bảng/warnings (chưa có data)
+    expect(screen.queryByTestId("xray-table")).toBeNull();
+  });
+});

@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { API_BASE_URL, getAuthHeaders } from "./api.js";
+import { API_BASE_URL, http } from "./api.js";
 import { BACKTEST_DISCLAIMER } from "@smart-invest/shared";
 import type {
   Allocation,
@@ -173,18 +173,10 @@ export default function ModelLab() {
         }
       }
 
-      const res = await fetch(`${API_BASE_URL}/api/backtest/run`, {
+      const data = await http<BacktestRunResponse>(`${API_BASE_URL}/api/backtest/run`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...getAuthHeaders() },
         body: JSON.stringify({ models }),
       });
-
-      if (!res.ok) {
-        const errBody = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
-        throw new Error(errBody.error || `HTTP ${res.status}`);
-      }
-
-      const data: BacktestRunResponse = await res.json();
       setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

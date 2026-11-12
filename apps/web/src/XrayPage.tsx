@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { API_BASE_URL, getAuthHeaders, getStoredUser } from "./api.js";
+import { API_BASE_URL, http, getStoredUser } from "./api.js";
 
 // ── B3-N26 — G2 phần 2: trang X-Ray "Rủi ro của TÔI" ──────────
 // Dùng GET /api/risk-xray (B3-N25). KHÔNG khuyến nghị mua/bán — chỉ mô tả
@@ -76,9 +76,8 @@ export default function XrayPage() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`${API_BASE_URL}/api/risk-xray`, { headers: getAuthHeaders() })
-      .then((r) => r.json())
-      .then((d: XrayResponse) => {
+    http<XrayResponse>(`${API_BASE_URL}/api/risk-xray`)
+      .then((d) => {
         if (!cancelled) setXray(d);
       })
       .catch((e) => {
@@ -89,18 +88,13 @@ export default function XrayPage() {
       });
     const user = getStoredUser();
     if (!user) return; // chưa login — ẩn section stress
-    fetch(`${API_BASE_URL}/api/stress-test?userId=${encodeURIComponent(user.userId)}`, {
-      headers: getAuthHeaders(),
-    })
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
-      })
-      .then((d: StressResponse) => {
+    http<StressResponse>(`${API_BASE_URL}/api/stress-test?userId=${encodeURIComponent(user.userId)}`)
+      .then((d) => {
         if (!cancelled) setStress(d);
       })
       .catch(() => {
-        // CSV thiếu / lỗi nguồn → ẩn section stress, không phá trang X-Ray
+        // CSV thiếu / lỗi nguồn / 401 (http đã clearAuth) → ẩn section stress,
+        // không phá trang X-Ray
       });
     return () => {
       cancelled = true;
