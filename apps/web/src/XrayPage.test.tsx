@@ -93,3 +93,94 @@ describe("XrayPage — Rủi ro của TÔI (B3-N26)", () => {
     expect(screen.queryByTestId("xray-warning")).toBeNull();
   });
 });
+
+// ── B3-N28 — G3 phần 2: Stress test trong trang X-Ray ──
+
+const STRESS_RESPONSE = {
+  scenarios: [
+    {
+      pillar: "market",
+      currentScore: 32.4,
+      stressedScore: 70,
+      portfolioImpact: -0.121, // ≤ −10% → rose
+      empirical: true,
+      message: "Trụ market lên 70 → danh mục dự kiến −12.1%. [sensitivity empirical]",
+    },
+    {
+      pillar: "macro",
+      currentScore: 18.2,
+      stressedScore: 70,
+      portfolioImpact: -0.031, // > −5% → slate
+      empirical: false,
+      message: "Trụ macro lên 70 → danh mục dự kiến −3.1%. [conservative]",
+    },
+  ],
+  pillarScores: { market: 32.4, macro: 18.2, sentiment: 0 },
+  disclaimer: "Mô phỏng dựa trên dữ liệu lịch sử — tham khảo, KHÔNG phải tư vấn mua/bán đầu tư. (số cố ý khác hardcode)",
+};
+
+function mockBoth(xray: unknown, stress: unknown) {
+  return vi.fn(async (url: string | URL | Request) => {
+    const u = String(url);
+    const data = u.includes("/api/stress-test")
+      ? stress
+      : u.includes("/api/risk-xray")
+        ? xray
+        : {};
+    return { ok: true, status: 200, json: async () => data } as unknown as Response;
+  }) as unknown as typeof fetch;
+}
+
+describe("XrayPage — Stress test section (B3-N28)", () => {
+  it("AC1+AC2: render scenarios từ response — màu impact theo mức (rose ≤−10%, slate >−5%)", async () => {
+    vi.stubGlobal("fetch", mockBoth(REPORT, STRESS_RESPONSE));
+    seedAuth();
+    render(<XrayPage />);
+
+    await waitFor(() => expect(screen.getByTestId("stress-section")).toBeTruthy());
+    // Bảng + dòng scenarios
+    expect(screen.getByTestId("stress-table")).toBeTruthy();
+    expect(screen.getByText(/32\.4 → 70/)).toBeTruthy();
+    // Màu: market −12.1% → rose; macro −3.1% → slate
+    const rose = screen.getByTestId("stress-impact-market");
+    expect(rose.className).toContain("text-rose-300");
+    expect(rose.textContent).toContain("-12.1%");
+    const slate = screen.getByTestId("stress-impact-macro");
+    expect(slate.className).toContain("text-slate-300");
+  });
+
+  it("AC3: disclaimer render TỪ response stress (không hardcode)", async () => {
+    vi.stubGlobal("fetch", mockBoth(REPORT, STRESS_RESPONSE));
+    seedAuth();
+    render(<XrayPage />);
+    await waitFor(() => expect(screen.getByTestId("stress-disclaimer")).toBeTruthy());
+    expect(screen.getByTestId("stress-disclaimer").textContent).toContain(
+      STRESS_RESPONSE.disclaimer,
+    );
+  });
+
+  it("AC4: stress API lỗi (CSV thiếu) → section ẩn, trang X-Ray vẫn render bình thường", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL | Request) => {
+        if (String(url).includes("/api/stress-test")) {
+          return {
+            ok: false,
+            status: 500,
+            json: async () => ({ error: "gri_daily thiếu" }),
+          } as unknown as Response;
+        }
+        return { ok: true, status: 200, json: async () => REPORT } as unknown as Response;
+      }),
+    );
+    seedAuth();
+    render(<XrayPage />);
+
+    // X-Ray vẫn render
+    await waitFor(() => expect(screen.getByTestId("xray-table")).toBeTruthy());
+    // Section stress ẩn (không render)
+    expect(screen.queryByTestId("stress-section")).toBeNull();
+    // Không crash
+    expect(screen.getByText("72")).toBeTruthy();
+  });
+});
