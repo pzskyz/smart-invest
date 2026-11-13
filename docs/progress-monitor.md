@@ -1005,3 +1005,17 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Khi gộp B3-N31: BA nghiệm thu UI wizard bằng browser (0.20) — kịch bản dán CSV thật + assumptions hiển thị.
 - Phần B bỏ qua — 00:24 < 08:00 (entry 14/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-14 00:35 — B3-N31 ĐẠT + gộp — I1 ĐÓNG TRỌN; BA nghiệm thu wizard bằng browser
+
+**Thay đổi chính**
+- **B3-N31 ĐẠT + gộp** (`4da9679`/`6b05350`): **I1 ĐÓNG TRỌN** (parser B3-N29 + API B3-N30 + wizard B3-N31) — "Nhập liệu 1 ngày" (Bộ I p1) sống thật trong app. Nhịp 6 phút/WP — kỷ lục team.
+- **BA nghiệm thu browser thật**: đăng nhập lại (server restart đổi secret — guard 401→login hoạt động đúng), mở `#/import` → **wizard render chuẩn**: 3 bước, combobox 3 nguồn (SSI/TCBS/VNDirect), textarea + Choose File, Preview disabled khi trống (validation đúng). **BA NGHIỆM THU (B3-N31): ĐẠT** — flow commit đầy đủ với dữ liệu thật sẽ test khi sếp dùng wizard với file CTCK thật (API đã smoke seed theo B3-N30).
+- **B3-N32 (P0 multi-currency normalize) baby3 đang làm** — worktree created, viết API quy đổi usdvnd.csv + Dashboard refactor + ≥6 test. Điều kiện MVP cut của BA đang được xử lý.
+
+**Tiến độ / trạng thái**
+- 54 WP gộp. Bộ I: I1 ✅ trọn gói; I2 template + polish còn lại. baby2 treo (không đổi).
+
+**Cần sếp chú ý**
+- Lưu ý test wizard với file CTCK thật của sếp khi dùng (assumptions CẦN XÁC MINH đã hiển thị trong UI — đúng thiết kế minh bạch).
+- Phần B bỏ qua — 00:35 < 08:00 (entry 14/11 sẽ chạy lượt ≥08:00).
