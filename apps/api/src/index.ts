@@ -10,6 +10,7 @@ import { registerTaxReportRoutes } from "./routes/tax-report.js";
 import { registerImportRoutes } from "./routes/import.js";
 import { registerStressTestRoutes } from "./routes/stress-test.js";
 import { registerRiskXrayRoutes } from "./routes/risk-xray.js";
+import { registerPortfolioSummaryRoutes } from "./routes/portfolio-summary.js";
 import { registerAuth } from "./auth.js";
 import { createDb, type Db } from "./db/repo.js";
 
@@ -61,6 +62,9 @@ export function buildApp(db: Db = createDb().db): FastifyInstance {
 
     // B3-N25: G2 phần 1 — GET /api/risk-xray (exposure theo factor + overlap)
     registerRiskXrayRoutes(instance, db);
+
+    // B3-N32: P0 multi-currency — GET /api/portfolio/summary (quy đổi VND)
+    registerPortfolioSummaryRoutes(instance, db);
   });
 
   return app;
