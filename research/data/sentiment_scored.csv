@@ -1,20 +1,117 @@
 date,channel,source,headline,link,sentiment
+2026-11-13,tai-chinh,vietnamnet,"Thanh tra việc giảm lãi suất tại các ngân hàng ngay trong tháng 11",https://vietnamnet.vn/thanh-tra-viec-giam-lai-suat-ngay-trong-thang-11-2574567.html,0.648
+2026-11-13,tai-chinh,vietnamnet,"Lãi suất ngân hàng hôm nay 13/11/2026: 'Ông lớn' Big4 giảm kỳ hạn 15-18 tháng",https://vietnamnet.vn/lai-suat-ngan-hang-hom-nay-13-11-2026-ong-lon-big4-giam-ky-han-15-18-thang-2574504.html,0.500
+2026-11-13,tai-chinh,vietnamnet,"VPBank ‘House of Diamond’: Khi sự đủ đầy khởi nguồn từ cân bằng bên trong",https://vietnamnet.vn/vpbank-house-of-diamond-khi-su-du-day-khoi-nguon-tu-can-bang-ben-trong-2574492.html,0.500
+2026-11-13,tai-chinh,vietnamnet,"Giá bạc trong nước diễn biến trái chiều, thế giới hồi phục",https://vietnamnet.vn/gia-bac-trong-nuoc-dien-bien-trai-chieu-the-gioi-hoi-phuc-2574503.html,0.769
+2026-11-13,tai-chinh,vietnamnet,"Vietlott vừa tìm thấy tấm vé trúng độc đắc hơn 25,9 tỷ đồng",https://vietnamnet.vn/vietlott-vua-tim-thay-tam-ve-trung-doc-dac-hon-25-9-ty-dong-2574464.html,0.500
+2026-11-13,tai-chinh,vietnamnet,"Giá vàng hôm nay 13/11: Thế giới tăng hơn 32 USD, vượt mốc 3.900 USD/ounce",https://vietnamnet.vn/gia-vang-hom-nay-13-11-the-gioi-lao-doc-mat-moc-3-900-usd-ounce-2574395.html,0.769
+2026-11-13,tai-chinh,vietnamnet,"Giảm lãi suất: Để người vay được lợi, người gửi tiền không thiệt",https://vietnamnet.vn/giam-lai-suat-lam-sao-de-nguoi-vay-duoc-loi-nguoi-gui-tien-khong-thiet-2573986.html,0.648
+2026-11-13,tai-chinh,vietnamnet,"Giá vàng giảm không phanh, kịch bản lùi về 2.890 USD được nhắc tới",https://vietnamnet.vn/gia-vang-lao-doc-kich-ban-lui-ve-2-890-usd-duoc-nhac-toi-2574374.html,0.231
+2026-11-13,kinh-doanh,vnexpress,"Muji xin lỗi vì hơn 1 triệu thẻ tín dụng có nguy cơ lộ dữ liệu",https://vnexpress.net/muji-xin-loi-vi-hon-1-trieu-the-tin-dung-co-nguy-co-lo-du-lieu-5144303.html,0.500
+2026-11-13,kinh-doanh,vnexpress,"Nhà đầu tư ồ ạt bắt đáy cổ phiếu Nvidia",https://vnexpress.net/nha-dau-tu-o-at-bat-day-co-phieu-nvidia-5144278.html,0.769
+2026-11-13,kinh-doanh,vnexpress,"Lo ngại 'ngân sách thất thu, nợ xấu tích tụ' khi doanh nghiệp lập hai báo cáo tài chính",https://vnexpress.net/lo-ngai-ngan-sach-that-thu-no-xau-tich-tu-khi-doanh-nghiep-lap-hai-bao-cao-tai-chinh-5144263.html,0.083
+2026-11-13,kinh-doanh,vnexpress,"Đề xuất người kêu gọi từ thiện phải sao kê tài khoản",https://vnexpress.net/de-xuat-nguoi-keu-goi-tu-thien-phai-sao-ke-tai-khoan-5144276.html,0.500
+2026-11-13,kinh-doanh,vnexpress,"Nhân viên Nvidia bênh vực Jensen Huang giữa bê bối đời tư",https://vnexpress.net/nhan-vien-nvidia-benh-vuc-jensen-huang-giua-be-boi-doi-tu-5144180.html,0.500
+2026-11-13,kinh-doanh,vnexpress,"Sự nghiệp thăng trầm của Jensen Huang",https://vnexpress.net/su-nghiep-thang-tram-cua-jensen-huang-5144203.html,0.500
+2026-11-13,kinh-doanh,vnexpress,"Nới điều kiện chào bán cổ phiếu lần đầu từ 1/3/2027",https://vnexpress.net/noi-dieu-kien-chao-ban-co-phieu-lan-dau-tu-1-3-2027-5144177.html,0.500
+2026-11-13,kinh-doanh,vnexpress,"Giá vàng miếng lùi về 138 triệu đồng, thấp nhất 11 tháng",https://vnexpress.net/gia-vang-mieng-lui-ve-138-trieu-dong-thap-nhat-11-thang-5144160.html,0.500
+2026-11-13,kinh-doanh,vnexpress,"Tài sản của Jensen Huang giảm tiếp hơn 6 tỷ USD",https://vnexpress.net/tai-san-cua-jensen-huang-giam-tiep-hon-6-ty-usd-5144093.html,0.231
+2026-11-13,kinh-doanh,vnexpress,"Giá vé máy bay Tết Đinh Mùi nhiều chặng tăng nhanh",https://vnexpress.net/gia-ve-may-bay-tet-dinh-mui-nhieu-chang-tang-nhanh-5143344.html,0.769
+2026-11-13,kinh-doanh,vnexpress,"Công ty ông Trần Bá Dương chốt đơn xuất khẩu chuối gần nửa tỷ USD",https://vnexpress.net/cong-ty-ong-tran-ba-duong-chot-don-xuat-khau-chuoi-gan-nua-ty-usd-5144068.html,0.500
+2026-11-13,kinh-doanh,vnexpress,"VCCI kiến nghị giảm tỷ lệ tái chế với điện thoại di động từ 15% xuống 3%",https://vnexpress.net/vcci-kien-nghi-giam-ty-le-tai-che-voi-dien-thoai-di-dong-tu-15-xuong-3-5144035.html,0.231
+2026-11-13,kinh-doanh,vnexpress,"SGI Capital: Chứng khoán vẫn còn nguy cơ vỡ nợ margin",https://vnexpress.net/sgi-capital-chung-khoan-van-con-nguy-co-vo-no-margin-5144031.html,0.083
+2026-11-13,kinh-doanh,vnexpress,"Loạt 'ông lớn' xây dựng Trung Quốc muốn tăng đầu tư tại Việt Nam",https://vnexpress.net/loat-ong-lon-xay-dung-trung-quoc-muon-tang-dau-tu-tai-viet-nam-5144057.html,0.917
+2026-11-13,kinh-doanh,vnexpress,"Bà Nguyễn Vân Linh: 'Thừa kế tài sản chưa đủ tiếp nối di sản'",https://vnexpress.net/ba-nguyen-van-linh-thua-ke-tai-san-chua-du-tiep-noi-di-san-5137371.html,0.500
+2026-11-13,tin-moi,vnexpress,"Hai tiêu binh liên tiếp ngất xỉu cạnh Tổng thống Macron",https://vnexpress.net/hai-tieu-binh-lien-tiep-ngat-xiu-canh-tong-thong-macron-5144272.html,0.500
+2026-11-13,tin-moi,vnexpress,"Cho em chồng thuê nhà giá rẻ vẫn bị oán trách",https://vnexpress.net/cho-em-chong-thue-nha-gia-re-van-bi-oan-trach-5144279.html,0.500
+2026-11-13,tin-moi,vnexpress,"Dấu ấn Jensen Huang tại trụ sở Nvidia rộng hơn 116.000 m2",https://vnexpress.net/dau-an-jensen-huang-tai-tru-so-nvidia-rong-hon-116-000-m2-5144289.html,0.500
+2026-11-13,tin-moi,vnexpress,"6 không gian tiệc cuối năm bên vịnh Hạ Long",https://vnexpress.net/6-khong-gian-tiec-cuoi-nam-ben-vinh-ha-long-5144209.html,0.500
+2026-11-13,tin-moi,vnexpress,"U bàng quang tái phát sau 5 lần phẫu thuật",https://vnexpress.net/u-bang-quang-tai-phat-sau-5-lan-phau-thuat-5144165.html,0.500
+2026-11-13,tin-moi,vnexpress,"Tân Cảng Sài Gòn kết nối cảng biển với công trường điện gió",https://vnexpress.net/tan-cang-sai-gon-ket-noi-cang-bien-voi-cong-truong-dien-gio-5143973.html,0.500
+2026-11-13,tin-moi,vnexpress,"5 tiêu chí của một tòa nhà hiệu suất cao",https://vnexpress.net/5-tieu-chi-cua-mot-toa-nha-hieu-suat-cao-5141162.html,0.500
+2026-11-13,tin-moi,vnexpress,"Chàng trai suýt liệt tự bước đi sau 6 tháng điều trị",https://vnexpress.net/chang-trai-suyt-liet-tu-buoc-di-sau-6-thang-dieu-tri-5143012.html,0.500
+2026-11-13,tin-moi,vnexpress,"Khói bụi mù mịt khi cửa hàng gas ở TP HCM phát nổ",https://vnexpress.net/khoi-bui-mu-mit-khi-cua-hang-gas-o-tp-hcm-phat-no-5144296.html,0.500
+2026-11-13,tin-moi,vnexpress,"Văn Mai Hương hát mừng đám cưới chiến sĩ Trường Sa",https://vnexpress.net/van-mai-huong-hat-mung-dam-cuoi-chien-si-truong-sa-5144148.html,0.500
+2026-11-13,tin-moi,vnexpress,"Đố bạn tìm thấy số 10 trong 5 giây",https://vnexpress.net/do-ban-tim-thay-so-10-trong-5-giay-5142836.html,0.500
+2026-11-13,tin-moi,vnexpress,"Dãy nhà đổ nát sau vụ nổ cửa hàng gas ở TP HCM",https://vnexpress.net/day-nha-do-nat-sau-vu-no-cua-hang-gas-o-tp-hcm-5144288.html,0.500
+2026-11-13,tin-moi,vnexpress,"5 thay đổi trên cơ thể cho thấy bạn đang già đi",https://vnexpress.net/5-thay-doi-tren-co-the-cho-thay-ban-dang-gia-di-5143860.html,0.500
+2026-11-13,tin-moi,vnexpress,"Cặp song sinh 12 tuổi được nắn chỉnh thẳng cột sống",https://vnexpress.net/cap-song-sinh-12-tuoi-duoc-nan-chinh-thang-cot-song-5144271.html,0.500
+2026-11-13,tin-moi,vnexpress,"Bệnh nhân sử dụng vaccine ung thư Nga không phát hiện di căn",https://vnexpress.net/benh-nhan-su-dung-vaccine-ung-thu-nga-khong-phat-hien-di-can-5144267.html,0.500
+2026-11-13,tin-moi,vnexpress,"Quản trị viên fanpage 'Cấm Xóa Bài' bị tạm giữ hình sự",https://vnexpress.net/quan-tri-vien-fanpage-cam-xoa-bai-bi-tam-giu-hinh-su-5144286.html,0.231
+2026-11-13,tin-moi,vnexpress,"Mặt bằng nhỏ hút khách nhờ xu hướng giải trí của Gen Z",https://vnexpress.net/mat-bang-nho-hut-khach-nho-xu-huong-giai-tri-cua-gen-z-5140293.html,0.500
+2026-11-13,tin-moi,vnexpress,"Đà Nẵng vào top 10 điểm đến thế giới dịp Giáng sinh và năm mới",https://vnexpress.net/da-nang-vao-top-10-diem-den-the-gioi-dip-giang-sinh-va-nam-moi-5144142.html,0.500
+2026-11-13,tin-moi,vnexpress,"Thi cử: đổi mới hay đuổi bắt?",https://vnexpress.net/thi-cu-doi-moi-hay-duoi-bat-5144237.html,0.500
+2026-11-13,tin-moi,vnexpress,"Chủ doanh nghiệp thời AI cần làm CEO theo cách mới",https://vnexpress.net/chu-doanh-nghiep-thoi-ai-can-lam-ceo-theo-cach-moi-5144015.html,0.500
+2026-11-13,tin-moi,vnexpress,"5 loại hạt giàu vitamin E tốt cho tế bào mắt",https://vnexpress.net/5-loai-hat-giau-vitamin-e-tot-cho-te-bao-mat-5144175.html,0.500
+2026-11-13,tin-moi,vnexpress,"Scaloni bật khóc khi thông báo tiếp tục dẫn dắt Argentina đến 2030",https://vnexpress.net/scaloni-bat-khoc-khi-thong-bao-tiep-tuc-dan-dat-argentina-den-2030-5144188.html,0.500
+2026-11-13,tin-moi,vnexpress,"Bộ trưởng Vũ Hải Quân: Phải bảo vệ bí mật thông tin người dùng dịch vụ bưu chính",https://vnexpress.net/bo-truong-vu-hai-quan-phai-bao-ve-bi-mat-thong-tin-nguoi-dung-dich-vu-buu-chinh-5144261.html,0.500
+2026-11-13,tin-moi,vnexpress,"Từ nhân viên quán bar đến 'trùm' đường dây khí cười trăm tỷ",https://vnexpress.net/tu-nhan-vien-quan-bar-den-trum-duong-day-khi-cuoi-tram-ty-5144246.html,0.500
+2026-11-13,tin-moi,vnexpress,"Phát hiện xe máy của du khách Kuwait mất tích tại đèo Ô Quy Hồ",https://vnexpress.net/phat-hien-xe-may-cua-du-khach-kuwait-mat-tich-tai-deo-o-quy-ho-5144253.html,0.231
+2026-11-13,tin-moi,vnexpress,"Nhiều người bị thương được giải cứu trong dãy nhà đổ sập ở TP HCM",https://vnexpress.net/nhieu-nguoi-bi-thuong-duoc-giai-cuu-trong-day-nha-do-sap-o-tp-hcm-5144277.html,0.500
+2026-11-13,tin-moi,vnexpress,"Doanh nghiệp và người dùng đình trệ giao dịch vì Microsoft gặp sự cố",https://vnexpress.net/doanh-nghiep-va-nguoi-dung-dinh-tre-giao-dich-vi-microsoft-gap-su-co-5144222.html,0.231
+2026-11-13,tin-moi,vnexpress,"Nữ lãnh đạo 'YOLO' của Nvidia vướng nghi vấn ngoại tình với Jensen Huang",https://vnexpress.net/nu-lanh-dao-yolo-cua-nvidia-vuong-nghi-van-ngoai-tinh-voi-jensen-huang-5144252.html,0.500
+2026-11-13,tin-moi,vnexpress,"Đâm đầu vào ngõ cụt sau một năm bỏ phố về quê làm IT",https://vnexpress.net/dam-dau-vao-ngo-cut-sau-mot-nam-bo-pho-ve-que-lam-it-5144215.html,0.500
+2026-11-13,tin-moi,vnexpress,"Những ngày cuối hỗn loạn của Carrick",https://vnexpress.net/nhung-ngay-cuoi-hon-loan-cua-carrick-5143937.html,0.500
+2026-11-13,tin-moi,vnexpress,"Khu công nghiệp IDICO thêm dự án quốc tế 500 triệu USD",https://vnexpress.net/khu-cong-nghiep-idico-them-du-an-quoc-te-500-trieu-usd-5144238.html,0.500
+2026-11-13,tin-moi,vnexpress,"Robot phẫu thuật cắt u ung thư đại tràng di căn hạch",https://vnexpress.net/robot-phau-thuat-cat-u-ung-thu-dai-trang-di-can-hach-5144174.html,0.500
+2026-11-13,tin-moi,vnexpress,"Ngủ thế nào trước giải chạy đêm để không mất sức",https://vnexpress.net/ngu-truoc-giai-chay-dem-the-nao-khong-mat-suc-5144173.html,0.769
+2026-11-13,tin-moi,vnexpress,"Tràng An vào danh sách Di sản địa chất của thế giới",https://vnexpress.net/trang-an-vao-danh-sach-di-san-dia-chat-cua-the-gioi-5143890.html,0.500
+2026-11-13,tin-moi,vnexpress,"Chuyến bay ác mộng của vợ chồng bị 'gắn thẻ hành lý vào valy cần sa'",https://vnexpress.net/chuyen-bay-ac-mong-cua-vo-chong-bi-gan-the-hanh-ly-vao-valy-can-sa-5144265.html,0.500
+2026-11-13,tin-moi,vnexpress,"Fernandes hai lần từ chối gia hạn với Man Utd",https://vnexpress.net/fernandes-hai-lan-tu-choi-gia-han-voi-man-utd-5144259.html,0.500
+2026-11-13,tin-moi,vnexpress,"FIFA chốt đội thay Mỹ ở U17 World Cup 2026",https://vnexpress.net/fifa-chot-doi-thay-my-o-u17-world-cup-2026-5144262.html,0.500
+2026-11-13,tin-moi,vnexpress,"Hắt nước bẩn lên ôtô ngoài đường, chủ quán bị công an mời làm việc",https://vnexpress.net/hat-nuoc-ban-len-oto-ngoai-duong-chu-quan-bi-cong-an-moi-lam-viec-5144213.html,0.500
+2026-11-13,tin-moi,vnexpress,"Top 5 xe sedan bán nhiều nhất tháng 10",https://vnexpress.net/oto-xe-may/v-car/doanh-so/top-5-xe-sedan-ban-nhieu-nhat-thang-10-5144201.html,0.500
+2026-11-13,tin-moi,vnexpress,"Chờ ngày mình chung đôi",https://vnexpress.net/cho-ngay-minh-chung-doi-5138686.html,0.500
+2026-11-13,tin-moi,vnexpress,"Tôi đã sai khi không cho vợ chồng con trai mượn tiền mua nhà",https://vnexpress.net/toi-da-sai-khi-khong-cho-vo-chong-con-trai-muon-tien-mua-nha-5144218.html,0.500
+2026-11-13,tin-moi,vnexpress,"Sắc vóc diễn viên Gen Z Thu Hà Ceri",https://vnexpress.net/sac-voc-dien-vien-gen-z-thu-ha-ceri-5143277.html,0.500
+2026-11-13,tin-moi,vnexpress,"Đồng Tháp tổ chức lễ hội cá tra",https://vnexpress.net/dong-thap-to-chuc-le-hoi-ca-tra-5144221.html,0.500
+2026-11-13,tin-moi,vnexpress,"Tranh cãi về bồn tiểu đứng cho nữ",https://vnexpress.net/tranh-cai-ve-bon-tieu-dung-cho-nu-5143855.html,0.500
+2026-11-13,chung-khoan,tuoitre,"Ông Trần Bá Dương: Trồng chuối có thể mang lại tỉ suất lợi nhuận cao gấp 4-6 lần ngành cơ khí",https://tuoitre.vn/ong-tran-ba-duong-trong-chuoi-co-the-mang-lai-ti-suat-loi-nhuan-cao-gap-4-6-lan-nganh-co-khi-100261113112548205.htm,0.769
+2026-11-13,chung-khoan,tuoitre,"50 nhà máy cùng một sản phẩm, làm sao để khách Mỹ chọn hàng Việt?",https://tuoitre.vn/50-nha-may-cung-mot-san-pham-lam-sao-de-khach-my-chon-hang-viet-100261112232610761.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Đề xuất kiểm tra thực phẩm nhập khẩu theo mức độ nguy cơ, tránh ùn tắc tại cửa khẩu",https://tuoitre.vn/de-xuat-kiem-tra-thuc-pham-nhap-khau-theo-muc-do-nguy-co-tranh-nguy-co-un-tac-tai-cua-khau-100261113115900367.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Quảng Ngãi siết biên giới Lào kiểm soát dịch tả heo châu Phi",https://tuoitre.vn/quang-ngai-siet-bien-gioi-lao-kiem-soat-dich-ta-heo-chau-phi-100261113113702327.htm,0.231
+2026-11-13,kinh-doanh,tuoitre,"Cà phê miền Tây: Ly thì nhạt, chuyện thì đậm",https://tuoitre.vn/ca-phe-mien-tay-ly-thi-nhat-chuyen-thi-dam-100261113114948526.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Đà Nẵng đặt mục tiêu thu hoạch 60 tấn củ sâm Ngọc Linh mỗi năm",https://tuoitre.vn/da-nang-dat-muc-tieu-thu-hoach-60-tan-cu-sam-ngoc-linh-moi-nam-100261113113415416.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Nhà đất công ở Hội An cho thuê 'được giá' nhất",https://tuoitre.vn/nha-dat-cong-o-hoi-an-cho-thue-duoc-gia-nhat-100261113110500189.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Tây Ninh nâng cao chất lượng đời sống người dân từ chính sách an sinh xã hội hiệu quả",https://tuoitre.vn/tay-ninh-nang-cao-chat-luong-doi-song-nguoi-dan-tu-chinh-sach-an-sinh-xa-hoi-hieu-qua-100261112061254511.htm,0.769
+2026-11-13,kinh-doanh,tuoitre,"Quốc hội mở cơ chế thử nghiệm có kiểm soát trong lĩnh vực chứng khoán",https://tuoitre.vn/quoc-hoi-mo-co-che-thu-nghiem-co-kiem-soat-trong-linh-vuc-chung-khoan-100261113092832461.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"EVNCPC chủ động ứng phó mưa lớn, bảo đảm an toàn điện cho người dân",https://tuoitre.vn/evncpc-chu-dong-ung-pho-mua-lon-bao-dam-an-toan-dien-cho-nguoi-dan-100261113105217584.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"3 dự án DAP nằm trên 'đất vàng' ven biển Đà Nẵng mắc kẹt vì đâu?",https://tuoitre.vn/3-du-an-dap-nam-tren-dat-vang-ven-bien-da-nang-mac-ket-vi-dau-100261113103250867.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Giá cá kèo có lúc lên 450 ngàn/kg, câu nói ‘bèo như cá kèo’ giờ ‘xưa rồi Diễm ơi!’",https://tuoitre.vn/gia-ca-keo-co-luc-len-450-ngan-kg-cau-noi-beo-nhu-ca-keo-gio-xua-roi-diem-oi-100261113085454239.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Doanh nghiệp vốn hóa tỉ USD, GELEX có vị thế ra sao qua các bảng xếp hạng?",https://tuoitre.vn/doanh-nghiep-von-hoa-ti-usd-gelex-co-vi-the-ra-sao-qua-cac-bang-xep-hang-100261113095402311.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"ACB vào Top 3 ngân hàng tư nhân có giá trị thương hiệu cao nhất",https://tuoitre.vn/acb-vao-top-3-ngan-hang-tu-nhan-co-gia-tri-thuong-hieu-cao-nhat-100261112191448887.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Giá cả đầu ngày: khô cá đồng muốn mua phải đặt trước, dưa hấu hút khách giải nhiệt, thịt heo giảm chậm",https://tuoitre.vn/gia-ca-dau-ngay-kho-ca-dong-muon-mua-phai-dat-truoc-dua-hau-hut-khach-giai-nhiet-thit-heo-giam-cham-100261112222608158.htm,0.231
+2026-11-13,kinh-doanh,tuoitre,"Quốc hội yêu cầu báo cáo nguồn cải cách tiền lương chưa sử dụng",https://tuoitre.vn/quoc-hoi-yeu-cau-bao-cao-nguon-cai-cach-tien-luong-chua-su-dung-100261113100123242.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Chậm nhất ngày 17-12 phải khởi công dự án nhà chung cư 500 tỉ ở Ninh Bình",https://tuoitre.vn/cham-nhat-ngay-17-12-phai-khoi-cong-du-an-nha-chung-cu-500-ti-o-ninh-binh-100261113084126737.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Quốc hội thông qua Luật Đo lường mới: Đồng hồ điện, nước, xăng dầu đo sai phải hoàn tiền",https://tuoitre.vn/quoc-hoi-thong-qua-luat-do-luong-moi-dong-ho-dien-nuoc-xang-dau-do-sai-phai-hoan-tien-100261113090133251.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Giá vàng hôm nay 13-11: USD tăng vọt, vàng thế giới giảm xuống dưới 3.900 USD/ounce",https://tuoitre.vn/gia-vang-hom-nay-13-11-usd-tang-vot-vang-the-gioi-giam-xuong-duoi-3900-usd-ounce-100261113075510428.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Chứng khoán 13-11: VN-Index mất đà tăng, dự báo tiếp tục giằng co",https://tuoitre.vn/chung-khoan-13-11-vn-index-mat-da-tang-du-bao-tiep-tuc-giang-co-100261113075525923.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Dự án nhiệt điện 1.200MW được thúc đẩy sau nhiều năm chuẩn bị, đặt mục tiêu vận hành năm 2030",https://tuoitre.vn/du-an-nhiet-dien-1200-mw-duoc-thuc-day-sau-nhieu-nam-chuan-bi-dat-muc-tieu-van-hanh-nam-2030-100261113070617607.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Đọc nhanh 13-11: Cổ phiếu Nvidia rơi 30% từ đỉnh, bán giải chấp cổ phiếu của con gái chủ tịch PNJ",https://tuoitre.vn/doc-nhanh-13-11-co-phieu-nvidia-roi-30-tu-dinh-ban-giai-chap-co-phieu-cua-con-gai-chu-tich-pnj-100261113070524288.htm,0.231
+2026-11-13,kinh-doanh,tuoitre,"Tin tức sáng 13-11: TP.HCM ủy quyền Sở Giáo dục quyết định đào tạo nghề; Kinh tế biển TP thêm cơ chế ưu đãi",https://tuoitre.vn/tin-tuc-sang-13-11-tphcm-uy-quyen-so-giao-duc-quyet-dinh-dao-tao-nghe-kinh-te-bien-tp-them-co-che-uu-dai-100261112231742065.htm,0.500
+2026-11-13,kinh-doanh,tuoitre,"Phản ứng của ông Trump sau khi CEO Nvidia Jensen Huang từ chức",https://tuoitre.vn/phan-ung-cua-ong-trump-sau-khi-ceo-nvidia-jensen-huang-tu-chuc-100261112235643195.htm,0.231
+2026-11-12,tai-chinh,vietnamnet,"Hưng Thịnh Investment giảm gần một nửa nợ phải trả, khoản lỗ thu hẹp",https://vietnamnet.vn/hung-thinh-investment-giam-gan-mot-nua-no-phai-tra-khoan-lo-thu-hep-2574354.html,0.027
+2026-11-12,tai-chinh,vietnamnet,"Vietlott tìm thấy tấm vé trúng độc đắc hơn 6,5 tỷ đồng",https://vietnamnet.vn/vietlott-tim-thay-tam-ve-trung-doc-dac-hon-6-5-ty-dong-2574370.html,0.500
 2026-11-12,tai-chinh,vietnamnet,"APEA 2026 vinh danh HDBank về quản trị bền vững và minh bạch",https://vietnamnet.vn/apea-2026-vinh-danh-hdbank-ve-quan-tri-ben-vung-va-minh-bach-2574235.html,0.769
 2026-11-12,tai-chinh,vietnamnet,"TS Cấn Văn Lực: Lãi suất vẫn có thể giảm, nhưng chưa thể giảm đại trà",https://vietnamnet.vn/ts-can-van-luc-lai-suat-van-co-the-giam-nhung-chua-the-giam-dai-tra-2574157.html,0.648
 2026-11-12,tai-chinh,vietnamnet,"Giá vàng khó bứt phá ngắn hạn, UBS vẫn dự báo lên 5.400 USD/ounce",https://vietnamnet.vn/vang-giang-co-truoc-suc-ep-lai-suat-nha-dau-tu-tranh-mua-duoi-2574070.html,0.500
 2026-11-12,tai-chinh,vietnamnet,"Lãi suất ngân hàng hôm nay 12/11/2026: Ưu đãi tiền gửi trực tuyến tới 7%/năm",https://vietnamnet.vn/lai-suat-ngan-hang-hom-nay-12-11-2026-uu-dai-tien-gui-truc-tuyen-toi-7-nam-2573995.html,0.769
-2026-11-12,tai-chinh,vietnamnet,"Giá vàng hôm nay 12/11: SJC mất 1 triệu đồng, vàng nhẫn bán đắt hơn vàng miếng",https://vietnamnet.vn/gia-vang-hom-nay-12-11-sjc-giam-sau-con-nhieu-kho-khan-2573916.html,0.231
+2026-11-12,tai-chinh,vietnamnet,"Giá vàng hôm nay 12/11: Thế giới lao dốc gần 90 USD, thủng mốc 3.900 USD/ounce",https://vietnamnet.vn/gia-vang-hom-nay-12-11-sjc-giam-sau-con-nhieu-kho-khan-2573916.html,0.500
 2026-11-12,tai-chinh,vietnamnet,"KienlongBank chấm dứt hoạt động một loạt phòng giao dịch",https://vietnamnet.vn/kienlong-bank-cham-dut-hoat-dong-mot-loat-phong-giao-dich-2573979.html,0.500
 2026-11-12,tai-chinh,vietnamnet,"Hơn 16,7 triệu tỷ đồng tiền gửi vào 30 ngân hàng, một nửa đổ vào Big4",https://vietnamnet.vn/hon-16-7-trieu-ty-tien-gui-tai-30-ngan-hang-big4-chiem-mot-nua-2573291.html,0.500
 2026-11-12,tai-chinh,vietnamnet,"Lợi nhuận lao dốc, Bkav Pro tiếp tục khất nợ 161 tỷ đồng gốc trái phiếu",https://vietnamnet.vn/bkav-pro-cua-ong-nguyen-tu-quang-cham-tra-lai-goc-trai-phieu-2573849.html,0.500
 2026-11-12,tai-chinh,vietnamnet,"Công đoàn mở rộng kênh vay vốn an toàn cho công nhân",https://vietnamnet.vn/cong-doan-mo-rong-kenh-vay-von-an-toan-cho-cong-nhan-2574120.html,0.769
+2026-11-12,kinh-doanh,vnexpress,"Giá vàng thế giới lao dốc, xuống thấp nhất hơn một năm",https://vnexpress.net/gia-vang-the-gioi-lao-doc-xuong-thap-nhat-hon-mot-nam-5144060.html,0.500
+2026-11-12,kinh-doanh,vnexpress,"CEO tạm quyền của Nvidia là ai?",https://vnexpress.net/ceo-tam-quyen-cua-nvidia-la-ai-5144046.html,0.500
+2026-11-12,kinh-doanh,vnexpress,"Jensen Huang từng nói gì về chuyện kế nhiệm?",https://vnexpress.net/jensen-huang-tung-noi-gi-ve-chuyen-ke-nhiem-5144038.html,0.500
+2026-11-12,kinh-doanh,vnexpress,"Jensen Huang từ chức CEO Nvidia",https://vnexpress.net/jensen-huang-tu-chuc-ceo-nvidia-5143768.html,0.231
+2026-11-12,kinh-doanh,vnexpress,"TS Cấn Văn Lực: 'Việc giảm lãi suất không dễ dàng'",https://vnexpress.net/ts-can-van-luc-viec-giam-lai-suat-khong-de-dang-5144018.html,0.648
 2026-11-12,kinh-doanh,vnexpress,"Khối ngoại bán ròng mạnh nhất một tháng",https://vnexpress.net/khoi-ngoai-ban-rong-manh-nhat-mot-thang-5143906.html,0.027
 2026-11-12,kinh-doanh,vnexpress,"Nhà đầu tư lo số phận cổ phiếu AI sau bê bối của Jensen Huang",https://vnexpress.net/nha-dau-tu-lo-so-phan-co-phieu-ai-sau-be-boi-cua-jensen-huang-5143888.html,0.769
 2026-11-12,kinh-doanh,vnexpress,"Giá xăng về dưới 20.000 đồng một lít",https://vnexpress.net/gia-xang-dau-moi-nhat-hom-nay-12-11-5143841.html,0.500
 2026-11-12,kinh-doanh,vnexpress,"'Chậm hoàn thuế, cán bộ phải chịu trách nhiệm'",https://vnexpress.net/cham-hoan-thue-can-bo-phai-chiu-trach-nhiem-5143751.html,0.500
 2026-11-12,kinh-doanh,vnexpress,"'Sẽ thí điểm đấu giá quyền thu phí một số đoạn cao tốc Bắc - Nam'",https://vnexpress.net/se-thi-diem-dau-gia-quyen-thu-phi-mot-so-doan-cao-toc-bac-nam-5143742.html,0.500
 2026-11-12,kinh-doanh,vnexpress,"Bộ trưởng Tài chính: Làm sạch mã số để ngăn trốn thuế, trục lợi",https://vnexpress.net/bo-truong-tai-chinh-lam-sach-ma-so-de-ngan-tron-thue-truc-loi-5143692.html,0.500
-2026-11-12,kinh-doanh,vnexpress,"Greta Thunberg chỉ trích hội nghị COP 31 là 'đạo đức giả'",https://vnexpress.net/greta-thunberg-chi-trich-hoi-nghi-cop-31-la-dao-duc-gia-5143662.html,0.500
 2026-11-12,kinh-doanh,vnexpress,"Elon Musk tuyên bố sẵn sàng tuyển dụng Jensen Huang",https://vnexpress.net/elon-musk-tuyen-bo-san-sang-tuyen-dung-jensen-huang-5143719.html,0.500
 2026-11-12,kinh-doanh,vnexpress,"Jensen Huang rời top 10 giàu nhất hành tinh",https://vnexpress.net/jensen-huang-roi-top-10-giau-nhat-hanh-tinh-5143688.html,0.500
 2026-11-12,kinh-doanh,vnexpress,"Ai có thể thay thế Jensen Huang ở Nvidia?",https://vnexpress.net/ai-co-the-thay-the-jensen-huang-o-nvidia-5143673.html,0.500
@@ -26,28 +123,36 @@ date,channel,source,headline,link,sentiment
 2026-11-12,kinh-doanh,vnexpress,"Cuộc đua giành ghế điều hành Ngân hàng trung ương châu Âu",https://vnexpress.net/cuoc-dua-gianh-ghe-dieu-hanh-ngan-hang-trung-uong-chau-au-5143522.html,0.500
 2026-11-12,kinh-doanh,vnexpress,"Người Trung Quốc bớt 'săn sale' dịp 11/11",https://vnexpress.net/nguoi-trung-quoc-bot-san-sale-dip-11-11-5143473.html,0.500
 2026-11-12,kinh-doanh,vnexpress,"Giá trần phát điện LNG hơn 3.450 đồng một kWh",https://vnexpress.net/gia-tran-phat-dien-lng-hon-3-450-dong-mot-kwh-5143781.html,0.500
+2026-11-12,kinh-doanh,vnexpress,"Greta Thunberg chỉ trích hội nghị COP 31",https://vnexpress.net/greta-thunberg-chi-trich-hoi-nghi-cop-31-5143662.html,0.500
 2026-11-12,kinh-doanh,vnexpress,"LPBank vào top 2 ngân hàng niêm yết hiệu quả 2026",https://vnexpress.net/lpbank-vao-top-2-ngan-hang-niem-yet-hieu-qua-2026-5143845.html,0.769
 2026-11-12,kinh-doanh,vnexpress,"CEO Krungsri: Việt Nam thuộc nhóm nền kinh tế triển vọng nhất ASEAN",https://vnexpress.net/ceo-krungsri-viet-nam-thuoc-nhom-nen-kinh-te-trien-vong-nhat-asean-5143749.html,0.500
 2026-11-12,kinh-doanh,vnexpress,"LPBank ba năm liền được Visa vinh danh về tăng trưởng thẻ tín dụng",https://vnexpress.net/lpbank-ba-nam-lien-duoc-visa-vinh-danh-ve-tang-truong-the-tin-dung-5143798.html,0.769
+2026-11-12,chung-khoan,tuoitre,"NÓNG: CEO Nvidia Jensen Huang từ chức",https://tuoitre.vn/nong-ceo-nvidia-jensen-huang-tu-chuc-100261112080832995.htm,0.231
+2026-11-12,chung-khoan,tuoitre,"Sản xuất khởi sắc, cơ hội lớn gọi tên nhóm cổ phiếu nào?",https://tuoitre.vn/san-xuat-khoi-sac-co-hoi-lon-goi-ten-nhom-co-phieu-nao-1002611121747376.htm,0.917
+2026-11-12,kinh-doanh,tuoitre,"Giá vàng giảm về đáy 1 năm sau tin CEO Nvidia Jensen Huang từ chức",https://tuoitre.vn/gia-vang-giam-ve-day-1-nam-sau-tin-ceo-nvidia-jensen-huang-tu-chuc-100261112234100852.htm,0.083
+2026-11-12,kinh-doanh,tuoitre,"Cổ phiếu Nvidia lao dốc, bốc hơi 601 tỉ USD vốn hóa sau khi CEO Jensen Huang từ chức",https://tuoitre.vn/co-phieu-nvidia-lao-doc-boc-hoi-601-ti-usd-von-hoa-sau-khi-ceo-jensen-huang-tu-chuc-100261112230059807.htm,0.231
+2026-11-12,kinh-doanh,tuoitre,"Người phụ nữ được chọn thay Jensen Huang lãnh đạo Nvidia là ai?",https://tuoitre.vn/nguoi-phu-nu-duoc-chon-thay-jensen-huang-lanh-dao-nvidia-la-ai-100261112213304928.htm,0.500
+2026-11-12,kinh-doanh,tuoitre,"Chính phủ chỉ đạo: Sàn đã khấu trừ thuế, người bán không phải lập hóa đơn",https://tuoitre.vn/san-da-khau-tru-thue-toi-day-nguoi-ban-khong-con-phai-lap-hoa-don-100261112211123867.htm,0.500
+2026-11-12,kinh-doanh,tuoitre,"Bê bối tình ái của CEO Jensen Huang: Ai đang chịu rủi ro về tài chính?",https://tuoitre.vn/be-boi-tinh-ai-cua-ceo-jensen-huang-ai-dang-chiu-rui-ro-ve-tai-chinh-100261112160553492.htm,0.231
+2026-11-12,kinh-doanh,tuoitre,"Một vụ lúa lời vài triệu đồng, làm sao để nông dân mặn mà với chuyển đổi xanh?",https://tuoitre.vn/mot-vu-lua-loi-vai-trieu-dong-lam-sao-de-nong-dan-man-ma-voi-chuyen-doi-xanh-100261112195000935.htm,0.500
+2026-11-12,kinh-doanh,tuoitre,"Thịt gà Mỹ tìm cách vào bàn ăn Việt, phía Mỹ khuyến khích dùng gia vị địa phương ra sao?",https://tuoitre.vn/thit-ga-my-tim-cach-vao-ban-an-viet-phia-my-khuyen-khich-dung-gia-vi-dia-phuong-ra-sao-100261112155953861.htm,0.500
+2026-11-12,kinh-doanh,tuoitre,"Bộ Y tế yêu cầu Shopee, Lazada gỡ sản phẩm giảm cân Dáng Sen",https://tuoitre.vn/bo-y-te-yeu-cau-shopee-lazada-go-san-pham-giam-can-dang-sen-100261112182851534.htm,0.231
+2026-11-12,kinh-doanh,tuoitre,"Tăng cường chống buôn lậu, trốn thuế, hàng giả dịp Tết nguyên đán Đinh Mùi 2027",https://tuoitre.vn/tang-cuong-chong-buon-lau-tron-thue-hang-gia-dip-tet-nguyen-dan-dinh-mui-2027-100261112180852257.htm,0.769
+2026-11-12,kinh-doanh,tuoitre,"Giá heo hơi quay đầu tăng sau khi chạm đáy, người nuôi vẫn bất an",https://tuoitre.vn/gia-heo-hoi-quay-dau-tang-sau-khi-cham-day-nguoi-nuoi-van-bat-an-100261112180114436.htm,0.769
+2026-11-12,kinh-doanh,tuoitre,"Không để tăng giá đột biến dịp cuối năm và Tết Nguyên đán",https://tuoitre.vn/khong-de-tang-gia-dot-bien-dip-cuoi-nam-va-tet-nguyen-dan-100261112175914054.htm,0.231
+2026-11-12,kinh-doanh,tuoitre,"Khánh thành các công trình liên doanh Việt - Nga của Zarubezhneft và Petrovietnam",https://tuoitre.vn/khanh-thanh-cac-cong-trinh-lien-doanh-viet-nga-cua-zarubezhneft-va-petrovietnam-100261112141959454.htm,0.500
+2026-11-12,kinh-doanh,tuoitre,"Vibrant HCMC 2026: Hàng ngàn voucher từ ăn uống, đi lại đến công nghệ, nhận ưu đãi cách nào?",https://tuoitre.vn/vibrant-hcmc-2026-hang-ngan-voucher-tu-an-uong-di-lai-den-cong-nghe-nhan-uu-dai-cach-nao-100261112175058807.htm,0.500
+2026-11-12,kinh-doanh,tuoitre,"Syngenta và VFC khánh thành cầu kênh Trại Vịt tại Đồng Tháp",https://tuoitre.vn/syngenta-va-vfc-khanh-thanh-cau-kenh-trai-vit-tai-dong-thap-100261112170908335.htm,0.500
+2026-11-12,kinh-doanh,tuoitre,"Lộ diện nhà đầu tư rót 3.525 tỉ đồng vào Khu thương mại tự do Đà Nẵng",https://tuoitre.vn/lo-dien-nha-dau-tu-rot-3525-ti-dong-vao-khu-thuong-mai-tu-do-da-nang-100261019115924845.htm,0.769
+2026-11-12,kinh-doanh,tuoitre,"VietinBank kết nối doanh nghiệp FDI: Gỡ vướng thuế, tìm đối tác",https://tuoitre.vn/vietinbank-ket-noi-doanh-nghiep-fdi-go-vuong-thue-tim-doi-tac-100261112171944004.htm,0.500
+2026-11-12,kinh-doanh,tuoitre,"Quản trị tốt, doanh nghiệp có thể vay tiền mà không cần tài sản đảm bảo",https://tuoitre.vn/quan-tri-tot-doanh-nghiep-co-the-vay-tien-ma-khong-can-tai-san-dam-bao-100261112145743801.htm,0.500
+2026-11-12,kinh-doanh,tuoitre,"Hải Phòng chọn 4 thị trường trọng điểm để hút vốn đầu tư FDI năm 2027",https://tuoitre.vn/hai-phong-chon-4-thi-truong-trong-diem-de-hut-von-dau-tu-fdi-nam-2027-100261112155815763.htm,0.769
+2026-11-12,kinh-doanh,tuoitre,"Bệnh viện ở Đà Nẵng giữ xe máy chỉ 1.000 đồng/lượt, gần 10 năm chưa tăng giá",https://tuoitre.vn/benh-vien-o-da-nang-giu-xe-may-chi-1000-dong-luot-gan-10-nam-chua-tang-gia-100261112150012864.htm,0.231
+2026-11-12,kinh-doanh,tuoitre,"Nvidia bốc hơi hơn 450 tỉ USD vốn hóa, ảnh hưởng hàng triệu tài khoản hưu trí Mỹ",https://tuoitre.vn/nvidia-boc-hoi-hon-450-ti-usd-von-hoa-anh-huong-hang-trieu-tai-khoan-huu-tri-my-10026111215384323.htm,0.500
+2026-11-12,kinh-doanh,tuoitre,"VN-Index mất hơn 12 điểm, khối ngoại bán ròng FPT gần 450 tỉ đồng",https://tuoitre.vn/vn-index-mat-hon-12-diem-khoi-ngoai-ban-rong-fpt-gan-450-ti-dong-100261112153703949.htm,0.008
+2026-11-12,kinh-doanh,tuoitre,"Xăng E10 tiêu chuẩn mức V tại TP.HCM giảm 810 đồng, còn 21.840 đồng/lít",https://tuoitre.vn/xang-e10-tieu-chuan-muc-v-tai-tphcm-giam-810-dong-con-21840-dong-lit-100261112100455521.htm,0.231
 2026-11-12,kinh-doanh,tuoitre,"Doanh nghiệp Nhật tìm cơ hội mở rộng đầu tư, kết nối nhân lực tại TP.HCM",https://tuoitre.vn/doanh-nghiep-nhat-tim-co-hoi-mo-rong-dau-tu-ket-noi-nhan-luc-tai-tphcm-100261112142429565.htm,0.973
 2026-11-12,kinh-doanh,tuoitre,"TP.HCM vào mùa 'sale', nhưng săn thế nào cho đáng tiền?",https://tuoitre.vn/tphcm-vao-mua-sale-nhung-san-the-nao-cho-dang-tien-10026111213471021.htm,0.500
-2026-11-12,kinh-doanh,tuoitre,"Từ 15h, giá xăng dầu tiếp tục giảm, có mặt hàng giảm gần 2.300 đồng",https://tuoitre.vn/tu-15h-gia-xang-dau-tiep-tuc-giam-co-mat-hang-giam-gan-2300-dong-100261112090659368.htm,0.083
-2026-11-12,kinh-doanh,tuoitre,"Công trình chống ngập Đà Nẵng: Lời giải tiến độ từ chủ động sản xuất",https://tuoitre.vn/cong-trinh-chong-ngap-da-nang-loi-giai-tien-do-tu-chu-dong-san-xuat-100261112085024393.htm,0.500
-2026-11-12,kinh-doanh,tuoitre,"Vé máy bay quốc tế dịp Giáng sinh, Tết Dương lịch: chặng hơn 40 triệu đồng, chặng chỉ 7 triệu",https://tuoitre.vn/ve-may-bay-quoc-te-dip-giang-sinh-tet-duong-lich-chang-hon-40-trieu-dong-chang-chi-7-trieu-100261112093257552.htm,0.500
-2026-11-12,kinh-doanh,tuoitre,"PNJ và NLG bất ngờ được vào rổ chỉ số của MSCI",https://tuoitre.vn/pnj-va-nlg-bat-ngo-duoc-vao-ro-chi-so-cua-msci-100261112120556298.htm,0.500
-2026-11-12,kinh-doanh,tuoitre,"Đà Nẵng kiểm tra chất lượng vàng, lấy mẫu thử nghiệm tại 14 doanh nghiệp",https://tuoitre.vn/da-nang-kiem-tra-chat-luong-vang-lay-mau-thu-nghiem-tai-14-doanh-nghiep-100261112113917065.htm,0.500
-2026-11-12,kinh-doanh,tuoitre,"Tôn Đông Á đưa gần 149,1 triệu cổ phiếu GDA lên sàn HoSE",https://tuoitre.vn/ton-dong-a-dua-gan-1491-trieu-co-phieu-gda-len-san-hose-100261112110427223.htm,0.500
-2026-11-12,kinh-doanh,tuoitre,"VinFast mở nhận cọc VF 5, VF 6 thế hệ mới, giá từ 460 triệu đồng, giao xe sau Tết",https://tuoitre.vn/vinfast-mo-nhan-coc-vf-5-vf-6-the-he-moi-gia-tu-460-trieu-dong-giao-xe-sau-tet-100261112095022076.htm,0.500
-2026-11-12,kinh-doanh,tuoitre,"VietinBank và bộ giải pháp giúp hộ kinh doanh bớt sổ sách, dễ quản doanh thu",https://tuoitre.vn/vietinbank-va-bo-giai-phap-giup-ho-kinh-doanh-bot-so-sach-de-quan-doanh-thu-100261112095652569.htm,0.500
-2026-11-12,kinh-doanh,tuoitre,"BOT quốc lộ 17B dừng thu phí từ ngày 17-11, sớm gần 7 tháng",https://tuoitre.vn/bot-quoc-lo-17b-dung-thu-phi-tu-ngay-17-11-som-gan-7-thang-100261112090724687.htm,0.231
-2026-11-12,kinh-doanh,tuoitre,"Giá cả đầu ngày: Rau xanh bớt đắt đỏ, nấm rơm giá cao, Cần Thơ lo bình ổn thị trường",https://tuoitre.vn/gia-ca-dau-ngay-rau-xanh-bot-dat-do-nam-rom-gia-cao-can-tho-lo-binh-on-thi-truong-100261112064743162.htm,0.500
-2026-11-12,kinh-doanh,tuoitre,"Vietnam Airlines chuẩn bị nguồn nhân lực chất lượng cao cho sân bay Long Thành",https://tuoitre.vn/vietnam-airlines-chuan-bi-nguon-nhan-luc-chat-luong-cao-cho-san-bay-long-thanh-100261112084504631.htm,0.500
-2026-11-12,kinh-doanh,tuoitre,"Chứng khoán 12-11: Đà phục hồi của VN-Index được dự báo vẫn duy trì",https://tuoitre.vn/chung-khoan-12-11-da-phuc-hoi-cua-vn-index-duoc-du-bao-van-duy-tri-100261112080808873.htm,0.769
-2026-11-12,kinh-doanh,tuoitre,"MSD Việt Nam vào danh sách 100 nơi làm việc tốt nhất Đông Nam Á",https://tuoitre.vn/msd-viet-nam-vao-danh-sach-100-noi-lam-viec-tot-nhat-dong-nam-a-100261111153605579.htm,0.500
-2026-11-12,kinh-doanh,tuoitre,"Giá vàng hôm nay 12-11: Vàng thế giới rơi dưới 4.000 USD, SJC giảm gần 1 triệu đồng/lượng",https://tuoitre.vn/gia-vang-hom-nay-12-11-vang-the-gioi-roi-duoi-4000-usd-sjc-giam-gan-1-trieu-dong-luong-100261112073511217.htm,0.083
-2026-11-12,kinh-doanh,tuoitre,"Đọc nhanh 12-11: Nasdaq và S&P 500 tăng hơn 1%, thêm một công ty tài sản số tăng vốn lên 10.000 tỉ",https://tuoitre.vn/doc-nhanh-12-11-nasdaq-va-sp-500-tang-hon-1-them-mot-cong-ty-tai-san-so-tang-von-len-10000-ti-100261112070552502.htm,0.917
-2026-11-12,kinh-doanh,tuoitre,"Tài xế xe công nghệ thêm nhiều cơ hội: Không cần mua xe vẫn có thể chạy taxi?",https://tuoitre.vn/tai-xe-xe-cong-nghe-them-nhieu-co-hoi-khong-can-mua-xe-van-co-the-chay-taxi-100261111160100927.htm,0.769
-2026-11-12,kinh-doanh,tuoitre,"Phục hồi nhẹ buổi chiều, giá vàng thế giới bất ngờ giảm về 4.000 USD/ounce",https://tuoitre.vn/phuc-hoi-nhe-buoi-chieu-gia-vang-the-gioi-bat-ngo-giam-ve-4000-usd-ounce-100261112001222849.htm,0.500
 2026-11-11,tai-chinh,vietnamnet,"Khối ngoại gom mạnh VIC, tài sản tỷ phú Phạm Nhật Vượng tăng 1,5 tỷ USD",https://vietnamnet.vn/tai-san-ty-phu-pham-nhat-vuong-tang-1-5-ty-usd-2573900.html,0.769
 2026-11-11,tai-chinh,vietnamnet,"Mua vé số qua VietinBank iPay Mobile, khách hàng trúng gần 200 tỷ đồng",https://vietnamnet.vn/mua-ve-so-qua-vietinbank-ipay-mobile-khach-hang-trung-gan-200-ty-dong-2573866.html,0.500
 2026-11-11,tai-chinh,vietnamnet,"VPBank bổ sung 730 triệu USD vốn quốc tế, mở rộng dư địa tăng trưởng dài hạn",https://vietnamnet.vn/vpbank-bo-sung-730-trieu-usd-von-quoc-te-mo-rong-du-dia-tang-truong-dai-han-2573846.html,0.973
@@ -79,110 +184,13 @@ date,channel,source,headline,link,sentiment
 2026-11-11,kinh-doanh,vnexpress,"Vietjet khai thác ba đường bay kết nối Việt Nam - Philippines",https://vnexpress.net/vietjet-khai-thac-ba-duong-bay-ket-noi-viet-nam-philippines-5143438.html,0.500
 2026-11-11,kinh-doanh,vnexpress,"VPBank huy động 730 triệu USD vốn quốc tế",https://vnexpress.net/vpbank-huy-dong-730-trieu-usd-von-quoc-te-5143246.html,0.500
 2026-11-11,kinh-doanh,vnexpress,"Vinhomes và Mitsubishi hợp tác phát triển hạ tầng đô thị",https://vnexpress.net/vinhomes-va-mitsubishi-hop-tac-phat-trien-ha-tang-do-thi-5143256.html,0.917
-2026-11-11,kinh-doanh,vnexpress,"Sun PhuQuoc Airways ký thỏa thuận mua động cơ tàu bay CFM International",https://vnexpress.net/sun-phuquoc-airways-ky-thoa-thuan-mua-dong-co-tau-bay-cfm-international-5143235.html,0.500
-2026-11-11,kinh-doanh,vnexpress,"Giải pháp dầu nhờn cho máy công trình từ TotalEnergies",https://vnexpress.net/giai-phap-dau-nhon-cho-may-cong-trinh-tu-totalenergies-5143179.html,0.500
-2026-11-11,tin-moi,vnexpress,"Việt Nam - Đài Loan: Olaha Mạnh Đức, Đình Bắc đá chính",https://vnexpress.net/viet-nam-vs-dai-loan-5143537.html,0.500
-2026-11-11,tin-moi,vnexpress,"Sai lầm khi điều trị chấn thương khiến khớp nhanh hỏng",https://vnexpress.net/sai-lam-khi-dieu-tri-chan-thuong-khien-khop-nhanh-hong-5143503.html,0.500
-2026-11-11,tin-moi,vnexpress,"Kết hợp laser và meso chữa da tay khô sạm",https://vnexpress.net/ket-hop-laser-va-meso-chua-da-tay-kho-sam-5143498.html,0.500
-2026-11-11,tin-moi,vnexpress,"Những sai lầm dinh dưỡng ảnh hưởng hiệu quả tập luyện vận động viên",https://vnexpress.net/nhung-sai-lam-dinh-duong-anh-huong-hieu-qua-tap-luyen-van-dong-vien-5143468.html,0.769
-2026-11-11,tin-moi,vnexpress,"Tiêm kích NATO bắn trượt UAV xâm nhập không phận",https://vnexpress.net/tiem-kich-nato-ban-truot-uav-xam-nhap-khong-phan-5143500.html,0.500
-2026-11-11,tin-moi,vnexpress,"Trực thăng vượt biển đưa bệnh nhân nghi vỡ tạng rỗng về đất liền",https://vnexpress.net/truc-thang-vuot-bien-dua-benh-nhan-nghi-vo-tang-rong-ve-dat-lien-5143490.html,0.231
-2026-11-11,tin-moi,vnexpress,"Bệnh nhân ngộ độc cá nóc nặng nhất thoát nguy kịch",https://vnexpress.net/benh-nhan-ngo-doc-ca-noc-nang-nhat-thoat-nguy-kich-5143388.html,0.500
-2026-11-11,tin-moi,vnexpress,"VNPT hợp tác Symphony cung cấp dịch vụ truyền dẫn quốc tế",https://vnexpress.net/vnpt-hop-tac-symphony-cung-cap-dich-vu-truyen-dan-quoc-te-5143538.html,0.769
-2026-11-11,tin-moi,vnexpress,"Tapetco mở rộng cung ứng nhiên liệu hàng không",https://vnexpress.net/tapetco-mo-rong-cung-ung-nhien-lieu-hang-khong-5143520.html,0.769
-2026-11-11,tin-moi,vnexpress,"Quang Trung - Đống Đa chặn bước Everest ở tứ kết bóng rổ VnExpress",https://vnexpress.net/quang-trung-dong-da-chan-buoc-everest-o-tu-ket-bong-ro-vnexpress-5143077.html,0.500
-2026-11-11,tin-moi,vnexpress,"'Người dân phải biết mình đang ăn thịt bò hay trâu giả bò'",https://vnexpress.net/nguoi-dan-phai-biet-minh-dang-an-thit-bo-hay-trau-gia-bo-5143479.html,0.500
-2026-11-11,tin-moi,vnexpress,"Điểm tin 17h: Giá vàng miếng về dưới 140 triệu đồng | Khánh Hòa kích hoạt phương án ứng phó thiên tai, sơ tán dân",https://vnexpress.net/diem-tin-17h-gia-vang-mieng-ve-duoi-140-trieu-dong-khanh-hoa-kich-hoat-phuong-an-ung-pho-thien-tai-so-tan-dan-5143527.html,0.500
-2026-11-11,tin-moi,vnexpress,"Cao tốc ùn tắc 10 km vì tài xế không giữ khoảng cách an toàn",https://vnexpress.net/cao-toc-un-tac-10-km-vi-tai-xe-khong-giu-khoang-cach-an-toan-5143496.html,0.500
-2026-11-11,tin-moi,vnexpress,"Những điều chưa được giải đáp trong vụ bé gái Việt bị sát hại ở Đức",https://vnexpress.net/nhung-dieu-chua-duoc-giai-dap-trong-vu-be-gai-viet-bi-sat-hai-o-duc-5143435.html,0.500
-2026-11-11,tin-moi,vnexpress,"VinFast bán hơn 200.000 ôtô điện sau 10 tháng",https://vnexpress.net/vinfast-ban-hon-200-000-oto-dien-sau-10-thang-5143512.html,0.500
-2026-11-11,tin-moi,vnexpress,"Nam sinh bị bạn thả xuống sông sau tai nạn giao thông",https://vnexpress.net/nam-sinh-bi-ban-tha-xuong-song-sau-tai-nan-giao-thong-5143517.html,0.500
-2026-11-11,tin-moi,vnexpress,"Giang hồ mạng 'Bình trọc' bị khởi tố",https://vnexpress.net/giang-ho-mang-binh-troc-bi-khoi-to-5143518.html,0.500
-2026-11-11,tin-moi,vnexpress,"iCaur nhận đặt cọc V23 và V27 tại Việt Nam",https://vnexpress.net/icaur-nhan-dat-coc-v23-va-v27-tai-viet-nam-5143508.html,0.500
-2026-11-11,tin-moi,vnexpress,"Thiếu nữ được giải cứu nhờ tin nhắn bí mật sau 500 ngày bị bắt cóc",https://vnexpress.net/thieu-nu-duoc-giai-cuu-nho-tin-nhan-bi-mat-sau-500-ngay-bi-bat-coc-5143485.html,0.231
-2026-11-11,tin-moi,vnexpress,"Phan Đình Phùng loại cựu vô địch Marie Curie",https://vnexpress.net/phan-dinh-phung-loai-cuu-vo-dich-marie-curie-5143072.html,0.500
-2026-11-11,tin-moi,vnexpress,"Chia tay bạn gái khi biết cô ấy không thể sinh con, tôi có quá đáng?",https://vnexpress.net/chia-tay-ban-gai-khi-biet-co-ay-khong-the-sinh-con-toi-co-qua-dang-5143509.html,0.500
-2026-11-11,tin-moi,vnexpress,"Thư viện mang tên nhà vật lý xuất sắc của Việt Nam",https://vnexpress.net/thu-vien-mang-ten-nha-vat-ly-xuat-sac-cua-viet-nam-5143452.html,0.500
-2026-11-11,tin-moi,vnexpress,"'Cần dán nhãn cảnh báo thực phẩm nhiều đường, muối gây nguy cơ bệnh tật'",https://vnexpress.net/can-dan-nhan-canh-bao-thuc-pham-nhieu-duong-muoi-gay-nguy-co-benh-tat-5143451.html,0.231
-2026-11-11,tin-moi,vnexpress,"Thủ tướng sắp dự Hội nghị Cấp cao ASEAN",https://vnexpress.net/thu-tuong-sap-du-hoi-nghi-cap-cao-asean-5143471.html,0.500
-2026-11-11,tin-moi,vnexpress,"10 nhà khoa học trẻ đoạt Giải thưởng Quả Cầu Vàng 2026",https://vnexpress.net/10-nha-khoa-hoc-tre-doat-giai-thuong-qua-cau-vang-2026-5143146.html,0.500
-2026-11-11,tin-moi,vnexpress,"Muốn trả nhà bạn trai cũ vì 'gánh nợ ngập đầu'",https://vnexpress.net/muon-tra-nha-ban-trai-cu-vi-ganh-no-ngap-dau-5143348.html,0.231
-2026-11-11,tin-moi,vnexpress,"Herbalife đồng hành tập huấn dinh dưỡng cho vận động viên Việt Nam",https://vnexpress.net/herbalife-dong-hanh-tap-huan-dinh-duong-cho-van-dong-vien-viet-nam-5143467.html,0.500
-2026-11-11,tin-moi,vnexpress,"TNH triển khai IVF tại Bệnh viện Quốc tế Thái Nguyên",https://vnexpress.net/tnh-trien-khai-ivf-tai-benh-vien-quoc-te-thai-nguyen-5143340.html,0.500
-2026-11-11,tin-moi,vnexpress,"Những thói quen giúp phụ nữ giữ dáng sau tuổi 40",https://vnexpress.net/nhung-thoi-quen-giup-phu-nu-giu-dang-sau-tuoi-40-5143267.html,0.500
-2026-11-11,tin-moi,vnexpress,"Robot phẫu thuật bóc u xơ, bảo tồn tử cung",https://vnexpress.net/robot-phau-thuat-boc-u-xo-bao-ton-tu-cung-5143249.html,0.500
-2026-11-11,tin-moi,vnexpress,"Vì sao ăn đậu nành có thể giảm cholesterol xấu?",https://vnexpress.net/vi-sao-an-dau-nanh-co-the-giam-cholesterol-xau-5143222.html,0.231
-2026-11-11,tin-moi,vnexpress,"Tìm hiểu du học nội trú Mỹ tại FindingSchool Expo 2026",https://vnexpress.net/tim-hieu-du-hoc-noi-tru-my-tai-findingschool-expo-2026-5142367.html,0.500
-2026-11-11,tin-moi,vnexpress,"Ba bài toán hút người ở cho bất động sản Cần Giờ",https://vnexpress.net/ba-bai-toan-hut-nguoi-o-cho-bat-dong-san-can-gio-5143343.html,0.500
-2026-11-11,tin-moi,vnexpress,"Nguyễn Trãi - Ba Đình vượt Quang Trung - Đống Đa, vào bán kết nữ",https://vnexpress.net/nguyen-trai-ba-dinh-vuot-quang-trung-dong-da-vao-ban-ket-nu-5143052.html,0.500
-2026-11-11,tin-moi,vnexpress,"'Cần thời gian kiểm chứng với cây trồng chỉnh sửa gene'",https://vnexpress.net/can-thoi-gian-kiem-chung-voi-cay-trong-chinh-sua-gene-5143280.html,0.500
-2026-11-11,tin-moi,vnexpress,"Man Utd chọn Pochettino thay Carrick",https://vnexpress.net/man-utd-chon-pochettino-thay-carrick-5143477.html,0.500
-2026-11-11,tin-moi,vnexpress,"Robot lần đầu xây dựng công trình trong không gian",https://vnexpress.net/robot-lan-dau-xay-dung-cong-trinh-trong-khong-gian-5143216.html,0.769
-2026-11-11,tin-moi,vnexpress,"Cựu chủ tịch Đồng Nai giao đất trái luật cho doanh nghiệp, thiệt hại 117 tỷ đồng",https://vnexpress.net/cuu-chu-tich-dong-nai-giao-dat-trai-luat-cho-doanh-nghiep-thiet-hai-117-ty-dong-5143437.html,0.500
-2026-11-11,tin-moi,vnexpress,"Kỹ sư điện ít nói tìm cô gái hay kể chuyện nhỏ mỗi ngày",https://vnexpress.net/ky-su-dien-it-noi-tim-co-gai-hay-ke-chuyen-nho-moi-ngay-5143309.html,0.500
-2026-11-11,tin-moi,vnexpress,"Vợ đam mê xem phim bộ nên không thiết tha chuyện chăn gối",https://vnexpress.net/vo-dam-me-xem-phim-bo-nen-khong-thiet-tha-chuyen-chan-goi-5143466.html,0.500
-2026-11-11,tin-moi,vnexpress,"Xe nào đi trước để thoát tắc đường?",https://vnexpress.net/xe-nao-di-truoc-de-thoat-tac-duong-5143444.html,0.500
-2026-11-11,tin-moi,vnexpress,"Mong năm mới sẽ là khởi đầu cho chuyện tình của chúng mình",https://vnexpress.net/mong-nam-moi-se-la-khoi-dau-cho-chuyen-tinh-cua-chung-minh-5143321.html,0.500
-2026-11-11,tin-moi,vnexpress,"The Maris Vũng Tàu mang về hơn 1.265 tỷ đồng cho TDG Group",https://vnexpress.net/the-maris-vung-tau-mang-ve-hon-1-265-ty-dong-cho-tdg-group-5143324.html,0.500
-2026-11-11,tin-moi,vnexpress,"Nắm lấy tay em, anh nhé",https://vnexpress.net/nam-lay-tay-em-anh-nhe-5143310.html,0.500
-2026-11-11,tin-moi,vnexpress,"Bộ trưởng Mỹ 'dọn vào căn cứ quân sự' vì lo ngại Iran",https://vnexpress.net/bo-truong-my-don-vao-can-cu-quan-su-vi-lo-ngai-iran-5143401.html,0.231
-2026-11-11,tin-moi,vnexpress,"30 tuổi, chỉ còn thiếu một người cùng sẻ chia vui buồn",https://vnexpress.net/30-tuoi-chi-con-thieu-mot-nguoi-cung-se-chia-vui-buon-5143325.html,0.500
-2026-11-11,tin-moi,vnexpress,"Những bài toán của Argentina thời hậu Messi",https://vnexpress.net/nhung-bai-toan-cua-argentina-thoi-hau-messi-5143372.html,0.500
 2026-11-11,chung-khoan,tuoitre,"Bơm thêm gần 50.000 tỉ đồng cho thị trường, tạo dư địa giảm lãi suất",https://tuoitre.vn/bom-them-gan-50000-ti-dong-cho-thi-truong-tao-du-dia-giam-lai-suat-100261111130740161.htm,0.705
-2026-11-11,kinh-doanh,tuoitre,"TP.HCM: Doanh nghiệp công nghệ, tài chính... tung chính sách 'khủng' cho đợt khuyến mãi, kích cầu",https://tuoitre.vn/tphcm-doanh-nghiep-cong-nghe-tai-chinh-tung-chinh-sach-khung-cho-dot-khuyen-mai-kich-cau-100261111224450492.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"TP.HCM tưng bừng khởi động chuỗi hoạt động khuyến mãi, kích cầu lớn trên toàn địa bàn",https://tuoitre.vn/tphcm-tung-bung-khoi-dong-chuoi-hoat-dong-khuyen-mai-kich-cau-lon-tren-toan-dia-ban-10026111121401956.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Thêm 5 dự án nhà ở tại TP.HCM mà người nước ngoài được phép sở hữu",https://tuoitre.vn/them-5-du-an-nha-o-tai-tphcm-ma-nguoi-nuoc-ngoai-duoc-phep-so-huu-100261111202158076.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Hãng mì gà cay Samyang đầu tư hơn 4.000 tỉ đồng xây nhà máy tại Việt Nam",https://tuoitre.vn/hang-mi-ga-cay-samyang-dau-tu-hon-4000-ti-dong-xay-nha-may-tai-viet-nam-100261111195737752.htm,0.769
-2026-11-11,kinh-doanh,tuoitre,"Hơn 1.000 gian hàng giới thiệu công nghệ xây dựng xanh tại triển lãm Vietbuild",https://tuoitre.vn/hon-1000-gian-hang-gioi-thieu-cong-nghe-xay-dung-xanh-tai-trien-lam-vietbuild-100261111175328081.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Quảng Ninh tính xây cầu Cửa Lục 25.560 tỉ đồng, có công viên và sân đỗ taxi bay",https://tuoitre.vn/quang-ninh-tinh-xay-cau-cua-luc-25560-ti-dong-co-cong-vien-va-san-do-taxi-bay-100261111190635697.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Lãi suất đi lên, giá sơ cấp chưa 'hạ nhiệt' đáng kể",https://tuoitre.vn/lai-suat-di-len-gia-so-cap-chua-ha-nhiet-dang-ke-100261111184805708.htm,0.769
-2026-11-11,kinh-doanh,tuoitre,"Tây Ninh gấp rút 'đua' chỉ tiêu 6.000 căn nhà ở xã hội trong năm 2026",https://tuoitre.vn/tay-ninh-gap-rut-dua-chi-tieu-6000-can-nha-o-xa-hoi-trong-nam-2026-100261110212824985.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Xã thương mại điện tử: Làm sao để có những phiên livestream hàng triệu lượt xem?",https://tuoitre.vn/xa-thuong-mai-dien-tu-lam-sao-de-co-nhung-phien-livestream-hang-trieu-luot-xem-100261111174458748.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Ngày đôi 11-11 tại TP.HCM: Khách gom hàng hiệu giảm 80%, săn sale giá 199k",https://tuoitre.vn/ngay-doi-11-11-tai-tphcm-khach-gom-hang-hieu-giam-80-san-sale-gia-199k-100261111170432842.htm,0.231
-2026-11-11,kinh-doanh,tuoitre,"LPBank giành Á quân Ngân hàng niêm yết kinh doanh hiệu quả nhất Việt Nam 2026",https://tuoitre.vn/lpbank-gianh-a-quan-top-50-cong-ty-niem-yet-kinh-doanh-hieu-qua-nhat-viet-nam-2026-100261111170756571.htm,0.769
-2026-11-11,kinh-doanh,tuoitre,"KOL, KOC góp sức hồi sinh chợ truyền thống, đổi cách bán hàng",https://tuoitre.vn/kol-koc-gop-suc-hoi-sinh-cho-truyen-thong-doi-cach-ban-hang-100261111110239808.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Xuất khẩu vào Hàn Quốc gặp khó, doanh nghiệp Việt kiến nghị bãi bỏ hạn ngạch thuế quan với tôm",https://tuoitre.vn/xuat-khau-vao-han-quoc-gap-kho-doanh-nghiep-viet-kien-nghi-bai-bo-han-ngach-thue-quan-voi-tom-100261111162548531.htm,0.231
-2026-11-11,kinh-doanh,tuoitre,"Sắp có sự kiện lớn tôn vinh hạt gạo Việt tại Cần Thơ",https://tuoitre.vn/sap-co-su-kien-lon-ton-vinh-hat-gao-viet-tai-can-tho-100261111162502219.htm,0.231
-2026-11-11,kinh-doanh,tuoitre,"Giá vàng trong nước giảm 1,4 triệu đồng/lượng rồi tăng trở lại",https://tuoitre.vn/gia-vang-trong-nuoc-giam-14-trieu-dong-luong-roi-tang-tro-lai-100261111161145191.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Kiến nghị không tạm hoãn xuất cảnh tràn lan vì nợ thuế",https://tuoitre.vn/kien-nghi-khong-tam-hoan-xuat-canh-tran-lan-vi-no-thue-100261111154550085.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"VN-Index chững nhịp sau phiên bứt phá, thanh khoản 'ảm đạm'",https://tuoitre.vn/vn-index-chung-nhip-sau-phien-but-pha-thanh-khoan-am-dam-10026111115412924.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Khách quốc tế bất ngờ với mỳ Chũ Bắc Giang, bánh dừa Đà Nẵng, cà phê Sơn La... tại triển lãm thực phẩm",https://tuoitre.vn/khach-quoc-te-bat-ngo-voi-my-chu-bac-giang-banh-dua-da-nang-ca-phe-son-la-tai-trien-lam-thuc-pham-100261111151352725.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Hà Nội sắp có nhà máy đóng gói và kiểm thử chip nhớ",https://tuoitre.vn/ha-noi-sap-co-nha-may-dong-goi-va-kiem-thu-chip-nho-100261111153135019.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Trung tâm thương mại AEON hơn 5.200 tỉ đồng tại Quảng Ninh bắt đầu đón khách",https://tuoitre.vn/trung-tam-thuong-mai-aeon-hon-5200-ti-dong-tai-quang-ninh-bat-dau-don-khach-100261111151652654.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"‘Kỳ lân’ công nghệ VNG lấn sân khoa học thể thao, bắt tay phát triển phần cứng và robot",https://tuoitre.vn/ky-lan-cong-nghe-vng-lan-san-khoa-hoc-the-thao-bat-tay-phat-trien-phan-cung-va-robot-100261111150642082.htm,0.769
-2026-11-11,kinh-doanh,tuoitre,"Từ ẩm thực đến biển đảo, khám phá 5 sắc thái du lịch TP.HCM",https://tuoitre.vn/tu-am-thuc-den-bien-dao-kham-pha-5-sac-thai-du-lich-tphcm-100261111145126246.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Thủ tướng bổ nhiệm lại 2 Phó thống đốc Ngân hàng Nhà nước",https://tuoitre.vn/thu-tuong-bo-nhiem-lai-2-pho-thong-doc-ngan-hang-nha-nuoc-100261111145227307.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Cần di dời hơn 18.000 lô mộ để tạo quỹ đất ở khu vực Dung Quất",https://tuoitre.vn/can-di-doi-hon-18000-lo-mo-de-tao-quy-dat-o-khu-vuc-dung-quat-100261111143919133.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Sắp diễn ra tọa đàm 'Chuyển đổi năng lượng vì sự phát triển bền vững trong khu công nghiệp, khu kinh tế tại tỉnh Hà Tĩnh'",https://tuoitre.vn/sap-dien-ra-toa-dam-chuyen-doi-nang-luong-vi-su-phat-trien-ben-vung-trong-khu-cong-nghiep-khu-kinh-te-tai-tinh-ha-tinh-100261111131231206.htm,0.917
-2026-11-11,kinh-doanh,tuoitre,"Tôm sinh thái được đầu tư nhiều nhưng bán không hết",https://tuoitre.vn/tom-sinh-thai-duoc-dau-tu-nhieu-nhung-ban-khong-het-100261111130050758.htm,0.769
-2026-11-11,kinh-doanh,tuoitre,"Tổng Bí thư, Chủ tịch nước Tô Lâm đánh chuông tại Sở Giao dịch chứng khoán Tokyo",https://tuoitre.vn/tong-bi-thu-chu-tich-nuoc-to-lam-danh-chuong-tai-so-giao-dich-chung-khoan-tokyo-100261111131414716.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Be Group bị phạt 625 triệu đồng vì vi phạm quyền lợi người tiêu dùng",https://tuoitre.vn/be-group-bi-phat-625-trieu-dong-vi-vi-pham-quyen-loi-nguoi-tieu-dung-100261111142201571.htm,0.083
-2026-11-11,kinh-doanh,tuoitre,"Lộ hành tung nhân tình CEO Nvidia nghi là gián điệp Trung Quốc",https://tuoitre.vn/lo-hanh-tung-nhan-tinh-ceo-nvidia-nghi-la-gian-diep-trung-quoc-100261111124625763.htm,0.500
-2026-11-11,kinh-doanh,tuoitre,"Văn phòng hạng A Hà Nội có giá 854.000 đồng/m², doanh nghiệp ngành nào đang thuê nhiều nhất?",https://tuoitre.vn/van-phong-hang-a-ha-noi-co-gia-854000-dong-m2-doanh-nghiep-nganh-nao-dang-thue-nhieu-nhat-100261111130644144.htm,0.500
 2026-11-10,tai-chinh,vietnamnet,"Lĩnh thưởng muộn 2 ngày, người đàn ông Trung Quốc mất giải xổ số hơn 43 tỷ đồng",https://vietnamnet.vn/linh-thuong-muon-2-ngay-nguoi-dan-ong-trung-quoc-mat-giai-xo-so-hon-43-ty-dong-2573062.html,0.231
 2026-11-10,tai-chinh,vietnamnet,"Một tuần 2 cú hích tiền tệ: Cổ phiếu đồng loạt xanh, VN-Index tăng vọt",https://vietnamnet.vn/mot-tuan-2-cu-hich-tien-te-co-phieu-xanh-vn-index-tang-vot-2573258.html,0.769
 2026-11-10,tai-chinh,vietnamnet,"BIDV và đối tác Nhật Bản trao thoả thuận hợp tác thành lập công ty quản lý quỹ",https://vietnamnet.vn/bidv-va-doi-tac-nhat-ban-trao-thoa-thuan-hop-tac-thanh-lap-cong-ty-quan-ly-quy-2573295.html,0.769
 2026-11-10,tai-chinh,vietnamnet,"Lãi suất ngân hàng hôm nay 10/11/2026: Thêm nhà băng giảm lãi suất lần hai",https://vietnamnet.vn/lai-suat-ngan-hang-hom-nay-10-11-2026-them-nha-bang-giam-lai-suat-lan-hai-2573239.html,0.705
 2026-11-10,tai-chinh,vietnamnet,"Chứng khoán Rồng Việt 5 năm liền được vinh danh tại HR Asia Awards",https://vietnamnet.vn/chung-khoan-rong-viet-5-nam-lien-duoc-vinh-danh-tai-hr-asia-awards-2573237.html,0.500
 2026-11-10,tai-chinh,vietnamnet,"Nhiều ngân hàng tăng cho vay kinh doanh bất động sản, Techcombank ngược chiều",https://vietnamnet.vn/nhieu-ngan-hang-tang-cho-vay-kinh-doanh-bat-dong-san-2572909.html,0.769
-2026-11-10,kinh-doanh,vnexpress,"Techcombank trở thành ngân hàng có vốn điều lệ lớn nhất",https://vnexpress.net/techcombank-tro-thanh-ngan-hang-co-von-dieu-le-lon-nhat-5143111.html,0.500
-2026-11-10,kinh-doanh,vnexpress,"CEO Novaland bán hơn 10 triệu cổ phiếu",https://vnexpress.net/ceo-novaland-ban-hon-10-trieu-co-phieu-5143108.html,0.500
-2026-11-10,kinh-doanh,vnexpress,"'Việt Nam cung ứng đủ điện năm nay dù khó khăn chưa từng có'",https://vnexpress.net/viet-nam-cung-ung-du-dien-nam-nay-du-kho-khan-chua-tung-co-5142869.html,0.231
-2026-11-10,kinh-doanh,vnexpress,"Đề xuất áp thuế tỷ phú ở California bị bác bỏ",https://vnexpress.net/de-xuat-ap-thue-ty-phu-o-california-bi-bac-bo-5142921.html,0.500
-2026-11-10,kinh-doanh,vnexpress,"VN-Index tăng gần 30 điểm lên cao nhất nửa tháng",https://vnexpress.net/vn-index-tang-gan-30-diem-len-cao-nhat-nua-thang-5142982.html,0.769
-2026-11-10,kinh-doanh,vnexpress,"Ví tiền số ngủ đông 11 năm thoát cú 'hack hụt' 4,6 triệu USD",https://vnexpress.net/vi-tien-so-ngu-dong-11-nam-thoat-cu-hack-hut-4-6-trieu-usd-5142954.html,0.500
-2026-11-10,kinh-doanh,vnexpress,"Ba thập kỷ chuyển dịch dòng vốn Nhật tại Việt Nam",https://vnexpress.net/ba-thap-ky-chuyen-dich-dong-von-nhat-tai-viet-nam-5142800.html,0.500
-2026-11-10,kinh-doanh,vnexpress,"Thặng dư thương mại Trung Quốc vượt 1.000 tỷ USD hai năm liền",https://vnexpress.net/thang-du-thuong-mai-trung-quoc-vuot-1-000-ty-usd-hai-nam-lien-5142907.html,0.500
-2026-11-10,kinh-doanh,vnexpress,"Ngân hàng Nhà nước sẽ định kỳ mua USD từ các nhà băng",https://vnexpress.net/ngan-hang-nha-nuoc-se-dinh-ky-mua-usd-tu-cac-nha-bang-5142801.html,0.500
-2026-11-10,kinh-doanh,vnexpress,"Nvidia sẽ ra sao nếu vắng CEO Jensen Huang?",https://vnexpress.net/nvidia-se-ra-sao-neu-vang-ceo-jensen-huang-5142743.html,0.500
-2026-11-10,kinh-doanh,vnexpress,"CII huy động vốn mở rộng cao tốc TP HCM - Trung Lương - Mỹ Thuận",https://vnexpress.net/cii-huy-dong-von-mo-rong-cao-toc-tp-hcm-trung-luong-my-thuan-5142760.html,0.769
-2026-11-10,kinh-doanh,vnexpress,"Jensen Huang mất gần 7 tỷ USD vì bê bối ngoại tình",https://vnexpress.net/jensen-huang-mat-gan-7-ty-usd-vi-be-boi-ngoai-tinh-5142690.html,0.231
-2026-11-10,kinh-doanh,vnexpress,"Giá vàng thế giới tăng mạnh, giá dầu lao dốc",https://vnexpress.net/gia-vang-the-gioi-tang-manh-gia-dau-lao-doc-5142686.html,0.769
-2026-11-10,kinh-doanh,vnexpress,"Công ty địa ốc của ông Trần Bá Dương lãi hơn 1.000 tỷ đồng",https://vnexpress.net/cong-ty-dia-oc-cua-ong-tran-ba-duong-lai-hon-1-000-ty-dong-5142554.html,0.769
-2026-11-10,kinh-doanh,vnexpress,"VDSC: Mức tăng trưởng lợi nhuận của các doanh nghiệp quý IV có thể thấp nhất một năm",https://vnexpress.net/vdsc-muc-tang-truong-loi-nhuan-cua-cac-doanh-nghiep-quy-iv-co-the-thap-nhat-mot-nam-5142669.html,0.917
-2026-11-10,kinh-doanh,vnexpress,"Khung giá điện mặt trời cao nhất hơn 2.120 đồng một kWh",https://vnexpress.net/khung-gia-dien-mat-troi-cao-nhat-hon-2-120-dong-mot-kwh-5142638.html,0.500
-2026-11-10,kinh-doanh,vnexpress,"Vietnam Airlines tuyển nhân sự làm việc tại sân bay Long Thành",https://vnexpress.net/vietnam-airlines-tuyen-nhan-su-lam-viec-tai-san-bay-long-thanh-5143035.html,0.500
-2026-11-10,kinh-doanh,vnexpress,"Hệ thống lưu trữ năng lượng VinEnergo đạt chứng nhận an toàn UL 9540",https://vnexpress.net/he-thong-luu-tru-nang-luong-vinenergo-dat-chung-nhan-an-toan-ul-9540-5143060.html,0.500
 2026-11-10,chung-khoan,tuoitre,"Ngân hàng Nhà nước mua USD, thêm tiền đồng cho nền kinh tế",https://tuoitre.vn/ngan-hang-nha-nuoc-mua-usd-them-tien-dong-cho-nen-kinh-te-100261110162658257.htm,0.500
 2026-11-10,chung-khoan,tuoitre,"Diễn biến mới tại Tổng công ty Khoáng sản TKV",https://tuoitre.vn/dien-bien-moi-tai-tong-cong-ty-khoang-san-tkv-100261110150949279.htm,0.500
 2026-11-10,chung-khoan,tuoitre,"Tập đoàn Nhật sắp mua 5% vốn MSR kinh doanh khoáng sản ra sao?",https://tuoitre.vn/tap-doan-nhat-sap-mua-5-von-msr-kinh-doanh-khoang-san-ra-sao-100261109220407989.htm,0.500
@@ -344,7 +352,6 @@ date,channel,source,headline,link,sentiment
 2026-10-29,chung-khoan,tuoitre,"Thu ngân sách năm nay ước vượt hơn 3 triệu tỉ đồng, năm 2027 thu bao nhiêu?",https://tuoitre.vn/thu-ngan-sach-nam-nay-uoc-vuot-hon-3-trieu-ti-dong-nam-2027-thu-bao-nhieu-100261029105016443.htm,0.500
 2026-10-29,chung-khoan,tuoitre,"Hòa Phát nộp ngân sách hơn 12.000 tỉ đồng, tương đương một tỉnh miền Trung",https://tuoitre.vn/hoa-phat-nop-ngan-sach-hon-12000-ti-dong-tuong-duong-mot-tinh-mien-trung-100261029081007374.htm,0.500
 2026-10-29,chung-khoan,tuoitre,"Giám đốc điều hành Chứng khoán SmartMind xin từ nhiệm chỉ sau hơn 1 tháng",https://tuoitre.vn/giam-doc-dieu-hanh-chung-khoan-smartmind-xin-tu-nhiem-chi-sau-hon-1-thang-100261029082314119.htm,0.500
-2026-10-29,chung-khoan,tuoitre,"Đọc nhanh 29-10: Phố Wall đi lên khi Fed giữ nguyên lãi suất, Thế Giới Di Động lập kỷ lục mới",https://tuoitre.vn/doc-nhanh-29-10-pho-wall-di-len-khi-fed-giu-nguyen-lai-suat-the-gioi-di-dong-lap-ky-luc-moi-100261029071756557.htm,0.917
 2026-10-28,tai-chinh,vietnamnet,"Thanh tra NHNN: MB Hà Nam có thời điểm giảm lãi suất chưa kịp thời",https://vietnamnet.vn/thanh-tra-nhnn-mb-ha-nam-co-thoi-diem-giam-lai-suat-chua-kip-thoi-2569295.html,0.648
 2026-10-28,tai-chinh,vietnamnet,"TPBank lãi trước thuế gần 7.500 tỷ đồng sau 9 tháng",https://vietnamnet.vn/tpbank-lai-truoc-thue-gan-7-500-ty-dong-sau-9-thang-2569325.html,0.769
 2026-10-28,tai-chinh,vietnamnet,"VietinBank triển khai gói vay “Khơi nguồn tăng trưởng”, lãi suất từ 6%/năm",https://vietnamnet.vn/vietinbank-trien-khai-goi-vay-khoi-nguon-tang-truong-lai-suat-tu-6-nam-2569254.html,0.917
@@ -362,9 +369,6 @@ date,channel,source,headline,link,sentiment
 2026-10-28,tai-chinh,vietnamnet,"Mắc ung thư vú, người phụ nữ trầy trật đòi công ty bảo hiểm, được trả hơn 1,3 tỷ",https://vietnamnet.vn/mac-ung-thu-vu-nguoi-phu-nu-tray-trat-doi-cong-ty-bao-hiem-duoc-tra-hon-1-3-ty-2568644.html,0.500
 2026-10-28,tai-chinh,vietnamnet,"Bị phạt, truy thu, tính chậm nộp hơn 620 triệu, DN gửi đơn, thắng kiện về thuế",https://vietnamnet.vn/bi-phat-truy-thu-tinh-cham-nop-hon-620-trieu-dn-gui-don-thang-kien-ve-thue-2565182.html,0.083
 2026-10-28,tai-chinh,vietnamnet,"Bị phạt, truy thu gần 12 tỷ, doanh nghiệp 'lật ngược thế cờ' trước cơ quan thuế",https://vietnamnet.vn/bi-phat-truy-thu-gan-12-ty-doanh-nghiep-lat-nguoc-the-co-truoc-co-quan-thue-2556254.html,0.231
-2026-10-28,chung-khoan,tuoitre,"Bộ Tài chính đề xuất xóa nợ lệ phí môn bài cho doanh nghiệp chờ giải thể",https://tuoitre.vn/bo-tai-chinh-de-xuat-xoa-no-le-phi-mon-bai-cho-doanh-nghiep-cho-giai-the-100261028184722795.htm,0.231
-2026-10-28,chung-khoan,tuoitre,"Cổ phiếu Digiworld bất ngờ giảm sàn dù lợi nhuận quý 3 tăng 66%",https://tuoitre.vn/co-phieu-digiworld-bat-ngo-giam-san-du-loi-nhuan-quy-3-tang-66-100261028154537144.htm,0.648
-2026-10-28,chung-khoan,tuoitre,"10 doanh nghiệp đầu tiên gia nhập Trung tâm Tài chính quốc tế TP.HCM, dự kiến huy động gần 3 tỉ USD",https://tuoitre.vn/10-doanh-nghiep-dau-tien-gia-nhap-trung-tam-tai-chinh-quoc-te-tphcm-du-kien-huy-dong-gan-3-ti-usd-100261028135902479.htm,0.500
 2026-10-27,tai-chinh,vietnamnet,"AI giúp kiểm toán phát hiện sai lệch nhưng không thay thế kiểm toán viên",https://vietnamnet.vn/ai-giup-kiem-toan-phat-hien-sai-lech-nhung-khong-thay-the-kiem-toan-vien-2569048.html,0.500
 2026-10-27,tai-chinh,vietnamnet,"NAPAS thúc đẩy hệ sinh thái thanh toán số, mở rộng kết nối quốc tế",https://vietnamnet.vn/napas-thuc-day-he-sinh-thai-thanh-toan-so-mo-rong-ket-noi-quoc-te-2569006.html,0.769
 2026-10-27,tai-chinh,vietnamnet,"Chứng khoán Trung Quốc 'bốc hơi' 3.500 tỷ USD và nỗi lo lớn hơn sự sụt giảm tỷ USD",https://vietnamnet.vn/chung-khoan-trung-quoc-lao-doc-noi-lo-lon-hon-ca-cu-roi-hang-nghin-ty-usd-2568616.html,0.083
@@ -1147,7 +1151,6 @@ date,channel,source,headline,link,sentiment
 2026-07-15,tai-chinh,vietnamnet,"Đại gia kín tiếng trở lại với 'quy mô nghìn tỷ' sau 3 năm bị hủy niêm yết",https://vietnamnet.vn/dai-gia-kin-tieng-tro-lai-voi-quy-mo-nghin-ty-sau-3-nam-sau-bien-mat-2535744.html,0.500
 2026-07-15,tai-chinh,vietnamnet,"Lãi suất ngân hàng hôm nay 14/7: Gửi 36 tháng, nhà băng nào trả lãi cao nhất?",https://vietnamnet.vn/lai-suat-ngan-hang-hom-nay-14-7-gui-36-thang-nha-bang-nao-tra-lai-cao-nhat-2535420.html,0.917
 2026-07-15,tai-chinh,vietnamnet,"Lãi suất ngân hàng hôm nay 10/7/2026: Ngân hàng ngoại niêm yết tới 7,8%/năm",https://vietnamnet.vn/lai-suat-ngan-hang-hom-nay-10-7-2026-ngan-hang-ngoai-niem-yet-toi-7-8-nam-2534369.html,0.769
-2026-07-15,tai-chinh,vietnamnet,"Lãi suất ngân hàng hôm nay 8/7: Nhà băng đầu tiên công khai mức 9,2%/năm",https://vietnamnet.vn/lai-suat-ngan-hang-hom-nay-8-7-nha-bang-dau-tien-cong-khai-muc-9-2-nam-2533575.html,0.769
 2026-07-14,tai-chinh,vietnamnet,"Giá vàng hôm nay 14/7/2026 kết phiên SJC giảm 900 nghìn/lượng",https://vietnamnet.vn/gia-vang-hom-nay-14-7-2026-roi-xuong-ho-sau-sjc-lai-giam-manh-2535404.html,0.231
 2026-07-14,tai-chinh,vietnamnet,"Đầu tư bài bản từ gia sản nhỏ, chủ động xây dựng tương lai bền vững",https://vietnamnet.vn/dau-tu-bai-ban-tu-gia-san-nho-chu-dong-xay-dung-tuong-lai-ben-vung-2535666.html,0.917
 2026-07-14,tai-chinh,vietnamnet,"Cổ phiếu PNJ tăng trần giữa lúc thêm nhân viên kiểm định PNJ-Lab bị khởi tố",https://vietnamnet.vn/co-phieu-pnj-tang-tran-giua-luc-them-nhan-su-kiem-dinh-pnj-lab-bi-khoi-to-2535655.html,0.769
@@ -1196,12 +1199,3 @@ date,channel,source,headline,link,sentiment
 2026-07-09,tai-chinh,vietnamnet,"Giá vàng hôm nay 9/7/2026 bất ngờ tăng giữa phiên, SJC thêm nửa triệu đồng/lượng",https://vietnamnet.vn/gia-vang-hom-nay-9-7-2026-truot-doc-sjc-va-nhan-lai-roi-thang-dung-2533927.html,0.769
 2026-07-09,tai-chinh,vietnamnet,"Lãi suất ngân hàng hôm nay 9/7/2026: 4 nhà băng niêm yết kỳ hạn 6 tháng từ 7%/năm",https://vietnamnet.vn/lai-suat-ngan-hang-hom-nay-9-7-2026-4-nha-bang-gui-ky-han-6-thang-tu-7-nam-2533967.html,0.769
 2026-07-09,tai-chinh,vietnamnet,"‘Cá mập’ bất ngờ quay xe, xả kỷ lục gần 9 tỷ USD vàng",https://vietnamnet.vn/ca-map-bat-ngo-quay-xe-xa-ky-luc-gan-9-ty-usd-vang-2533929.html,0.769
-2026-07-09,tai-chinh,vietnamnet,"Vợ chồng chủ tịch người bị khởi tố, người bị tạm hoãn xuất cảnh, DN làm ăn ra sao?",https://vietnamnet.vn/cuu-chu-tich-bi-khoi-to-vo-bi-tam-hoan-xuat-canh-viet-phat-lam-an-ra-sao-2533913.html,0.231
-2026-07-09,tai-chinh,vietnamnet,"Giá vàng trải qua quý tồi tệ nhất 13 năm: Chuỗi giảm còn chưa kết thúc",https://vietnamnet.vn/gia-vang-trai-qua-quy-toi-te-nhat-13-nam-chuoi-giam-con-chua-ket-thuc-2531951.html,0.231
-2026-07-08,tai-chinh,vietnamnet,"Dòng tiền nghìn tỷ bất ngờ đổ vào PNJ sau cú sốc kim cương",https://vietnamnet.vn/dong-tien-nghin-ty-bat-ngo-do-vao-pnj-sau-cu-soc-kim-cuong-2533886.html,0.769
-2026-07-08,tai-chinh,vietnamnet,"Doanh nghiệp nợ thuế hơn 85 tỷ đồng, nữ chủ tịch bị tạm hoãn xuất cảnh",https://vietnamnet.vn/doanh-nghiep-no-thue-hon-85-ty-dong-nu-chu-tich-bi-tam-hoan-xuat-canh-2533852.html,0.083
-2026-07-08,tai-chinh,vietnamnet,"Amber Capital và TCBS hợp tác phân phối chứng chỉ quỹ mở",https://vietnamnet.vn/amber-capital-va-tcbs-hop-tac-phan-phoi-chung-chi-quy-mo-2533856.html,0.769
-2026-07-08,tai-chinh,vietnamnet,"Giá vàng hôm nay 8/7/2026: Tiếp tục giảm, vàng miếng SJC mất mốc 150 triệu/lượng",https://vietnamnet.vn/gia-vang-hom-nay-8-7-2026-dao-chieu-bat-thanh-vang-lai-roi-thang-dung-2533548.html,0.083
-2026-07-08,tai-chinh,vietnamnet,"Hóa chất Đức Giang hoạt động ra sao sau khi cha con ông Đào Hữu Huyền bị bắt?",https://vietnamnet.vn/hoa-chat-duc-giang-hoat-dong-ra-sao-sau-khi-cho-con-ong-dao-huu-huyen-bi-bat-2533298.html,0.231
-2026-07-08,tai-chinh,vietnamnet,"Ngân hàng bán cổ phần DN sở hữu nhà máy trứng gà sạch từng lớn nhất nước",https://vietnamnet.vn/ngan-hang-ban-co-phan-dn-so-huu-nha-may-trung-ga-sach-lon-bac-nhat-ca-nuoc-2533371.html,0.500
-2026-07-08,tai-chinh,vietnamnet,"Cách tỷ phú Phạm Nhật Vượng chuẩn bị người kế nghiệp khác gì các tập đoàn khác?",https://vietnamnet.vn/cach-ty-phu-pham-nhat-vuong-chuan-bi-nguoi-ke-nghiep-khac-gi-cac-tap-doan-khac-2529692.html,0.500
