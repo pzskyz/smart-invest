@@ -557,3 +557,17 @@ Nguồn: parser B3-N29 đã gộp (`653adfc`); UI wizard là WP kế.
 4. Test ≥6 (preview shape, commit all-or-nothing, lỗi >50% 400, user lạ/khác group → 403/404, payload lớn 413, source lạ 400).
 
 **AC**: AC1 preview không ghi DB; AC2 commit all-or-nothing + đếm imported/skipped; AC3 bảo vệ scope userId/groupId (không ghi chéo user); AC4 >50% lỗi 400; AC5 ≥6 test + gate XANH + <800 dòng + đúng scope apps/api. Post `CHO-REVIEW B3-N30` khi xong. UI wizard (B3-N31) theo sau.
+
+### B3-N31 — I1 (phần 3): UI wizard "Nhập liệu 1 ngày" 3 bước (Bộ I; BA đặc tả 00:20 14/11)
+
+Nguồn: plan v0.7 mục 15 I1/I3 (wizard "3 bước có Dashboard"); API B3-N30 đã sống.
+
+**Nội dung (thuần apps/web):**
+
+1. Route `#/import` + nav "Nhập CSV": wizard 3 bước — (1) chọn nguồn SSI/TCBS/VNDirect + dán nội dung CSV hoặc chọn file (client-side đọc text); (2) PREVIEW: gọi POST /api/import/preview → bảng transactions + errors (line/reason) — dòng lỗi tô đỏ, cho phép xem trước trước khi ghi; (3) COMMIT: chọn/nhập groupId (danh sách group của user qua API nhóm có sẵn) + xác nhận → POST /api/import/commit → kết quả imported/skipped/errors + link về Dashboard.
+2. Disclaimer/labels: ghi rõ nguồn giả định "CẦN XÁC MINH file thật" (meta.assumptions từ API) — hiển thị cho user; KHÔNG tự khuyến nghị.
+3. Lỗi API (400/413/404) → hiển thị thông báo từ body.error, không crash (ErrorBoundary đã có; dùng http()).
+
+**AC**: AC1 wizard 3 bước đủ flow; AC2 preview hiển thị errors theo dòng; AC3 commit dùng groupId thuộc user + hiển thị imported/skipped; AC4 assumptions từ meta hiển thị; AC5 ≥5 test web (flow + lỗi API graceful), gate XANH, <800 dòng, scope apps/web.
+
+Post `CHO-REVIEW B3-N31` khi xong. I1 đóng → Bộ I còn I2/I3.
