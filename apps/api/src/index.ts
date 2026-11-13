@@ -17,6 +17,15 @@ import { createDb, type Db } from "./db/repo.js";
 export function buildApp(db: Db = createDb().db): FastifyInstance {
   const app = Fastify({ logger: true });
 
+  // B3-N34: AUTH_DISABLED=1 → cảnh báo lớn khi khởi động — dev fallback dễ
+  // quên unset khi deploy; log cả 2 kênh (pino + stderr) cho khó bỏ lỡ.
+  if (process.env.AUTH_DISABLED === "1") {
+    const warn =
+      "[AUTH DISABLED] Chế độ dev không xác thực — KHÔNG chạy lên prod";
+    app.log.error(warn);
+    console.error(warn);
+  }
+
   app.register(rateLimit, {
     global: true,
     max: 100, // mặc định 100 request/phút mỗi IP
