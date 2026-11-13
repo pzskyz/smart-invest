@@ -1032,3 +1032,17 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Sau gộp B3-N32: BA nghiệm thu browser Dashboard (tổng 123,4M cũ sẽ đổi thành tổng quy đổi đúng + breakdown theo tiền tệ + cảnh báo unpriced).
 - Phần B bỏ qua — 00:55 < 08:00 (entry 14/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-14 01:10 — B3-N32 ĐẠT gộp (browser-verified) — P0 multi-currency ĐÓNG; B3-N33 backup nộp
+
+**Thay đổi chính**
+- **B3-N32 ĐẠT + gộp** (`3666f17`/`e62df98`): **P0 multi-currency normalize ĐÓNG** — Dashboard giờ hiển thị "Tổng giá trị tài sản **(quy đổi VND)**" (BA xác minh browser thật; ba-check 0 tài sản → 0 ₫ graceful; api 78/78 test quy đổi 46M khẳng định). **Điều kiện MVP cut của BA (phát hiện 05/11) ĐÓNG.**
+- **B3-N33 (P0 Backup DB) nộp CHO-REVIEW** (`35c3276`): backup-db.sh chạy tay THẬT (pg_dump -Fc qua docker exec, dump 18K đọc được, idempotent), retention 7 ngày test bằng file giả, restore-db.sh an toàn (precheck + từ chối xác nhận + SI_RESTORE_FORCE), **KHÔNG tự kích hoạt cron** (pattern B3-N15 — chờ sếp duyệt crontab 20:00 hằng ngày) + khuyến nghị offsite.
+- P0 MVP cut còn: AUTH_DISABLED warning + seed-admin footgun (2 WP nhỏ).
+
+**Tiến độ / trạng thái**
+- 56 WP gộp + 1 chờ review (B3-N33). baby3 rảnh; baby2 treo.
+
+**Cần sếp chú ý**
+- Khi B3-N33 gộp: sếp duyệt crontab backup 20:00 hằng ngày (3 bước trong README) — dữ liệu gia sản user thật cần backup trước khi onboarding.
+- Phần B bỏ qua — 01:10 < 08:00 (entry 14/11 sẽ chạy lượt ≥08:00).
