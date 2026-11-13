@@ -571,3 +571,17 @@ Nguồn: plan v0.7 mục 15 I1/I3 (wizard "3 bước có Dashboard"); API B3-N30
 **AC**: AC1 wizard 3 bước đủ flow; AC2 preview hiển thị errors theo dòng; AC3 commit dùng groupId thuộc user + hiển thị imported/skipped; AC4 assumptions từ meta hiển thị; AC5 ≥5 test web (flow + lỗi API graceful), gate XANH, <800 dòng, scope apps/web.
 
 Post `CHO-REVIEW B3-N31` khi xong. I1 đóng → Bộ I còn I2/I3.
+
+### B3-N32 — P0: Multi-currency normalize — Dashboard tổng đúng ngữ nghĩa (BA đặc tả 00:30 14/11)
+
+Nguồn: BA browser-test 05/11 (P0 MVP cut — "Dashboard đang cộng ngang USD/VND, tổng sai ngữ nghĩa, chỉ có cảnh báo ⚠️"); điều kiện trước user thật ngoài sếp. Dataset tỷ giá usdvnd.csv (Yahoo, B2-N12) có sẵn.
+
+**Nội dung (API + Dashboard — 1 WP):**
+
+1. API `GET /api/portfolio/summary?userId=` (pattern risk-xray): đọc items theo userId → quy đổi từng item về VND bằng tỷ giá gần nhất từ usdvnd.csv (rate + date ghi vào meta) cho currency USD; SJC vàng giá đã là VND/lượng (không đổi); currency khác/không có tỷ giá → KHÔNG vào tổng, liệt kê `unpriced: [{itemId, currency}]`. Response: `{totalVND, byCurrency: [{currency, amount, rate?, rateDate?, amountVND?}], unpriced, meta: {usdRate, usdRateDate}, disclaimer}`.
+2. Dashboard.tsx: thay cộng ngang bằng summary API — hiển thị totalVND chính + breakdown theo tiền tệ + unpriced cảnh báo riêng (giữ cảnh báo đa tiền tệ cũ thành breakdown chi tiết).
+3. Test ≥6 (quy đổi đúng số: 1000 USD @26000 + 20M VND → 46M VND; SJC không đổi; currency lạ → unpriced; API scope userId; Dashboard render totalVND + breakdown + unpriced).
+
+**AC**: AC1 tổng chỉ cộng sau quy đổi (test số khẳng định); AC2 tỷ giá nguồn usdvnd.csv + rate/date vào meta; AC3 unpriced tách riêng không làm sai tổng; AC4 Dashboard render đúng; AC5 ≥6 test + gate XANH + <800 dòng + đúng scope apps/api + apps/web.
+
+Post `CHO-REVIEW B3-N32` khi xong. P0 MVP cut đóng khi gộp.

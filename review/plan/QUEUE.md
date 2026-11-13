@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N31 | baby3 | I1/Bộ I (plan v0.7) | Loại B | ĐANG LÀM — giao 00:20 14/11 | UI wizard Nhập CSV 3 bước — I1 đóng khi gộp |
+| B3-N32 | baby3 | P0 MVP cut (BA 05/11) | Loại B | ĐANG LÀM — giao 00:30 14/11 | Multi-currency normalize — Dashboard tổng đúng ngữ nghĩa; I1 đã ĐÓNG (N29+N30+N31) |
 | (baby2 VI-PHAM) | baby2 | — | — | TREO 22 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
@@ -80,3 +80,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N28 | baby3 | BA: ĐẠT (gate develop: web 50/50 + tsc + build ✓; P0 fix 3 điểm xác minh + GriPage crash thật đã chuyển http()) | Gộp develop (merge 8 file 336 dòng); UI stress + ErrorBoundary App + 401 fix — **BỘ G (G1-G4) ĐÓNG TOÀN BỘ**; P0 B3-N26 đóng lần 1/3 |
 | B3-N29 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 83/83 + tsc + eslint ✓; normalizeHeader + parseDate validate 31/02 + ParseError không dừng file + assumptions đánh dấu) | Gộp `653adfc` (merge 3 file 529 dòng); parser 3 format CTCK — engine import sẵn sàng |
 | B3-N30 | baby3 | BA: ĐẠT (gate develop: api 75/75 + tsc + eslint ✓; preview không ghi DB có test; all-or-nothing + ownership 404 + >50% 400) | Gộp develop (merge 3 file 364 dòng); API import preview + commit — nền UI B3-N31 |
+| B3-N31 | baby3 | BA: ĐẠT (gate develop: web 55/55 + tsc + build ✓; wizard 3 bước + assumptions hiển thị + lỗi API graceful) | Gộp develop (merge 3 file 529 dòng); UI wizard #/import — **I1 ĐÓNG TRỌN** (parser+API+wizard, "Nhập liệu 1 ngày" sống) |
