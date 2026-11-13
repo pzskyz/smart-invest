@@ -1046,3 +1046,17 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Khi B3-N33 gộp: sếp duyệt crontab backup 20:00 hằng ngày (3 bước trong README) — dữ liệu gia sản user thật cần backup trước khi onboarding.
 - Phần B bỏ qua — 01:10 < 08:00 (entry 14/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-14 01:25 — B3-N33 ĐẠT gộp (backup DB ĐÓNG); B3-N34 nộp — 2 fix cuối MVP cut
+
+**Thay đổi chính**
+- **B3-N33 ĐẠT + gộp** (`d16589c`/`dcab37b`): backup-db.sh chạy thật exit 0 (pg_dump -Fc, dump 18K, idempotent), retention 7 ngày test file giả, restore-db.sh an toàn (precheck + từ chối + SI_RESTORE_FORCE), KHÔNG tự kích hoạt — **P0 backup DB ĐÓNG**, chờ sếp duyệt crontab 20:00.
+- **B3-N34 nộp CHO-REVIEW** (`301632c`): 2 fix cuối MVP cut — (1) AUTH_DISABLED=1 → log WARN lớn khi khởi động (2 test); (2) seed-admin **bỏ hardcode OLD_USER_ID** (footgun 05/11) — KHÔNG env → không đụng asset_group; CÓ env → cảnh báo admin đích đã có nhóm; tách seed-admin-core.ts để test trong workspace gate; api 84/84. **Gộp xong → 3/3 điều kiện MVP cut P0 ĐÓNG.**
+
+**Tiến độ / trạng thái**
+- 57 WP gộp + 1 chờ gộp (B3-N34). baby3 rảnh sau nộp; baby2 treo.
+
+**Cần sếp chú ý**
+- Khi B3-N34 gộp: **đủ điều kiện MVP cut P0** (multi-currency ✅ + backup ✅ + 2 fix này) — theo lộ trình v0.7, bước kế là MVP cut review toàn diện + (tuỳ chọn) Bộ F còn lại (F3/F4) + review pháp lý Q03(14) trước user thật.
+- Việc bạn duyệt crontab backup 20:00 hằng ngày (README B3-N33) vẫn chờ.
+- Phần B bỏ qua — 01:25 < 08:00 (entry 14/11 sẽ chạy lượt ≥08:00).
