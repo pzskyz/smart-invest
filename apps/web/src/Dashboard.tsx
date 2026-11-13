@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import {
   api,
   fetchGriCurrent,
+  http,
+  API_BASE_URL,
   type AssetClass,
   type AssetGroup,
   type AssetItemWithPrice,
@@ -126,6 +128,12 @@ export default function Dashboard({
   const [items, setItems] = useState<AssetItemWithPrice[]>([]);
   const [txsByItem, setTxsByItem] = useState<Record<number, Transaction[]>>({});
   const [gri, setGri] = useState<GriCurrent>({ value: null, ts: null });
+  const [summary, setSummary] = useState<{
+    totalVND: number;
+    byCurrency: Array<{ currency: string; amount: number; rate?: number; rateDate?: string; amountVND?: number }>;
+    unpriced: Array<{ itemId: number; currency: string }>;
+    disclaimer: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -149,6 +157,18 @@ export default function Dashboard({
         );
         if (cancelled) return;
         setTxsByItem(Object.fromEntries(txEntries));
+
+        // B3-N32: summary quy đổi đa tiền tệ từ API (totalVND + breakdown)
+        await http<{ totalVND: number; byCurrency: Array<{ currency: string; amount: number; rate?: number; rateDate?: string; amountVND?: number }>; unpriced: Array<{ itemId: number; currency: string }>; disclaimer: string }>(
+          `${API_BASE_URL}/api/portfolio/summary?userId=${encodeURIComponent(userId)}`,
+        )
+          .then((d) => {
+            // Guard shape: API trả đủ byCurrency array mới set — tránh crash render
+            if (!cancelled && d && Array.isArray(d.byCurrency)) setSummary(d);
+          })
+          .catch(() => {
+            // summary fail → fallback cộng ngang cũ (totalValue từ transactions)
+          });
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       }
@@ -190,8 +210,6 @@ export default function Dashboard({
 
   const totalValue = valuations.reduce((s, v) => s + v.value, 0);
   const anyAutoValued = valuations.some((v) => v.autoValued);
-  // Cross-currency check: nếu có item non-VND → tổng chưa quy đổi, báo sếp
-  const hasNonVND = valuations.some((v) => v.item.currency && v.item.currency !== "VND");
 
   // Phân bổ theo asset class
   const allocation = useMemo(() => {
@@ -336,17 +354,34 @@ export default function Dashboard({
           )}
         </div>
 
-        {/* Tổng giá trị */}
+        {/* Tổng giá trị — B3-N32: totalVND quy đổi qua summary API */}
         <div className="rounded-lg bg-gradient-to-br from-emerald-900/40 to-slate-900 p-6">
-          <p className="text-sm text-slate-400">Tổng giá trị tài sản</p>
-          <p className="mt-1 text-4xl font-bold text-emerald-300">{FORMAT_VND.format(totalValue)}</p>
+          <p className="text-sm text-slate-400">Tổng giá trị tài sản (quy đổi VND)</p>
+          <p className="mt-1 text-4xl font-bold text-emerald-300">
+            {summary ? FORMAT_VND.format(summary.totalVND) : FORMAT_VND.format(totalValue)}
+          </p>
           <p className="mt-2 text-xs text-slate-500">
             * Giá trị tính từ giao dịch (buy/sell/revaluation);{" "}
             {anyAutoValued
               ? "một số tài sản đã định giá tự động qua price snapshot."
               : "chưa có tài sản nào định giá tự động qua price snapshot."}
-            {hasNonVND && " · ⚠️ Có tài sản ngoại tệ (USD/SJC/Khác) chưa quy đổi sang VND — tổng trên là cộng ngang đa tiền tệ."}
           </p>
+          {summary && summary.byCurrency.length > 0 && (
+            <div className="mt-3 space-y-1 text-xs text-slate-400" data-testid="currency-breakdown">
+              {summary.byCurrency.map((c) => (
+                <div key={c.currency}>
+                  {c.currency}: {FORMAT_VND.format(c.amount)}
+                  {c.rate !== undefined && ` × ${c.rate} VND/USD`}
+                  {c.amountVND !== undefined && ` = ${FORMAT_VND.format(c.amountVND)}`}
+                </div>
+              ))}
+            </div>
+          )}
+          {summary && summary.unpriced.length > 0 && (
+            <p className="mt-2 text-xs text-rose-300" data-testid="unpriced-warning">
+              ⚠️ {summary.unpriced.length} tài sản currency chưa có tỷ giá — KHÔNG vào tổng.
+            </p>
+          )}
         </div>
 
         {/* Bảng phân bổ asset class */}

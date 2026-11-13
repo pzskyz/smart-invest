@@ -79,11 +79,13 @@ describe("Dashboard — tổng quan tài sản", () => {
       if (url.includes("/api/asset-items/1/transactions")) return [tx(1, "buy", "1", "50000000")];
       if (url.includes("/api/asset-items/2/transactions")) return [tx(2, "buy", "1", "50000000")];
       if (url.includes("/api/asset-items")) return ITEMS;
+      if (url.includes("/api/portfolio/summary"))
+        return { totalVND: 100_000_000, byCurrency: [{ currency: "VND", amount: 100_000_000, amountVND: 100_000_000 }], unpriced: [], disclaimer: "" };
       return [];
     });
 
     render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
-    // latestPrice=null → fallback: tổng = 50M + 50M = 100M VND.
+    // B3-N32: summary API trả totalVND 100M (khớp fallback fallback tx)
     await waitFor(() => expect(screen.getAllByText(/100[.,0-9 ]*₫/).length).toBeGreaterThan(0));
     expect(screen.getAllByText(/50[.,]0%/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Tiền mặt")).toBeTruthy();
@@ -166,6 +168,8 @@ describe("Dashboard — card GRI (B2-N14)", () => {
       if (url.includes("/api/asset-items/1/transactions")) return [tx(1, "buy", "1", "50000000")];
       if (url.includes("/api/asset-items/2/transactions")) return [tx(2, "buy", "1", "50000000")];
       if (url.includes("/api/asset-items")) return ITEMS;
+      if (url.includes("/api/portfolio/summary"))
+        return { totalVND: 100_000_000, byCurrency: [{ currency: "VND", amount: 100_000_000, amountVND: 100_000_000 }], unpriced: [], disclaimer: "" };
       return [];
     });
   }
