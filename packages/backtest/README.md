@@ -219,3 +219,26 @@ comment của dòng đó; không thêm class mới mà không validate (test
 **GHI NHỚ**: mapping này chỉ là DATA nền tảng — KHÔNG đã được dùng vào
 composite GRI hiện hành (plan v0.6 giữ nguyên). G2 (X-Ray) + G3 (stress) sẽ
 tiêu thụ mapping này sau.
+
+## Nguồn `template` — bảng điền tay (B3-N35, I2)
+
+Không có file xuất CTCK vẫn nhập được: dán bảng từ Numbers/Excel/Google Sheets
+(TSV — tab giữ nguyên khi copy) hoặc CSV phẩy với header chuẩn tiếng Việt:
+
+```
+Ngày,Loại,Mã,Số lượng,Giá,Phí
+01/12/2026,mua,VCB,100,88000,15000
+05/12/2026,bán,VCB,50,92000,8000
+20/12/2026,cổ tức,VCB,,120000,
+```
+
+- Header qua `normalizeHeader` — không dấu/kh Hoa/thiếu khoảng trắng vẫn ăn
+  (`ngay,loai,ma,so luong,gia,phi` OK), thứ tự cột tự do.
+- **Loại** map: `mua`→buy, `bán`→sell, `cổ tức`/`cổ tức tiền`/`cổ tức cổ phiếu`/
+  `dividend`→dividend, `phí`/`phí giao dịch`/`fee`→fee.
+- **Date** ăn cả `dd/mm/yyyy` và `yyyy-mm-dd` (auto — dd/mm ưu tiên).
+- Cổ tức/phí: điền giá trị vào cột **Giá** (Số lượng bỏ trống); buy/sell bắt
+  buộc Số lượng + Giá > 0.
+- Dòng lỗi skip + báo `ParseError {line, reason}` — không dừng file.
+- Hằng số mẫu: `TEMPLATE_CSV` (export từ package) — copy về điền rồi dán vào
+  wizard (option nguồn `template` — WP UI kế).
