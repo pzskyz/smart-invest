@@ -580,3 +580,67 @@ launchctl list | grep gri-daily
   mới đổi): **GIỮ 0 có bằng chứng**. Lý do: tin chỉ phủ ~4 tháng (2026-07→11)
   trong backtest 5 năm — phần còn lại trụ trung tính 50, không thay đổi cảnh
   báo. Data tích lũy đủ sâu (R17a backfill/cron) sẽ rerun lại.
+
+## Backup DB (B3-N33, P0 MVP cut)
+
+DB dev `si_dev` chạy trong container `si-postgres`. **Mất data = chết dự án**
+— backup file dump hằng ngày là điều kiện MVP cut trước user thật.
+
+2 script, KHÔNG đụng DB data khi chỉ backup:
+
+- `scripts/backup-db.sh` — `pg_dump` format custom (`-Fc`) qua
+  `docker exec si-postgres` → `backups/si-dev-YYYYMMDD.dump`; tự xoá dump cũ
+  hơn 7 ngày (retention, chỉnh bằng env `SI_BACKUP_RETENTION`). File cùng
+  ngày ghi đè (idempotent — chạy lại không nhân bản). Dump rỗng (0 bytes)
+  coi như thất bại, không giữ file rỗng.
+- `scripts/restore-db.sh backups/si-dev-YYYYMMDD.dump` — restore ĐÈ data
+  hiện tại (`--clean --if-exists`); yêu cầu gõ `restore` để xác nhận
+  (bỏ xác nhận bằng env `SI_RESTORE_FORCE=1` — chỉ dùng trong script tự động).
+  Kiểm tra file dump bằng `pg_restore --list` TRƯỚC khi đè.
+
+**Mật khẩu**: KHÔNG có password trong script nào. Cả 2 chạy `pg_dump` /
+`pg_restore` BÊN TRONG container qua `docker exec` — dùng trust nội bộ của
+container (local socket, cấu hình dev mặc định của `si-postgres`). Nếu cần
+kết nối từ host (không qua docker exec) thì tự set `PGPASSWORD` trong shell
+của bạn — KHÔNG đưa vào script hay commit. Override được: `SI_PG_CONTAINER`,
+`SI_PG_USER`, `SI_PG_DB`, `SI_BACKUP_DIR`, `SI_BACKUP_RETENTION`.
+
+**KHÔNG tự kích hoạt cron/launchd** — pattern B3-N15: kích hoạt do SẾP quyết.
+File cấu hình không nằm trong repo; nếu Sếp muốn tự động hoá, xem bước 2.
+
+### 3 bước (chạy tay / tự động hoá khi Sếp duyệt)
+
+1. **Chạy tay kiểm tra** (không đụng hệ thống, không đụng DB ngoài đọc):
+   ```bash
+   bash scripts/backup-db.sh
+   ls -lh backups/
+   # kiểm file dump đọc được (mục lục custom format):
+   docker exec -i si-postgres pg_restore --list < backups/si-dev-$(date +%Y%m%d).dump | head
+   ```
+   Kỳ vọng: `OK: backups/si-dev-YYYYMMDD.dump (...)`, file >0 bytes,
+   `pg_restore --list` in ra mục lục (header "Dumped from database version...").
+
+2. **Tự động hoá (KHI SẾP DUYỆT)** — ví dụ crontab máy dev, 20:00 hằng ngày:
+   ```bash
+   crontab -e
+   # thêm dòng (PATH đủ docker; log ghi đè theo ngày):
+   # 0 20 * * * cd /Users/phipham/workspace/smart-invest && ./scripts/backup-db.sh >> /tmp/backup-db.log 2>&1
+   ```
+   KHÔNG có entry cron nào được thêm tự động bởi WP này — dòng trên chỉ là
+   HƯỚNG DẪN để copy khi Sếp duyệt.
+
+3. **Restore khi cần (đã được hướng dẫn cảnh báo trong script)**:
+   ```bash
+   bash scripts/restore-db.sh backups/si-dev-20261114.dump
+   ```
+
+**Khuyến nghị offsite** (backup cùng máy = mất cùng lúc nếu ổ chết/máy mất):
+giữ 1 bản sao ngoài máy định kỳ, ví dụ:
+- iCloud/USB: copy `backups/si-dev-YYYYMMDD.dump` ra USB hoặc Drive 1 tuần/lần;
+- rsync sang máy/NAS khác:
+  `rsync -av backups/ user@nas:/backup/smart-invest-db/`;
+- cloud object storage (rclone): `rclone copy backups/ remote:smart-invest-db/`.
+Dump custom format nén sẵn (~1/10 kích thước DB), phù hợp giữ cả tuần.
+
+---
+*baby3 — WP B3-N33, loại A, nhánh `fix/baby3-b3n33`, base develop `e62df98`.*
