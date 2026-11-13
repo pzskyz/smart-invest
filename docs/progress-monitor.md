@@ -1019,3 +1019,16 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Lưu ý test wizard với file CTCK thật của sếp khi dùng (assumptions CẦN XÁC MINH đã hiển thị trong UI — đúng thiết kế minh bạch).
 - Phần B bỏ qua — 00:35 < 08:00 (entry 14/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-14 00:55 — B3-N32 (P0 multi-currency normalize) nộp CHO-REVIEW — điều kiện MVP cut sắp đóng
+
+**Thay đổi chính**
+- **B3-N32 nộp CHO-REVIEW** (head `85ac628`, 5 file): `GET /api/portfolio/summary` — **tổng VND chỉ cộng SAU quy đổi**: VND nguyên gốc, USD × tỷ giá gần nhất usdvnd.csv (rate + rateDate vào meta), SJC đã là VND/lượng, currency khác/không tỷ giá → `unpriced[]` tách riêng KHÔNG vào tổng; Dashboard dùng summary (totalVND chính + breakdown byCurrency + unpriced cảnh báo rose riêng). Test api 78/78 (quy đổi 1.000 USD @26.000 + 20M VND = 46M khẳng định) + web 55/55.
+- **P0 MVP cut (phát hiện BA browser 05/11) ĐÓNG khi gộp** — tổng tài sản sẽ đúng ngữ nghĩa trước user thật.
+
+**Tiến độ / trạng thái**
+- 54 WP gộp + 1 chờ gộp (B3-N32). baby3 nhịp nhanh; baby2 treo.
+
+**Cần sếp chú ý**
+- Sau gộp B3-N32: BA nghiệm thu browser Dashboard (tổng 123,4M cũ sẽ đổi thành tổng quy đổi đúng + breakdown theo tiền tệ + cảnh báo unpriced).
+- Phần B bỏ qua — 00:55 < 08:00 (entry 14/11 sẽ chạy lượt ≥08:00).
