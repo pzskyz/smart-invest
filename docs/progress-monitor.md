@@ -992,3 +992,16 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Docker prune khẩn cấp đã trình — nếu có volume quan trọng bị dọn nhầm, kiểm tra sớm (Coordinator báo "volumes trình sếp" — hiểu là đã liệt kê cho sếp xem).
 - Phần B bỏ qua — 00:08 < 08:00 (entry 14/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-14 00:24 — B3-N30 (I1 p2 API import) ĐẠT gộp; B3-N31 (UI wizard 3 bước) nộp — I1 đóng khi gộp
+
+**Thay đổi chính**
+- **B3-N30 ĐẠT + gộp** (`f3e7f08`/`fc2b1ec`): API import preview (không ghi DB) + commit **all-or-nothing** — review ĐẠT, api 75/75.
+- **B3-N31 (I1 p3 — UI wizard Nhập CSV) nộp CHO-REVIEW** (head `bc4782c`): route `#/import` + nav Nhập CSV (guard login) + wizard 3 bước (nguồn SSI/TCBS/VNDirect + dán CSV/chọn file → preview bảng + errors theo dòng + **assumptions 'CẦN XÁC MINH' hiển thị cho user** → commit groupId → Imported/Skipped + link Dashboard); dùng `http()` + ErrorBoundary (pattern P0-fix); web vitest 55/55. **I1 ĐÓNG khi gộp** — Bộ I còn I2 (template) + wizard polish.
+
+**Tiến độ / trạng thái**
+- 52 WP gộp + 1 chờ gộp. baby3 nhịp nhanh (nhận 00:09 → nộp 00:15); baby2 treo.
+
+**Cần sếp chú ý**
+- Khi gộp B3-N31: BA nghiệm thu UI wizard bằng browser (0.20) — kịch bản dán CSV thật + assumptions hiển thị.
+- Phần B bỏ qua — 00:24 < 08:00 (entry 14/11 sẽ chạy lượt ≥08:00).
