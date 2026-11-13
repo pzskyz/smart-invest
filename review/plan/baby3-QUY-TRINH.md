@@ -585,3 +585,17 @@ Nguồn: BA browser-test 05/11 (P0 MVP cut — "Dashboard đang cộng ngang USD
 **AC**: AC1 tổng chỉ cộng sau quy đổi (test số khẳng định); AC2 tỷ giá nguồn usdvnd.csv + rate/date vào meta; AC3 unpriced tách riêng không làm sai tổng; AC4 Dashboard render đúng; AC5 ≥6 test + gate XANH + <800 dòng + đúng scope apps/api + apps/web.
 
 Post `CHO-REVIEW B3-N32` khi xong. P0 MVP cut đóng khi gộp.
+
+### B3-N33 — P0: Backup DB tự động hoá script + hướng dẫn (BA đặc tả 01:05 14/11)
+
+Nguồn: điều kiện MVP cut trước user thật (BA: "backup DB" — mất data = chết dự án); pattern B3-N15 (script + hướng dẫn — KHÔNG tự kích hoạt).
+
+**Nội dung (scripts + README — KHÔNG đụng launchd, KHÔNG đụng DB data):**
+
+1. `scripts/backup-db.sh`: pg_dump si_dev qua `docker exec si-postgres` (container chính, format custom -Fc) → `backups/si-dev-YYYYMMDD.dump` (thư mục backups/ + .gitignore); retention xoá file cũ >7 ngày; exit code rõ; KHÔNG chứa password trong script (dùng env PGPASSWORD khi chạy hoặc container trust nội bộ — ghi rõ README).
+2. `scripts/restore-db.sh` (đối chiếu): restore từ file dump với cảnh báo đè data.
+3. README (apps/api hoặc research/data): 3 bước kích hoạt tay/cron — KHÔNG tự thêm launchd (pattern B3-N15: sếp duyệt khi bật); khuyến nghị giữ bản sao ngoài máy (rsync cloud/USB) — ghi trong README.
+
+**AC**: AC1 script chạy tay OK exit 0 + file dump >0 bytes + header format custom (pg_restore --list đọc được); AC2 retention test bằng file giả cũ; AC3 README 3 bước + khuyến nghị offsite; AC4 KHÔNG tự kích hoạt cron; AC5 bash -n + backups/ gitignored + <800 dòng + scope scripts + README.
+
+Post `CHO-REVIEW B3-N33` khi xong. P0 MVP cut còn: AUTH_DISABLED warning + seed-admin footgun (WP nhỏ sau).
