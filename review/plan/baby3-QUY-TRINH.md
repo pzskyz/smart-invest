@@ -599,3 +599,15 @@ Nguồn: điều kiện MVP cut trước user thật (BA: "backup DB" — mất 
 **AC**: AC1 script chạy tay OK exit 0 + file dump >0 bytes + header format custom (pg_restore --list đọc được); AC2 retention test bằng file giả cũ; AC3 README 3 bước + khuyến nghị offsite; AC4 KHÔNG tự kích hoạt cron; AC5 bash -n + backups/ gitignored + <800 dòng + scope scripts + README.
 
 Post `CHO-REVIEW B3-N33` khi xong. P0 MVP cut còn: AUTH_DISABLED warning + seed-admin footgun (WP nhỏ sau).
+
+### B3-N34 — P0: AUTH_DISABLED warning + seed-admin footgun (2 fix nhỏ gộp 1 WP — MVP cut; BA đặc tả 01:15 14/11)
+
+Nguồn: phát hiện nghiệm thu B3-N16 (P2 backlog) + footgun seed-admin (phụ lục bo-tinh-nang 05/11: admin thứ 2 lấy nhóm data admin trước).
+
+**Nội dung (apps/api — nhỏ):**
+
+1. AUTH_DISABLED=1 bật → log WARN lớn khi khởi động: `[AUTH DISABLED] Chế độ dev không xác thực — KHÔNG chạy lên prod` (app.log.error + console.error).
+2. seed-admin.ts: chỉ nhận nhóm của OLD_USER_ID env (đang hardcode UUID cũ); KHÔNG có OLD_USER_ID → không gán nhóm nào + log cảnh báo; cảnh báo khi admin đích đã có nhóm (đếm trước, log "admin X đã có N nhóm — gán thêm?" nhưng vẫn gán như trước).
+3. Test: AUTH_DISABLED log (mock logger), seed-admin không OLD_USER_ID không đụng bảng group.
+
+**AC**: AC1 warning log khi AUTH_DISABLED; AC2 seed-admin không OLD_USER_ID không gán + cảnh báo nhóm đã có; AC3 ≥3 test; AC4 tsc/eslint XANH + <800 dòng + đúng scope apps/api. Post `CHO-REVIEW B3-N34` khi xong. Gộp xong → **3/3 điều kiện MVP cut P0 ĐÓNG** (multi-currency + backup + hardening này).

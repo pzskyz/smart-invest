@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N33 | baby3 | P0 MVP cut (BA 05/11) | Loại B | ĐANG LÀM — giao 01:05 14/11 | Backup DB script + hướng dẫn (pattern B3-N15 KHÔNG tự kích hoạt); multi-currency đã ĐÓNG |
+| B3-N34 | baby3 | P0 MVP cut (BA 05/11) | Loại B | ĐANG LÀM — giao 01:15 14/11 | AUTH_DISABLED warning + seed-admin footgun — gộp xong **3/3 MVP cut P0 ĐÓNG**; backup DB đã ĐÓNG (chạy thật exit 0) |
 | (baby2 VI-PHAM) | baby2 | — | — | TREO 22 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
@@ -82,3 +82,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N30 | baby3 | BA: ĐẠT (gate develop: api 75/75 + tsc + eslint ✓; preview không ghi DB có test; all-or-nothing + ownership 404 + >50% 400) | Gộp develop (merge 3 file 364 dòng); API import preview + commit — nền UI B3-N31 |
 | B3-N31 | baby3 | BA: ĐẠT (gate develop: web 55/55 + tsc + build ✓; wizard 3 bước + assumptions hiển thị + lỗi API graceful) | Gộp develop (merge 3 file 529 dòng); UI wizard #/import — **I1 ĐÓNG TRỌN** (parser+API+wizard, "Nhập liệu 1 ngày" sống) |
 | B3-N32 | baby3 | BA: ĐẠT (gate develop: api 78/78 + web 55/55 + tsc ×2 + build ✓; 46M VND test khẳng định + unpriced tách riêng + rate meta minh bạch) | Gộp develop (merge 5 file 373 dòng); GET /api/portfolio/summary + Dashboard totalVND — **P0 multi-currency ĐÓNG** (MVP cut 1/3) |
+| B3-N33 | baby3 | BA: ĐẠT (tái hiện develop SAU MERGE — chạy thật exit 0, dump 18K pg_restore đọc được; KHÔNG password; retention file giả; KHÔNG kích hoạt cron) | Gộp develop (merge 4 file 235 dòng); backup-db.sh + restore-db.sh + README — **P0 backup ĐÓNG** (MVP cut 2/3) |
