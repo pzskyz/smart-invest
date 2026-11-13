@@ -462,3 +462,24 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - **Synergy tiềm năng**: Mezzi gắn costs + tax constraints vào X-Ray — sau này UI G2 có thể điểm tax H1 cạnh exposure (Phase 2).
 
 ---
+
+## 2026-11-13 — FireAnt tinh-nang-moi (rà hằng tháng theo P2): Quant AI + Reports + Office Studio
+
+**Phát hiện chính**
+
+- Rà changelog chính thức fireant.vn/tinh-nang-moi (theo P2 đề xuất 11/11 — lần đầu thực hiện): trang là JS-shell nhưng lộ danh mục sản phẩm đầy đủ, có **3 mục chưa từng có trong deep-dive trước**: (1) **Quant AI** — đầu tư định lượng bằng AI, nằm trong gói hội viên; (2) **FireAnt Reports** — công cụ báo cáo, thuyết trình, bảng tính; (3) **FireAnt Office Studio** — Excel/Word/PowerPoint, "sắp ra mắt".
+- **Xác nhận gap giữ nguyên**: trang KHÔNG đề cập portfolio tracking đa tài sản, cảnh báo rủi ro, phân tích vàng/BĐS/crypto, báo cáo thuế — 4 trụ A/B/C/H của smart-invest vẫn không bị chạm.
+- Không thấy "aiprediction" được nêu tên trên trang chính thức (chỉ subdomain riêng) — sản phẩm prediction vẫn ở chế độ thử/niche.
+- Mệnh đề ngoại lệ: trang JS-render — cần browser thật để đọc changelog chi tiết theo tháng (lượt kế nếu cần).
+
+**Nguồn**
+
+- [fireant.vn/tinh-nang-moi](https://fireant.vn/tinh-nang-moi) (WebFetch 2026-11-13)
+
+**Hàm ý cho smart-invest**
+
+- **Quant AI (gói hội viên) là tín hiệu cạnh tranh trực tiếp với Model Lab (Module E)** — nhưng họ đi hướng "quant đầu tư/signal" còn ta là "backtest giáo dục + mô phỏng tham khảo"; khác biệt pháp lý vẫn giữ nguyên, và Model Lab của ta đa tài sản (vàng/BĐS/crypto) mà Quant AI của họ hình như chỉ chứng khoán.
+- **FireAnt Reports/Office Studio xác nhận hướng H1/H6 (báo cáo, xuất CSV/PDF)** là nhu cầu thật — H1 thuế của ta vẫn duy nhất đa nguồn.
+- Gap A/B/C/H giữ nguyên — duy trì nhịp giao B3-N29→wizard để giữ tốc độ.
+
+---

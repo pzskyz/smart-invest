@@ -960,3 +960,18 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Sau gộp B3-N28: BA nghiệm thu UI stress + ErrorBoundary bằng browser (kể cả kịch bản 401 thật).
 - Phần B bỏ qua — 00:24 < 08:00 (entry 13/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-13 23:57 — B3-N28 gộp: BỘ G (G1-G4) ĐÓNG TOÀN BỘ + P0 401-crash CHỮA; B3-N29 nộp — Bộ I mở màn
+
+**Thay đổi chính**
+- **B3-N28 ĐẠT + gộp** (`7a33888`/`eed1ce4`): UI stress section trong X-Ray + **P0 401-crash CHỮA đủ 3 điểm BA đề nghị** (XrayPage/GriPage/GoalPlanner qua `http()` 401→clearAuth; ErrorBoundary cấp root; test 401-case) — web vitest 50/50. **BA NGHIỆM THU (B3-N28) ĐẠT**; P0 regression của BA (b2d36d2) chính thức đóng.
+- **BỘ G (G1-G4) ĐÓNG TOÀN BỘ**: mapping → X-Ray → stress → quỹ dự phòng — "Rủi ro của TÔI" trọn vẹn trong app (đề xuất giá trị nhất của BA, duyệt trong plan v0.7).
+- **B3-N29 (I1 p1 — Parser mass-import CSV 3 CTCK) nộp CHO-REVIEW** (`d12038b`): SSI iBoard/TCBS iInvest/VNDirect, header normalize không phụ thuộc thứ tự cột, ParseError per-line không dừng file, BOM skip, 11/11 test, backtest 83/83 — **Bộ I mở màn**; format thật CẦN XÁC MINH khi làm UI (mệnh đề ghi rõ).
+- baby2 treo 11+ ngày (VI-PHAM đã ghi, chờ sếp khởi động lại — không kill 0.18). Automation giám sát/nghiên cứu dồn queue — nghiên cứu 13/11 bù trong lượt này.
+
+**Tiến độ / trạng thái**
+- 50 WP gộp. Còn chờ: review-gộp B3-N29; UI wizard import (WP kế); FIREANT_TOKEN file (VN-Index refresh); bot @BotFather (Telegram tin thật).
+
+**Cần sếp chú ý**
+- Bộ G đóng — đề nghị Coordinator xếp **B3-N30 (UI wizard import)** theo QUEUE Bộ I để hoàn chỉnh Bộ I (I1 engine đã xong).
+- Phần B ĐANG LÀM lượt này (entry 13/11) — theo dõi fireant.vn/tinh-nang-moi theo P2 đề xuất 11/11.

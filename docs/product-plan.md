@@ -249,9 +249,9 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 | ID | Tính năng | Trạng thái | Nơi quy về |
 |---|---|---|---|
 | N1 | GRI Alert qua Telegram (opt-in, free) | ✅ **Gộp 08/11 (B3-N19 `8510534`)** — logic ĐẠT; "tin thật" chờ sếp tạo bot @BotFather | Bộ F / F2 |
-| N2 | X-Ray chồng lấn rủi ro + stress test theo trụ | Chờ — hào phòng khó copy nhất | Bộ G / G2+G3 |
+| N2 | X-Ray chồng lấn rủi ro + stress test theo trụ | ✅ **Gộp 11-12/11 (B3-N25/N26/N27/N28)** — engine+UI+stress | Bộ G / G2+G3 |
 | N3 | Quỹ dự phòng 6 tháng | ✅ **Gộp 07/11 (B3-N18)** — BA nghiệm thu ĐẠT | Bộ G / G4 |
-| N4 | Báo cáo thuế bán 0,1% + cổ tức + FIFO theo năm | Chờ — đón Q1 | Bộ H / H1 |
+| N4 | Báo cáo thuế bán 0,1% + cổ tức + FIFO theo năm | ✅ **Gộp 11/11 (B3-N21 engine + B3-N22 UI)** — đón Q1 | Bộ H / H1 |
 | N5 | So lãi suất sổ tiết kiệm (bảng upkeep) | Chờ | Bộ H / H2 |
 | N6 | Weekly digest (in-app trước; email → CẦN SẾP) | Chờ | Bộ F / F3 |
 | N7 | Life-stage goals timeline | Chờ — Phase 2 | — |
@@ -270,15 +270,15 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 | WP | Tính năng | Trạng thái |
 |---|---|---|
 | G4 | Quỹ dự phòng 6 tháng (ring Dashboard) | ✅ **Gộp 07/11 (B3-N18)** — ĐẠT |
-| G1 | Bảng mapping tài sản → risk factors (BA soạn + upkeep) | Chờ — mở Phase 1 |
-| G2 | X-Ray chồng lấn | = N2 — chờ |
-| G3 | Stress test theo trụ GRI | = N2 — chờ |
+| G1 | Bảng mapping tài sản → risk factors (BA soạn + upkeep) | ✅ **Gộp 11/11 (B3-N24 `6e9888e`)** — 10 class, registry 5 trụ |
+| G2 | X-Ray chồng lấn | ✅ **Gộp (B3-N25/N26)** — `#/xray` |
+| G3 | Stress test theo trụ GRI | ✅ **Gộp (B3-N27/N28)** — sensitivity empirical |
 
 ### Bộ H — "Gia sản VN thực dụng"
 
 | WP | Tính năng | Trạng thái |
 |---|---|---|
-| H1 | Báo cáo thuế + cổ tức + FIFO (đón Q1) | Chờ |
+| H1 | Báo cáo thuế + cổ tức + FIFO (đón Q1) | ✅ **Gộp 11/11 (B3-N21/B3-N22)** |
 | H2 | So lãi suất sổ tiết kiệm | Chờ — Phase 2 |
 | H3 | Nhắc định giá lại tài sản manual + lịch sử | Chờ — Phase 2 |
 
@@ -286,7 +286,7 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 
 | WP | Tính năng | Trạng thái |
 |---|---|---|
-| I1 | Mass-import CSV chuẩn xuất CTCK VN (SSI/TCBS/VNDirect) + Misa | Chờ — acquisition weapon |
+| I1 | Mass-import CSV chuẩn xuất CTCK VN (SSI/TCBS/VNDirect) + Misa | 🔄 **B3-N29 nộp CHO-REVIEW `d12038b`** — chờ gộp; UI wizard WP kế |
 | I2 | Template dán bảng → tự parse | Chờ |
 | I3 | Wizard "3 bước có Dashboard" (KPI < 15 phút) | Chờ |
 
