@@ -544,3 +544,16 @@ Nguồn: plan v0.7 mục 15 Bộ I — "I1 mass-import CSV chuẩn xuất từ C
 4. Test ≥8 (mỗi format 1 happy path + ghép lỗi + BOM UTF-8 + header trùng tên khác thứ tự cột).
 
 **AC**: AC1 ≥3 format profile; AC2 shape khớp transaction DB; AC3 lỗi theo dòng không dừng file; AC4 ≥8 test; AC5 tsc/eslint XANH + <800 dòng + scope packages/backtest + README. Post `CHO-REVIEW B3-N29` khi xong. UI wizard (dán file → preview → import) là WP kế.
+
+### B3-N30 — I1 (phần 2): API import — POST /api/import/preview + /api/import/commit (Bộ I; BA đặc tả 23:59 13/11)
+
+Nguồn: parser B3-N29 đã gộp (`653adfc`); UI wizard là WP kế.
+
+**Nội dung (apps/api — KHÔNG UI):**
+
+1. `POST /api/import/preview` body `{source: 'ssi'|'tcbs'|'vndirect', csv: string}` (qua auth): gọi engine B3-N29 → trả `{preview: ParsedTx[], errors: ParseError[], meta}` — KHÔNG ghi DB.
+2. `POST /api/import/commit` body `{source, csv, userId, groupId}`: parse lại (không tin preview client) → lỗi >50% dòng → 400 với errors (không ghi nửa vời); hợp lệ → INSERT transaction theo batch cho các item khớp symbol/name trong groupId (item chưa có → tạo asset_item mới theo class securities/crypto...) → trả `{imported, skipped, errors}`. Ghi trong 1 transaction DB (all-or-nothing) — tránh nửa vời.
+3. Rate limit sẵn có áp dụng; payload CSV >2MB → 413.
+4. Test ≥6 (preview shape, commit all-or-nothing, lỗi >50% 400, user lạ/khác group → 403/404, payload lớn 413, source lạ 400).
+
+**AC**: AC1 preview không ghi DB; AC2 commit all-or-nothing + đếm imported/skipped; AC3 bảo vệ scope userId/groupId (không ghi chéo user); AC4 >50% lỗi 400; AC5 ≥6 test + gate XANH + <800 dòng + đúng scope apps/api. Post `CHO-REVIEW B3-N30` khi xong. UI wizard (B3-N31) theo sau.

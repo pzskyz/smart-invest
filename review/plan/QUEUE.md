@@ -6,8 +6,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N29 | baby3 | I1/Bộ I (plan v0.7) | Loại B | ĐANG LÀM — giao 00:35 13/11 | Parser mass-import CSV CTCK engine thuần (SSI/TCBS/VNDirect) — mở Bộ I; UI wizard WP kế |
-| (baby2 VI-PHAM) | baby2 | — | — | TREO 11,1 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
+| B3-N30 | baby3 | I1/Bộ I (plan v0.7) | Loại B | ĐANG LÀM — giao 23:59 13/11 | API import preview + commit (all-or-nothing) — dùng parser B3-N29; UI wizard B3-N31 sau |
+| (baby2 VI-PHAM) | baby2 | — | — | TREO 21,9 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
 
@@ -78,3 +78,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N26 | baby3 | BA: ĐẠT (gate develop: web vitest 44/44 + tsc + vite build ✓; soi warnings/disclaimer render từ response + graceful) | Gộp develop (merge 3 file 280 dòng); UI trang X-Ray #/xray + badge score 3 màu — **G2 ĐÓNG TRỌN** (engine B3-N25 + UI) |
 | B3-N27 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 72/72 + api 69/69 + tsc + eslint ✓ — khớp đúng số báo; AC1 sensitivity EMPIRICAL market từ dataset VNINDEX 5 năm + conservative ghi rõ) | Gộp develop (merge 6 file 601 dòng); stress test theo trụ + GET /api/stress-test — nền UI B3-N28 |
 | B3-N28 | baby3 | BA: ĐẠT (gate develop: web 50/50 + tsc + build ✓; P0 fix 3 điểm xác minh + GriPage crash thật đã chuyển http()) | Gộp develop (merge 8 file 336 dòng); UI stress + ErrorBoundary App + 401 fix — **BỘ G (G1-G4) ĐÓNG TOÀN BỘ**; P0 B3-N26 đóng lần 1/3 |
+| B3-N29 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 83/83 + tsc + eslint ✓; normalizeHeader + parseDate validate 31/02 + ParseError không dừng file + assumptions đánh dấu) | Gộp `653adfc` (merge 3 file 529 dòng); parser 3 format CTCK — engine import sẵn sàng |
