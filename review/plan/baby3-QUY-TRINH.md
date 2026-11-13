@@ -611,3 +611,15 @@ Nguồn: phát hiện nghiệm thu B3-N16 (P2 backlog) + footgun seed-admin (ph�
 3. Test: AUTH_DISABLED log (mock logger), seed-admin không OLD_USER_ID không đụng bảng group.
 
 **AC**: AC1 warning log khi AUTH_DISABLED; AC2 seed-admin không OLD_USER_ID không gán + cảnh báo nhóm đã có; AC3 ≥3 test; AC4 tsc/eslint XANH + <800 dòng + đúng scope apps/api. Post `CHO-REVIEW B3-N34` khi xong. Gộp xong → **3/3 điều kiện MVP cut P0 ĐÓNG** (multi-currency + backup + hardening này).
+
+### B3-N35 — I2: Template điền tay thông minh — parse bảng dán từ spreadsheet (Bộ I; BA đặc tả 01:30 14/11)
+
+Nguồn: plan v0.7 mục 15 I2 — "template điền tay (dán bảng → parse)"; người dùng không có file CTCK vẫn nhập được 1 buổi.
+
+**Nội dung (thuần packages/backtest — KHÔNG UI):**
+
+1. Mở rộng `import-parser.ts`: nguồn `'template'` — parse **tab-separated** (dán từ Numbers/Excel/Google Sheets) hoặc CSV phẩy với header chuẩn tiếng Việt: `Ngày | Loại | Mã | Số lượng | Giá | Phí` (accept biến thể không dấu/kh Hoa: ngay, loai, ma, so luong, gia, phi qua normalizeHeader có sẵn; Loại map: mua→buy, bán→sell, cổ tức/dividend→dividend, phí→fee).
+2. Kèm template mẫu (hằng số TEMPLATE_CSV + ghi README) để user copy về điền.
+3. Test ≥6 (TSV dán chuẩn, biến thể header, map Loại tiếng Việt, lỗi dòng, CSV phẩy tương thích, rỗng).
+
+**AC**: AC1 TSV + CSV phẩy cùng engine; AC2 map Loại tiếng Việt; AC3 template mẫu export; AC4 ≥6 test; AC5 gate XANH + <800 dòng + đúng scope packages/backtest. Post `CHO-REVIEW B3-N35` khi xong. UI chỉ cần thêm option nguồn 'template' (WP nhỏ kế, có thể gộp vào AC nếu <10 dòng — worker quyết).
