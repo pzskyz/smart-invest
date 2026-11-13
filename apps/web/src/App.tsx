@@ -6,10 +6,11 @@ import GoalPlanner from "./GoalPlanner";
 import GriPage from "./GriPage";
 import XrayPage from "./XrayPage";
 import TaxPage from "./TaxPage";
+import ImportWizard from "./ImportWizard";
 import LoginPage from "./LoginPage";
 import { clearAuth, getStoredUser, getToken, type StoredUser } from "./api.js";
 
-type Route = "dashboard" | "assets" | "model-lab" | "goal-planner" | "gri" | "tax" | "xray";
+type Route = "dashboard" | "assets" | "model-lab" | "goal-planner" | "gri" | "tax" | "xray" | "import";
 
 function parseRoute(): Route {
   // Nhận cả #gri lẫn #/gri (hash-router chuẩn có slash — đặc tả B3-N13 ghi #/gri)
@@ -20,6 +21,7 @@ function parseRoute(): Route {
   if (h === "gri") return "gri";
   if (h === "xray") return "xray";
   if (h === "tax") return "tax";
+  if (h === "import") return "import";
   return "dashboard";
 }
 
@@ -102,6 +104,12 @@ export default function App() {
         >
           Rủi ro
         </button>
+        <button
+          className={route === "import" ? "font-semibold text-emerald-400" : "text-slate-300 hover:text-slate-100"}
+          onClick={() => go("import")}
+        >
+          Nhập CSV
+        </button>
         <span className="ml-auto text-xs text-slate-500">
           Xin chào,
           <span className="ml-1 font-medium text-slate-300" aria-label="username">
@@ -129,6 +137,8 @@ export default function App() {
         <TaxPage />
       ) : route === "xray" ? (
         <XrayPage />
+      ) : route === "import" ? (
+        <ImportWizard />
       ) : (
         <ModelLab />
       )}
