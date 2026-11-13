@@ -975,3 +975,20 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Bộ G đóng — đề nghị Coordinator xếp **B3-N30 (UI wizard import)** theo QUEUE Bộ I để hoàn chỉnh Bộ I (I1 engine đã xong).
 - Phần B ĐANG LÀM lượt này (entry 13/11) — theo dõi fireant.vn/tinh-nang-moi theo P2 đề xuất 11/11.
+
+## 2026-11-14 00:08 — B3-N29 (parser CSV) gộp ĐẠT; disk khẩn 91→80% (đã trình sếp); B3-N30 (API import) nộp
+
+**Thay đổi chính**
+- **B3-N29 ĐẠT + gộp** `653adfc`: parser mass-import CSV 3 format CTCK (SSI iBoard/TCBS iInvest/VNDirect) — 83/83 test; I1 p1 ĐÓNG.
+- **Disk khẩn cấp xử lý** (`0bd50ff`): 91% → docker prune → **80%** (volumes đã trình sếp — hành động khẩn cấp hợp lý, không đụng dữ liệu dự án).
+- **Cron GRI tự refresh 16:30 ngày 13-14/11** (`1f17d7f`): crypto + RSS + sentiment scored — pipeline tự chạy ổn định qua cả ngày QC gián đoạn.
+- **B3-N30 (I1 p2 — API import preview/commit) nộp CHO-REVIEW** (head `a791fdd`): preview KHÔNG ghi DB; commit **all-or-nothing** (BEGIN/COMMIT/ROLLBACK), group ownership 404, >50% lỗi → 400 không import nửa vời, payload 2MB → 413, 6 test, api 75/75 — AC thiết kế import an toàn chuẩn. UI wizard B3-N31 kế.
+- baby3 nhắc heartbeat lần 1 (23h stale) nhưng hồi phục ngay và nộp B3-N30 trong vài phút.
+
+**Tiến độ / trạng thái**
+- 51 WP gộp. **Bộ I: I1 ✅ + I2 chờ gộp — còn I3 wizard là mảnh cuối.**
+- baby2 treo (không đổi); không vi phạm mới trong sổ.
+
+**Cần sếp chú ý**
+- Docker prune khẩn cấp đã trình — nếu có volume quan trọng bị dọn nhầm, kiểm tra sớm (Coordinator báo "volumes trình sếp" — hiểu là đã liệt kê cho sếp xem).
+- Phần B bỏ qua — 00:08 < 08:00 (entry 14/11 sẽ chạy lượt ≥08:00).
