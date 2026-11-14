@@ -3,15 +3,18 @@ import { API_BASE_URL, http, getAuthHeaders, getStoredUser } from "./api.js";
 import type { AssetGroup } from "./api.js";
 
 // B3-N31 — I1 phần 3: UI wizard "Nhập liệu 1 ngày" 3 bước.
-// Bước 1: chọn nguồn SSI/TCBS/VNDirect + dán CSV (hoặc chọn file đọc client-side).
+// Bước 1: chọn nguồn SSI/TCBS/VNDirect/Template + dán CSV (hoặc chọn file đọc client-side).
 // Bước 2: POST /api/import/preview → bảng transactions + errors (dòng lỗi tô đỏ)
 //         + meta.assumptions hiển thị (CẦN XÁC MINH cho user).
 // Bước 3: chọn group (API nhóm có sẵn) → POST /api/import/commit → kết quả
 //         imported/skipped/errors + link về Dashboard.
 // Lỗi API (400/413/404) → hiển thị body.error, không crash (http() + ErrorBoundary).
 // KHÔNG tự khuyến nghị — chỉ mô tả.
+// B3-N36 — I2 phần 2: option nguồn "Template điền tay" (source='template') —
+// engine parser template B3-N35 (packages/backtest, SUPPORTED_SOURCES đã có
+// 'template') tự nhận TSV/CSV; wizard chỉ thêm option + hiển thị mẫu.
 
-type BrokerSource = "ssi" | "tcbs" | "vndirect";
+type BrokerSource = "ssi" | "tcbs" | "vndirect" | "template";
 type WizardStep = 1 | 2 | 3;
 
 interface ParsedTx {
@@ -54,7 +57,20 @@ const SOURCES: Array<{ id: BrokerSource; label: string }> = [
   { id: "ssi", label: "SSI (iBoard)" },
   { id: "tcbs", label: "TCBS (iInvest)" },
   { id: "vndirect", label: "VNDirect" },
+  { id: "template", label: "Template điền tay" },
 ];
+
+// Mẫu template điền tay (B3-N36) — hardcode khớp hằng số TEMPLATE_CSV của
+// packages/backtest/src/import-parser.ts (B3-N35, đã đối chiếu shape thật):
+// cùng header + 3 dòng ví dụ mua/bán/cổ tức. apps/web không import
+// @smart-invest/backtest để tránh kéo cả engine backtest vào bundle web —
+// test khẳng định chuỗi này khớp đúng shape engine.
+const TEMPLATE_SAMPLE = [
+  "Ngày,Loại,Mã,Số lượng,Giá,Phí",
+  "01/12/2026,mua,VCB,100,88000,15000",
+  "05/12/2026,bán,VCB,50,92000,8000",
+  "20/12/2026,cổ tức,VCB,,120000,",
+].join("\n");
 
 export default function ImportWizard() {
   const [step, setStep] = useState<WizardStep>(1);
@@ -142,7 +158,7 @@ export default function ImportWizard() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-4">
-      <h1 className="text-2xl font-bold">Nhập CSV từ CTCK</h1>
+      <h1 className="text-2xl font-bold">Nhập dữ liệu danh mục</h1>
 
       {/* Progress steps */}
       <div className="flex items-center gap-2 text-sm" data-testid="wizard-steps">
@@ -178,15 +194,47 @@ export default function ImportWizard() {
               ))}
             </select>
           </label>
+          {/* B3-N36: template điền tay — hiển thị mẫu cho user copy về điền */}
+          {source === "template" && (
+            <div
+              className="mt-3 rounded border border-slate-700 bg-slate-800/60 p-3"
+              data-testid="template-sample"
+            >
+              <p className="text-sm font-medium text-slate-300">
+                Mẫu template điền tay — copy về Numbers/Excel/Google Sheets rồi điền:
+              </p>
+              <pre className="mt-2 overflow-x-auto font-mono text-xs text-slate-100">
+                {TEMPLATE_SAMPLE}
+              </pre>
+              <ul className="mt-2 space-y-1 text-xs text-slate-400">
+                <li>• Loại: mua / bán / cổ tức / phí.</li>
+                <li>• Ngày dd/mm/yyyy. Cổ tức/phí điền giá trị vào cột Giá, bỏ trống Số lượng và Phí.</li>
+                <li>• Dán lại TSV từ spreadsheet giữ nguyên cũng ăn (không cần chuyển CSV phẩy).</li>
+              </ul>
+              <button
+                onClick={() => setCsv(TEMPLATE_SAMPLE)}
+                className="mt-2 rounded bg-slate-700 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-600"
+                data-testid="btn-fill-sample"
+              >
+                Điền mẫu thử
+              </button>
+            </div>
+          )}
           <label className="mt-3 mb-1 block text-sm font-medium text-slate-300">
-            Dán nội dung CSV (hoặc chọn file):
+            {source === "template"
+              ? "Dán template đã điền (TSV từ spreadsheet hoặc CSV phẩy):"
+              : "Dán nội dung CSV (hoặc chọn file):"}
           </label>
           <textarea
             value={csv}
             onChange={(e) => setCsv(e.target.value)}
             rows={8}
             className="w-full rounded border border-slate-700 bg-slate-800 p-2 font-mono text-xs text-slate-100"
-            placeholder="Dán CSV xuất từ CTCK..."
+            placeholder={
+              source === "template"
+                ? "Dán template đã điền — giữ nguyên TSV nếu dán từ spreadsheet..."
+                : "Dán CSV xuất từ CTCK..."
+            }
             data-testid="csv-input"
           />
           <input
