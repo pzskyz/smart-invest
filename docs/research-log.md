@@ -483,3 +483,25 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - Gap A/B/C/H giữ nguyên — duy trì nhịp giao B3-N29→wizard để giữ tốc độ.
 
 ---
+
+## 2026-11-14 — TCBS AI suite + VietinBank V-Wealth + số liệu AI wealthtech VN (bù gap, rút gọn do khẩn disk)
+
+**Phát hiện chính**
+
+- **TCBS ra bộ công cụ AI: TCAnalysis + iConnect + TCWealth** (10/2026) — đối thủ số 1 cho trụ C tăng tốc AI cá nhân hoá; kỷ lục lợi nhuận 9 tháng kèm dấu ấn WealthTech.
+- **VietinBank ra V-Wealth** — ngân hàng thương mại vào WealthTech cá nhân hoá/tự động hoá đầu tư cho khách hàng ưu tiên → cạnh tranh mở rộng từ phía ngân hàng (và cũng là ứng viên B2B2C).
+- **Số liệu ngành VN**: 41% tổ chức dịch vụ tài chính đã ứng dụng AI (79% ghi nhận cải thiện); **56% công ty wealthtech áp dụng AI — tỷ lệ cao nhất các phân khúc fintech** (3/2026).
+- Xu hướng "một app quản lý tài sản duy nhất, đầu tư đa dạng" (4/2026) — trùng định vị all-in-one của ta (A+B+C+E).
+- Mệnh đề ngoại lệ: lượt này rút gọn — khẩn disk 100% (xem progress-monitor 10:08); deep-dive chi tiết hoãn lượt kế.
+
+**Nguồn**
+
+- Tổng hợp tìm kiếm web 2026-11-14: TCBS (tcbs.com.vn — báo cáo 10/2026), VietinBank V-Wealth, roundup wealthtech VN 2026 (theo dõi nguồn từ entry VPBankS 10/11).
+
+**Hàm ý cho smart-invest**
+
+- **Cạnh tranh từ 2 phía cùng tăng**: TCBS (CTCK) + VietinBank (ngân hàng) đều vào WealthTech cá nhân hoá — cửa sổ khác biệt (GRI + đa tài sản VN + X-Ray factor-based) hẹp nhanh → **Bộ G phần UI và giáo dục là ưu tiên marketing**; ngân hàng vừa là đối thủ vừa là kênh B2B2C tiềm năng (Phase 3).
+- 56% wealthtech dùng AI xác nhận: AI generic không còn là khác biệt — giữ định vị "AI có ngữ cảnh gia sản + minh bạch".
+- Khẩn disk 100% (entry riêng progress-monitor 10:08) — vận hành ưu tiên hôm nay.
+
+---
