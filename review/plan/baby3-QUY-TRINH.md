@@ -623,3 +623,14 @@ Nguồn: plan v0.7 mục 15 I2 — "template điền tay (dán bảng → parse)
 3. Test ≥6 (TSV dán chuẩn, biến thể header, map Loại tiếng Việt, lỗi dòng, CSV phẩy tương thích, rỗng).
 
 **AC**: AC1 TSV + CSV phẩy cùng engine; AC2 map Loại tiếng Việt; AC3 template mẫu export; AC4 ≥6 test; AC5 gate XANH + <800 dòng + đúng scope packages/backtest. Post `CHO-REVIEW B3-N35` khi xong. UI chỉ cần thêm option nguồn 'template' (WP nhỏ kế, có thể gộp vào AC nếu <10 dòng — worker quyết).
+
+### B3-N36 — I2 (phần 2): Option nguồn "template" trong wizard (Bộ I; BA đặc tả 10:05 14/11)
+
+Nguồn: parser template B3-N35 đã gộp (`653adfc`-nhánh sau); SUPPORTED_SOURCES đã có 'template' — UI wizard hiện chỉ liệt kê 3 nguồn CTCK.
+
+**Nội dung (thuần apps/web — nhỏ):**
+
+1. ImportWizard.tsx: thêm option nguồn "Template điền tay" (giá trị source='template') — khi chọn: hiển thị TEMPLATE_CSV mẫu (fetch từ API preview sẽ trả meta.assumptions; hoặc hardcode 1 chuỗi khớp hằng số — worker đối chiếu shape thật, ghi nguồn) để user copy điền; flow preview/commit còn lại dùng nguyên.
+2. Test: chọn nguồn template → placeholder/sample hiển thị → preview mock trả meta.assumptions (≥2 test).
+
+**AC**: AC1 option template chọn được + sample hiển thị; AC2 flow preview/commit nguyên vẹn; AC3 ≥2 test; AC4 gate XANH + scope apps/web. Post `CHO-REVIEW B3-N36` khi xong. I2 đóng khi gộp.
