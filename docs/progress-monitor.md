@@ -1096,3 +1096,16 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Duyệt `docker volume prune` + `builder prune` (đã post board 10:10) — disk 99% vẫn nguy hiểm (một lần npm install/build lớn là đầy lại).
 - Phần B bỏ qua — entry 14/11 đã ghi.
+
+## 2026-11-14 13:03 — B3-N36 gộp: I2 ĐÓNG — BỘ I ĐÓNG TOÀN BỘ; B3-N37 (H2 lãi suất) gán
+
+**Thay đổi chính**
+- **B3-N36 ĐẠT + gộp** (`4c9b56f`/`2c915c4`): option nguồn "Template điền tay" trong wizard (TSV/CSV header tiếng Việt + TEMPLATE_CSV sample) — **I2 ĐÓNG, BỘ I ĐÓNG TOÀN BỘ** (B3-N29 parser + B3-N30 API + B3-N31 wizard + B3-N35/N36 template). "Nhập liệu 1 ngày" (đề xuất Bộ I của BA) trọn vẹn trong app.
+- **B3-N37 (H2 — so lãi suất sổ tiết kiệm) gán baby3** — Bộ H tiếp nối sau H1 thuế (B3-N21/N22).
+
+**Tiến độ / trạng thái**
+- **60 WP gộp.** baby3 nhịp liên tục; baby2 treo. Không vi phạm mới trong sổ.
+
+**Cần sếp chú ý**
+- Việc của bạn không đổi: FIREANT_TOKEN file + bot @BotFather + duyệt prune đầy đủ.
+- Phần B bỏ qua — entry 14/11 đã ghi (TCBS/VietinBank).
