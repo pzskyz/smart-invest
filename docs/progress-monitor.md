@@ -1060,3 +1060,25 @@ Quy tắc ghi:
 - Khi B3-N34 gộp: **đủ điều kiện MVP cut P0** (multi-currency ✅ + backup ✅ + 2 fix này) — theo lộ trình v0.7, bước kế là MVP cut review toàn diện + (tuỳ chọn) Bộ F còn lại (F3/F4) + review pháp lý Q03(14) trước user thật.
 - Việc bạn duyệt crontab backup 20:00 hằng ngày (README B3-N33) vẫn chờ.
 - Phần B bỏ qua — 01:25 < 08:00 (entry 14/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-14 10:08 — 🚨 KHẨN: Disk Data 100% ĐẦY (còn 2,3Gi/460Gi) — đã đo thủ phạm, chờ sếp duyệt dọn
+
+**Phát hiện (BA đo thật):**
+- `/System/Volumes/Data` **100%** (từ 94% hôm qua — tăng trong đêm).
+- **Thủ phạm chính (đo bằng số):**
+  1. **Docker Local Volumes: 270 volumes, 6,34GB — 4,79GB reclaimable (75%)** — 261 volume test `si_test` cũ bị bỏ rơi (mỗi WP test tạo/xoá DB nhưng volume còn).
+  2. **Docker Build Cache: 3,32GB — 100% reclaimable**.
+  3. **/tmp/multi_worker16.log: 260MB** — log tiến trình coordination (KHÔNG đụng nếu đang ghi — cần Coordinator xác nhận).
+- Project nhỏ (node_modules 225M, worktrees 14M, research 2,6M) — KHÔNG phải nguyên nhân.
+
+**Đề xuất dọn (SẾP DUYỆT — hạ tầng thuộc quyền sếp):**
+1. `docker volume prune` — CHỈ xoá volume DANGLING không gắn container nào (si-postgres/si_dev đang chạy KHÔNG bị đụng — đã verify 12 containers active giữ volumes).
+2. `docker builder prune` — build cache 3,3GB an toàn.
+3. Coordinator xác nhận `/tmp/multi_worker16.log` rồi truncate/rotate 260MB.
+→ Giải phóng ~8GB, disk về ~97-98%. Về dài hạn: thêm `docker volume prune` định kỳ vào quy trình sau mỗi đợt test (giống pattern đã ghi với POC B3-N02).
+
+**Hậu quả nếu không dọn ngay:** DB ghi fail, npm install fail, cron GRI dump fail, build fail — **toàn pipeline đứng**.
+
+**Tiến độ / trạng thái**
+- 48 WP gộp (B3-N34 MVP cut 3/3 ✅; B3-N35 I2 template ✅; B3-N36 gán nhắc lần 1); baby2 treo 24 ngày.
+- Phần B: entry 14/11 ghi vào lượt này (nội dung khẩn vận hành + mệnh đề web search hoãn).
