@@ -1082,3 +1082,17 @@ Quy tắc ghi:
 **Tiến độ / trạng thái**
 - 48 WP gộp (B3-N34 MVP cut 3/3 ✅; B3-N35 I2 template ✅; B3-N36 gán nhắc lần 1); baby2 treo 24 ngày.
 - Phần B: entry 14/11 ghi vào lượt này (nội dung khẩn vận hành + mệnh đề web search hoãn).
+
+## 2026-11-14 11:02 — Disk cải thiện 100%→99% (6,1Gi trống); đề xuất prune đầy đủ vẫn chờ duyệt; baby3 nhận B3-N36
+
+**Thay đổi chính**
+- **Disk Data: 100% → 99%** (6,1Gi trống — ai đó đã giải phóng ~3,8GB sau cảnh báo 🚨 10:08; cần Coordinator xác nhận đã dọn gì để tránh double-prune). Đề xuất `docker volume prune` (4,79GB) + `builder prune` (3,32GB) vẫn chờ sếp duyệt — sau prune sẽ về ~96-97% ổn định.
+- baby3 nhận B3-N36 (I2 p2 — option nguồn "template" trong wizard) — đọc đặc tả + tạo worktree; heartbeat đều.
+- baby2 treo (không đổi); research entry 14/11 đã có (TCBS/VietinBank — commit 26dfdc4).
+
+**Tiến độ / trạng thái**
+- 48 WP gộp; B3-N36 đang làm — I2 đóng khi gộp.
+
+**Cần sếp chú ý**
+- Duyệt `docker volume prune` + `builder prune` (đã post board 10:10) — disk 99% vẫn nguy hiểm (một lần npm install/build lớn là đầy lại).
+- Phần B bỏ qua — entry 14/11 đã ghi.
