@@ -634,3 +634,17 @@ Nguồn: parser template B3-N35 đã gộp (`653adfc`-nhánh sau); SUPPORTED_SOU
 2. Test: chọn nguồn template → placeholder/sample hiển thị → preview mock trả meta.assumptions (≥2 test).
 
 **AC**: AC1 option template chọn được + sample hiển thị; AC2 flow preview/commit nguyên vẹn; AC3 ≥2 test; AC4 gate XANH + scope apps/web. Post `CHO-REVIEW B3-N36` khi xong. I2 đóng khi gộp.
+
+### B3-N37 — H2: So lãi suất sổ tiết kiệm (bảng tham chiếu + UI so — Nhỏ, 1 WP; BA đặc tả 12:10 14/11)
+
+Nguồn: plan v0.7 mục 15 H2/N5 — "So lãi suất sổ tiết kiệm (bảng upkeep)"; Class savings + số dư có sẵn; **lãi suất MANUAL upkeep** (ghi ngày cập nhật — KHÔNG scrape tự động, KHÔNG dữ liệu trả phí).
+
+**Nội dung (data + API + UI — 1 WP):**
+
+1. `packages/backtest/src/savings-rates.ts`: bảng lãi suất tiết kiệm các ngân hàng lớn VN (Vietcombank/BIDV/ACB/Techcombank/VPBank/TPBank) kỳ hạn 3/6/12 tháng — hằng số + `updatedAt` (ngày BA nhập) + nguồn ghi "công khai trang ngân hàng, tham khảo". Cảnh báo: số có thể lỗi thời — user đối chiếu trang ngân hàng.
+2. API `GET /api/savings-compare?userId=`: items class savings theo userId (pattern portfolio-summary) → trả `{holdings: [{name, amount}], best: {bank, term, rate}, table: rates, updatedAt, disclaimer: "Lãi suất tham khảo có thể lỗi thời — đối chiếu trang ngân hàng chính thức."}`.
+3. UI section trong Dashboard (hoặc Assets phần savings — worker chọn, ghi trong CHO-REVIEW): "Lãi suất sổ tiết kiệm của bạn so thị trường" — bảng so + best rate highlight.
+
+**AC**: AC1 bảng ≥6 ngân hàng × ≥3 kỳ hạn + updatedAt; AC2 API scope userId + disclaimer; AC3 UI so minh bạch (không khuyến nghị chuyển ngân hàng — chỉ thông tin); AC4 ≥6 test; AC5 gate XANH + <800 dòng + đúng scope packages/backtest + apps/api + apps/web.
+
+Post `CHO-REVIEW B3-N37` khi xong. Gộp xong → Bộ H còn H3 + H1✓.
