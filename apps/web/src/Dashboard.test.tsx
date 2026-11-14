@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Dashboard from "./Dashboard";
 
@@ -299,5 +299,80 @@ describe("Dashboard — card GRI (B2-N14)", () => {
     const savingsCall = fn.mock.calls.find((c) => String(c[0]).includes("/api/savings-compare"));
     expect(String(savingsCall?.[0])).toContain("userId=00000000-0000-0000-0000-000000000001");
   });
+
+  it("B3-N38: section nhắc định giá — overdue amber + modal ghi revaluation POST đúng body", async () => {
+    mockFetch((url, init) => {
+      if (url.endsWith("/api/asset-classes")) return CLASSES;
+      if (url.includes("/api/asset-groups")) return GROUPS;
+      if (url.includes("/api/asset-items/1/transactions")) return [tx(1, "buy", "1", "50000000")];
+      if (url.includes("/api/asset-items")) return [ITEMS[0]];
+      if (url.includes("/api/portfolio/summary"))
+        return { totalVND: 50_000_000, byCurrency: [], unpriced: [], disclaimer: "" };
+      if (url.includes("/api/savings-compare"))
+        return { holdings: [], best: { bank: "VPBank", term: "12m", rate: 5.8 }, table: [], updatedAt: "2026-11-14", source: "", disclaimer: "" };
+      // POST revaluation → trả tx mới
+      if (url.includes("/transactions") && init?.method === "POST")
+        return { id: 999, itemId: 1, type: "revaluation", qty: "1", price: "70000000", date: "2026-11-14", note: "" };
+      if (url.includes("/api/valuation-reminders"))
+        return {
+          reminders: [
+            { itemId: 1, name: "Căn hộ Q7", lastValuedAt: "2026-01-01", daysSince: 320, overdue: true },
+            { itemId: 2, name: "Vàng để bàn", lastValuedAt: "2026-11-04", daysSince: 10, overdue: false },
+          ],
+          cycleDays: 180,
+          disclaimer: "Nhắc định giá chỉ mang tính tham khảo — KHÔNG phải khuyến nghị đầu tư.",
+        };
+      return [];
+    });
+
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    await waitFor(() => {
+      expect(screen.getByTestId("valuation-reminders")).toBeTruthy();
+    });
+    // overdue amber + non-overdue hiện, disclaimer in-app
+    expect(screen.getByTestId("reminder-1").textContent).toMatch(/quá 320 ngày/);
+    expect(screen.getByTestId("reminder-2").textContent).toMatch(/10 ngày trước/);
+    expect(screen.getByTestId("reminders-disclaimer").textContent).toMatch(/KHÔNG gửi email/);
+
+    // mở modal + ghi revaluation
+    fireEvent.click(screen.getAllByText("Định giá lại")[0]!);
+    expect(screen.getByTestId("reval-modal")).toBeTruthy();
+    fireEvent.change(screen.getByTestId("reval-price-input"), { target: { value: "70000000" } });
+    fireEvent.click(screen.getByTestId("reval-submit"));
+    await waitFor(() => {
+      expect(screen.queryByTestId("reval-modal")).toBeNull();
+    });
+    // POST body type=revaluation qty=1 price đúng + đúng item
+    const fn = (globalThis.fetch as unknown as ReturnType<typeof vi.fn>);
+    const post = fn.mock.calls.find(
+      (c) => String(c[0]).includes("/transactions") && c[1]?.method === "POST",
+    );
+    expect(String(post?.[0])).toContain("/api/asset-items/1/transactions");
+    const body = JSON.parse(String(post?.[1]?.body)) as { type: string; qty: string; price: string };
+    expect(body.type).toBe("revaluation");
+    expect(body.qty).toBe("1");
+    expect(body.price).toBe("70000000");
+  });
+
+  it("B3-N38: không có manual item → section rỗng thông báo, không crash", async () => {
+    mockFetch((url) => {
+      if (url.endsWith("/api/asset-classes")) return CLASSES;
+      if (url.includes("/api/asset-groups")) return GROUPS;
+      if (url.includes("/api/asset-items/1/transactions")) return [tx(1, "buy", "1", "50000000")];
+      if (url.includes("/api/asset-items")) return [ITEMS[0]];
+      if (url.includes("/api/portfolio/summary"))
+        return { totalVND: 50_000_000, byCurrency: [], unpriced: [], disclaimer: "" };
+      if (url.includes("/api/valuation-reminders"))
+        return { reminders: [], cycleDays: 180, disclaimer: "x" };
+      return [];
+    });
+
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    await waitFor(() => {
+      expect(screen.getByTestId("valuation-reminders")).toBeTruthy();
+    });
+    expect(screen.getByText(/Không có tài sản định giá tay nào/)).toBeTruthy();
+  });
 });
+
 

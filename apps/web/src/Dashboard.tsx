@@ -143,6 +143,23 @@ export default function Dashboard({
     source: string;
     disclaimer: string;
   } | null>(null);
+  // B3-N38: nhắc định giá lại tài sản manual — in-app only (KHÔNG email/push)
+  const [reminders, setReminders] = useState<{
+    reminders: Array<{
+      itemId: number;
+      name: string;
+      className?: string;
+      lastValuedAt: string | null;
+      daysSince: number | null;
+      overdue: boolean;
+    }>;
+    cycleDays: number;
+    disclaimer: string;
+  } | null>(null);
+  const [revalModalFor, setRevalModalFor] = useState<number | null>(null);
+  const [revalPrice, setRevalPrice] = useState("");
+  const [revalError, setRevalError] = useState<string | null>(null);
+  const [revalBusy, setRevalBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -196,6 +213,28 @@ export default function Dashboard({
           })
           .catch(() => {
             // savings-compare fail → không render section (trang vẫn sống)
+          });
+
+        // B3-N38: reminders định giá lại — fail im lặng, guard shape
+        await http<{
+          reminders: Array<{
+            itemId: number;
+            name: string;
+            className?: string;
+            lastValuedAt: string | null;
+            daysSince: number | null;
+            overdue: boolean;
+          }>;
+          cycleDays: number;
+          disclaimer: string;
+        }>(
+          `${API_BASE_URL}/api/valuation-reminders?userId=${encodeURIComponent(userId)}`,
+        )
+          .then((d) => {
+            if (!cancelled && d && Array.isArray(d.reminders)) setReminders(d);
+          })
+          .catch(() => {
+            // reminders fail → không render section (trang vẫn sống)
           });
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
@@ -281,6 +320,53 @@ export default function Dashboard({
     const months = emergencyFundMonths(monthlySpend, liquidityBalance);
     return { liquidityBalance, monthlySpend, months };
   }, [valuations, classes, txsByItem]);
+  // B3-N38: ghi revaluation qua POST transactions (type 'revaluation', qty=1,
+  // price = tổng giá trị mới) → đóng modal + nạp lại reminders
+  async function submitRevaluation(itemId: number): Promise<void> {
+    const priceNum = Number(revalPrice.replace(/[^0-9.]/g, ""));
+    if (!Number.isFinite(priceNum) || priceNum <= 0) {
+      setRevalError("Giá mới phải là số > 0");
+      return;
+    }
+    setRevalBusy(true);
+    setRevalError(null);
+    try {
+      await http(
+        `${API_BASE_URL}/api/asset-items/${itemId}/transactions`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            type: "revaluation",
+            qty: "1",
+            price: String(priceNum),
+            date: new Date().toISOString().slice(0, 10),
+            note: "Định giá lại tay (modal Dashboard)",
+          }),
+        },
+      );
+      setRevalModalFor(null);
+      setRevalPrice("");
+      // nạp lại reminders + items/tx (giá trị mới hiện ở danh sách tài sản)
+      const d = await http<{
+        reminders: Array<{
+          itemId: number;
+          name: string;
+          lastValuedAt: string | null;
+          daysSince: number | null;
+          overdue: boolean;
+        }>;
+        cycleDays: number;
+        disclaimer: string;
+      }>(`${API_BASE_URL}/api/valuation-reminders?userId=${encodeURIComponent(userId)}`);
+      if (d && Array.isArray(d.reminders)) setReminders(d);
+    } catch (e) {
+      setRevalError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setRevalBusy(false);
+    }
+  }
+
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100">
       <header className="mx-auto mb-6 max-w-4xl">
@@ -488,6 +574,108 @@ export default function Dashboard({
               ⚠️ {savings.disclaimer} — Chỉ thông tin tham khảo, KHÔNG phải khuyến nghị chuyển
               ngân hàng.
             </p>
+          </div>
+        )}
+
+        {/* B3-N38: Nhắc định giá lại — in-app only, KHÔNG email/push */}
+        {reminders && (
+          <div className="rounded-lg bg-slate-900 p-4" data-testid="valuation-reminders">
+            <h2 className="mb-1 text-lg font-semibold">Nhắc định giá lại</h2>
+            <p className="mb-3 text-xs text-slate-500">
+              Tài sản định giá tay (BĐS/đồ quý...) — chu kỳ gợi ý {reminders.cycleDays} ngày
+              kể từ lần định giá gần nhất.
+            </p>
+            {reminders.reminders.length === 0 ? (
+              <p className="text-sm text-slate-500">
+                Không có tài sản định giá tay nào — thêm ở trang Assets.
+              </p>
+            ) : (
+              <ul className="space-y-1 text-sm">
+                {reminders.reminders.map((r) => (
+                  <li
+                    key={r.itemId}
+                    className={`flex items-center justify-between rounded px-3 py-2 ${
+                      r.overdue ? "bg-amber-900/40" : "bg-slate-800"
+                    }`}
+                    data-testid={`reminder-${r.itemId}`}
+                  >
+                    <span>
+                      {r.name}
+                      {r.overdue && (
+                        <span className="ml-2 text-xs font-bold text-amber-300">
+                          quá {r.daysSince} ngày chưa định giá
+                        </span>
+                      )}
+                      {!r.overdue && r.daysSince !== null && (
+                        <span className="ml-2 text-xs text-slate-400">
+                          {r.daysSince} ngày trước
+                        </span>
+                      )}
+                    </span>
+                    <button
+                      type="button"
+                      className="rounded bg-slate-700 px-2 py-1 text-xs hover:bg-slate-600"
+                      onClick={() => {
+                        setRevalModalFor(r.itemId);
+                        setRevalPrice("");
+                        setRevalError(null);
+                      }}
+                    >
+                      Định giá lại
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-2 text-xs text-slate-500" data-testid="reminders-disclaimer">
+              ⚠️ {reminders.disclaimer} — nhắc in-app, KHÔNG gửi email/push.
+            </p>
+          </div>
+        )}
+
+        {/* Modal định giá lại — B3-N38 */}
+        {revalModalFor !== null && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+            data-testid="reval-modal"
+          >
+            <div className="w-96 rounded-lg bg-slate-800 p-6">
+              <h3 className="mb-2 text-lg font-semibold">Định giá lại tài sản</h3>
+              <p className="mb-3 text-xs text-slate-400">
+                Nhập TỔNG giá trị hiện tại — ghi giao dịch type revaluation (qty=1) hôm nay.
+              </p>
+              <input
+                type="text"
+                className="mb-2 w-full rounded bg-slate-900 px-3 py-2 text-sm"
+                placeholder="VD: 2500000000"
+                value={revalPrice}
+                onChange={(e) => setRevalPrice(e.target.value)}
+                data-testid="reval-price-input"
+              />
+              {revalError && (
+                <p className="mb-2 text-xs text-rose-400" data-testid="reval-error">
+                  {revalError}
+                </p>
+              )}
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  className="rounded bg-slate-700 px-3 py-1 text-sm hover:bg-slate-600"
+                  onClick={() => setRevalModalFor(null)}
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  className="rounded bg-emerald-700 px-3 py-1 text-sm hover:bg-emerald-600 disabled:opacity-50"
+                  disabled={revalBusy}
+                  onClick={() => void submitRevaluation(revalModalFor)}
+                  data-testid="reval-submit"
+                >
+                  {revalBusy ? "Đang ghi..." : "Ghi định giá"}
+                </button>
+              </div>
+            </div>
           </div>
         )}
 
