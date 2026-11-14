@@ -648,3 +648,15 @@ Nguồn: plan v0.7 mục 15 H2/N5 — "So lãi suất sổ tiết kiệm (bảng
 **AC**: AC1 bảng ≥6 ngân hàng × ≥3 kỳ hạn + updatedAt; AC2 API scope userId + disclaimer; AC3 UI so minh bạch (không khuyến nghị chuyển ngân hàng — chỉ thông tin); AC4 ≥6 test; AC5 gate XANH + <800 dòng + đúng scope packages/backtest + apps/api + apps/web.
 
 Post `CHO-REVIEW B3-N37` khi xong. Gộp xong → Bộ H còn H3 + H1✓.
+
+### B3-N38 — H3: Nhắc định giá lại tài sản manual (BĐS/đồ quý) theo chu kỳ (Bộ H — WP cuối; BA đặc tả 13:10 14/11)
+
+Nguồn: plan v0.7 mục 15 H3 — "Nhắc định giá lại tài sản manual theo chu kỳ + lịch sử revaluation"; `valuation_mode='manual'` + type 'revaluation' có sẵn trong schema.
+
+**Nội dung (API + UI — 1 WP):**
+
+1. API `GET /api/valuation-reminders?userId=`: items valuation_mode='manual' (BĐS/đồ quý...) — tính lần định giá gần nhất (transaction revaluation gần nhất theo item; không có → từ item created_at) → overdue theo chu kỳ mặc định 6 tháng → `{reminders: [{itemId, name, lastValuedAt, daysSince, overdue}], disclaimer}`. KHÔNG tự gửi email/push — chỉ in-app.
+2. UI Dashboard section "Nhắc định giá lại" (dưới savings-compare): danh sách overdue tô amber + nút "Định giá lại" mở modal nhập giá mới → POST transaction type='revaluation' (endpoint API có sẵn CRUD transaction? — worker đối chiếu routes hiện có; nếu chưa có POST revaluation → thêm route nhỏ trong cùng WP).
+3. Test ≥6 (API: overdue đúng, không overdue rỗng, scope userId; UI: render + modal + không crash; type revaluation ghi đúng).
+
+**AC**: AC1 reminders tính đúng theo revaluation gần nhất; AC2 API scope userId + disclaimer tham khảo; AC3 UI modal ghi revaluation hoạt động (test); AC4 ≥6 test; AC5 gate XANH + <800 dòng + đúng scope apps/api + apps/web. Post `CHO-REVIEW B3-N38` khi xong. Gộp xong → **BỘ H ĐÓNG TOÀN BỘ** (H1✓ H2✓ H3).

@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N37 | baby3 | H2/Bộ H (plan v0.7) | Loại B | ĐANG LÀM — giao 12:10 14/11 | So lãi suất tiết kiệm (bảng MANUAL + API + UI) — Bộ I đã ĐÓNG TOÀN BỘ (I1+I2+I3) |
+| B3-N38 | baby3 | H3/Bộ H (plan v0.7) | Loại B | ĐANG LÀM — giao 13:10 14/11 | Nhắc định giá lại manual + modal revaluation — WP cuối Bộ H (H2 đã ĐÓNG, BỘ I ĐÓNG) |
 | (baby2 VI-PHAM) | baby2 | — | — | TREO 24 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
@@ -86,3 +86,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N34 | baby3 | BA: ĐẠT (gate develop: api 84/84 + tsc + eslint ✓; AUTH_DISABLED warn 2 kênh; seed-admin KHÔNG hardcode OLD_USER_ID + cảnh báo nhóm đã có) | Gộp develop (merge 5 file 267+/48-); seed-admin-core tách test — **3/3 ĐIỀU KIỆN MVP CUT P0 ĐÓNG** (multi-currency + backup + hardening); pháp lý Q03(14) vẫn chờ sếp |
 | B3-N35 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 91/91 + tsc ×2 + eslint ✓; auto-detect delimiter + map Loại 6 giá trị + TEMPLATE_CSV tự parse) | Gộp develop (merge 4 file 225+/19-); nguồn template TSV/CSV — SUPPORTED_SOURCES +template, API B3-N30 tự ăn không sửa |
 | B3-N36 | baby3 | BA: ĐẠT (gate develop: web 58/58 + tsc + build ✓; sample khớp hằng số + flow nguyên vẹn test khẳng định body) | Gộp develop (merge 3 file 238 dòng + evidence file); UI option template — **I2 ĐÓNG → BỘ I ĐÓNG TOÀN BỘ** (I1+I2+I3) |
+| B3-N37 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 94/94 + api 88/88 + web 59/59 + tsc + build ✓ — khớp số báo; disclaimer có test chống khuyến nghị; scope chặt 999M không lọt) | Gộp develop (merge 9 file 586 dòng); H2 so lãi suất ĐÓNG; VIỆC MỞ trình BA: tách class savings (DB chỉ có cash) — không khẩn |
