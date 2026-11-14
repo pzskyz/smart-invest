@@ -66,3 +66,13 @@ export {
   type ImportResult,
   type ImportMeta,
 } from "./import-parser.js";
+export {
+  SAVINGS_RATES,
+  SAVINGS_RATES_DISCLAIMER,
+  SAVINGS_RATES_SOURCE,
+  SAVINGS_RATES_UPDATED_AT,
+  bestSavingsRate,
+  savingsRateTable,
+  type SavingsBankRates,
+  type SavingsBest,
+} from "./savings-rates.js";

@@ -257,4 +257,47 @@ describe("Dashboard — card GRI (B2-N14)", () => {
     // Tooltip minh bạch cách tính
     expect(screen.getByTestId("fund-tooltip").textContent).toMatch(/số dư thanh khoản/i);
   });
+
+  it("B3-N37: section so lãi suất tiết kiệm — bảng + best highlight + disclaimer, KHÔNG chữ khuyến nghị", async () => {
+    mockFetch((url) => {
+      if (url.endsWith("/api/asset-classes")) return CLASSES;
+      if (url.includes("/api/asset-groups")) return GROUPS;
+      if (url.includes("/api/asset-items/1/transactions")) return [tx(1, "buy", "1", "50000000")];
+      if (url.includes("/api/asset-items")) return [ITEMS[0]];
+      if (url.includes("/api/portfolio/summary"))
+        return { totalVND: 50_000_000, byCurrency: [{ currency: "VND", amount: 50_000_000, amountVND: 50_000_000 }], unpriced: [], disclaimer: "" };
+      if (url.includes("/api/savings-compare"))
+        return {
+          holdings: [{ name: "Sổ tiết kiệm VCB", amount: 50_000_000, estInterest12m: 2_900_000 }],
+          best: { bank: "VPBank", term: "12m", rate: 5.8 },
+          table: [
+            { bank: "Vietcombank", term3m: 3.4, term6m: 4.2, term12m: 5.0 },
+            { bank: "VPBank", term3m: 4.0, term6m: 4.8, term12m: 5.8 },
+          ],
+          updatedAt: "2026-11-14",
+          source: "Công khai trang ngân hàng (tham khảo) — cập nhật tay, không scrape tự động.",
+          disclaimer: "Lãi suất tham khảo có thể lỗi thời — đối chiếu trang ngân hàng chính thức.",
+        };
+      return [];
+    });
+
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    await waitFor(() => {
+      expect(screen.getByTestId("savings-compare")).toBeTruthy();
+    });
+    // bảng so + holdings + ước tính lãi 1 năm
+    expect(screen.getByText("Lãi suất sổ tiết kiệm của bạn so thị trường")).toBeTruthy();
+    // tên trùng item cash fixture (cùng "Sổ tiết kiệm VCB") — khẳng định ≥1
+    expect(screen.getAllByText("Sổ tiết kiệm VCB").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/~lãi 1 năm @ 5.8%/)).toBeTruthy();
+    // disclaimer lỗi thời hiển thị
+    expect(screen.getByTestId("savings-disclaimer").textContent).toMatch(/lỗi thời/);
+    // KHÔNG khuyến nghị chuyển ngân hàng — chỉ thông tin
+    expect(screen.getByTestId("savings-disclaimer").textContent).not.toMatch(/nên chuyển|hãy chuyển|đề nghị chuyển/);
+    // gọi đúng endpoint với userId scope
+    const fn = (globalThis.fetch as unknown as ReturnType<typeof vi.fn>);
+    const savingsCall = fn.mock.calls.find((c) => String(c[0]).includes("/api/savings-compare"));
+    expect(String(savingsCall?.[0])).toContain("userId=00000000-0000-0000-0000-000000000001");
+  });
 });
+
