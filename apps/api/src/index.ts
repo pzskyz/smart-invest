@@ -11,6 +11,7 @@ import { registerImportRoutes } from "./routes/import.js";
 import { registerStressTestRoutes } from "./routes/stress-test.js";
 import { registerRiskXrayRoutes } from "./routes/risk-xray.js";
 import { registerPortfolioSummaryRoutes } from "./routes/portfolio-summary.js";
+import { registerSavingsCompareRoutes } from "./routes/savings-compare.js";
 import { registerAuth } from "./auth.js";
 import { createDb, type Db } from "./db/repo.js";
 
@@ -65,6 +66,9 @@ export function buildApp(db: Db = createDb().db): FastifyInstance {
 
     // B3-N30: mass-import CSV CTCK — POST /api/import/preview + commit
     registerImportRoutes(instance, db);
+
+    // B3-N37: H2 so lãi suất sổ tiết kiệm — GET /api/savings-compare
+    registerSavingsCompareRoutes(instance, db);
 
     // B3-N27: G3 stress test theo trụ GRI — GET /api/stress-test (Bộ G cuối)
     registerStressTestRoutes(instance, db);
