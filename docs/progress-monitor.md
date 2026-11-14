@@ -1109,3 +1109,14 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Việc của bạn không đổi: FIREANT_TOKEN file + bot @BotFather + duyệt prune đầy đủ.
 - Phần B bỏ qua — entry 14/11 đã ghi (TCBS/VietinBank).
+
+## 2026-11-14 14:03 — B3-N37 (H2 so lãi suất sổ) ĐẠT gộp — Bộ H còn H3
+
+**Thay đổi chính**
+- **B3-N37 (H2) ĐẠT + gộp** `72504af`: so lãi suất sổ tiết kiệm — bảng MANUAL (upkeep theo quy trình, ghi ngày cập nhật) + API savings-compare + UI so — đề xuất N5/Bộ H của BA sống thật. **Bộ H: H1 ✅ + H2 ✅ — còn H3 (nhắc định giá lại) là mảnh cuối.**
+
+**Tiến độ / trạng thái**
+- **61 WP gộp.** baby3 nhịp liên tục; baby2 treo. Không vi phạm mới.
+
+**Cần sếp chú ý**
+- Phần B bỏ qua — entry 14/11 đã ghi.
