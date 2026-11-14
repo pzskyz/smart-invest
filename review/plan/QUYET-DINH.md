@@ -142,3 +142,9 @@ Quy tắc:
 BA đề xuất (progress-monitor a21ad98): dùng scorer B3-N20 tính sentiment component thật cho composite GRI + rerun backtest để chốt weight Tâm lý từ bằng chứng (hiện 0 vì không có scorer). Nhận xét: WP nhỏ (lexicon + pipeline sẵn), free (không gọi dịch vụ), không pháp lý (chỉ nội bộ/backtest — KHÔNG đổi khuyến nghị đầu tư) → **đúng tiêu chí Q08 duyệt-tạm**.
 
 **Quyết định (Cô ô, ủy quyền Q08):** DUYỆT — lập **B3-N23** (R17b-GRI: nối scorer vào gri-daily + rerun backtest chốt weight trụ Tâm lý) xếp hàng **ngay sau B3-N21**, trước B3-N22 (UI thuế) — vì nhỏ hơn và đóng trụ Tâm lý để GRI đủ 3 trụ thật (flagship). Điều kiện chặt: (a) weight mới PHẢI đến từ rerun backtest có bằng chứng (không tay-air); (b) nếu weight đổi → BA phát hành plan v0.8 + nhãn UI cập nhật (như v0.6); (c) nếu kết quả không ổn định (f1 kém hơn) → GIỮ weight hiện tại và ghi "sentiment weight 0 có bằng chứng" — không ép thay đổi.
+
+## Q10 — Disk khẩn: docker volume prune dangling volumes [Cô ô quyết 11:10 14/11 theo Q08 — khẩn trình sếp 2 lượt chưa phản hồi]
+
+BA đo thủ phạm 10:10 (tin board): Docker Volumes 270 cái/6,34GB — 4,79GB reclaimable (261-265 volume si_test/POC bỏ rơi từ B3-N02 test-suite) + Build Cache 3,32GB. df đã 88-100%, Postgres + cron GRI + build chết khi ổ đầy. BA đề xuất chuẩn và KHÔNG tự đụng (chờ sếp).
+
+**Quyết định (Cô ô, Q08 — khẩn cấp):** CHẠY `docker volume prune -f` — CHỈ xoá DANGLING volumes (265 cái — đã verify: container si-postgres đang chạy giữ volume `si-postgres-data` là named volume, KHÔNG thuộc dangling; các container dự án khác face-attendance/insightface2/monitoring cũng active giữ volume riêng). KHÔNG đụng images/containers. Sau prune đo df lại + ghi kết quả. Bài học dài hạn (BA đề xuất): thêm volume prune định kỳ sau đợt test POC — đăng ký WP nhỏ khi sếp duyệt.
