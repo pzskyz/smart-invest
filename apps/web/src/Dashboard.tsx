@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import WeeklyDigestCard from "./WeeklyDigestCard";
 import SavingsCompareCard from "./SavingsCompareCard";
+import NotificationCenter from "./NotificationCenter";
 import {
   api,
   fetchGriCurrent,
@@ -432,6 +433,15 @@ export default function Dashboard({
         {error && (
           <p className="mt-2 rounded bg-rose-900/40 px-3 py-1 text-rose-300">Lỗi: {error}</p>
         )}
+        <div className="mt-3 flex justify-end">
+          <NotificationCenter
+            userId={userId}
+            griValue={gri.value}
+            griDate={gri.ts}
+            reminders={reminders?.reminders ?? []}
+            digestWeekOf={digest?.weekOf ?? null}
+          />
+        </div>
       </header>
 
       <section className="mx-auto max-w-4xl space-y-6">
