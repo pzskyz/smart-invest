@@ -77,6 +77,14 @@ export {
   type SavingsBest,
 } from "./savings-rates.js";
 export {
+  WEEKLY_DIGEST_DISCLAIMER,
+  buildWeeklyDigest,
+  mondayOf,
+  type DigestInput,
+  type DigestSection,
+  type WeeklyDigest,
+} from "./weekly-digest.js";
+export {
   LIFE_STAGES,
   LIFE_STAGE_SOURCE,
   LIFE_STAGE_DISCLAIMER,

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import WeeklyDigestCard from "./WeeklyDigestCard";
+import SavingsCompareCard from "./SavingsCompareCard";
 import {
   api,
   fetchGriCurrent,
@@ -30,7 +32,7 @@ export function griLevelLabel(v: number): string {
   return "rủi ro cao";
 }
 
-const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
+export const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
   style: "currency",
   currency: "VND",
   maximumFractionDigits: 0,
@@ -160,10 +162,24 @@ export default function Dashboard({
   const [revalPrice, setRevalPrice] = useState("");
   const [revalError, setRevalError] = useState<string | null>(null);
   const [revalBusy, setRevalBusy] = useState(false);
+  // B3-N41: weekly digest in-app — POST các mảnh đã fetch lên route mỏng
+  // (engine backtest ở API, KHÔNG kéo vào bundle web) → render collapsible
+  const [digest, setDigest] = useState<{
+    weekOf: string;
+    sections: Array<{ title: string; lines: string[] }>;
+    disclaimer: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    // GRI fetch song song NGAY từ đầu (promise chia sẻ — weekly-digest await
+    // để lấy value; B2-N14 lỗi/null không crash)
+    const griPromise = fetchGriCurrent().then((g) => {
+      if (!cancelled) setGri(g);
+      return g;
+    });
+    void griPromise.catch(() => undefined);
     (async () => {
       try {
         // Lấy items 1 lần qua endpoint ?userId= (B2-N07) thay vì lặp theo group.
@@ -185,12 +201,21 @@ export default function Dashboard({
         setTxsByItem(Object.fromEntries(txEntries));
 
         // B3-N32: summary quy đổi đa tiền tệ từ API (totalVND + breakdown)
+        // (giữ bản local để weekly-digest POST dùng — state closure còn null)
+        const captured: {
+          summary?: { totalVND: number; byCurrency: Array<{ currency: string; amount: number; rate?: number; rateDate?: string; amountVND?: number }>; unpriced: Array<{ itemId: number; currency: string }>; disclaimer: string };
+          savings?: { holdings: Array<{ name: string; amount: number; estInterest12m: number }>; best: { bank: string; term: string; rate: number }; table: Array<{ bank: string; term3m: number; term6m: number; term12m: number }>; updatedAt: string; source: string; disclaimer: string };
+          reminders?: { reminders: Array<{ itemId: number; name: string; className?: string; lastValuedAt: string | null; daysSince: number | null; overdue: boolean }>; cycleDays: number; disclaimer: string };
+        } = {};
         await http<{ totalVND: number; byCurrency: Array<{ currency: string; amount: number; rate?: number; rateDate?: string; amountVND?: number }>; unpriced: Array<{ itemId: number; currency: string }>; disclaimer: string }>(
           `${API_BASE_URL}/api/portfolio/summary?userId=${encodeURIComponent(userId)}`,
         )
           .then((d) => {
             // Guard shape: API trả đủ byCurrency array mới set — tránh crash render
-            if (!cancelled && d && Array.isArray(d.byCurrency)) setSummary(d);
+            if (!cancelled && d && Array.isArray(d.byCurrency)) {
+              captured.summary = d;
+              setSummary(d);
+            }
           })
           .catch(() => {
             // summary fail → fallback cộng ngang cũ (totalValue từ transactions)
@@ -209,7 +234,10 @@ export default function Dashboard({
           `${API_BASE_URL}/api/savings-compare?userId=${encodeURIComponent(userId)}`,
         )
           .then((d) => {
-            if (!cancelled && d && Array.isArray(d.table)) setSavings(d);
+            if (!cancelled && d && Array.isArray(d.table)) {
+              captured.savings = d;
+              setSavings(d);
+            }
           })
           .catch(() => {
             // savings-compare fail → không render section (trang vẫn sống)
@@ -231,20 +259,46 @@ export default function Dashboard({
           `${API_BASE_URL}/api/valuation-reminders?userId=${encodeURIComponent(userId)}`,
         )
           .then((d) => {
-            if (!cancelled && d && Array.isArray(d.reminders)) setReminders(d);
+            if (!cancelled && d && Array.isArray(d.reminders)) {
+              captured.reminders = d;
+              setReminders(d);
+            }
           })
           .catch(() => {
             // reminders fail → không render section (trang vẫn sống)
+          });
+
+        // B3-N41: weekly digest — POST các mảnh đã có lên route mỏng (engine ở
+        // API — không kéo backtest vào bundle web); fail im lặng, guard shape
+        const griNow = await griPromise;
+        await http<{
+          weekOf: string;
+          sections: Array<{ title: string; lines: string[] }>;
+          disclaimer: string;
+        }>(
+          `${API_BASE_URL}/api/weekly-digest`,
+          {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              portfolioSummary: captured.summary ?? null,
+              griCurrent: griNow ? { value: griNow.value, date: griNow.ts } : null,
+              reminders: captured.reminders?.reminders ?? null,
+              savingsBest: captured.savings?.best ?? null,
+            }),
+          },
+        )
+          .then((d) => {
+            if (!cancelled && d && Array.isArray(d.sections)) setDigest(d);
+          })
+          .catch(() => {
+            // digest fail → không render card (trang vẫn sống)
           });
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       }
     })();
-    // GRI hiện tại (B2-N14): fetch song song, lỗi/null không làm crash trang —
-    // fetchGriCurrent tự normalize về {value: null}.
-    void fetchGriCurrent().then((g) => {
-      if (!cancelled) setGri(g);
-    });
+
     return () => {
       cancelled = true;
     };
@@ -498,84 +552,11 @@ export default function Dashboard({
           )}
         </div>
 
-        {/* B3-N37: Lãi suất sổ tiết kiệm — so tham chiếu, KHÔNG khuyến nghị */}
-        {savings && (
-          <div className="rounded-lg bg-slate-900 p-4" data-testid="savings-compare">
-            <h2 className="mb-1 text-lg font-semibold">
-              Lãi suất sổ tiết kiệm của bạn so thị trường
-            </h2>
-            <p className="mb-3 text-xs text-slate-500">
-              Cập nhật {savings.updatedAt} · {savings.source}
-            </p>
-            {savings.holdings.length > 0 ? (
-              <ul className="mb-3 space-y-1 text-sm">
-                {savings.holdings.map((h) => (
-                  <li key={h.name} className="flex justify-between rounded bg-slate-800 px-3 py-2">
-                    <span>{h.name}</span>
-                    <span className="text-right">
-                      {FORMAT_VND.format(h.amount)}
-                      <span className="ml-2 text-xs text-slate-400">
-                        ~lãi 1 năm @ {savings.best.rate}%: {FORMAT_VND.format(h.estInterest12m)}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mb-3 text-sm text-slate-500">
-                Chưa có sổ tiết kiệm nào (class Tiền mặt/Tiết kiệm) — thêm ở trang Assets.
-              </p>
-            )}
-            <table className="w-full text-sm">
-              <thead className="text-left text-slate-400">
-                <tr>
-                  <th className="pb-2">Ngân hàng</th>
-                  <th className="pb-2 text-right">3 tháng</th>
-                  <th className="pb-2 text-right">6 tháng</th>
-                  <th className="pb-2 text-right">12 tháng</th>
-                </tr>
-              </thead>
-              <tbody>
-                {savings.table.map((b) => (
-                  <tr key={b.bank} className="border-t border-slate-800">
-                    <td className="py-1">{b.bank}</td>
-                    <td
-                      className={`py-1 text-right ${
-                        savings.best.bank === b.bank && savings.best.term === "3m"
-                          ? "font-bold text-emerald-300"
-                          : ""
-                      }`}
-                    >
-                      {b.term3m}%
-                    </td>
-                    <td
-                      className={`py-1 text-right ${
-                        savings.best.bank === b.bank && savings.best.term === "6m"
-                          ? "font-bold text-emerald-300"
-                          : ""
-                      }`}
-                    >
-                      {b.term6m}%
-                    </td>
-                    <td
-                      className={`py-1 text-right ${
-                        savings.best.bank === b.bank && savings.best.term === "12m"
-                          ? "font-bold text-emerald-300"
-                          : ""
-                      }`}
-                    >
-                      {b.term12m}%
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="mt-2 text-xs text-amber-500" data-testid="savings-disclaimer">
-              ⚠️ {savings.disclaimer} — Chỉ thông tin tham khảo, KHÔNG phải khuyến nghị chuyển
-              ngân hàng.
-            </p>
-          </div>
-        )}
+        {/* B3-N37: Lãi suất sổ tiết kiệm — card riêng SavingsCompareCard */}
+        {savings && <SavingsCompareCard savings={savings} />}
+
+        {/* B3-N41: Tổng hợp tuần — collapsible (component riêng WeeklyDigestCard) */}
+        {digest && <WeeklyDigestCard digest={digest} />}
 
         {/* B3-N38: Nhắc định giá lại — in-app only, KHÔNG email/push */}
         {reminders && (
