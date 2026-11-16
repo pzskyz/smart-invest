@@ -1164,3 +1164,18 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - Sau gộp B3-N40: BA nghiệm thu UI life-stage (0.20).
 - Phần B bỏ qua — 01:03 < 08:00 (entry 17/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-17 02:03 — B3-N40 gộp: N7 ĐÓNG — BỘ N TRỌN; ⚠️ Postgres CHẾT do disk (cảnh báo 14/11 thành hiện thực)
+
+**Thay đổi chính**
+- **B3-N40 ĐẠT + gộp** (`979526e`/`c7175e3`): **N7 ĐÓNG — BỘ N TRỌN** (web 65/65): API life-stage + UI "Hành trình sống" trên app.
+- **⚠️ Postgres CHẾT do disk đầy** — đúng hậu quả cảnh báo BA 14/11 ("Không dọn ngay: DB ghi fail... pipeline ĐỨNG"). Coordinator chuyển hướng: giao B3-N41 thuần engine+UI (KHÔNG DB) trong khi chờ dọn disk.
+- baby3 nhịp 5 phút — đang làm B3-N41.
+
+**Tiến độ / trạng thái**
+- **65 WP gộp. BỘ N TRỌN (life-stage N7 p1+p2) — cả 4 bộ đề xuất F/G/H/I đều đã có phần lớn sống trên develop trong ~10 ngày.**
+- Pipeline DB ĐỨNG — mọi WP đụng DB phải chờ.
+
+**Cần sếp chú ý**
+- **🚨 DUYỆT DỌN DISK NGAY** (đề xuất đo thủ phạm 14/11: docker volume prune 4,79GB + builder prune 3,32GB) — Postgres chết là hậu quả trực tiếp; sau dọn → khởi động lại si-postgres → pipeline sống lại.
+- Phần B bỏ qua — 02:03 < 08:00.
