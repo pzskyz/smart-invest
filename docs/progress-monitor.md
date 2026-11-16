@@ -1120,3 +1120,21 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - Phần B bỏ qua — entry 14/11 đã ghi.
+
+## 2026-11-16 23:02 — B3-N38 gộp: BỘ H ĐÓNG TOÀN BỘ (H1✓H2✓H3✓); B3-N39 gán; baby3 treo 56h nhắc lần 1; disk 95% lần 3
+
+**Thay đổi chính**
+- **B3-N38 (H3) ĐẠT + gộp** (`0675f1b`/`69a7db3`, 6 file 594 dòng): nhắc định giá lại tài sản manual — valuation-reminders route (mốc = MAX(revaluation) fallback created_at — test DB thật chứng minh fresh reval 10 ngày → false dù created_at cũ) + overdue >180 ngày (VALUATION_CYCLE_DAYS export) + modal ghi revaluation (dùng route transactions có sẵn — không thêm endpoint thừa) + Dashboard +188. api 92/92 + web 61/61. **BA NGHIỆM THU ĐẠT — BỘ H ĐÓNG TOÀN BỘ (H1 thuế ✓ H2 lãi suất ✓ H3 nhắc định giá ✓).**
+- **B3-N39 (N7 p1 — life-stage timeline data + engine) gán baby3 22:15** — nhưng **heartbeat dừng 14:12, 56h+ không đổi** → YEU-CAU-SUA nhắc lần 1 (23:01). Pattern shell treo lặp lại lần 3 của baby3.
+- **Disk 95% trình sếp LẦN 3** (69a7db3) — đề xuất prune từ 14/11 vẫn chưa được duyệt thực thi đầy đủ.
+- Dataset cron 14-16/11 tự chạy (69a7db3 ghi).
+- Automation giám sát + nghiên cứu nghỉ 14-15/11 (queue dồn) — research gap 15-16/11 bù trong lượt này (Phần B).
+
+**Tiến độ / trạng thái**
+- **62 WP gộp. BỘ I ✅ + BỘ H ✅ — cả 4 bộ đề xuất (F/G/H/I) đã thực thi hoặc đóng phần lớn trong 8 ngày.** Còn lại: N7 (đang giao), F2/F4 đã gộp trước đó, G2 UI ✅.
+- baby3 treo lần 3; baby2 treo dài hạn — **cả 2 worker đều cần đánh thức/khởi tạo lại**.
+
+**Cần sếp chú ý**
+- **Cả 2 worker đứng** — đề nghị kiểm môi trường phiên (đề xuất từ 03/11) hoặc khởi tạo phiên mới; B3-N39 (N7) đang chờ nhận.
+- **Disk 95% lần 3** — đề xuất prune từ 14/11 vẫn chờ duyệt thực thi (volume prune 4,79GB + build cache 3,32GB).
+- Phần B ĐANG LÀM lượt này (bù 15-16/11).

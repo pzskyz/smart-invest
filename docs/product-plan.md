@@ -314,3 +314,5 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 - [2026-11-12] (P1) Định vị marketing G2: "X-Ray kiểu Morningstar cho TOÀN BỘ gia sản Việt (vàng/BĐS/sổ tiết kiệm/crypto) — nối điểm rủi ro backtested" — category chứng minh nhu cầu (6+ tool retail) nhưng không ai làm factor-based đa lớp VN — guardfolio.ai/parqet.com/mezzi.com 2026-11-12
 - [2026-11-12] (P2) UI G2 thêm mục giáo dục "bẫy đa dạng hóa" (pattern Morningstar 11/2026 — khớp tinh thần không hộp đen) — morningstar.com 2026-11-12
 - [2026-11-12] (P2) Synergy Phase 2: gắn tax H1 vào UI X-Ray (pattern Mezzi: exposure + costs + tax constraints chung 1 màn) — mezzi.com 2026-11-12
+- [2026-11-16] (P1) Regulatory-watch mới: Bộ Tài chính đề xuất sandbox AI tư vấn đầu tư (1.000 NĐT chuyên nghiệp) — theo dõi tiến độ; nếu mở rộng phổ thông = con đường hợp pháp cho AI advice Phase 3; đưa vào checklist pháp lý Q03(14) — znews.vn 2026-11-16
+- [2026-11-16] (P2) Định vị Phase 3 "AI agent đồng hành gia sản" có dữ liệu vĩ mô ủng hộ (NAV quỹ 5% GDP 2030; xu hướng "từ tự lái sang đồng hành"; World Bank nâng hạng VN) — thoibaotaichinhvietnam.vn/tinnhanhchungkhoan.vn 2026-11-16

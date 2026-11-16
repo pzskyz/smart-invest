@@ -505,3 +505,25 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - Khẩn disk 100% (entry riêng progress-monitor 10:08) — vận hành ưu tiên hôm nay.
 
 ---
+
+## 2026-11-15/16 — Tin wealthtech VN: Bộ Tài chính thí điểm AI tư vấn đầu tư (sandbox) + WealthTech NAV 5% GDP 2030
+
+**Phát hiện chính**
+
+- **🚨 REGULATORY — Bộ Tài chính đề xuất thí điểm AI tư vấn/hỗ trợ đầu tư chứng khoán với tối đa 1.000 nhà đầu tư chuyên nghiệp** (znews) — sandbox pháp lý cho AI advice đang hình thành tại VN. Trực tiếp ảnh hưởng: (a) khung pháp lý mục 8/R13 của ta ("không tư vấn" positioning); (b) **cơ hội Phase 3**: nếu sandbox mở rộng, smart-invest có thể tham gia đường hợp pháp để làm AI advice thật (với giấy phép).
+- **WealthTech đưa NAV ngành quỹ đạt 5% GDP vào 2030** (Thời báo Tài chính VN) — WealthTech ứng dụng dữ liệu/AI trên toàn chuỗi quản lý tài sản → thị trường mục tiêu đang được nhà nước định hình lớn.
+- **Xu hướng "từ tự lái sang có người đồng hành"** (Tin nhanh CK) — VN được World Bank nâng hạng (GNI 4.970 USD 2025); gia sản VN chuyển từ tự quản sang cần công cụ/cố vấn — **đúng persona P2/P1 và Phase 3 copilot của ta**.
+- **71% fintech tăng chi tiêu R&D sau khi triển khai AI** (CESTI); VPBank WealthTech strategy + V-Wealth (ngân hàng tăng tốc — xác nhận entry 14/11).
+- Sự kiện: Hội thảo AI & Quản trị dữ liệu ngân hàng 6/11 TP.HCM; WFIS Vietnam 2026 (19-20/5).
+
+**Nguồn**
+
+- [Bộ Tài chính thí điểm AI tư vấn đầu tư](https://znews.vn/de-xuat-cho-1000-nguoi-dung-ai-dau-tu-chung-khoan-post1680204.html); [WealthTech NAV 5% GDP 2030](https://thoibaotaichinhvietnam.vn/wealthtech-va-bai-toan-dua-nav-nganh-quy-dat-muc-5-gdp-vao-nam-2030-204108.html); [Từ tự lái sang đồng hành](https://www.tinnhanhchungkhoan.vn/quan-ly-gia-san-o-viet-nam-chuyen-tu-tu-lai-sang-co-nguoi-dong-hanh-post398149.html); [CESTI AI trong Fintech](https://thongke.cesti.gov.vn/an-pham-thong-ke/thong-tin-chuyen-de-khoa-hoc-cong-nghe-va-doi-moi-sang-tao/1511-ung-dung-ai-trong-fintech) (tìm kiếm web 2026-11-16)
+
+**Hàm ý cho smart-invest**
+
+- **P1 regulatory-watch mới (quan trọng nhất lượt này)**: theo dõi sandbox AI advice của Bộ Tài chính — nếu mở rộng ra NĐT phổ thông, đây là **con đường hợp pháp để smart-invest chuyển từ "công cụ tham khảo" sang "AI advice có giấy phép" trong Phase 3+**; trước mắt giữ nguyên tư thế "mô phỏng tham khảo" (R13) và đưa sandbox vào checklist pháp lý Q03(14).
+- **Xác nhận thị trường**: NAV quỹ 5% GDP 2030 + xu hướng "đồng hành" + World Bank nâng hạng → định vị P2/P1 và Phase 3 copilot có dữ liệu vĩ mô ủng hộ.
+- 71% fintech tăng R&D AI → nhân lực + giải pháp AI VN sẵn — Phase 3 khả thi với đội hiện có.
+
+---
