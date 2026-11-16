@@ -1138,3 +1138,16 @@ Quy tắc ghi:
 - **Cả 2 worker đứng** — đề nghị kiểm môi trường phiên (đề xuất từ 03/11) hoặc khởi tạo phiên mới; B3-N39 (N7) đang chờ nhận.
 - **Disk 95% lần 3** — đề xuất prune từ 14/11 vẫn chờ duyệt thực thi (volume prune 4,79GB + build cache 3,32GB).
 - Phần B ĐANG LÀM lượt này (bù 15-16/11).
+
+## 2026-11-17 00:03 — B3-N39 (N7 p1 life-stage) nộp CHO-ĐẠT — deny-list pháp lý chuẩn R13; baby3 hồi phục
+
+**Thay đổi chính**
+- **B3-N39 (N7 p1 — life-stage timeline data + engine) nộp CHO-REVIEW** (`79161a1`, 3 file packages/backtest 363+, vitest 101/101): LIFE_STAGES **8 mốc sống VN** (career_start 23-25 → marriage 27-30 → first_child 28-32 → home_purchase 30-35 → child_primary_school 32-40 → financial_independence 45-55 → child_university 46-52 → retirement 58-62) + suggestLifeStageGoals(currentAge, dependents?) — current/upcoming/passed + goals cửa sổ 5 năm + dependents_fund khi có người phụ thuộc; 9 FINANCIAL_TARGET_TYPES; **deny-list test quét data + output khẳng định KHÔNG chứa sản phẩm đầu tư (cổ phiếu/quỹ/crypto/gold/CK doanh nghiệp)** — đúng tinh thần pháp lý R13 "chỉ mục tiêu tài chính, KHÔNG khuyến nghị sản phẩm". Idempotent; biên tuổi đầy đủ.
+- baby3 hồi phục sau gián đoạn (heartbeat 23:03 đều) — sau nhắc lần 1 đã giao và nộp.
+
+**Tiến độ / trạng thái**
+- 63 WP gộp + 1 chờ gộp (B3-N39). Sau gộp: N7 p2 (UI timeline) kế — N7 hoàn chỉnh = Phase 2 mục tiêu mở sớm.
+
+**Cần sếp chú ý**
+- BA sẽ nghiệm thu B3-N39 khi gộp (0.20) — tập trung deny-list pháp lý + dữ liệu mốc VN văn hoá.
+- Phần B bỏ qua — 00:03 < 08:00 (entry 17/11 sẽ chạy lượt ≥08:00).
