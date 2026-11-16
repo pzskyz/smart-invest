@@ -13,6 +13,7 @@ import { registerRiskXrayRoutes } from "./routes/risk-xray.js";
 import { registerPortfolioSummaryRoutes } from "./routes/portfolio-summary.js";
 import { registerSavingsCompareRoutes } from "./routes/savings-compare.js";
 import { registerValuationReminderRoutes } from "./routes/valuation-reminders.js";
+import { registerLifeStageRoutes } from "./routes/life-stage.js";
 import { registerAuth } from "./auth.js";
 import { createDb, type Db } from "./db/repo.js";
 
@@ -73,6 +74,9 @@ export function buildApp(db: Db = createDb().db): FastifyInstance {
 
     // B3-N38: H3 nhắc định giá lại tài sản manual — GET /api/valuation-reminders
     registerValuationReminderRoutes(instance, db);
+
+    // B3-N40: N7 p2 life-stage gợi ý mục tiêu theo mốc sống — GET /api/life-stage
+    registerLifeStageRoutes(instance);
 
     // B3-N27: G3 stress test theo trụ GRI — GET /api/stress-test (Bộ G cuối)
     registerStressTestRoutes(instance, db);

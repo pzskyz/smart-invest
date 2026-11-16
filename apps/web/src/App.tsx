@@ -130,7 +130,7 @@ export default function App() {
       ) : route === "assets" ? (
         <Assets />
       ) : route === "goal-planner" ? (
-        <GoalPlanner />
+        <GoalPlanner userId={user!.userId} />
       ) : route === "gri" ? (
         <GriPage />
       ) : route === "tax" ? (

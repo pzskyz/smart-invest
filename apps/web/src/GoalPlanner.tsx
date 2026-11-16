@@ -30,7 +30,7 @@ function formatVndCompact(v: number): string {
 
 // ── Component ────────────────────────────────────────────────
 
-export default function GoalPlanner() {
+export default function GoalPlanner({ userId }: { userId?: string } = {}) {
   const [targetType, setTargetType] = useState<"amount" | "return">("amount");
   const [targetAmount, setTargetAmount] = useState("2000000000");
   const [targetReturn, setTargetReturn] = useState("10");
@@ -42,6 +42,21 @@ export default function GoalPlanner() {
   const [currentGri, setCurrentGri] = useState("");
   const [griSnapshot, setGriSnapshot] = useState<{ date: string; gri: number } | null>(null);
   const [result, setResult] = useState<GoalResult | null>(null);
+  // B3-N40: Hành trình sống — gợi ý mục tiêu theo mốc sống (engine B3-N39)
+  const [lsAge, setLsAge] = useState("");
+  const [lsDependents, setLsDependents] = useState("0");
+  const [lsResult, setLsResult] = useState<{
+    currentAge: number;
+    current: { id: string; label: string; ageRange: [number, number] } | null;
+    upcoming: Array<{ id: string; label: string; ageRange: [number, number] }>;
+    passed: Array<{ id: string; label: string; ageRange: [number, number] }>;
+    goals: Array<{ targetType: string; horizonYears: number; note: string }>;
+    disclaimer: string;
+    source: string;
+  } | null>(null);
+  const [lsError, setLsError] = useState<string | null>(null);
+  const [lsLoading, setLsLoading] = useState(false);
+  const [lsAppliedNote, setLsAppliedNote] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,6 +86,44 @@ export default function GoalPlanner() {
       return [...prev, assetClass];
     });
   };
+
+  // B3-N40: gọi /api/life-stage — render từ response, KHÔNG hardcode data
+  const fetchLifeStage = useCallback(async () => {
+    const age = Number(lsAge);
+    if (!Number.isInteger(age) || age < 0 || age > 120) {
+      setLsError("Tuổi phải là số nguyên 0-120");
+      return;
+    }
+    setLsLoading(true);
+    setLsError(null);
+    try {
+      const deps = Number(lsDependents) || 0;
+      const qs = new URLSearchParams({ age: String(age), dependents: String(deps) });
+      if (userId) qs.set("userId", userId);
+      const d = await http<{
+        currentAge: number;
+        current: { id: string; label: string; ageRange: [number, number] } | null;
+        upcoming: Array<{ id: string; label: string; ageRange: [number, number] }>;
+        passed: Array<{ id: string; label: string; ageRange: [number, number] }>;
+        goals: Array<{ targetType: string; horizonYears: number; note: string }>;
+        disclaimer: string;
+        source: string;
+      }>(`${API_BASE_URL}/api/life-stage?${qs.toString()}`);
+      setLsResult(d);
+    } catch (e) {
+      setLsError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLsLoading(false);
+    }
+  }, [lsAge, lsDependents, userId]);
+
+  // B3-N40: "Dùng mục tiêu này" — điền form Goal Planner sẵn có:
+  // targetType 'amount' (giá trị đích) + horizonYears theo goal gợi ý
+  const applyLifeStageGoal = useCallback((goal: { targetType: string; horizonYears: number; note: string }) => {
+    setTargetType("amount");
+    setHorizonYears(Math.min(30, Math.max(1, goal.horizonYears)));
+    setLsAppliedNote(`Đã điền form từ mục tiêu: ${goal.note} (thời hạn ${goal.horizonYears} năm — chỉnh số tiền mục tiêu rồi mô phỏng)`);
+  }, []);
 
   const runSimulation = useCallback(async () => {
     setLoading(true);
@@ -122,8 +175,128 @@ export default function GoalPlanner() {
     <div className="max-w-4xl mx-auto p-4 space-y-6">
       <h1 className="text-2xl font-bold">Goal Planner — Mô phỏng xác suất</h1>
 
+      {/* ── Hành trình sống (B3-N40 — N7 p2) ── */}
+      <div className="border rounded-lg p-4 space-y-3" data-testid="life-stage">
+        <h2 className="text-lg font-semibold">Hành trình sống</h2>
+        <p className="text-xs text-slate-500">
+          Gợi ý mục tiêu tài chính theo mốc sống VN — chỉ mục tiêu, KHÔNG khuyến
+          nghị sản phẩm đầu tư.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="number"
+            min={0}
+            max={120}
+            placeholder="Tuổi của bạn"
+            value={lsAge}
+            onChange={(e) => setLsAge(e.target.value)}
+            className="border rounded px-2 py-1 text-sm w-32"
+            data-testid="ls-age-input"
+          />
+          <input
+            type="number"
+            min={0}
+            max={20}
+            placeholder="Người phụ thuộc"
+            value={lsDependents}
+            onChange={(e) => setLsDependents(e.target.value)}
+            className="border rounded px-2 py-1 text-sm w-36"
+            data-testid="ls-deps-input"
+          />
+          <button
+            type="button"
+            className="border rounded px-3 py-1 text-sm hover:bg-slate-100 disabled:opacity-50"
+            onClick={() => void fetchLifeStage()}
+            disabled={lsLoading}
+            data-testid="ls-fetch-btn"
+          >
+            {lsLoading ? "Đang xem..." : "Xem hành trình"}
+          </button>
+        </div>
+        {lsError && (
+          <p className="text-sm text-rose-600" data-testid="ls-error">
+            {lsError}
+          </p>
+        )}
+        {lsResult && (
+          <div className="space-y-3 text-sm" data-testid="ls-result">
+            <p className="text-xs text-slate-500">{lsResult.source}</p>
+            <div className="grid gap-3 md:grid-cols-3">
+              <div className="border rounded p-2" data-testid="ls-current">
+                <p className="font-medium text-emerald-700">Đang đến</p>
+                {lsResult.current ? (
+                  <p>
+                    {lsResult.current.label} ({lsResult.current.ageRange[0]}-
+                    {lsResult.current.ageRange[1]} tuổi)
+                  </p>
+                ) : (
+                  <p className="text-slate-500">Không nằm trong mốc nào</p>
+                )}
+              </div>
+              <div className="border rounded p-2" data-testid="ls-upcoming">
+                <p className="font-medium text-sky-700">Sắp tới</p>
+                {lsResult.upcoming.length === 0 ? (
+                  <p className="text-slate-500">—</p>
+                ) : (
+                  lsResult.upcoming.slice(0, 3).map((s) => (
+                    <p key={s.id}>
+                      {s.label} ({s.ageRange[0]}-{s.ageRange[1]})
+                    </p>
+                  ))
+                )}
+              </div>
+              <div className="border rounded p-2" data-testid="ls-passed">
+                <p className="font-medium text-slate-600">Đã qua</p>
+                {lsResult.passed.length === 0 ? (
+                  <p className="text-slate-500">—</p>
+                ) : (
+                  lsResult.passed.slice(0, 3).map((s) => (
+                    <p key={s.id}>
+                      {s.label} ({s.ageRange[0]}-{s.ageRange[1]})
+                    </p>
+                  ))
+                )}
+              </div>
+            </div>
+            {lsResult.goals.length > 0 && (
+              <div>
+                <p className="font-medium mb-1">Mục tiêu gợi ý cho 5 năm tới</p>
+                <ul className="space-y-1">
+                  {lsResult.goals.map((g, i) => (
+                    <li key={`${g.targetType}-${i}`} className="flex items-center justify-between rounded bg-slate-50 px-2 py-1">
+                      <span>
+                        {g.note}{" "}
+                        <span className="text-xs text-slate-400">
+                          ({g.targetType} · {g.horizonYears} năm)
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        className="border rounded px-2 py-0.5 text-xs hover:bg-slate-100"
+                        onClick={() => applyLifeStageGoal(g)}
+                        data-testid={`ls-use-goal-${i}`}
+                      >
+                        Dùng mục tiêu này
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <p className="text-xs text-amber-600" data-testid="ls-disclaimer">
+              ⚠️ {lsResult.disclaimer}
+            </p>
+          </div>
+        )}
+      </div>
+
       {/* ── Form ── */}
       <div className="border rounded-lg p-4 space-y-4">
+        {lsAppliedNote && (
+          <p className="text-xs text-emerald-700" data-testid="ls-applied-note">
+            {lsAppliedNote}
+          </p>
+        )}
         {/* Dạng mục tiêu (Q05: cả 2 dạng) */}
         <div>
           <label className="block text-sm font-medium mb-1">Dạng mục tiêu</label>
