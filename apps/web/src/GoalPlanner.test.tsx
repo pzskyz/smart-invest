@@ -221,4 +221,98 @@ describe("GoalPlanner — form mục tiêu + Monte Carlo", () => {
     const body = JSON.parse(String(init.body)) as { goal: { currentGri?: number } };
     expect(body.goal.currentGri).toBe(60);
   });
+
+describe("GoalPlanner — Hành trình sống (B3-N40, N7 p2)", () => {
+  const LS_FIXTURE = {
+    currentAge: 28,
+    current: { id: "early_career", label: "Mới đi làm", ageRange: [22, 30] },
+    upcoming: [
+      { id: "marriage", label: "Kết hôn", ageRange: [27, 30] },
+      { id: "home", label: "Mua nhà", ageRange: [30, 35] },
+    ],
+    passed: [],
+    goals: [
+      { targetType: "emergency_fund", horizonYears: 1, note: "Quỹ khẩn cấp 3-6 tháng chi tiêu." },
+      { targetType: "wedding_fund", horizonYears: 2, note: "Tích lũy chi phí cưới." },
+    ],
+    disclaimer: "Chỉ mục tiêu tài chính theo mốc sống — KHÔNG khuyến nghị sản phẩm đầu tư.",
+    source: "Chuẩn văn hóa VN tham khảo — user tự chỉnh theo hoàn cảnh.",
+  };
+
+  function baseHandler(ls?: unknown) {
+    return (url: string) => {
+      if (url.includes("/api/gri/current")) return { gri: null, date: "" };
+      if (url.includes("/api/life-stage")) return ls ?? null;
+      if (url.includes("/api/goal")) return SAMPLE_RESULT;
+      return {};
+    };
+  }
+
+  it("AC2: render current/upcoming/passed + goals + source/disclaimer từ response", async () => {
+    mockFetch(baseHandler(LS_FIXTURE));
+    render(<GoalPlanner userId="00000000-0000-0000-0000-000000000001" />);
+    fireEvent.change(screen.getByTestId("ls-age-input"), { target: { value: "28" } });
+    fireEvent.click(screen.getByTestId("ls-fetch-btn"));
+    await waitFor(() => {
+      expect(screen.getByTestId("ls-result")).toBeTruthy();
+    });
+    expect(screen.getByTestId("ls-current").textContent).toMatch(/Mới đi làm/);
+    expect(screen.getByTestId("ls-upcoming").textContent).toMatch(/Kết hôn/);
+    expect(screen.getByText("Quỹ khẩn cấp 3-6 tháng chi tiêu.")).toBeTruthy();
+    // source + disclaimer từ response (KHÔNG hardcode UI)
+    expect(screen.getByTestId("ls-disclaimer").textContent).toContain(
+      "KHÔNG khuyến nghị sản phẩm đầu tư",
+    );
+    // gọi đúng endpoint với age + userId
+    const fn = (globalThis.fetch as unknown as ReturnType<typeof vi.fn>);
+    const call = fn.mock.calls.find((c) => String(c[0]).includes("/api/life-stage"));
+    expect(String(call?.[0])).toContain("age=28");
+    expect(String(call?.[0])).toContain("userId=00000000-0000-0000-0000-000000000001");
+  });
+
+  it("AC3: nút 'Dùng mục tiêu này' điền form — horizon slider + note hiển thị", async () => {
+    mockFetch(baseHandler(LS_FIXTURE));
+    render(<GoalPlanner userId="00000000-0000-0000-0000-000000000001" />);
+    fireEvent.change(screen.getByTestId("ls-age-input"), { target: { value: "28" } });
+    fireEvent.click(screen.getByTestId("ls-fetch-btn"));
+    await waitFor(() => {
+      expect(screen.getByTestId("ls-result")).toBeTruthy();
+    });
+    // slider mặc định 5 năm
+    expect(screen.getByText(/Thời hạn đầu tư: 5 năm/)).toBeTruthy();
+    fireEvent.click(screen.getByTestId("ls-use-goal-1")); // wedding_fund horizon 2
+    expect(screen.getByText(/Thời hạn đầu tư: 2 năm/)).toBeTruthy();
+    expect(screen.getByTestId("ls-applied-note").textContent).toMatch(/Tích lũy chi phí cưới/);
+    expect(screen.getByTestId("ls-applied-note").textContent).toMatch(/2 năm/);
+  });
+
+  it("deny-list: toàn bộ UI Hành trình sống KHÔNG nêu sản phẩm đầu tư", async () => {
+    mockFetch(baseHandler(LS_FIXTURE));
+    render(<GoalPlanner userId="00000000-0000-0000-0000-000000000001" />);
+    fireEvent.change(screen.getByTestId("ls-age-input"), { target: { value: "28" } });
+    fireEvent.click(screen.getByTestId("ls-fetch-btn"));
+    await waitFor(() => {
+      expect(screen.getByTestId("ls-result")).toBeTruthy();
+    });
+    const section = screen.getByTestId("life-stage").textContent!.toLowerCase();
+    for (const word of ["cổ phiếu", "quỹ mở", "bảo hiểm", "crypto", "bitcoin", "mua usdt"]) {
+      expect(section).not.toContain(word);
+    }
+  });
+
+  it("age sai (999) → lỗi inline từ API, không crash", async () => {
+    mockFetch((url) => {
+      if (url.includes("/api/gri/current")) return { gri: null, date: "" };
+      if (url.includes("/api/life-stage"))
+        throw new Error("age bắt buộc (số nguyên 0-120)");
+      return {};
+    });
+    render(<GoalPlanner userId="00000000-0000-0000-0000-000000000001" />);
+    // input age=999 bị chặn client-side trước khi gọi (validate 0-120)
+    fireEvent.change(screen.getByTestId("ls-age-input"), { target: { value: "999" } });
+    fireEvent.click(screen.getByTestId("ls-fetch-btn"));
+    expect(screen.getByTestId("ls-error").textContent).toContain("Tuổi phải là số nguyên 0-120");
+  });
+});
+
 });
