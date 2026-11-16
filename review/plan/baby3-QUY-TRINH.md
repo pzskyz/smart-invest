@@ -660,3 +660,15 @@ Nguồn: plan v0.7 mục 15 H3 — "Nhắc định giá lại tài sản manual 
 3. Test ≥6 (API: overdue đúng, không overdue rỗng, scope userId; UI: render + modal + không crash; type revaluation ghi đúng).
 
 **AC**: AC1 reminders tính đúng theo revaluation gần nhất; AC2 API scope userId + disclaimer tham khảo; AC3 UI modal ghi revaluation hoạt động (test); AC4 ≥6 test; AC5 gate XANH + <800 dòng + đúng scope apps/api + apps/web. Post `CHO-REVIEW B3-N38` khi xong. Gộp xong → **BỘ H ĐÓNG TOÀN BỘ** (H1✓ H2✓ H3).
+
+### B3-N39 — N7 (phần 1): Life-stage timeline — data + engine gợi ý mục tiêu (P3 — R DUYỆT plan v0.7; BA đặc tả 22:15 16/11)
+
+Nguồn: plan v0.7 mục 15 N7 (Phase 2/3 — sếp đã duyệt đưa toàn bộ đề xuất); Goal Planner có sẵn goal input.
+
+**Nội dung (thuần packages/backtest — KHÔNG UI):**
+
+1. `packages/backtest/src/life-stage.ts`: dữ liệu chuẩn các mốc sống VN (cưới ~27-30, sinh con, mua nhà ~30-35, con vào lớp 1, con đại học ~48-50, nghỉ hưu ~60) — mỗi mốc `{id, label, ageRange, suggestGoals: [{targetType, horizonYears, note}]}` ghi nguồn "chuẩn văn hóa VN tham khảo — user tự chỉnh".
+2. Engine `suggestLifeStageGoals(currentAge, dependents?)`: trả mốc đang đến/đã qua + goals gợi ý cho 5 năm tới; KHÔNG khuyến nghị sản phẩm đầu tư — chỉ mục tiêu tài chính.
+3. Test ≥6 (mốc đúng theo age, goals khớp data, biên tuổi, không suggest gì ngoài bảng, idempotent).
+
+**AC**: AC1 data ≥7 mốc VN; AC2 engine theo age đúng; AC3 không khuyến nghị sản phẩm; AC4 ≥6 test; AC5 gate XANH + <800 dòng + đúng scope packages/backtest. Post `CHO-REVIEW B3-N39` khi xong. API/UI là WP kế.
