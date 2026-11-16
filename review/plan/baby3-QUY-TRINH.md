@@ -672,3 +672,15 @@ Nguồn: plan v0.7 mục 15 N7 (Phase 2/3 — sếp đã duyệt đưa toàn b�
 3. Test ≥6 (mốc đúng theo age, goals khớp data, biên tuổi, không suggest gì ngoài bảng, idempotent).
 
 **AC**: AC1 data ≥7 mốc VN; AC2 engine theo age đúng; AC3 không khuyến nghị sản phẩm; AC4 ≥6 test; AC5 gate XANH + <800 dòng + đúng scope packages/backtest. Post `CHO-REVIEW B3-N39` khi xong. API/UI là WP kế.
+
+### B3-N40 — N7 (phần 2): API life-stage + UI tab Goal Planner (Bộ N — WP cuối N7; BA đặc tả 00:05 17/11)
+
+Nguồn: engine B3-N39 đã gộp (LIFE_STAGES 8 mốc + suggestLifeStageGoals + deny-list không khuyến nghị sản phẩm).
+
+**Nội dung (apps/api + apps/web — 1 WP):**
+
+1. API `GET /api/life-stage?userId=&age=` (age từ query — user nhập tuổi hoặc UI input): gọi engine → `{current, upcoming, passed, goals, source, disclaimer}` + 400 age sai; scope userId (auth middleware).
+2. UI GoalPlanner: section/tab "Hành trình sống" — input tuổi → render current/upcoming/passed + goals gợi ý (note) + source/disclaimer từ response (KHÔNG hardcode) + nút "Dùng mục tiêu này" điền Goal Planner form sẵn có (targetType/horizonYears) — KHÔNG khuyến nghị sản phẩm.
+3. Test ≥4 (API age validate + shape; UI render + deny-list không xuất hiện chữ sản phẩm + điền form).
+
+**AC**: AC1 API age validate + shape; AC2 UI render từ response; AC3 điền form hoạt động (test); AC4 ≥4 test; AC5 gate XANH + <800 dòng + đúng scope apps/api + apps/web. Post `CHO-REVIEW B3-N40` khi xong. Gộp xong → **N7 ĐÓNG — Bộ N trọn (N1-N7)**.
