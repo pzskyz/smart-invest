@@ -76,3 +76,13 @@ export {
   type SavingsBankRates,
   type SavingsBest,
 } from "./savings-rates.js";
+export {
+  LIFE_STAGES,
+  LIFE_STAGE_SOURCE,
+  LIFE_STAGE_DISCLAIMER,
+  FINANCIAL_TARGET_TYPES,
+  suggestLifeStageGoals,
+  type LifeStage,
+  type LifeStageGoal,
+  type LifeStageSuggestions,
+} from "./life-stage.js";
