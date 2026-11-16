@@ -696,3 +696,15 @@ Nguồn: plan v0.7 mục 15 N6/F3 — "Weekly digest in-app (email → CẦN S�
 3. Test ≥6 (engine: sections có đủ GRI/thay đổi/reminders, weekOf đúng, rỗng graceful, deny-list không khuyến nghị; UI render + collapse).
 
 **AC**: AC1 engine thuần test được không DB; AC2 deny-list không khuyến nghị; AC3 UI render + collapse; AC4 ≥6 test; AC5 gate backtest+web XANH (API test bỏ qua do DB chết — ghi rõ CHO-REVIEW) + <800 dòng + đúng scope packages/backtest + apps/web (+ apps/api route mỏng đọc engine nếu cần). Post `CHO-REVIEW B3-N41` khi xong.
+
+### B3-N42 — F4: Notification center in-app (Bộ F — WP cuối; BA đặc tả 02:05 17/11)
+
+Nguồn: plan v0.7 mục 15 F4 — "Notification center in-app"; dữ liệu thông báo đã có sẵn (GRI ngưỡng + valuation reminders overdue + weekly digest events). **LƯU Ý: Postgres chết — THUẦN web + API mỏng KHÔNG query DB (pattern B3-N41); KHÔNG gửi email/push.**
+
+**Nội dung (thuần apps/web + API mỏng):**
+
+1. Component `NotificationCenter.tsx`: gom thông báo IN-APP từ dữ liệu đã fetch sẵn ở Dashboard (GRI vượt ngưỡng hiện tại + valuation reminders overdue + digest tuần mới) → danh sách badge số + dropdown/panel; đã đọc → localStorage per-user (si_notif_read_<userId>).
+2. KHÔNG tạo bảng DB, KHÔNG API mới — mỗi nguồn đã có endpoint/route riêng.
+3. Test ≥4 (badge đếm đúng từ data, đã-đọc nhớ localStorage, panel render items, rỗng graceful).
+
+**AC**: AC1 badge + panel từ data fetch sẵn; AC2 đã-đọc localStorage per-user; AC3 rỗng graceful; AC4 ≥4 test; AC5 gate web XANH (bỏ API DB test — ghi rõ) + <800 dòng + đúng scope apps/web. Post `CHO-REVIEW B3-N42` khi xong. Gộp xong → **BỘ F ĐÓNG TOÀN BỘ** (F1✓F2✓F3✓F4).
