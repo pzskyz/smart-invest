@@ -373,6 +373,47 @@ describe("Dashboard — card GRI (B2-N14)", () => {
     });
     expect(screen.getByText(/Không có tài sản định giá tay nào/)).toBeTruthy();
   });
-});
 
+  it("B3-N41: card Tổng hợp tuần — render từ POST route mỏng + collapse + disclaimer", async () => {
+    mockFetch((url, init) => {
+      if (url.endsWith("/api/asset-classes")) return CLASSES;
+      if (url.includes("/api/asset-groups")) return GROUPS;
+      if (url.includes("/api/asset-items/1/transactions")) return [tx(1, "buy", "1", "50000000")];
+      if (url.includes("/api/asset-items")) return [ITEMS[0]];
+      if (url.includes("/api/portfolio/summary"))
+        return { totalVND: 50_000_000, byCurrency: [{ currency: "VND", amount: 50_000_000, amountVND: 50_000_000 }], unpriced: [], disclaimer: "" };
+      if (url.includes("/api/weekly-digest") && init?.method === "POST")
+        return {
+          weekOf: "2026-11-16",
+          sections: [
+            { title: "Danh mục", lines: ["Tổng giá trị quy đổi VND: 50.000.000 ₫"] },
+            { title: "GRI hiện tại", lines: ["GRI 33.4 (phiên 2026-11-17) — mức theo dõi."] },
+          ],
+          disclaimer: "Tổng hợp thông tin — KHÔNG phải khuyến nghị đầu tư.",
+        };
+      return [];
+    });
+
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    await waitFor(() => {
+      expect(screen.getByTestId("weekly-digest")).toBeTruthy();
+    });
+    // chưa mở → body ẩn; mở rộng → sections hiện
+    expect(screen.queryByTestId("digest-body")).toBeNull();
+    fireEvent.click(screen.getByTestId("digest-toggle"));
+    expect(screen.getByTestId("digest-body")).toBeTruthy();
+    expect(screen.getByTestId("digest-body").textContent).toContain("50.000.000");
+    expect(screen.getByTestId("digest-body").textContent).toContain("GRI 33.4");
+    expect(screen.getByTestId("digest-disclaimer").textContent).toContain(
+      "KHÔNG phải khuyến nghị đầu tư",
+    );
+    // POST body mang theo summary + gri đã fetch
+    const fn = (globalThis.fetch as unknown as ReturnType<typeof vi.fn>);
+    const post = fn.mock.calls.find(
+      (c) => String(c[0]).includes("/api/weekly-digest") && c[1]?.method === "POST",
+    );
+    const body = JSON.parse(String(post?.[1]?.body)) as { portfolioSummary: { totalVND: number } | null };
+    expect(body.portfolioSummary?.totalVND).toBe(50_000_000);
+  });
+});
 
