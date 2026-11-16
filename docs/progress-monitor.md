@@ -1151,3 +1151,16 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - BA sẽ nghiệm thu B3-N39 khi gộp (0.20) — tập trung deny-list pháp lý + dữ liệu mốc VN văn hoá.
 - Phần B bỏ qua — 00:03 < 08:00 (entry 17/11 sẽ chạy lượt ≥08:00).
+
+## 2026-11-17 01:03 — B3-N39 gộp (N7 p1 life-stage ĐÓNG); B3-N40 (API+UI) nộp — N7 đóng khi gộp
+
+**Thay đổi chính**
+- **B3-N39 ĐẠT + gộp** (`33c2c81`/`37f8ddf`): life-stage timeline data + engine ĐÓNG (101/101, deny-list không khuyến nghị sản phẩm — R13); evidence bf6b4d7.
+- **B3-N40 (N7 p2 — API life-stage + UI timeline) nộp CHO-REVIEW** (nhịp 5 phút) — gộp xong **N7 ĐÓNG**.
+
+**Tiến độ / trạng thái**
+- 64 WP gộp + 1 chờ gộp. baby3 nhịp 5 phút; baby2 treo. Không vi phạm mới.
+
+**Cần sếp chú ý**
+- Sau gộp B3-N40: BA nghiệm thu UI life-stage (0.20).
+- Phần B bỏ qua — 01:03 < 08:00 (entry 17/11 sẽ chạy lượt ≥08:00).
