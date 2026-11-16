@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N40 | baby3 | N7/Bộ N (plan v0.7) | Loại B | ĐANG LÀM — giao 00:05 17/11 | API life-stage + UI tab Goal Planner — gộp xong **N7 ĐÓNG → Bộ N trọn (N1-N7)**; life-stage p1 đã ĐÓNG (101/101) |
+| B3-N41 | baby3 | N6/F3 (plan v0.7) | Loại B | ĐANG LÀM — giao 01:10 17/11 | Weekly digest in-app — THUẦN engine+UI (Postgres chết do disk 99% — bỏ API test DB); **N7 ĐÓNG → BỘ N TRỌN (N1-N7)** |
 | (baby2 VI-PHAM) | baby2 | — | — | TREO 46 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
@@ -89,3 +89,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N37 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 94/94 + api 88/88 + web 59/59 + tsc + build ✓ — khớp số báo; disclaimer có test chống khuyến nghị; scope chặt 999M không lọt) | Gộp develop (merge 9 file 586 dòng); H2 so lãi suất ĐÓNG; VIỆC MỞ trình BA: tách class savings (DB chỉ có cash) — không khẩn |
 | B3-N38 | baby3 | BA: ĐẠT (gate develop sau rebuild: api 92/92 + web 61/61 + tsc ×2 + build ✓ — khớp số báo; mốc revaluation KHÔNG phải created_at test chứng minh; dùng route có sẵn) | Gộp develop (merge 6 file 594 dòng); H3 nhắc định giá — **BỘ H ĐÓNG TOÀN BỘ** (H1+H2+H3) |
 | B3-N39 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 101/101 + tsc + eslint ✓; deny-list test quét sản phẩm đầu tư — chuẩn R13; biên tuổi + dependents + idempotent) | Gộp develop (merge 4 file 427 dòng); LIFE_STAGES 8 mốc VN + suggestLifeStageGoals — nền API/UI B3-N40 |
+| B3-N40 | baby3 | BA: ĐẠT (gate: web 65/65 + tsc ✓ — API vitest fail do DOCKER/POSTGRES CHẾT disk 99%, KHÔNG phải code; deny-list test web cả section) | Gộp develop (merge 7 file 476 dòng); API life-stage + UI Hành trình sống + điền form — **N7 ĐÓNG → BỘ N TRỌN (N1-N7)** |

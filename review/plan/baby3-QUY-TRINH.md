@@ -684,3 +684,15 @@ Nguồn: engine B3-N39 đã gộp (LIFE_STAGES 8 mốc + suggestLifeStageGoals +
 3. Test ≥4 (API age validate + shape; UI render + deny-list không xuất hiện chữ sản phẩm + điền form).
 
 **AC**: AC1 API age validate + shape; AC2 UI render từ response; AC3 điền form hoạt động (test); AC4 ≥4 test; AC5 gate XANH + <800 dòng + đúng scope apps/api + apps/web. Post `CHO-REVIEW B3-N40` khi xong. Gộp xong → **N7 ĐÓNG — Bộ N trọn (N1-N7)**.
+
+### B3-N41 — N6/F3: Weekly digest in-app — engine thuần + UI (Bộ F; BA đặc tả 01:10 17/11)
+
+Nguồn: plan v0.7 mục 15 N6/F3 — "Weekly digest in-app (email → CẦN SẾP)". **LƯU Ý KHẨN: Docker/Postgres đang CHẾT (disk 99%) — WP này THUẦN engine + UI, gate backtest/web là đủ, KHÔNG test DB.**
+
+**Nội dung:**
+
+1. Engine `packages/backtest/src/weekly-digest.ts`: input `{portfolioSummary (totalVND, byCurrency), griCurrent, reminders[], savingsBest}` → sinh digest tuần `{weekOf, sections: [{title, lines[]}], disclaimer: "Tổng hợp thông tin — KHÔNG phải khuyến nghị đầu tư."}` (pure — test không DB).
+2. UI Dashboard card "Tổng hợp tuần" (collapsible): render digest từ props/response qua API summary sẵn có + engine; KHÔNG gửi email.
+3. Test ≥6 (engine: sections có đủ GRI/thay đổi/reminders, weekOf đúng, rỗng graceful, deny-list không khuyến nghị; UI render + collapse).
+
+**AC**: AC1 engine thuần test được không DB; AC2 deny-list không khuyến nghị; AC3 UI render + collapse; AC4 ≥6 test; AC5 gate backtest+web XANH (API test bỏ qua do DB chết — ghi rõ CHO-REVIEW) + <800 dòng + đúng scope packages/backtest + apps/web (+ apps/api route mỏng đọc engine nếu cần). Post `CHO-REVIEW B3-N41` khi xong.
