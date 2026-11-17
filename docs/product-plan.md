@@ -294,13 +294,15 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 
 | WP | Tính năng | Trạng thái |
 |---|---|---|
-| L1 | Refresh đủ 12 ticker giá engine GRI dùng (+ USDVND cho totalVND, CPI khi L3) + ngày kết thúc động (sửa `fetch-yahoo-extra.ts:23` hardcode `P2=2026-11-01`) + WARN khi file không tiến *(đính chính 23:15: bản đầu ghi sai "15 series")* | **CHỜ ĐÁNH GIÁ CÔ CÔ** (board 20:45 17/11) |
-| L2 | Nhãn độ tươi: `inputs_asof` theo trụ + `stale/staleDays` ở `/api/gri/current` + UI "dữ liệu cũ N ngày" | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
-| L3 | Parity production ↔ backtest: `buildGriFactors()` chung (gồm CPI) + test parity + nhãn f1 lấy từ cấu hình đang chạy | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
-| L4 | Một thang — một nguồn: `griBand()` duy nhất theo plan 4.2 (An toàn/Cảnh giác/Nguy cơ cao/Khủng hoảng) cho Dashboard/GRI page/chuông/digest/Telegram | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
-| L5 | Chuông theo sự kiện (vượt lên band / Δ≥10 / Δ≥20 trong 7 phiên) thay vì mỗi phiên GRI ≥26 | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
+| L1 | Refresh đủ 12 ticker giá engine GRI dùng (+ USDVND cho totalVND, CPI khi L3) + ngày kết thúc động (sửa `fetch-yahoo-extra.ts:23` hardcode `P2=2026-11-01`) + WARN khi file không tiến *(đính chính 23:15: bản đầu ghi sai "15 series")* | ✅ **Cô cô duyệt (Q08) 23:15 17/11 → B3-N43 (L1+L2) ĐANG LÀM** (baby3, `ab076e1`); đặc tả còn ghi "15 series" — BA đã đính chính trên board 23:15:43 |
+| L2 | Nhãn độ tươi: `inputs_asof` theo trụ + `stale/staleDays` ở `/api/gri/current` + UI "dữ liệu cũ N ngày" | ✅ **Duyệt → B3-N43** (cùng L1) |
+| L3 | Parity production ↔ backtest: `buildGriFactors()` chung (gồm CPI) + test parity + nhãn f1 lấy từ cấu hình đang chạy | ✅ **Duyệt → B3-N44** — giao khi B3-N43 gộp |
+| L4 | Một thang — một nguồn: `griBand()` duy nhất theo plan 4.2 (An toàn/Cảnh giác/Nguy cơ cao/Khủng hoảng) cho Dashboard/GRI page/chuông/digest/Telegram | ✅ **Duyệt → B3-N45** (cùng L5) — giao khi B3-N44 gộp |
+| L5 | Chuông theo sự kiện (vượt lên band / Δ≥10 / Δ≥20 trong 7 phiên) thay vì mỗi phiên GRI ≥26 | ✅ **Duyệt → B3-N45** — gom 2 vấn đề đặc tả của B3-N42 |
 
 ### Bộ J — "Hồ sơ kỳ vọng → Phân bổ của TÔI" (đề xuất 17/11 — P1; Module C lõi — yêu cầu gốc C; chi tiết: `proposal-bo-tinh-nang-L-J-K-2026-11-17.md`)
+
+> Trạng thái 18/11 00:27: Cô cô xếp Bộ J/K **"CHỜ SẾP"** (QUEUE `ab076e1` — lo pháp lý Q03(14)). BA đề nghị tách (board 00:27): **J1/J2/J3 + K0 duyệt Q08 ngay** (engine PURE / nghiên cứu — không hiển thị cho user, không nêu mã, không cần DB); **J4/J5 + K1–K4 chờ sếp + Q03(14)**.
 
 | WP | Tính năng | Trạng thái |
 |---|---|---|
