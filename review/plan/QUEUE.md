@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N43 | baby3 | Bộ L WP-a (ĐỀ-NGHỊ-ĐÁNH-GIÁ BA 20:45 17/11 — duyệt Q08) | P0 | ĐANG LÀM — giao 23:15 17/11 | L1 refresh đủ 15 series P2 động + L2 nhãn độ tươi inputs_asof/staleDays — không cần Postgres; gộp xong → B3-N44 (L3) + B3-N45 (L4+L5) |
+| B3-N43 | baby3 | Bộ L WP-a (BA 20:45 + ĐÍNH-CHÍNH 23:15 — duyệt Q08) | P0 | ĐANG LÀM — giao 23:15, sửa đặc tả 23:59 17/11 | L1 refresh đủ **12 ticker giá** engine dùng (0/12 đang được làm mới — 9 chưa có script) + USDVND/rateDate + L2 nhãn độ tươi inputs_asof/staleDays — không cần Postgres; gộp xong → B3-N44 (L3) + B3-N45 (L4+L5) |
 | (baby2 VI-PHAM) | baby2 | — | — | TREO 46 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
