@@ -30,6 +30,39 @@ export interface GriDailyRow {
   macro_component: number;
   /** B3-N23: component trụ Tâm lý 0–1 (TB score tin ngày phiên; ffill ≤7 ngày; 0 graceful) */
   sentiment_component?: number;
+  /** B3-N43 L2: ngày dữ liệu đầu vào CŨ NHẤT mỗi trụ (min last-date) — nhãn độ tươi */
+  inputs_market?: string;
+  inputs_macro?: string;
+  inputs_sentiment?: string;
+}
+
+/** B3-N43 L2 — đếm PHIÊN giao dịch (thứ 2–6, bỏ lễ — xấp xỉ ghi chú) từ
+ * ngày `from` (loại) đến `to` (gồm). from ≥ to → 0. Pure — test được. */
+export function countTradingDays(fromIso: string, toIso: string): number {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fromIso) || !/^\d{4}-\d{2}-\d{2}$/.test(toIso)) return 0;
+  if (toIso <= fromIso) return 0;
+  const start = new Date(fromIso + "T00:00:00Z");
+  const end = new Date(toIso + "T00:00:00Z");
+  let count = 0;
+  for (let d = new Date(start); d < end; d.setUTCDate(d.getUTCDate() + 1)) {
+    const wd = d.getUTCDay();
+    if (wd !== 0 && wd !== 6) count++;
+  }
+  return count;
+}
+
+/** Ngày đầu vào CŨ NHẤT của 1 nhóm ticker (min last-date trong priceData) */
+function oldestInputDate(
+  priceData: Map<string, import("@smart-invest/shared").PriceSeries>,
+  tickers: string[],
+): string | null {
+  let min: string | null = null;
+  for (const t of tickers) {
+    const rows = priceData.get(t)?.rows;
+    const last = rows && rows.length > 0 ? rows[rows.length - 1]?.date : undefined;
+    if (last && (min === null || last < min)) min = last;
+  }
+  return min;
 }
 
 /** Snapshot theo CONTRACT /api/gri/current */
@@ -40,6 +73,42 @@ export interface GriSnapshot {
   threshold?: number;
   /** Ngày phiên GRI (yyyy-mm-dd) — UI hiển thị "GRI phiên {date}" */
   date?: string;
+  /** B3-N43 L2: nhãn độ tươi — true khi phiên GRI cũ >3 phiên tới hôm nay
+   * HOẶC 1 trụ có đầu vào cũ hơn phiên chấm >3 phiên */
+  stale?: boolean;
+  /** Số phiên cũ nhất đang tính (max các gap) */
+  staleDays?: number;
+  /** Trụ nào đang cũ: "gri" (phiên chấm) / "market" / "macro" / "sentiment" */
+  stalePillars?: string[];
+}
+
+/** Ngưỡng stale: >3 phiên giao dịch (spec Bộ L L2) */
+export const GRI_STALE_SESSIONS = 3;
+
+/** Tính stale/staleDays/stalePillars cho 1 row gri_daily (pure). today
+ * truyền vào được (test). Đầu vào thiếu (inputs_* undefined) → trụ đó
+ * KHÔNG tính stale (chưa ghi metadata cũ — không bịa). */
+export function computeGriStaleness(
+  row: Pick<GriDailyRow, "date" | "inputs_market" | "inputs_macro" | "inputs_sentiment">,
+  todayIso: string,
+): { stale: boolean; staleDays: number; stalePillars: string[] } {
+  const pillars: Array<[string, string | undefined]> = [
+    ["market", row.inputs_market],
+    ["macro", row.inputs_macro],
+    ["sentiment", row.inputs_sentiment],
+  ];
+  const stalePillars: string[] = [];
+  let staleDays = countTradingDays(row.date, todayIso);
+  if (staleDays > GRI_STALE_SESSIONS) stalePillars.push("gri");
+  for (const [name, asof] of pillars) {
+    if (!asof) continue;
+    const gap = countTradingDays(asof, row.date);
+    if (gap > GRI_STALE_SESSIONS) {
+      stalePillars.push(name);
+      if (gap > staleDays) staleDays = gap;
+    }
+  }
+  return { stale: stalePillars.length > 0, staleDays, stalePillars };
 }
 
 /**
@@ -108,12 +177,34 @@ export async function runGriDaily(
   // B3-N23: sentiment component từ sentiment_scored.csv (TB score tin ngày
   // phiên; không có tin ngày đó → ffill ngày gần nhất ≤7 ngày; không có gì → 0)
   const sentimentComponent = await computeSentimentComponent(dataDir, latest.date);
+  // B3-N43 L2: inputs_asof THEO TRỤ — ngày đầu vào CŨ NHẤT của mỗi trụ
+  // (1 series đứng → cả trụ đánh dấu cũ; nhãn độ tươi UI dựa vào đây)
+  const inputsMarket = oldestInputDate(priceData, [
+    "VNINDEX",
+    "VN30",
+    "GSPC",
+    "DJI",
+    "IXIC",
+  ]);
+  const inputsMacro = oldestInputDate(priceData, [
+    "DXY",
+    "GC=F",
+    "WTI",
+    "BZ",
+    "HG",
+    "TNX",
+    "IRX",
+  ]);
+  const inputsSentiment = await readSentimentAsof(dataDir);
   const row: GriDailyRow = {
     date: latest.date,
     gri: latest.gri,
     market_component: Math.round(marketRaw * weights.market) / 100,
     macro_component: Math.round(macroRaw * weights.macro) / 100,
     sentiment_component: sentimentComponent,
+    ...(inputsMarket ? { inputs_market: inputsMarket } : {}),
+    ...(inputsMacro ? { inputs_macro: inputsMacro } : {}),
+    ...(inputsSentiment ? { inputs_sentiment: inputsSentiment } : {}),
   };
 
   // Idempotent: bỏ dòng cũ cùng date rồi append dòng mới (giữ sentiment
@@ -123,18 +214,35 @@ export async function runGriDaily(
   const hasNewCol =
     row.sentiment_component !== undefined ||
     existing.some((r) => r.sentiment_component !== undefined);
-  const lines = [
-    hasNewCol
-      ? "date,gri,market_component,macro_component,sentiment_component"
-      : "date,gri,market_component,macro_component",
-  ];
+  const hasInputs =
+    row.inputs_market !== undefined ||
+    row.inputs_macro !== undefined ||
+    row.inputs_sentiment !== undefined ||
+    existing.some(
+      (r) => r.inputs_market !== undefined || r.inputs_macro !== undefined,
+    );
+  const header = [
+    "date",
+    "gri",
+    "market_component",
+    "macro_component",
+    ...(hasNewCol ? ["sentiment_component"] : []),
+    ...(hasInputs
+      ? ["inputs_market", "inputs_macro", "inputs_sentiment"]
+      : []),
+  ].join(",");
+  const lines = [header];
   for (const r of [...kept, row]) {
     const base = `${r.date},${r.gri},${r.market_component},${r.macro_component}`;
-    lines.push(
-      r.sentiment_component !== undefined
-        ? `${base},${r.sentiment_component}`
-        : base,
-    );
+    const parts = [base];
+    if (hasNewCol) parts.push(r.sentiment_component !== undefined ? String(r.sentiment_component) : "");
+    if (hasInputs)
+      parts.push(
+        r.inputs_market ?? "",
+        r.inputs_macro ?? "",
+        r.inputs_sentiment ?? "",
+      );
+    lines.push(parts.join(","));
   }
   await fs.writeFile(outFile, lines.join("\n") + "\n", "utf-8");
   return row;
@@ -206,6 +314,25 @@ export async function computeSentimentComponent(
   }
 }
 
+/** B3-N43 L2: ngày tin CŨ NHẤT đang dùng cho trụ Tâm lý — max date trong
+ * sentiment_scored.csv (component ffill ≤7 ngày → asof = ngày tin gần nhất). */
+async function readSentimentAsof(dataDir: string): Promise<string | null> {
+  try {
+    const raw = await fs.readFile(join(dataDir, "sentiment_scored.csv"), "utf-8");
+    const lines = raw.trim().split("\n");
+    let max: string | null = null;
+    for (let i = 1; i < lines.length; i++) {
+      const date = lines[i]?.split(",")[0]?.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        if (max === null || date > max) max = date;
+      }
+    }
+    return max;
+  } catch {
+    return null;
+  }
+}
+
 /** Đọc các dòng gri_daily.csv (bỏ header, parse số an toàn). */
 async function readGriRows(outFile: string): Promise<GriDailyRow[]> {
   const raw = await fs.readFile(outFile, "utf-8");
@@ -216,12 +343,20 @@ async function readGriRows(outFile: string): Promise<GriDailyRow[]> {
     const date = cols[0]?.trim();
     const gri = Number(cols[1]);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(gri)) continue;
-    rows.push({
+    const row: GriDailyRow = {
       date,
       gri,
       market_component: Number(cols[2]) || 0,
       macro_component: Number(cols[3]) || 0,
-    });
+    };
+    // B3-N43 L2: cột inputs_* (có thể thiếu ở file cũ — vị trí 5/6/7 khi có
+    // sentiment_component; header chi phối — parse theo vị trí cột date+4..)
+    if (cols.length >= 8) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(cols[5]?.trim() ?? "")) row.inputs_market = cols[5].trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(cols[6]?.trim() ?? "")) row.inputs_macro = cols[6].trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(cols[7]?.trim() ?? "")) row.inputs_sentiment = cols[7].trim();
+    }
+    rows.push(row);
   }
   return rows;
 }
@@ -232,6 +367,7 @@ async function readGriRows(outFile: string): Promise<GriDailyRow[]> {
  */
 export async function readGriSnapshot(
   dataDirInput?: string,
+  todayIso?: string,
 ): Promise<GriSnapshot> {
   const dataDir = dataDirInput ?? (await defaultDataDir());
   const outFile = join(dataDir, GRI_CSV_NAME);
@@ -248,17 +384,27 @@ export async function readGriSnapshot(
 
   // Dòng mới nhất theo date (file có thể không sort sau khi update dòng cũ)
   const latest = rows.reduce((a, b) => (a.date > b.date ? a : b));
+  const staleness = computeGriStaleness(
+    latest,
+    todayIso ?? new Date().toISOString().slice(0, 10),
+  );
   return {
     gri: latest.gri,
     ts: new Date(mtimeMs).toISOString(),
     source: `gri_daily.csv — engine 3-trụ MVP 43,75/31,25/25 (B2-N10), ngưỡng ${GRI_THRESHOLD} (R16)`,
     threshold: GRI_THRESHOLD,
     date: latest.date,
+    ...staleness,
   };
 }
 
 // Cache in-memory 5 phút cho route
 let cache: { at: number; snapshot: GriSnapshot } | null = null;
+
+/** Xoá cache route (test dùng fixture khác nhau; deploy không cần) */
+export function resetGriCache(): void {
+  cache = null;
+}
 
 export interface GriHistoryRow {
   date: string;
@@ -283,12 +429,12 @@ export async function readGriHistory(
     .map((r) => ({ date: r.date, gri: r.gri, source }));
 }
 
-export function registerGriRoutes(app: FastifyInstance): void {
+export function registerGriRoutes(app: FastifyInstance, dataDir?: string): void {
   app.get("/api/gri/current", async () => {
     if (cache && Date.now() - cache.at < CACHE_TTL_MS) {
       return cache.snapshot;
     }
-    const snapshot = await readGriSnapshot();
+    const snapshot = await readGriSnapshot(dataDir);
     cache = { at: Date.now(), snapshot };
     return snapshot;
   });

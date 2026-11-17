@@ -4,15 +4,20 @@
  * Cách dùng:
  *   npx tsx scripts/fetch-yahoo-extra.ts
  *
- * Gia hạn (ghi đè) 3 file có sẵn từ B3-N04 lên phạm vi 2020-01-01 → hiện tại
- * (B3-N04 dùng range=5y nên chỉ thấy ~2023-01 trở đi; kỹ thuật period1/period2
- * của B2-N09 lấy được đủ 2020→2026). Cột chuẩn date,ticker,close,open,high,low,volume.
- * KHÔNG key, KHÔNG credential.
+ * B3-N43 L1: refresh đủ 12 target Yahoo (hằng số chung YAHOO_REFRESH_TARGETS
+ * từ engine — 11 ticker giá Market/Macro + USDVND), period2 = thời điểm chạy
+ * (period2 cũ là ngày cứng — đã bỏ); ghi xong mà ngày cuối KHÔNG tiến → WARN bắt lỗi
+ * im lặng kiểu E2. Yêu cầu dist engine đã build (wrapper gri-daily tự build).
+ * Cột chuẩn date,ticker,close,open,high,low,volume. KHÔNG key, KHÔNG credential.
  */
 
-import { writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  YAHOO_REFRESH_TARGETS,
+  refreshProgressWarning,
+} from "@smart-invest/backtest";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(__dirname, "..", "research", "data");
@@ -20,14 +25,13 @@ const UA = "Mozilla/5.0";
 
 const MIN_DATE = "2020-01-01";
 const P1 = Math.floor(new Date("2020-01-01T00:00:00Z").getTime() / 1000);
-const P2 = Math.floor(new Date("2026-11-01T23:59:59Z").getTime() / 1000);
+// B3-N43 L1: P2 = THỜI ĐIỂM CHẠY (period2 cũ là ngày cứng — lỗi im lặng E2:
+// script chạy OK hằng ngày nhưng dữ liệu dừng 30/10).
+const P2 = Math.floor(Date.now() / 1000);
 
-// [ticker Yahoo URL-encoded, file, ticker CSV]
-const TARGETS: Array<[string, string, string]> = [
-  ["USDVND%3DX", "usdvnd.csv", "USDVND"],
-  ["GC%3DF", "gold_gc.csv", "GC=F"],
-  ["%5EVIX", "vix.csv", "VIX"],
-];
+// B3-N43 L1: danh sách refresh = HẰNG SỐ CHUNG từ engine (12 target — 11
+// ticker giá + USDVND); KHÔNG giữ danh sách riêng trong script.
+const TARGETS = YAHOO_REFRESH_TARGETS;
 
 interface ChartResult {
   timestamp?: number[];
@@ -72,8 +76,19 @@ async function main(): Promise<void> {
         console.log(`${file}: FAIL (0 phiên sau lọc)`);
         continue;
       }
-      writeFileSync(join(DATA_DIR, file), rows.join("\n") + "\n", "utf8");
+      const csvText = rows.join("\n") + "\n";
+      // B3-N43 L1: bắt lỗi im lặng — ghi xong mà ngày cuối KHÔNG tiến → WARN
+      // (file cũ đọc trước khi ghi đè).
+      let oldCsv: string | null = null;
+      try {
+        oldCsv = readFileSync(join(DATA_DIR, file), "utf8");
+      } catch {
+        oldCsv = null; // lần đầu chưa có file
+      }
+      writeFileSync(join(DATA_DIR, file), csvText, "utf8");
       console.log(`${file}: ${rows.length - 1} dòng (${rows[1]?.split(",")[0]} → ${rows[rows.length - 1]?.split(",")[0]})`);
+      const warn = refreshProgressWarning(file, oldCsv, csvText);
+      if (warn) console.log(warn);
     } catch (e) {
       console.log(`${file}: FAIL ${(e as Error).message}`);
     }

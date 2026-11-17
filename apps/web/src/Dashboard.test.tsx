@@ -415,5 +415,51 @@ describe("Dashboard — card GRI (B2-N14)", () => {
     const body = JSON.parse(String(post?.[1]?.body)) as { portfolioSummary: { totalVND: number } | null };
     expect(body.portfolioSummary?.totalVND).toBe(50_000_000);
   });
+
+  it("B3-N43: nhãn độ tươi GRI — stale=true hiện 'dữ liệu cũ N phiên — trụ'; stale bỏ qua khi không có", async () => {
+    mockFetch((url) => {
+      if (url.endsWith("/api/asset-classes")) return CLASSES;
+      if (url.includes("/api/asset-groups")) return GROUPS;
+      if (url.includes("/api/asset-items/1/transactions")) return [tx(1, "buy", "1", "50000000")];
+      if (url.includes("/api/asset-items")) return [ITEMS[0]];
+      if (url.includes("/api/portfolio/summary"))
+        return { totalVND: 50_000_000, byCurrency: [], unpriced: [], disclaimer: "" };
+      if (url.includes("/api/gri/current"))
+        return {
+          gri: 33.4,
+          ts: "2026-11-17T08:30:00.000Z",
+          date: "2026-11-10",
+          stale: true,
+          staleDays: 6,
+          stalePillars: ["gri", "macro"],
+        };
+      return [];
+    });
+
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    await waitFor(() => {
+      expect(screen.getByTestId("gri-stale-label")).toBeTruthy();
+    });
+    const label = screen.getByTestId("gri-stale-label").textContent!;
+    expect(label).toContain("dữ liệu cũ 6 phiên");
+    expect(label).toContain("gri, macro");
+
+    // không stale → nhãn không render
+    cleanup();
+    mockFetch((url) => {
+      if (url.endsWith("/api/asset-classes")) return CLASSES;
+      if (url.includes("/api/asset-groups")) return GROUPS;
+      if (url.includes("/api/asset-items/1/transactions")) return [tx(1, "buy", "1", "50000000")];
+      if (url.includes("/api/asset-items")) return [ITEMS[0]];
+      if (url.includes("/api/gri/current")) return { gri: 33.4, ts: "x" };
+      return [];
+    });
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    await waitFor(() => {
+      expect(screen.getAllByText(/33[.,]4/).length).toBeGreaterThan(0);
+    });
+    expect(screen.queryByTestId("gri-stale-label")).toBeNull();
+  });
 });
+
 

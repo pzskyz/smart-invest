@@ -235,7 +235,15 @@ export const api = {
 
 // ── GRI hiện tại (B2-N14, contract GET /api/gri/current — B3-N12 làm song song) ──
 
-export type GriCurrent = { value: number | null; ts: string | null };
+export type GriCurrent = {
+  value: number | null;
+  ts: string | null;
+  /** B3-N43 L2: nhãn độ tươi từ /api/gri/current (optional — contract cũ không có) */
+  date?: string;
+  stale?: boolean;
+  staleDays?: number;
+  stalePillars?: string[];
+};
 
 /**
  * Lấy GRI hiện tại. Normalize phòng shape endpoint đổi: chấp nhận
@@ -252,7 +260,19 @@ export async function fetchGriCurrent(): Promise<GriCurrent> {
     const raw = body.gri ?? body.value ?? nested?.gri;
     const rawTs = body.ts ?? body.timestamp ?? nested?.ts;
     const value = typeof raw === "number" && Number.isFinite(raw) ? raw : null;
-    return { value, ts: typeof rawTs === "string" ? rawTs : null };
+    // B3-N43 L2: pass-through nhãn độ tươi (stale/staleDays/stalePillars/date)
+    const rawDate = body.date ?? nested?.date;
+    const rawStale = body.stale;
+    const rawStaleDays = body.staleDays;
+    const rawPillars = body.stalePillars;
+    return {
+      value,
+      ts: typeof rawTs === "string" ? rawTs : null,
+      ...(typeof rawDate === "string" ? { date: rawDate } : {}),
+      ...(rawStale === true ? { stale: true } : {}),
+      ...(typeof rawStaleDays === "number" ? { staleDays: rawStaleDays } : {}),
+      ...(Array.isArray(rawPillars) ? { stalePillars: rawPillars as string[] } : {}),
+    };
   } catch {
     return { value: null, ts: null };
   }

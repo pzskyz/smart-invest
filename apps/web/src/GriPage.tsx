@@ -9,6 +9,10 @@ interface GriCurrent {
   source?: string;
   threshold?: number;
   date?: string;
+  /** B3-N43 L2: nhãn độ tươi */
+  stale?: boolean;
+  staleDays?: number;
+  stalePillars?: string[];
 }
 
 interface GriHistoryRow {
@@ -155,6 +159,12 @@ export default function GriPage() {
             {current?.date && (
               <p className="text-xs text-slate-400 mt-1">
                 Ngày chấm: {current.date}
+              </p>
+            )}
+            {current?.stale === true && (
+              <p className="text-xs text-amber-600 mt-1" data-testid="gri-stale-label">
+                ⚠️ dữ liệu cũ {current.staleDays ?? "?"} phiên —{" "}
+                {(current.stalePillars ?? []).join(", ")}
               </p>
             )}
           </>

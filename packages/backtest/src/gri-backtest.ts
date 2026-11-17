@@ -110,6 +110,71 @@ const SENTIMENT_TICKERS: string[] = [];
 const GEOPOLITICAL_TICKERS: string[] = [];
 const CREDIT_TICKERS: string[] = [];
 
+// ── B3-N43 L1 — hằng số ticker refresh Yahoo (NGUỒN CHUNG) ──────────────
+// fetch-yahoo-extra.ts import YAHOO_REFRESH_TARGETS từ ĐÂY (KHÔNG giữ 2
+// danh sách tách rời — test khẳng định script không còn hardcode riêng).
+// Phủ 12 target Yahoo: 11 ticker giá engine dùng (Market/Macro trừ VNINDEX/
+// VN30 — nguồn FireAnt/CafeF) + USDVND (totalVND B3-N32 dùng tỷ giá này).
+// VNINDEX/VN30/CPI refresh qua nguồn khác (fetch-fireant/fetch-sentiment/
+// fetch-worldbank-cpi) — KHÔNG thuộc Yahoo list.
+export interface YahooRefreshTarget {
+  /** Ticker Yahoo URL-encoded cho chart API */
+  quote: string;
+  /** File CSV đích trong research/data */
+  file: string;
+  /** Ticker cột CSV (khớp loadCsvDir + MARKET/MACRO_TICKERS) */
+  ticker: string;
+}
+
+export const YAHOO_REFRESH_TARGETS: YahooRefreshTarget[] = [
+  { quote: "USDVND%3DX", file: "usdvnd.csv", ticker: "USDVND" },
+  { quote: "%5EGSPC", file: "sp500.csv", ticker: "GSPC" },
+  { quote: "%5EDJI", file: "dow_jones.csv", ticker: "DJI" },
+  { quote: "%5EIXIC", file: "nasdaq.csv", ticker: "IXIC" },
+  { quote: "%5EVIX", file: "vix.csv", ticker: "VIX" },
+  { quote: "DX-Y.NYB", file: "dxy.csv", ticker: "DXY" },
+  { quote: "GC%3DF", file: "gold_gc.csv", ticker: "GC=F" },
+  { quote: "CL%3DF", file: "wti_cl.csv", ticker: "WTI" },
+  { quote: "BZ%3DF", file: "brent_bz.csv", ticker: "BZ" },
+  { quote: "HG%3DF", file: "copper_hg.csv", ticker: "HG" },
+  { quote: "%5ETNX", file: "treasury_10y.csv", ticker: "TNX" },
+  { quote: "%5EIRX", file: "t_bill_13w.csv", ticker: "IRX" },
+];
+
+/** Ticker giá engine (MARKET + MACRO) có refresh qua Yahoo — VNINDEX/VN30
+ * nguồn VN riêng nên không bắt buộc trong list Yahoo. */
+export const YAHOO_ENGINE_TICKERS = ["GSPC", "DJI", "IXIC", "DXY", "GC=F", "WTI", "BZ", "HG", "TNX", "IRX"];
+
+/** Ngày cuối (max cột date, dòng data) của nội dung CSV — helper freshness */
+export function lastCsvDate(csvContent: string): string | null {
+  const lines = csvContent.trim().split("\n");
+  let last: string | null = null;
+  for (let i = 1; i < lines.length; i++) {
+    const d = lines[i]?.split(",")[0]?.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      if (last === null || d > last) last = d;
+    }
+  }
+  return last;
+}
+
+/** B3-N43 L1 — WARN khi refresh KHÔNG tiến (bắt lỗi im lặng kiểu E2: script
+ * chạy OK hằng ngày nhưng dữ liệu đứng vì P2 hardcode). Trả về chuỗi WARN
+ * hoặc null nếu tiến bình thường. */
+export function refreshProgressWarning(
+  file: string,
+  oldCsv: string | null,
+  newCsv: string,
+): string | null {
+  const newLast = lastCsvDate(newCsv);
+  if (!newLast) return null;
+  const oldLast = oldCsv ? lastCsvDate(oldCsv) : null;
+  if (oldLast && oldLast >= newLast) {
+    return `WARN: ${file} ngày cuối ${newLast} KHÔNG tiến (trước đó ${oldLast}) — dữ liệu có thể đứng, kiểm tra period2/range nguồn.`;
+  }
+  return null;
+}
+
 /**
  * Tính z-score chuẩn hoá của mảng giá trị, dùng rolling window cutoff tại từng
  * điểm (KHÔNG lookahead): z[t] = (x[t] - mean(x[t-w..t])) / std(x[t-w..t]).
