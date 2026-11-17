@@ -20,7 +20,19 @@ function mockFetch(handler: (url: string) => unknown) {
   return fn;
 }
 
-const CURRENT = { gri: 49.82, ts: "2026-11-02T00:30:00Z", threshold: 26, date: "2026-10-28", source: "gri_daily.csv — engine 3-trụ MVP 43,75/31,25/25 (B2-N10), ngưỡng 26 (R16)" };
+const CURRENT = {
+  gri: 49.82,
+  ts: "2026-11-02T00:30:00Z",
+  threshold: 26,
+  date: "2026-10-28",
+  source: "gri_daily.csv — engine 3-trụ MVP 43,75/31,25/25 (B2-N10), ngưỡng 26 (R16)",
+  // B3-N44 L3: model từ API — nhãn f1 lấy từ đây (không gõ tay)
+  model: {
+    label: "3-trụ MVP 43,75/31,25/25/0/0",
+    f1: 0.75,
+    f1Source: "backtest plan v0.6 (B2-N15 — CPI Macro), ngưỡng 26, dataset 2020-2025",
+  },
+};
 
 function mockBoth(current: unknown, history: unknown) {
   return mockFetch((url) => {
@@ -90,10 +102,64 @@ describe("GriPage — GRI drill-down (B3-N13)", () => {
     await waitFor(() => expect(screen.getByTestId("history-empty")).toBeTruthy());
     expect(screen.getByText(/Chưa có lịch sử/)).toBeTruthy();
     // Nhãn beta bắt buộc + nguồn + ngưỡng R16 (plan v0.6 — CPI Macro)
-    expect(screen.getByText(/beta — đã backtest \(f1=\.75, plan v0\.6 — CPI Macro\), mô hình tham khảo, không phải tư vấn đầu tư/)).toBeTruthy();
+    expect(screen.getByText(/beta — đã backtest \(f1=0\.75, plan v0\.6 — CPI Macro\), mô hình tham khảo, không phải tư vấn đầu tư/)).toBeTruthy();
     expect(screen.getByText(/Nguồn: gri_daily\.csv — engine 3-trụ MVP/)).toBeTruthy();
     expect(screen.getByText(/Ngưỡng R16: 26\/51\/76/)).toBeTruthy();
     // Không crash khi điểm vẫn có
     await waitFor(() => expect(screen.getByText("49.8")).toBeTruthy());
   });
+
+describe("GriPage — nhãn f1 từ model API (B3-N44 L3)", () => {
+  it("nhãn beta lấy f1 TỪ response model (không gõ tay) — giá trị khác .75 cũng hiện đúng", async () => {
+    const withModel = {
+      ...CURRENT,
+      model: {
+        label: "3-trụ MVP 43,75/31,25/25/0/0",
+        f1: 0.61,
+        f1Source: "backtest plan v0.6 (B2-N15 — CPI Macro), ngưỡng 26, dataset 2020-2025",
+      },
+    };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL | Request) => {
+        const u = String(url);
+        if (u.includes("/api/gri/current")) return { ok: true, status: 200, json: async () => withModel } as unknown as Response;
+        if (u.includes("/api/gri/history")) return { ok: true, status: 200, json: async () => ({ rows: [] }) } as unknown as Response;
+        return { ok: true, status: 200, json: async () => ({}) } as unknown as Response;
+      }),
+    );
+    render(<GriPage />);
+    await waitFor(() => {
+      expect(screen.getByTestId("gri-beta-label")).toBeTruthy();
+    });
+    // f1 từ response (0.61) — KHÔNG phải số gõ tay .75 cũ
+    expect(screen.getByTestId("gri-beta-label").textContent).toContain("f1=0.61");
+    expect(screen.getByTestId("gri-beta-label").textContent).not.toContain("f1=.75,");
+
+    // response KHÔNG model → nhãn f1 "?" (không crash, không bịa số)
+    cleanup();
+    const noModel: Omit<typeof CURRENT, "model"> = {
+  gri: CURRENT.gri,
+  ts: CURRENT.ts,
+  threshold: CURRENT.threshold,
+  date: CURRENT.date,
+  source: CURRENT.source,
+};
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL | Request) => {
+        const u = String(url);
+        if (u.includes("/api/gri/current")) return { ok: true, status: 200, json: async () => noModel } as unknown as Response;
+        if (u.includes("/api/gri/history")) return { ok: true, status: 200, json: async () => ({ rows: [] }) } as unknown as Response;
+        return { ok: true, status: 200, json: async () => ({}) } as unknown as Response;
+      }),
+    );
+    render(<GriPage />);
+    await waitFor(() => {
+      expect(screen.getByTestId("gri-beta-label")).toBeTruthy();
+    });
+    expect(screen.getByTestId("gri-beta-label").textContent).toContain("f1=?");
+  });
+});
+
 });
