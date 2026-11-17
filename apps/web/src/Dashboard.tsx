@@ -455,6 +455,12 @@ export default function Dashboard({
               </span>
             )}
           </div>
+          {gri.stale === true && (
+            <p className="mt-2 text-xs text-amber-500" data-testid="gri-stale-label">
+              ⚠️ dữ liệu cũ {gri.staleDays ?? "?"} phiên —{" "}
+              {(gri.stalePillars ?? []).join(", ")}
+            </p>
+          )}
           {gri.value === null ? (
             <p className="mt-2 text-lg text-slate-500">Chưa có dữ liệu GRI — engine chưa chạy lần nào</p>
           ) : (
