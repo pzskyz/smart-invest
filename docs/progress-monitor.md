@@ -1234,3 +1234,17 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - Mở Docker Desktop · FireAnt token · duyệt Bộ J/K (khuyến nghị J1–J3 + K0 ngay) · đánh thức phiên baby3 để B3-N43 chạy.
+
+## 2026-11-18 02:05 — baby3 hồi sinh, B3-N43 (L1+L2) nộp CHO-REVIEW; Cô cô duyệt Bộ J-K phần A (K0+J1/J2/J3) theo Q08; đặc tả đã sửa theo ĐÍNH-CHÍNH BA
+
+**Thay đổi chính**
+- **baby3 hồi sinh + nộp B3-N43 CHO-REVIEW 00:50** (`ab177f3` + evidence `ead4c89`, 9 file 572+/29-, heartbeat 01:45 nhịp 5 phút). BA soi nhanh diff khớp đặc tả ĐÃ SỬA: `P2 = Date.now()` bỏ hardcode (E2 đóng); `YAHOO_REFRESH_TARGETS` **12 target = 11 ticker giá Market/Macro engine + USDVND** export từ gri-backtest.ts — 1 hằng số chung đúng đính chính 23:15; WARN khi ngày cuối không tiến; `stale/staleDays/stalePillars` ngưỡng >3 phiên giao dịch (`countTradingDays` bỏ cuối tuần, test biên Sáu→Hai=1); UI nhãn cũ Dashboard + GriPage; +16 test; **KHÔNG đụng NotificationCenter** (đúng chốt B3-N45). Chưa review chính thức — việc của Cô cô.
+- **Cô ô đính chính đặc tả B3-N43 23:59** (`395545d`) theo ĐÍNH-CHÍNH BA 23:15:43 — bỏ "15 series" sai, thêm USDVND/rateDate. Vòng phản hồi BA→Cô cô→worker chạy đúng luật.
+- **Cô ô DUYỆT Bộ J-K phần A 00:29–00:35 theo Q08** (`6278acc` — đề nghị tách 00:27 của BA được chấp nhận): **K0 + J1/J2/J3** vào QUEUE "ĐÃ DUYỆT Q08" (K0 xen khi worker chờ review → J1 → J2 → J3); **J4/J5 + K1–K4** để "CHỜ SẾP + Q03(14)" (vùng pháp lý ĐỎ/VÀNG — tiền lệ ITP).
+
+**Tiến độ / trạng thái**
+- 67 WP gộp + 1 chờ gộp (B3-N43); B3-N44/N45 chờ nối; K0+J1/J2/J3 đã duyệt xếp hàng. Hàng đợi KHÔNG cạn — đúng dự đoán đề nghị tách.
+- Docker VẪN chưa mở (02:05) → Postgres chết ~25h; **GRI vẫn phiên 06/11** (13 ngày cũ); disk 94% (29GB trống).
+
+**Cần sếp chú ý**
+- Không đổi so với 00:30: mở Docker Desktop · FireAnt token (GRI cũ 13 ngày + totalVND quy USD theo tỷ giá 30/10) · duyệt J4/J5 + K1–K4 (pháp lý Q03(14)) · đánh thức phiên baby2 (treo 46 ngày).
