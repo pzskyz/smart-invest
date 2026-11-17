@@ -91,6 +91,33 @@ export const CANDIDATE_WEIGHTS: GriWeights[] = [
   },
 ];
 
+// ── B3-N44 L3 — cấu hình GRI production ĐANG CHẠY (1 nguồn sự thật) ─────
+// UI nhãn "đã backtest (f1=...)" lấy TỪ ĐÂY qua /api/gri/current — KHÔNG
+// gõ tay số f1 trong apps/web. f1 là số backtest plan v0.6 (B2-N15, CPI
+// Macro) của bộ trọng số này — số cố định, KHÔNG tự tính lại runtime.
+export interface GriModelConfig {
+  weightsLabel: string;
+  weights: GriWeights;
+  /** f1 backtest plan v0.6 (B2-N15 — CPI Macro) ngưỡng 26 */
+  f1: number;
+  /** Nguồn số f1 — hiển thị kèm nhãn */
+  f1Source: string;
+}
+
+export const GRI_MODEL: GriModelConfig = {
+  weightsLabel: "3-trụ MVP 43,75/31,25/25/0/0",
+  weights:
+    CANDIDATE_WEIGHTS.find((w) => w.label === "3-trụ MVP 43,75/31,25/25/0/0") ??
+    CANDIDATE_WEIGHTS[0],
+  f1: 0.75,
+  f1Source: "backtest plan v0.6 (B2-N15 — CPI Macro), ngưỡng 26, dataset 2020-2025",
+};
+
+/** Bộ trọng số chính thức đang chạy — runGriDaily + backtest cùng nguồn */
+export function officialGriWeights(): GriWeights {
+  return GRI_MODEL.weights;
+}
+
 // ── Pipeline ──────────────────────────────────────────────
 
 const ROLL_WINDOW = 63; // ~3 tháng phiên (rolling mean/std, cutoff tại t)
@@ -401,6 +428,60 @@ export function scoreDaily(
   return out;
 }
 
+/** Tập factor 5 trụ cho 1 dataset (B3-N44 L3 — CHUNG cho backtest + daily) */
+export interface GriFactorSet {
+  market: Map<string, number>;
+  macro: Map<string, number>;
+  sentiment: Map<string, number>;
+  geopolitical: Map<string, number>;
+  credit: Map<string, number>;
+}
+
+/**
+ * B3-N44 L3 — buildGriFactors: HÀM CHUNG duy nhất tính factor 5 trụ.
+ *
+ * runGriBacktest (backtest 5 năm) VÀ runGriDaily (production chấm hằng
+ * ngày) CÙNG gọi hàm này — hết 2 đường chấm factor tách rời (bằng chứng E4:
+ * backtest gộp CPI Vĩ mô nhưng daily không → số hiển thị là cấu hình khác).
+ *
+ * CPI World Bank ffill không-lookahead đúng pattern B2-N15: trung bình với
+ * factor giá theo ngày có mặt; ngày chỉ có CPI → CPI; dataset không CPI →
+ * macro giữ nguyên (backward compatible B2-N10).
+ *
+ * Lưới ngày = ref rows (referenceAsset) khi có — khớp hành vi B2-N15;
+ * không ref → union dates trụ Market.
+ */
+export function buildGriFactors(
+  serieses: Map<string, PriceSeries>,
+  referenceAsset?: string,
+): GriFactorSet {
+  const factors: GriFactorSet = {
+    market: factorForPillar(serieses, MARKET_TICKERS),
+    macro: factorForPillar(serieses, MACRO_TICKERS),
+    sentiment: factorForPillar(serieses, SENTIMENT_TICKERS),
+    geopolitical: factorForPillar(serieses, GEOPOLITICAL_TICKERS),
+    credit: factorForPillar(serieses, CREDIT_TICKERS),
+  };
+
+  const ref = referenceAsset ? serieses.get(referenceAsset) : undefined;
+  const dateGrid = ref
+    ? ref.rows.map((r) => r.date) // đã sort ascending (csv-loader)
+    : [...factors.market.keys()].sort();
+  const cpi = cpiFactorForDates(serieses, dateGrid);
+  if (cpi.size > 0) {
+    const merged = new Map<string, number>();
+    for (const [date, pv] of factors.macro) {
+      const cv = cpi.get(date);
+      merged.set(date, cv === undefined ? pv : (pv + cv) / 2);
+    }
+    for (const [date, cv] of cpi) {
+      if (!merged.has(date)) merged.set(date, cv);
+    }
+    factors.macro = merged;
+  }
+  return factors;
+}
+
 /**
  * Entry point: chạy backtest GRI trên dataset 5 năm.
  *
@@ -421,33 +502,8 @@ export function runGriBacktest(
     throw new Error(`referenceAsset "${referenceAsset}" không có trong dataset`);
   }
 
-  // Tính factor cho từng trụ (không dùng weights — chỉ z-score magnitude).
-  const factors = {
-    market: factorForPillar(serieses, MARKET_TICKERS),
-    macro: factorForPillar(serieses, MACRO_TICKERS),
-    sentiment: factorForPillar(serieses, SENTIMENT_TICKERS),
-    geopolitical: factorForPillar(serieses, GEOPOLITICAL_TICKERS),
-    credit: factorForPillar(serieses, CREDIT_TICKERS),
-  };
-
-  // B2-N15: CPI (ffill) vào pool Vĩ mô — trung bình với factor giá theo ngày
-  // có mặt; ngày chỉ có CPI → dùng CPI. Không có CPI trong dataset → macro
-  // giữ nguyên như B2-N10 (backward compatible).
-  {
-    const dateGrid = ref.rows.map((r) => r.date); // đã sort ascending (csv-loader)
-    const cpi = cpiFactorForDates(serieses, dateGrid);
-    if (cpi.size > 0) {
-      const merged = new Map<string, number>();
-      for (const [date, pv] of factors.macro) {
-        const cv = cpi.get(date);
-        merged.set(date, cv === undefined ? pv : (pv + cv) / 2);
-      }
-      for (const [date, cv] of cpi) {
-        if (!merged.has(date)) merged.set(date, cv);
-      }
-      factors.macro = merged;
-    }
-  }
+  // B3-N44 L3: factor 1 HÀM CHUNG với runGriDaily (parity production↔backtest)
+  const factors = buildGriFactors(serieses, referenceAsset);
 
   // Ground truth trên reference asset.
   const eventDates = findDropEvents(ref, DROP_HORIZON_DAYS, DROP_THRESHOLD_PCT);

@@ -243,6 +243,8 @@ export type GriCurrent = {
   stale?: boolean;
   staleDays?: number;
   stalePillars?: string[];
+  /** B3-N44 L3: cấu hình model đang chạy (nhãn UI lấy từ đây) */
+  model?: { label: string; f1: number; f1Source: string };
 };
 
 /**
@@ -265,6 +267,9 @@ export async function fetchGriCurrent(): Promise<GriCurrent> {
     const rawStale = body.stale;
     const rawStaleDays = body.staleDays;
     const rawPillars = body.stalePillars;
+    const rawModel = body.model as
+      | { label: string; f1: number; f1Source: string }
+      | undefined;
     return {
       value,
       ts: typeof rawTs === "string" ? rawTs : null,
@@ -272,6 +277,7 @@ export async function fetchGriCurrent(): Promise<GriCurrent> {
       ...(rawStale === true ? { stale: true } : {}),
       ...(typeof rawStaleDays === "number" ? { staleDays: rawStaleDays } : {}),
       ...(Array.isArray(rawPillars) ? { stalePillars: rawPillars as string[] } : {}),
+      ...(rawModel && typeof rawModel.f1 === "number" ? { model: rawModel } : {}),
     };
   } catch {
     return { value: null, ts: null };

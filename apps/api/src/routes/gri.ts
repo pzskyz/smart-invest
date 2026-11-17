@@ -5,9 +5,12 @@ import { fileURLToPath } from "node:url";
 import {
   loadCsvDir,
   findResearchDataDir,
-  factorForPillar,
+  buildGriFactors,
   scoreDaily,
-  CANDIDATE_WEIGHTS,
+  officialGriWeights,
+  GRI_MODEL,
+  CPI_TICKERS,
+  MACRO_TICKERS,
 } from "@smart-invest/backtest";
 
 // ── B3-N12: GRI hằng ngày ────────────────────────────────────
@@ -80,6 +83,8 @@ export interface GriSnapshot {
   staleDays?: number;
   /** Trụ nào đang cũ: "gri" (phiên chấm) / "market" / "macro" / "sentiment" */
   stalePillars?: string[];
+  /** B3-N44 L3: cấu hình model đang chạy — nhãn UI lấy TỪ ĐÂY (không gõ tay) */
+  model?: { label: string; f1: number; f1Source: string };
 }
 
 /** Ngưỡng stale: >3 phiên giao dịch (spec Bộ L L2) */
@@ -138,34 +143,12 @@ export async function runGriDaily(
 
   const priceData = await loadCsvDir(dataDir);
 
-  // Factor từng trụ (z-score magnitude) — Tâm lý/Địa chính trị không có
-  // ticker (mảng rỗng) → factor rỗng → scoreDaily dùng trung tính 50.
-  const factors = {
-    market: factorForPillar(priceData, [
-      "VNINDEX",
-      "VN30",
-      "GSPC",
-      "DJI",
-      "IXIC",
-    ]),
-    macro: factorForPillar(priceData, [
-      "DXY",
-      "GC=F",
-      "WTI",
-      "BZ",
-      "HG",
-      "TNX",
-      "IRX",
-    ]),
-    sentiment: factorForPillar(priceData, []),
-    geopolitical: factorForPillar(priceData, []),
-    credit: factorForPillar(priceData, []),
-  };
+  // B3-N44 L3: factor 1 HÀM CHUNG với runGriBacktest (parity — gộp CPI Vĩ mô
+  // đúng pattern B2-N15; hết 2 đường chấm factor tách rời).
+  const factors = buildGriFactors(priceData, "VNINDEX");
 
-  // Bộ trọng số chính thức 3-trụ MVP (B2-N10 nghiệm thu, plan v0.5 mục 4.2)
-  const weights =
-    CANDIDATE_WEIGHTS.find((w) => w.label.includes("3-trụ MVP")) ??
-    CANDIDATE_WEIGHTS[1];
+  // Bộ trọng số chính thức — cùng nguồn GRI_MODEL với nhãn UI (L3)
+  const weights = officialGriWeights();
 
   const scored = scoreDaily(factors, weights);
   if (scored.length === 0) return null;
@@ -186,15 +169,8 @@ export async function runGriDaily(
     "DJI",
     "IXIC",
   ]);
-  const inputsMacro = oldestInputDate(priceData, [
-    "DXY",
-    "GC=F",
-    "WTI",
-    "BZ",
-    "HG",
-    "TNX",
-    "IRX",
-  ]);
+  // B3-N44 L3: trụ Vĩ mô gồm CPI (đã gộp factor) → inputs_asof tính cả CPI
+  const inputsMacro = oldestInputDate(priceData, [...MACRO_TICKERS, ...CPI_TICKERS]);
   const inputsSentiment = await readSentimentAsof(dataDir);
   const row: GriDailyRow = {
     date: latest.date,
@@ -391,10 +367,11 @@ export async function readGriSnapshot(
   return {
     gri: latest.gri,
     ts: new Date(mtimeMs).toISOString(),
-    source: `gri_daily.csv — engine 3-trụ MVP 43,75/31,25/25 (B2-N10), ngưỡng ${GRI_THRESHOLD} (R16)`,
+    source: `gri_daily.csv — engine ${GRI_MODEL.weightsLabel} (B2-N10), ngưỡng ${GRI_THRESHOLD} (R16)`,
     threshold: GRI_THRESHOLD,
     date: latest.date,
     ...staleness,
+    model: { label: GRI_MODEL.weightsLabel, f1: GRI_MODEL.f1, f1Source: GRI_MODEL.f1Source },
   };
 }
 

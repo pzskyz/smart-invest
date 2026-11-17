@@ -13,6 +13,8 @@ interface GriCurrent {
   stale?: boolean;
   staleDays?: number;
   stalePillars?: string[];
+  /** B3-N44 L3: cấu hình model đang chạy — nhãn f1 lấy từ đây, KHÔNG gõ tay */
+  model?: { label: string; f1: number; f1Source: string };
 }
 
 interface GriHistoryRow {
@@ -227,10 +229,12 @@ export default function GriPage() {
         </p>
       </div>
 
-      {/* ── Nhãn beta bắt buộc ── */}
-      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-xs text-yellow-800">
+      {/* ── Nhãn beta bắt buộc — f1 từ API model (B3-N44 L3, KHÔNG gõ tay) ── */}
+      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-xs text-yellow-800" data-testid="gri-beta-label">
         <p className="font-semibold">
-          beta — đã backtest (f1=.75, plan v0.6 — CPI Macro), mô hình tham khảo, không phải tư vấn đầu tư.
+          beta — đã backtest (f1=
+          {current?.model ? current.model.f1.toFixed(2) : "?"}, plan v0.6 — CPI
+          Macro), mô hình tham khảo, không phải tư vấn đầu tư.
         </p>
         <p className="mt-1">
           Nguồn: {latestSource ?? "research/data/gri_daily.csv"} · Ngưỡng R16:
