@@ -15,3 +15,13 @@ DONE cần chữ ký của cả người làm lẫn người kiểm.
 | B2-N03 Data model Module A (R04) | baby2 | Review chéo + BA | ĐANG LÀM — giao 04:57, slot ĐƯỢC |
 | B3-N05 VN-Index ≥3 năm (R08) | baby3 | BA: ĐẠT (AC2) | HOÀN THÀNH — gộp `dac2408`; proxy ETF duyệt Q04 |
 | B3-N06 Dataset vĩ mô tần suất cao (R09) | baby3 | BA | ĐANG LÀM — giao 07:15 |
+
+## SNAPSHOT 2026-11-17 23:20 (Cô cô ghi — chi tiết sống ở QUEUE.md)
+
+| Task | Người làm | Review | Trạng thái |
+| --- | --- | --- | --- |
+| B3-N40 N7 p2 API+UI Hành trình sống | baby3 | BA: ĐẠT | HOÀN THÀNH — N7 ĐÓNG → Bộ N trọn (N1-N7) |
+| B3-N41 N6/F3 weekly digest | baby3 | BA: ĐẠT | HOÀN THÀNH — gộp develop, backtest 107 + web 66 |
+| B3-N42 F4 notification center in-app | baby3 | BA soi trước ĐẠT + cô ô tái hiện gate (web 71/71) | HOÀN THÀNH — gộp `704cfe1` — **BỘ F ĐÓNG TOÀN BỘ (F1-F4)** |
+| B3-N43 Bộ L WP-a: L1 refresh 15 series + L2 nhãn độ tươi | baby3 | — | ĐANG LÀM — giao 23:15 17/11 (duyệt Q08) |
+| baby2 | baby2 | — | TREO 46 ngày+ (01:43 02/11) — VI-PHAM đã ghi sổ, chờ sếp |

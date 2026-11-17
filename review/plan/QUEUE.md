@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N42 | baby3 | F4/Bộ F (plan v0.7) | Loại B | ĐANG LÀM — giao 02:05 17/11 | Notification center in-app THUẦN web — gộp xong **BỘ F ĐÓNG TOÀN BỘ** (F1-F4); weekly digest N6/F3 đã ĐÓNG (107+66) |
+| B3-N43 | baby3 | Bộ L WP-a (ĐỀ-NGHỊ-ĐÁNH-GIÁ BA 20:45 17/11 — duyệt Q08) | P0 | ĐANG LÀM — giao 23:15 17/11 | L1 refresh đủ 15 series P2 động + L2 nhãn độ tươi inputs_asof/staleDays — không cần Postgres; gộp xong → B3-N44 (L3) + B3-N45 (L4+L5) |
 | (baby2 VI-PHAM) | baby2 | — | — | TREO 46 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
@@ -20,6 +20,9 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | ĐÃ ĐÓNG | B-E4-UI | GỘP vào B3-N12 (Goal Planner tự điền GRI — đã gộp 8825e14) | — | Đóng |
 | P3 | R17b | LLM sentiment scoring 0–1 + tích hợp GRI engine | — | SẾP CHỈ ĐẠO 31/10: chưa có tiền — dùng free; backlog |
 | CHỜ SẾP | — | FIREANT_TOKEN: cơ chế xong (wrapper đọc file `~/.config/smart-invest/fireant-token` — commit 3487a17); sếp echo JWT vào file 1 lần là cron refresh VN đủ 4 nguồn | — | Chờ sếp paste token |
+| ĐĂNG KÝ Bộ L | B3-N44 | Bộ L WP-b: L3 parity production↔backtest — 1 hàm buildGriFactors() dùng chung (gồm CPI) + test parity + nhãn f1 lấy từ cấu hình đang chạy | CHỜ NHẬN | Duyệt Q08 — giao khi B3-N43 gộp |
+| ĐĂNG KÝ Bộ L | B3-N45 | Bộ L WP-c: L4 griBand() một nguồn (packages/shared, thang plan 4.2) + L5 chuông theo SỰ KIỆN — gom luôn 2 vấn đề B3-N42 | CHỜ NHẬN | Duyệt Q08 — giao khi B3-N44 gộp |
+| CHỜ SẾP | Bộ J/K | BA soạn trong proposal 17/11 (chưa post ĐỀ-NGHỊ-ĐÁNH-GIÁ chính thức qua board) — pháp lý Bộ K có vùng ĐỎ/VÀNG cần Q03(14) | — | Chờ BA trình + sếp duyệt pháp lý |
 | ĐÃ ĐÓNG | R17b-LLM | → phương án free chấm-in-session ĐÃ TỰ QUYẾT (Q08) — giao **B3-N20** (đang làm) | — | Đóng |
 | ĐÃ ĐÓNG | Q04(3) | Hợp đồng dữ liệu chi tiền | — | Sếp chỉ đạo 31/10: "chưa có tiền — tận dụng nguồn free" → đóng đến khi public launch reconsider |
 | ĐÃ ĐÓNG | Q04(4) | Cron tích lũy CafeF | — | Bỏ (FireAnt đủ sâu) |
@@ -91,3 +94,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N39 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 101/101 + tsc + eslint ✓; deny-list test quét sản phẩm đầu tư — chuẩn R13; biên tuổi + dependents + idempotent) | Gộp develop (merge 4 file 427 dòng); LIFE_STAGES 8 mốc VN + suggestLifeStageGoals — nền API/UI B3-N40 |
 | B3-N40 | baby3 | BA: ĐẠT (gate: web 65/65 + tsc ✓ — API vitest fail do DOCKER/POSTGRES CHẾT disk 99%, KHÔNG phải code; deny-list test web cả section) | Gộp develop (merge 7 file 476 dòng); API life-stage + UI Hành trình sống + điền form — **N7 ĐÓNG → BỘ N TRỌN (N1-N7)** |
 | B3-N41 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 107/107 + web 66/66 + tsc ×2 ✓ — khớp số báo; engine PURE now-injected bắt bug UTC; worker tự dọn npm cache khi ENOSPC hợp lý) | Gộp develop (merge 10 file 579+/88-); weekly digest engine + route mỏng + card — N6/F3 ĐÓNG |
+| B3-N42 | baby3 | BA: ĐẠT (BA soi trước 20:45 "GỘP ĐƯỢC" + cô ô tái hiện gate: web 71/71 + tsc + eslint + build ✓ — khớp số báo; 2 vấn đề đặc tả mơ hồ (chuông theo trạng thái, 4 nhãn band) xếp WP-c B3-N45, không chặn gộp) | Gộp `704cfe1` (merge 4 file 306+); F4 notification center in-app + localStorage per-user — **BỘ F ĐÓNG TOÀN BỘ (F1-F4)**; plan v0.7 các Bộ: G✓ I✓ H✓ N✓ F✓ + MVP cut 3/3 ✓ |

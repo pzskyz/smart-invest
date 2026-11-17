@@ -708,3 +708,18 @@ Nguồn: plan v0.7 mục 15 F4 — "Notification center in-app"; dữ liệu th�
 3. Test ≥4 (badge đếm đúng từ data, đã-đọc nhớ localStorage, panel render items, rỗng graceful).
 
 **AC**: AC1 badge + panel từ data fetch sẵn; AC2 đã-đọc localStorage per-user; AC3 rỗng graceful; AC4 ≥4 test; AC5 gate web XANH (bỏ API DB test — ghi rõ) + <800 dòng + đúng scope apps/web. Post `CHO-REVIEW B3-N42` khi xong. Gộp xong → **BỘ F ĐÓNG TOÀN BỘ** (F1✓F2✓F3✓F4).
+
+### B3-N43 — Bộ L WP-a: L1 Refresh đủ 15 series + L2 Nhãn độ tươi (BA đề xuất ĐỀ-NGHỊ-ĐÁNH-GIÁ 20:45 17/11 — Cô cô duyệt theo Q08, P0; đặc tả 23:15 17/11)
+
+Nguồn: docs/proposal-bo-tinh-nang-L-J-K-2026-11-17.md mục Bộ L (bằng chứng E1-E6 kiểm thật 20:35 17/11). Làm được ngay KHÔNG cần Postgres. Bằng chứng gốc: E2 `scripts/fetch-yahoo-extra.ts:23` hardcode `P2=2026-11-01` → refresh chạy hằng ngày nhưng dữ liệu dừng 30/10 (lỗi im lặng); E3 12/15 series `runGriDaily` dùng KHÔNG có refresh nào (GSPC/DJI/IXIC/DXY/GC/WTI/BZ/HG/TNX/IRX… đứng 28–30/10).
+
+**Nội dung:**
+
+1. **L1 — Refresh đủ 15 series, ngày kết thúc động**: sửa `P2 = thời điểm chạy` (bỏ hardcode); danh sách refresh = đúng danh sách ticker engine dùng (tách 1 hằng số chung export, KHÔNG 2 danh sách tách rời — thêm test khẳng định 2 nơi cùng nguồn); mã Yahoo theo quy ước B2-N09/B2-N12; wrapper log WARN khi file ghi xong mà ngày cuối KHÔNG tiến (bắt lỗi im lặng kiểu E2).
+2. **L2 — Nhãn độ tươi** (plan mục 6 "quan sát được áp dụng cả cho dữ liệu đầu vào"): GRI lưu `inputs_asof` theo trụ; `/api/gri/current` trả thêm `stale` + `staleDays` khi phiên GRI cũ hơn hôm nay > 3 phiên giao dịch, hoặc 1 trụ có đầu vào cũ hơn phiên chấm > 3 phiên; Dashboard + trang GRI + digest + chuông hiển thị "dữ liệu cũ N ngày — <trụ>".
+
+**Ràng buộc:** KHÔNG chi tiền (nguồn Yahoo/CafeF free hiện có); KHÔNG tự chạy fetch loop — chỉ sửa code + test; FireAnt vẫn skip khi không token (giữ nguyên fail-gracefully); API route gri có thể test KHÔNG DB nếu đọc CSV trực tiếp (pattern route mỏng); nếu portion nào bắt buộc DB test → ghi mệnh đề và bỏ test đó, gate phần còn lại (Postgres vẫn chết).
+
+**AC**: AC1 P2 động + hằng số ticker chung 2 nơi khớp (test); AC2 WARN khi ngày cuối không tiến (test log giả lập); AC3 `inputs_asof` theo trụ + `stale`/`staleDays` trên /api/gri/current đúng ngưỡng >3 phiên (test); AC4 UI 2 bề mặt hiển thị nhãn cũ (test web); AC5 ≥6 test tổng + tsc/eslint XANH + <800 dòng + đúng scope (scripts + packages/shared hoặc api route + apps/web). Post `CHO-REVIEW B3-N43` khi xong. Gộp xong → Bộ L còn WP-b (L3), WP-c (L4+L5).
+
+**Ghi chú cho BA đã soi trước B3-N42:** 2 vấn đề (chuông theo trạng thái; 4 nhãn band) được xếp WP-c B3-N45 (L4+L5) — B3-N42 KHÔNG sửa lại, worker đừng đụng NotificationCenter trong WP này.
