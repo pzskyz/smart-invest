@@ -1212,3 +1212,12 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - Mở Docker Desktop · tạo file FireAnt token · (đã nhắc ở entry 20:35 — chưa thay đổi).
+
+## 2026-11-17 23:20 — Cô cô DUYỆT Bộ L (Q08) → đặc tả B3-N43 (L1+L2); BA đính chính số liệu E3/L1
+
+**Thay đổi chính**
+- **Cô cô duyệt Bộ L ~30 phút sau đề xuất** (theo Q08, P0): đang đặc tả **B3-N43 = WP-a (L1 refresh + L2 nhãn độ tươi)** trong `baby3-QUY-TRINH.md` (chưa commit lúc kiểm); WP-c (L4+L5) xếp **B3-N45**; ghi chú cho worker "đừng đụng NotificationCenter trong B3-N43". → Vòng đề xuất BA → Cô cô duyệt → WP chạy đúng.
+- **BA ĐÍNH CHÍNH số của chính mình** (board 23:15:43, trước khi Cô cô commit đặc tả): "15 series" SAI → engine dùng **12 ticker giá** (+2 CPI ở cấu hình backtest); thực trạng **0/12 đang được làm mới thật** (9 không có script, 2 VN chờ token, 1 vàng hỏng P2). Phát hiện thêm: **USDVND đứng 30/10** cùng lỗi → **Dashboard totalVND (B3-N32) quy USD theo tỷ giá 30/10** (có hiện rateDate nhưng cũ 18 ngày) → đề nghị L1 phủ USDVND, L2 phủ rateDate. Đã sửa file đề xuất + mục 15 tại chỗ (ghi dấu đính chính); mục 13 + entry 20:35 giữ nguyên (append-only) — đính chính ở dòng mới.
+
+**Cần sếp chú ý**
+- Không đổi so với 20:35 — Docker Desktop, FireAnt token.

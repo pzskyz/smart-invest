@@ -294,7 +294,7 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 
 | WP | Tính năng | Trạng thái |
 |---|---|---|
-| L1 | Refresh đủ 15 series engine GRI dùng + ngày kết thúc động (sửa `fetch-yahoo-extra.ts:23` hardcode `P2=2026-11-01`) + WARN khi file không tiến | **CHỜ ĐÁNH GIÁ CÔ CÔ** (board 20:45 17/11) |
+| L1 | Refresh đủ 12 ticker giá engine GRI dùng (+ USDVND cho totalVND, CPI khi L3) + ngày kết thúc động (sửa `fetch-yahoo-extra.ts:23` hardcode `P2=2026-11-01`) + WARN khi file không tiến *(đính chính 23:15: bản đầu ghi sai "15 series")* | **CHỜ ĐÁNH GIÁ CÔ CÔ** (board 20:45 17/11) |
 | L2 | Nhãn độ tươi: `inputs_asof` theo trụ + `stale/staleDays` ở `/api/gri/current` + UI "dữ liệu cũ N ngày" | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
 | L3 | Parity production ↔ backtest: `buildGriFactors()` chung (gồm CPI) + test parity + nhãn f1 lấy từ cấu hình đang chạy | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
 | L4 | Một thang — một nguồn: `griBand()` duy nhất theo plan 4.2 (An toàn/Cảnh giác/Nguy cơ cao/Khủng hoảng) cho Dashboard/GRI page/chuông/digest/Telegram | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
@@ -358,3 +358,4 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 - [2026-11-17] (P2) Đính chính mục 4.2 ở v0.8: "VIX nằm trong pool Market" sai so với code (backtest lẫn production không có VIX; f1=.750 đạt được không có VIX) — BA kiểm code 2026-11-17
 - [2026-11-17] (P2) Rà lượt sau: Fmarket + Infina (kênh phân phối chứng chỉ quỹ — đầu vào K1) + quy định VN về đánh giá mức độ phù hợp cho nền tảng không phải CTCK (NĐ 306/2025) — chưa xác minh được 17/11 (fetch timeout)
 - [2026-11-17] (P2) Định giá Premium: giữ khung 99–149k/tháng (Investify Professional 199k, Early Bird ~119k; Simplize 599k); gói AI chung với thuế/digest/X-Ray thay vì bán riêng (KPMG/SIFMA 19/10: AI riêng lẻ không giữ chân) — research-log 2026-11-17
+- [2026-11-17] (P0) ĐÍNH CHÍNH dòng Bộ L cùng ngày: engine GRI dùng **12 ticker giá** (Market 5 + Macro 7; cấu hình backtest thêm 2 CPI = 14 series), không phải "15 series"; thực trạng **0/12 đang được làm mới thật** (9 không có script, 2 VN chờ FireAnt token, 1 vàng hỏng P2). Phạm vi L1 thêm **USDVND** — Dashboard totalVND (B3-N32) đang quy USD theo tỷ giá 30/10 — BA tự kiểm lại 2026-11-17 23:15
