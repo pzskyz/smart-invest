@@ -1198,3 +1198,17 @@ Quy tắc ghi:
 - **Mở lại Docker Desktop** (`open -a Docker`) → si-postgres sống lại (nếu không tự start: `docker start si-postgres`) — disk đã đủ (30GB trống).
 - **FIREANT_TOKEN** — giờ có hậu quả cụ thể: GRI flagship đứng 11 ngày. Một lệnh: `echo '<JWT>' > ~/.config/smart-invest/fireant-token` (ngoài repo, wrapper tự đọc).
 - Phiên Cô cô + baby3 im từ 02:04 (trước reboot) — cần sếp mở lại/đánh thức phiên để gộp B3-N42 và nhận việc mới.
+
+## 2026-11-17 23:15 — B3-N42 gộp: BỘ F ĐÓNG TOÀN BỘ; Cô cô hoạt động lại; BA trình 3 bộ kế L/J/K (hàng đợi trống)
+
+**Thay đổi chính**
+- **B3-N42 ĐẠT + gộp 23:13** (`704cfe1`): F4 notification center in-app — **BỘ F ĐÓNG TOÀN BỘ (F1–F4)**. Cô cô hoạt động lại sau ~21h im (chưa post GOP lên board/QUEUE lúc kiểm). → **5/5 bộ đề xuất v0.7 (F/G/H/I/N) đều đã đóng**.
+- **Phần B xong** — entry research-log 2026-11-17: Investify (Portfolio 360 đa tài sản + khẩu vị + backtest, 199k/tháng) · SSI (báo cáo chỉ còn trong iBoard Pro từ 09/11; SSI MCP 05/10) · VCBS MCP 26/10 · Simplize · Finhay (siêu app, không bảng hỏi khẩu vị) · xu hướng quốc tế (M1 Advisor, Groww GR-1, Schwab/eToro MCP, Robinhood Agents) · SEC FY2027 + FINRA 2210 · tiền lệ UBCKNN phạt ITP 225 triệu + đình chỉ 2 năm. 8 dòng vào mục 13. **Fmarket/Infina + quy định VN về đánh giá mức độ phù hợp KHÔNG xác minh được** (fetch timeout; agent nhánh này treo 51 phút — đã dừng) → chuyển lượt sau.
+- **Phần C xong** — file `docs/proposal-bo-tinh-nang-L-J-K-2026-11-17.md`, đăng ký mục 15, 3 tin `ĐỀ-NGHỊ-ĐÁNH-GIÁ` lên board: **Bộ L "GRI đáng tin" (P0, không cần DB)** · **Bộ J "Hồ sơ kỳ vọng → Phân bổ của TÔI" (P1 — Module C lõi; J1–J3 engine PURE không cần DB)** · **Bộ K "Kênh phù hợp & Soi mã" (P1/P2 — Module D; K0 POC nguồn BCTC chạy song song)**. Mục 15 đồng bộ F4 ✅.
+
+**Tiến độ / trạng thái**
+- 67 WP gộp. Hàng đợi trống chờ Cô cô đánh giá L/J/K — đề xuất thứ tự: Bộ L → J1–J3 (+ K0 song song) → J4/J5 + K1 khi Postgres sống.
+- Docker vẫn chưa mở (23:15) → Postgres chết; disk 94% (trống 30GB). GRI vẫn đứng phiên 06/11.
+
+**Cần sếp chú ý**
+- Mở Docker Desktop · tạo file FireAnt token · (đã nhắc ở entry 20:35 — chưa thay đổi).

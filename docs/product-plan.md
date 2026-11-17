@@ -263,7 +263,7 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 | F1 | Refresh dataset giá trong cron GRI (4 nguồn fail-gracefully) | ✅ **Gộp 07/11 (B3-N17)** — P0 GRI stale đóng; GRI 60,49 RED phiên 11-06 |
 | F2 | Telegram alert | ✅ **Gộp 08/11 (B3-N19)** — chờ bot token sếp để gửi tin thật |
 | F3 | Weekly digest | ✅ = N6 — **Gộp 17/11 (B3-N41 `cbee61e`)** |
-| F4 | Notification center in-app | 🔄 **B3-N42 CHO-REVIEW 02:04 17/11** (`919ccb9` + evidence `c21554a`) — chờ Cô cô gộp (gộp xong **BỘ F ĐÓNG TOÀN BỘ**). BA soi diff: AC đạt; 2 vấn đề do đặc tả mơ hồ → sửa ở Bộ L (L4/L5) |
+| F4 | Notification center in-app | ✅ **Gộp 17/11 23:13 (B3-N42 `704cfe1`)** — **BỘ F ĐÓNG TOÀN BỘ (F1–F4)**. BA soi diff: AC đạt; 2 vấn đề do đặc tả mơ hồ (chuông theo trạng thái; nhãn band lệch) → sửa ở Bộ L (L4/L5) |
 
 ### Bộ G — "Rủi ro cá nhân" (hợp A×B — hào phòng khó copy nhất)
 
@@ -300,6 +300,26 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 | L4 | Một thang — một nguồn: `griBand()` duy nhất theo plan 4.2 (An toàn/Cảnh giác/Nguy cơ cao/Khủng hoảng) cho Dashboard/GRI page/chuông/digest/Telegram | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
 | L5 | Chuông theo sự kiện (vượt lên band / Δ≥10 / Δ≥20 trong 7 phiên) thay vì mỗi phiên GRI ≥26 | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
 
+### Bộ J — "Hồ sơ kỳ vọng → Phân bổ của TÔI" (đề xuất 17/11 — P1; Module C lõi — yêu cầu gốc C; chi tiết: `proposal-bo-tinh-nang-L-J-K-2026-11-17.md`)
+
+| WP | Tính năng | Trạng thái |
+|---|---|---|
+| J1 | Bảng hỏi 8–10 câu → hồ sơ 5 bậc (C1) — engine PURE, bảng điểm minh bạch | **CHỜ ĐÁNH GIÁ CÔ CÔ** (board 17/11) |
+| J2 | 5 template phân bổ theo LOẠI tài sản ĐÃ BACKTEST 2020–2025 (C2) — hiện giả định + giới hạn | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
+| J3 | Nghiêng theo GRI có lý do + công tắc tắt (C3) — dùng L2/L4 | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
+| J4 | Gap analysis trên TOÀN gia sản: lệch theo loại tài sản (điểm % + VND) (C4) | **CHỜ ĐÁNH GIÁ CÔ CÔ** — cần Postgres |
+| J5 | Trang "Phân bổ của TÔI" + lưu `InvestorProfile` sửa/xoá được + "Vì sao" + deny-list (C6) | **CHỜ ĐÁNH GIÁ CÔ CÔ** — cần Postgres |
+
+### Bộ K — "Kênh phù hợp & Soi mã" (đề xuất 17/11 — P1 K0–K1 / P2 K2–K4; Module D — yêu cầu gốc D; chi tiết: `proposal-bo-tinh-nang-L-J-K-2026-11-17.md`)
+
+| WP | Tính năng | Trạng thái |
+|---|---|---|
+| K0 | POC nguồn dữ liệu cơ bản doanh nghiệp (≥4 nguồn, ≥2 fallback) — gate cho K2/K3 | **CHỜ ĐÁNH GIÁ CÔ CÔ** (board 17/11) |
+| K1 | "Kênh nào hợp với TÔI" (D5): 6 loại kênh × đặc tính đo từ dataset × hồ sơ J1 × band GRI — không tên sản phẩm | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
+| K2 | "Mã này trong tài sản của TÔI" — soi mã VN30 có nguồn + vị thế + đóng góp rủi ro (D3-lite) | **CHỜ ĐÁNH GIÁ CÔ CÔ** — sau K0 + Postgres |
+| K3 | Lọc VN30 theo hồ sơ (D2-lite) — "trong/vượt ngưỡng hồ sơ" + lý do, không xếp hạng | **CHỜ ĐÁNH GIÁ CÔ CÔ** — sau K0 |
+| K4 | Watchlist + cảnh báo sự kiện có nguồn vào chuông F4 (D4) | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
+
 ### Fix nhỏ kỹ thuật (kèm lộ trình bổ sung mục 7)
 
 | Việc | Ưu tiên | Trạng thái |
@@ -330,3 +350,11 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 - [2026-11-12] (P2) Synergy Phase 2: gắn tax H1 vào UI X-Ray (pattern Mezzi: exposure + costs + tax constraints chung 1 màn) — mezzi.com 2026-11-12
 - [2026-11-16] (P1) Regulatory-watch mới: Bộ Tài chính đề xuất sandbox AI tư vấn đầu tư (1.000 NĐT chuyên nghiệp) — theo dõi tiến độ; nếu mở rộng phổ thông = con đường hợp pháp cho AI advice Phase 3; đưa vào checklist pháp lý Q03(14) — znews.vn 2026-11-16
 - [2026-11-16] (P2) Định vị Phase 3 "AI agent đồng hành gia sản" có dữ liệu vĩ mô ủng hộ (NAV quỹ 5% GDP 2030; xu hướng "từ tự lái sang đồng hành"; World Bank nâng hạng VN) — thoibaotaichinhvietnam.vn/tinnhanhchungkhoan.vn 2026-11-16
+- [2026-11-17] (P0) Bộ L "GRI đáng tin": refresh đủ 15 series + ngày kết thúc động (`fetch-yahoo-extra.ts:23` hardcode P2=01/11), nhãn độ tươi, parity production↔backtest (chấm hằng ngày thiếu CPI dù nhãn ghi "f1=.75 — CPI Macro"), 1 thang band theo mục 4.2, chuông theo sự kiện — progress-monitor 2026-11-17 20:35 (GRI cũ 11 ngày) + SEC FY2027 exam priorities (mô tả mô hình phải khớp thật) — research-log 2026-11-17
+- [2026-11-17] (P1) Bộ J "Hồ sơ kỳ vọng → Phân bổ của TÔI" (C1–C4 + C6: bảng hỏi 5 bậc, template ĐÃ backtest, nghiêng theo GRI có lý do, gap trên toàn gia sản, hồ sơ sửa/xoá được) — yêu cầu gốc C chưa có lõi trên develop; trang chủ Finhay không có hồ sơ/mục tiêu; pattern M1 Advisor (06/10) + FINRA 2210 (giả định/phương pháp/giới hạn) — research-log 2026-11-17
+- [2026-11-17] (P1) Bộ K "Kênh phù hợp & Soi mã" (K0 POC nguồn BCTC, K1 kênh hợp hồ sơ, K2 "mã này trong tài sản của TÔI", K3 lọc theo hồ sơ, K4 theo dõi sự kiện có nguồn) — SSI/VCBS/VNDIRECT mở MCP miễn phí nhưng không ai đọc danh mục người dùng; pattern Groww GR-1 (23/10) — research-log 2026-11-17
+- [2026-11-17] (P1) Cập nhật nhận định khác biệt ở v0.8: Investify "Portfolio 360" đa tài sản + khẩu vị + backtest → câu "chưa sản phẩm nào kết hợp cả 4 trụ" (mục 1, khảo sát 29/10) không còn đúng; hào phòng = GRI giải thích được + X-Ray theo yếu tố + stress theo trụ — investify.vn 2026-11-17
+- [2026-11-17] (P1) Deny-list pháp lý cho mọi WP Module D: cấm Mua/Bán/Nắm giữ, giá mục tiêu, "mua gì hôm nay", đề xuất lệnh; vùng vàng (điểm Tích cực/Tiêu cực, "đủ biên an toàn", fair value) chờ review Q03(14) — tiền lệ UBCKNN phạt ITP 225 triệu + đình chỉ 2 năm (từ 22/4/2026) — anninhthudo.vn 2026-11-17
+- [2026-11-17] (P2) Đính chính mục 4.2 ở v0.8: "VIX nằm trong pool Market" sai so với code (backtest lẫn production không có VIX; f1=.750 đạt được không có VIX) — BA kiểm code 2026-11-17
+- [2026-11-17] (P2) Rà lượt sau: Fmarket + Infina (kênh phân phối chứng chỉ quỹ — đầu vào K1) + quy định VN về đánh giá mức độ phù hợp cho nền tảng không phải CTCK (NĐ 306/2025) — chưa xác minh được 17/11 (fetch timeout)
+- [2026-11-17] (P2) Định giá Premium: giữ khung 99–149k/tháng (Investify Professional 199k, Early Bird ~119k; Simplize 599k); gói AI chung với thuế/digest/X-Ray thay vì bán riêng (KPMG/SIFMA 19/10: AI riêng lẻ không giữ chân) — research-log 2026-11-17
