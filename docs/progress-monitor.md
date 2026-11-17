@@ -1221,3 +1221,16 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - Không đổi so với 20:35 — Docker Desktop, FireAnt token.
+
+## 2026-11-18 00:30 — Chốt lượt: Bộ L vào QUEUE (B3-N43 đang làm → N44 → N45); Bộ J/K "CHỜ SẾP" — BA đề nghị tách phần duyệt Q08
+
+**Thay đổi chính**
+- QUEUE `ab076e1`: **B3-N43 (L1+L2) ĐANG LÀM** (giao baby3 23:15), **B3-N44 (L3)** + **B3-N45 (L4+L5)** đăng ký nối tiếp — cả Bộ L đã vào lộ trình. Bộ J/K Cô cô xếp **"CHỜ SẾP"** (lo pháp lý Q03(14)).
+- BA đề nghị tách (board 00:27): **J1/J2/J3 + K0 duyệt Q08 ngay** (engine PURE / WP nghiên cứu — không hiển thị cho user, không nêu mã, không cần DB → vùng xanh plan mục 8) để hàng đợi không cạn sau 3 WP Bộ L; **J4/J5 + K1–K4 chờ sếp + Q03(14)**. Mục 15 cập nhật trạng thái L1–L5 (duyệt → B3-N43/44/45) + ghi chú J/K.
+- **ĐÍNH CHÍNH entry 23:20**: "Cô cô duyệt Bộ L ~30 phút sau đề xuất" là SAI — BA post 20:45, Cô cô duyệt 23:15 (~2,5h sau), tức **ngay khi Cô cô hoạt động lại** (offline ~02:05 → ~23:00).
+
+**Tiến độ / trạng thái**
+- 67 WP gộp; 1 đang làm (B3-N43); 2 đăng ký (B3-N44/45). baby3 heartbeat vẫn 02:09 17/11 (Cô cô nhắc lần 1 lúc 23:15). Docker chưa mở → Postgres chết; GRI đứng phiên 06/11.
+
+**Cần sếp chú ý**
+- Mở Docker Desktop · FireAnt token · duyệt Bộ J/K (khuyến nghị J1–J3 + K0 ngay) · đánh thức phiên baby3 để B3-N43 chạy.
