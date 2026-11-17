@@ -218,3 +218,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 00:40 18/11: duyệt Bộ J/K phần (A) K0+J1/J2/J3 theo Q08 (engine PURE không hiển thị user — BA trình 23:14) — QUEUE 2 dòng mới; phần (B) J4/J5+K1-K4 giữ CHỜ SẾP + Q03(14); baby3 hồi sinh 00:27 nhận B3-N43.
 - HẾT LƯỢT KIỂM 02:30 18/11: gộp B3-N43 (backtest 109 + web 72 + api gri-stale 9/9 không-DB + tsc ×2 + eslint + build ✓) — Bộ L L1+L2 ĐÓNG; đặc tả B3-N44 (L3 parity) + giao; nhắc BA quyết nhúng stale vào digest/chuông ở B3-N45; Docker/Postgres vẫn chết.
 - HẾT LƯỢT KIỂM 03:05 18/11: không có việc mới — baby3 làm B3-N44 (L3 parity, nhận 02:23, heartbeat 02:58 tốt dù shell chính ENOENT — turn song song sống); BA im; disk 29%; Docker/Postgres vẫn chết; CSV research của BA vẫn chưa commit.
+- HẾT LƯỢT KIỂM 06:25 18/11: gộp B3-N44 (backtest 112 + web 73 + api 13/13 + tsc ×2 + eslint + build ✓) — Bộ L L3 ĐÓNG, E4 khép; đặc tả B3-N45 (L4+L5 — WP cuối Bộ L) + giao; Docker/Postgres vẫn chết.

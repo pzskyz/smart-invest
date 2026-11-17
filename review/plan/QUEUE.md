@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N44 | baby3 | Bộ L WP-b (duyệt Q08) | P0 | ĐANG LÀM — giao 02:25 18/11 | L3 parity production↔backtest: buildGriFactors() dùng chung gồm CPI + test parity ngày D + nhãn f1 từ cấu hình chạy thật; không cần Postgres; gộp xong → B3-N45 (L4+L5) |
+| B3-N45 | baby3 | Bộ L WP-c (duyệt Q08) | P0 | ĐANG LÀM — giao 06:15 18/11 | L4 griBand() một nguồn packages/shared (plan 4.2) + L5 chuông theo sự kiện + stale vào digest/chuông — gom 2 vấn đề B3-N42; gộp xong **BỘ L ĐÓNG TOÀN BỘ** → K0/J1 theo QUEUE |
 | (baby2 VI-PHAM) | baby2 | — | — | TREO 46 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
@@ -97,3 +97,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N41 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 107/107 + web 66/66 + tsc ×2 ✓ — khớp số báo; engine PURE now-injected bắt bug UTC; worker tự dọn npm cache khi ENOSPC hợp lý) | Gộp develop (merge 10 file 579+/88-); weekly digest engine + route mỏng + card — N6/F3 ĐÓNG |
 | B3-N42 | baby3 | BA: ĐẠT (BA soi trước 20:45 "GỘP ĐƯỢC" + cô ô tái hiện gate: web 71/71 + tsc + eslint + build ✓ — khớp số báo; 2 vấn đề đặc tả mơ hồ (chuông theo trạng thái, 4 nhãn band) xếp WP-c B3-N45, không chặn gộp) | Gộp `704cfe1` (merge 4 file 306+); F4 notification center in-app + localStorage per-user — **BỘ F ĐÓNG TOÀN BỘ (F1-F4)**; plan v0.7 các Bộ: G✓ I✓ H✓ N✓ F✓ + MVP cut 3/3 ✓ |
 | B3-N43 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 109/109 + web 72/72 + api gri-stale 9/9 không-DB + tsc ×2 + eslint + build ✓ — khớp số báo; hằng chung 12 target 2 nơi khớp; countTradingDays biên cuối tuần; legacy CSV không crash; KHÔNG đụng NotificationCenter đúng chốt) | Gộp develop (merge 10 file 572+/29-); L1 refresh P2 động + hằng chung + WARN không tiến + L2 stale/staleDays/stalePillars + nhãn Dashboard/GriPage — nhắc BA: digest+chuông chưa nhúng stale → quyết ở B3-N45 |
+| B3-N44 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 112/112 + web 73/73 + api 13/13 + tsc ×2 + eslint + build ✓ — khớp số báo; parity 1e-8 khớp tuyệt đối; nhãn f1 động từ response (test f1 0.61); backward-compat deep-equal; 0 marker; 602 <800) | Gộp develop (merge 9 file 469+/71-); L3 parity qua buildGriFactors() hàm chung + GRI_MODEL hằng engine — **E4 khép: con số hiển thị là mô hình đã backtest** |

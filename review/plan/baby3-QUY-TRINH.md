@@ -737,3 +737,17 @@ Nguồn: docs/proposal-bo-tinh-nang-L-J-K-2026-11-17.md mục Bộ L, bằng ch�
 **Ràng buộc:** KHÔNG chi tiền (CPI World Bank free đã có fetch-worldbank-cpi); KHÔNG đụng NotificationCenter/griBand (chốt B3-N45); Postgres chết → bỏ test DB nếu vấp, ghi mệnh đề (route mỏng đọc CSV fixture tmpdir như B3-N43); giữ backward-compat cột CSV GRI (deep-equal test như B3-N11).
 
 **AC**: AC1 buildGriFactors() chung 2 đường + CPI gộp vào Vĩ mô đúng pattern B2-N15 (test); AC2 parity test ngày D khớp chuỗi backtest f1=.750 (test); AC3 nhãn f1 từ cấu hình chạy thật không gõ tay (test khẳng định nhãn chứa giá trị hằng số); AC4 ≥6 test + tsc/eslint XANH + <800 dòng + scope packages/backtest + apps/api + apps/web (nếu nhãn). Post `CHO-REVIEW B3-N44` khi xong. Gộp xong → Bộ L còn WP-c (B3-N45: L4+L5).
+
+### B3-N45 — Bộ L WP-c: L4 Một thang một nguồn + L5 Chuông theo sự kiện (BA đề xuất + duyệt Q08; đặc tả 06:15 18/11 — WP CUỐI Bộ L)
+
+Nguồn: proposal Bộ L E5 (GRI 60,49 mang 4 nhãn khác nhau: Dashboard "rủi ro cao" đỏ biên ≤51 · GriPage "ORANGE cao" biên <51 · Telegram ">51 AMBER" · chuông "cảnh báo vàng" — không bề mặt nào dùng thang plan 4.2) + E6 (chuông B3-N42 theo TRẠNG THÁI id gri-<ngày> → nhiễu hằng ngày vì GRI ≥26 liên tục từ 28/10 — lỗi đặc tả mơ hồ, không phải lỗi worker). Gom luôn nhắc B3-N43: digest + chuông chưa nhúng stale.
+
+**Nội dung:**
+
+1. **L4 — griBand() một nguồn** export từ packages/shared theo plan 4.2: [0,26) An toàn · [26,51) Cảnh giác · [51,76) Nguy cơ cao · [76,100] Khủng hoảng — màu xanh/vàng/cam/đỏ; Dashboard + trang GRI + chuông + digest + Telegram (scripts/gri-alert-telegram.ts) đều gọi 1 hằng duy nhất; KHÔNG còn biên 51 lệch nhau.
+2. **L5 — Chuông theo SỰ KIỆN** (không theo trạng thái): thông báo GRI chỉ khi (a) vượt LÊN 1 band so phiên trước, hoặc (b) Δ≥10 so phiên trước, hoặc (c) Δ≥20 trong 7 phiên (khớp plan 4.2 + F2); id theo sự kiện `gri-<band>-<ngày vào band>`; GRI đứng yên trong 1 band → KHÔNG tạo thông báo mới; chuông cần biết phiên trước → dùng history đã có (/api/gri/history) hoặc truyền giá trị phiên trước qua props — KHÔNG API mới, KHÔNG bảng DB.
+3. **Nhãn stale vào digest + chuông** (nhắc B3-N43): card digest + panel chuông hiển thị "dữ liệu cũ N phiên" khi /api/gri/current trả stale (sẵn từ B3-N43) — nếu phình scope thì ghi mệnh đề bỏ, ưu tiên L4+L5.
+
+**Ràng buộc:** KHÔNG chi tiền; KHÔNG bảng DB; KHÔNG API mới; Postgres chết → bỏ test DB (fixture tmpdir pattern B3-N43/N44); Dashboard.tsx hiện 756 dòng — tách nhãn band ra dùng import shared, đừng để vượt 800; Telegram script sửa cả band lẫn sự kiện cho tin thật khi sếp có bot (test bằng unit, không gửi thật).
+
+**AC**: AC1 griBand() duy nhất packages/shared + test bảng biên 25,99/26/50,99/51/75,99/76 + mọi bề mặt import từ đó (test quét không còn nhãn hardcode); AC2 chuông theo sự kiện — test: đứng yên 1 band 5 phiên → 0 thông báo mới, Δ≥10 → có, vượt band → id gri-<band>-<ngày> (test); AC3 stale hiển thị digest + chuông (hoặc mệnh đề bỏ ghi rõ); AC4 ≥8 test + tsc/eslint XANH + mọi file <800 + scope packages/shared + apps/web + apps/api (nếu route trả band) + scripts. Post `CHO-REVIEW B3-N45` khi xong. Gộp xong → **BỘ L ĐÓNG TOÀN BỘ** → việc kế K0/J1 theo QUEUE.
