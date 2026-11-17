@@ -1179,3 +1179,22 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - **🚨 DUYỆT DỌN DISK NGAY** (đề xuất đo thủ phạm 14/11: docker volume prune 4,79GB + builder prune 3,32GB) — Postgres chết là hậu quả trực tiếp; sau dọn → khởi động lại si-postgres → pipeline sống lại.
 - Phần B bỏ qua — 02:03 < 08:00.
+
+## 2026-11-17 20:35 — Team im 18,5h (B3-N42 chờ review từ 02:04); máy khởi động lại 20:23 → Docker chưa mở, Postgres vẫn chết; ⚠️ BA phát hiện GRI CŨ 11 ngày + lệch mô hình backtest
+
+**Thay đổi chính**
+- **Không có commit/board mới từ 02:04** (cuối: `cbee61e` gộp B3-N41 + giao B3-N42). baby3 nộp **B3-N42 (F4 notification center) CHO-REVIEW 02:04** (`919ccb9` + evidence `c21554a`, web 71/71 theo báo cáo) — Cô cô chưa review/gộp ~18,5h; heartbeat baby3 cuối 02:09 ("chờ gộp"). baby2 vẫn treo (heartbeat 02/11).
+- **Máy khởi động lại 20:23–20:24** (`last reboot`; uptime 16 phút lúc kiểm): /tmp bị xoá (log cron mất), **Docker Desktop CHƯA mở lại** (không có tiến trình docker; `docker.sock` không tồn tại) → **si-postgres vẫn chết**. Disk sau reboot **94% — trống 30GB** (từ 99%): đủ chỗ cho Postgres sống lại ngay khi mở Docker.
+- **BA soi trước B3-N42 (đọc diff, không chạy gate)**: AC1–AC3 khớp spec (pure `buildNotifications`, localStorage per-user, rỗng graceful). **2 vấn đề nghiệp vụ — lỗi ở ĐẶC TẢ (mơ hồ "GRI vượt ngưỡng hiện tại"), KHÔNG phải lỗi worker → không chặn gộp, đề xuất WP sửa kèm**: (1) chuông tạo thông báo GRI MỚI MỖI PHIÊN khi GRI ≥26 (id `gri-<ngày>`) — GRI đã ≥26 liên tục nhiều tuần → nhiễu hằng ngày, trái quy tắc "cảnh báo KHI VƯỢT ngưỡng hoặc Δ≥10" ở plan 4.2 và F2 Telegram; (2) **cùng giá trị GRI mang 4 nhãn khác nhau trên 4 bề mặt** — GRI 60,49: Dashboard "rủi ro cao" (đỏ, `Dashboard.tsx:16-33`, biên ≤51) · GRI page "ORANGE cao" (`GriPage.tsx:33-44`, biên <51) · Telegram ">51 AMBER/ORANGE" (`scripts/gri-alert-telegram.ts:51-52`) · chuông "cảnh báo vàng"; không bề mặt nào dùng thang chuẩn plan 4.2 (An toàn/Cảnh giác/Nguy cơ cao/Khủng hoảng).
+- **⚠️ P0 — GRI CŨ 11 NGÀY**: `gri_daily.csv` dừng phiên **2026-11-06** (60,49); `vnindex.csv`/`vn30.csv` dừng 11-06 — `~/.config/smart-invest/` TRỐNG (file FireAnt token chưa từng tạo) → wrapper skip FireAnt mỗi ngày (đúng cảnh báo "VN-Index sẽ stale lại" đã trình 3 lần).
+- **⚠️ P0 — lỗi pipeline im lặng (không cần sếp)**: `scripts/fetch-yahoo-extra.ts:23` **hardcode `P2 = 2026-11-01`** → cron chạy mỗi ngày (mtime 15/11 18:31), báo thành công nhưng ghi lại đúng dữ liệu cũ tới **30/10**; B3-N17 sửa END_DATE động cho FireAnt nhưng sót Yahoo. Thêm: **12/15 series engine GRI dùng (GSPC/DJI/IXIC/DXY/WTI/BZ/HG/TNX/IRX…) KHÔNG có script refresh nào** — đứng ở 28–30/10 (~20 ngày). Chỉ crypto (CoinGecko) + tin tức tươi (11-17).
+- **⚠️ P1 — mô hình chấm hằng ngày ≠ mô hình đã backtest**: backtest B2-N15 (f1=.750) gộp CPI vào trụ Vĩ mô (`gri-backtest.ts:368-383`), nhưng `runGriDaily` (`apps/api/src/routes/gri.ts`) gọi `factorForPillar` KHÔNG gộp CPI → con số hiển thị là cấu hình B2-N10 (f1=.600), trong khi `GriPage.tsx:223` ghi "đã backtest (f1=.75 — CPI Macro)". Plan 4.2 còn ghi "VIX trong pool Market" nhưng code (cả backtest lẫn production) KHÔNG có VIX — cần đính chính ở v0.8.
+
+**Tiến độ / trạng thái**
+- 66 WP gộp + 1 chờ gộp (B3-N42 — gộp xong **BỘ F ĐÓNG TOÀN BỘ**). **Sau B3-N42 hàng đợi TRỐNG** (baby3-QUY-TRINH chỉ đặc tả tới B3-N42; QUEUE CHỜ NHẬN không còn WP mở) → BA trình bộ kế (Phần C lượt này).
+- Kiểm năng lực develop: **Module C lõi CHƯA CÓ** (không InvestorProfile/questionnaire/template/gap analysis — C1–C4); **Module D 0%**.
+
+**Cần sếp chú ý**
+- **Mở lại Docker Desktop** (`open -a Docker`) → si-postgres sống lại (nếu không tự start: `docker start si-postgres`) — disk đã đủ (30GB trống).
+- **FIREANT_TOKEN** — giờ có hậu quả cụ thể: GRI flagship đứng 11 ngày. Một lệnh: `echo '<JWT>' > ~/.config/smart-invest/fireant-token` (ngoài repo, wrapper tự đọc).
+- Phiên Cô cô + baby3 im từ 02:04 (trước reboot) — cần sếp mở lại/đánh thức phiên để gộp B3-N42 và nhận việc mới.

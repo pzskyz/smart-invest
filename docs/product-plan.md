@@ -242,7 +242,7 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 
 ## 15. Đăng ký đề xuất tính năng — tổng hợp toàn bộ (v0.7, sếp duyệt 08/11)
 
-> Nguồn tổng hợp: `proposal-tinh-nang-moi-2026-11-05.md` + `bo-tinh-nang-moi-va-danh-gia-nang-luc-2026-11-05.md` + mục 13. Trạng thái cập nhật đến 08/11. **Cô cô đánh giá khả năng đáp ứng + xếp WP từ đăng ký này** (kết quả đánh giá nối cuối mục).
+> Nguồn tổng hợp: `proposal-tinh-nang-moi-2026-11-05.md` + `bo-tinh-nang-moi-va-danh-gia-nang-luc-2026-11-05.md` + `proposal-bo-tinh-nang-L-J-K-2026-11-17.md` + mục 13. Trạng thái cập nhật đến **17/11 20:35** (đối chiếu QUEUE + git develop). **Cô cô đánh giá khả năng đáp ứng + xếp WP từ đăng ký này** (kết quả đánh giá nối cuối mục).
 
 ### N — Tính năng đơn (trình 05/11)
 
@@ -252,9 +252,9 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 | N2 | X-Ray chồng lấn rủi ro + stress test theo trụ | ✅ **Gộp 11-12/11 (B3-N25/N26/N27/N28)** — engine+UI+stress | Bộ G / G2+G3 |
 | N3 | Quỹ dự phòng 6 tháng | ✅ **Gộp 07/11 (B3-N18)** — BA nghiệm thu ĐẠT | Bộ G / G4 |
 | N4 | Báo cáo thuế bán 0,1% + cổ tức + FIFO theo năm | ✅ **Gộp 11/11 (B3-N21 engine + B3-N22 UI)** — đón Q1 | Bộ H / H1 |
-| N5 | So lãi suất sổ tiết kiệm (bảng upkeep) | Chờ | Bộ H / H2 |
-| N6 | Weekly digest (in-app trước; email → CẦN SẾP) | Chờ | Bộ F / F3 |
-| N7 | Life-stage goals timeline | Chờ — Phase 2 | — |
+| N5 | So lãi suất sổ tiết kiệm (bảng upkeep) | ✅ **Gộp 14/11 (B3-N37 `9c741aa`)** | Bộ H / H2 |
+| N6 | Weekly digest (in-app trước; email → CẦN SẾP) | ✅ **Gộp 17/11 (B3-N41 `cbee61e`)** — in-app; email vẫn CẦN SẾP chi phí | Bộ F / F3 |
+| N7 | Life-stage goals timeline | ✅ **Gộp 17/11 (B3-N39 `37f8ddf` engine + B3-N40 `c7175e3` API/UI)** — **BỘ N TRỌN (N1–N7)** | — |
 
 ### Bộ F — "Cảnh báo sống" (Alert & Freshness)
 
@@ -262,8 +262,8 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 |---|---|---|
 | F1 | Refresh dataset giá trong cron GRI (4 nguồn fail-gracefully) | ✅ **Gộp 07/11 (B3-N17)** — P0 GRI stale đóng; GRI 60,49 RED phiên 11-06 |
 | F2 | Telegram alert | ✅ **Gộp 08/11 (B3-N19)** — chờ bot token sếp để gửi tin thật |
-| F3 | Weekly digest | = N6 — chờ |
-| F4 | Notification center in-app | Chờ |
+| F3 | Weekly digest | ✅ = N6 — **Gộp 17/11 (B3-N41 `cbee61e`)** |
+| F4 | Notification center in-app | 🔄 **B3-N42 CHO-REVIEW 02:04 17/11** (`919ccb9` + evidence `c21554a`) — chờ Cô cô gộp (gộp xong **BỘ F ĐÓNG TOÀN BỘ**). BA soi diff: AC đạt; 2 vấn đề do đặc tả mơ hồ → sửa ở Bộ L (L4/L5) |
 
 ### Bộ G — "Rủi ro cá nhân" (hợp A×B — hào phòng khó copy nhất)
 
@@ -279,32 +279,46 @@ Mục tiêu: người dùng **kiểm tra lịch sử** các mô hình phân bổ
 | WP | Tính năng | Trạng thái |
 |---|---|---|
 | H1 | Báo cáo thuế + cổ tức + FIFO (đón Q1) | ✅ **Gộp 11/11 (B3-N21/B3-N22)** |
-| H2 | So lãi suất sổ tiết kiệm | Chờ — Phase 2 |
-| H3 | Nhắc định giá lại tài sản manual + lịch sử | Chờ — Phase 2 |
+| H2 | So lãi suất sổ tiết kiệm | ✅ **Gộp 14/11 (B3-N37 `9c741aa`)** — kéo sớm từ Phase 2 |
+| H3 | Nhắc định giá lại tài sản manual + lịch sử | ✅ **Gộp 16/11 (B3-N38 `69a7db3`)** — **BỘ H ĐÓNG TOÀN BỘ** |
 
 ### Bộ I — "Nhập liệu 1 ngày" (đề xuất 08/11)
 
 | WP | Tính năng | Trạng thái |
 |---|---|---|
-| I1 | Mass-import CSV chuẩn xuất CTCK VN (SSI/TCBS/VNDirect) + Misa | 🔄 **B3-N29 nộp CHO-REVIEW `d12038b`** — chờ gộp; UI wizard WP kế |
-| I2 | Template dán bảng → tự parse | Chờ |
-| I3 | Wizard "3 bước có Dashboard" (KPI < 15 phút) | Chờ |
+| I1 | Mass-import CSV chuẩn xuất CTCK VN (SSI/TCBS/VNDirect) + Misa | ✅ **Gộp 13–14/11 (B3-N29 `0bd50ff` parser + B3-N30 `fc2b1ec` API preview/commit)** |
+| I2 | Template dán bảng → tự parse | ✅ **Gộp 14/11 (B3-N35 `1625a8d` + B3-N36 `2c915c4`)** |
+| I3 | Wizard "3 bước có Dashboard" (KPI < 15 phút) | ✅ **Gộp 14/11 (B3-N31 `6b05350`)** — **BỘ I ĐÓNG TOÀN BỘ** |
+
+### Bộ L — "GRI đáng tin" (đề xuất 17/11 — P0; chi tiết + bằng chứng E1–E6: `proposal-bo-tinh-nang-L-J-K-2026-11-17.md`)
+
+| WP | Tính năng | Trạng thái |
+|---|---|---|
+| L1 | Refresh đủ 15 series engine GRI dùng + ngày kết thúc động (sửa `fetch-yahoo-extra.ts:23` hardcode `P2=2026-11-01`) + WARN khi file không tiến | **CHỜ ĐÁNH GIÁ CÔ CÔ** (board 20:45 17/11) |
+| L2 | Nhãn độ tươi: `inputs_asof` theo trụ + `stale/staleDays` ở `/api/gri/current` + UI "dữ liệu cũ N ngày" | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
+| L3 | Parity production ↔ backtest: `buildGriFactors()` chung (gồm CPI) + test parity + nhãn f1 lấy từ cấu hình đang chạy | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
+| L4 | Một thang — một nguồn: `griBand()` duy nhất theo plan 4.2 (An toàn/Cảnh giác/Nguy cơ cao/Khủng hoảng) cho Dashboard/GRI page/chuông/digest/Telegram | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
+| L5 | Chuông theo sự kiện (vượt lên band / Δ≥10 / Δ≥20 trong 7 phiên) thay vì mỗi phiên GRI ≥26 | **CHỜ ĐÁNH GIÁ CÔ CÔ** |
 
 ### Fix nhỏ kỹ thuật (kèm lộ trình bổ sung mục 7)
 
 | Việc | Ưu tiên | Trạng thái |
 |---|---|---|
-| Multi-currency normalize (Dashboard cộng ngang USD/VND — sai ngữ nghĩa tổng) | P0 độ tin | Chờ WP |
-| Fix seed-admin footgun (admin sau lấy nhóm của admin trước — gặp thật 05/11) | P2 | Chờ WP |
-| AUTH_DISABLED startup warning | P3 | Chờ WP |
-| R17b LLM sentiment | P3 — sếp chỉ "dùng free" | Backlog (chấm trong phiên worker khi cần) |
+| Multi-currency normalize (Dashboard cộng ngang USD/VND — sai ngữ nghĩa tổng) | P0 độ tin | ✅ **Gộp 14/11 (B3-N32 `e62df98`)** — MVP cut 1/3 |
+| Backup DB (điều kiện MVP cut) | P0 | ✅ **Gộp 14/11 (B3-N33 `dcab37b`)** — script sẵn, CHƯA kích hoạt cron — MVP cut 2/3 |
+| Fix seed-admin footgun (admin sau lấy nhóm của admin trước — gặp thật 05/11) | P2 | ✅ **Gộp 14/11 (B3-N34 `fbeff49`)** |
+| AUTH_DISABLED startup warning | P3 | ✅ **Gộp 14/11 (B3-N34 `fbeff49`)** — MVP cut 3/3 |
+| R17b LLM sentiment | P3 — sếp chỉ "dùng free" | Lexicon free gộp (B3-N20 `1191f9f`); G1-lite (B3-N23 `64ed64a`) **GIỮ weight 0** có bằng chứng (tin phủ 128 ngày/5 năm) — rerun khi data đủ sâu |
 
 ### Việc sếp riêng (không thuộc WP)
 
 | Việc | Ghi chú |
 |---|---|
-| `FIREANT_TOKEN` vào plist env | Đã trình 3 lần — cron hiện 3/4 nguồn, VN-Index sẽ stale lại nếu không set |
-| Duyệt cơ chế "BA duyệt-tạm WP nhỏ/free" | Để thông nghẽn pipeline (đề xuất 08/11) |
+| `FIREANT_TOKEN` vào plist env | Đã trình ≥4 lần — **ĐÃ THÀNH HIỆN THỰC 17/11: `~/.config/smart-invest/` trống → VN-Index dừng 06/11 → GRI đứng 11 ngày**. Một lệnh: `echo '<JWT>' > ~/.config/smart-invest/fireant-token` |
+| Duyệt cơ chế "BA duyệt-tạm WP nhỏ/free" | Giải quyết gián tiếp — Q08 (08/11) sếp trao Cô cô quyền tự quyết; pipeline đã thông |
+| Bot @BotFather + `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` vào env | F2 logic đã gộp (B3-N19) — tin thật chờ sếp |
+| Mở lại Docker Desktop sau reboot 17/11 20:23 | si-postgres chết từ 01:02 17/11 (disk 99%); disk nay 94% (trống 30GB) — chỉ cần mở Docker |
+| Review pháp lý Q03(14) | Điều kiện trước user thật ngoài sếp — càng cấp thiết khi Bộ J/K chạm "gợi ý phân bổ"/"soi mã" |
 - [2026-11-10] (P1) Ưu tiên Bộ G sớm hơn kế hoạch (TCBS 1,3 triệu tài khoản +14% YoY đang tăng tốc — cửa sổ khác biệt hẹp dần; G1 mapping là WP nhỏ) — tcbs.com.vn 2026-11-10
 - [2026-11-10] (P2) Xác nhận thị trường P2: UHNW VN +59% đến 2031 + chuyển giao gia sản thành bài toán hiện hữu (Knight Frank) — giữ Phase 3 kế thừa, cân nhắc "báo cáo gia sản cho người thân read-only" nối Bộ H — lsvn.vn 2026-11-10
 - [2026-11-10] (P2) Phase 3 AI copilot định vị "AI agent gia sản" theo dự báo Fintech Global 2030 (mỗi người có agent biết tài sản/nghĩa vụ/thanh khoản) — Fintech Global 2026-11-10
