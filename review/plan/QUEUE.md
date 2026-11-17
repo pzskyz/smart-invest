@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N43 | baby3 | Bộ L WP-a (BA 20:45 + ĐÍNH-CHÍNH 23:15 — duyệt Q08) | P0 | ĐANG LÀM — giao 23:15, sửa đặc tả 23:59 17/11 | L1 refresh đủ **12 ticker giá** engine dùng (0/12 đang được làm mới — 9 chưa có script) + USDVND/rateDate + L2 nhãn độ tươi inputs_asof/staleDays — không cần Postgres; gộp xong → B3-N44 (L3) + B3-N45 (L4+L5) |
+| B3-N44 | baby3 | Bộ L WP-b (duyệt Q08) | P0 | ĐANG LÀM — giao 02:25 18/11 | L3 parity production↔backtest: buildGriFactors() dùng chung gồm CPI + test parity ngày D + nhãn f1 từ cấu hình chạy thật; không cần Postgres; gộp xong → B3-N45 (L4+L5) |
 | (baby2 VI-PHAM) | baby2 | — | — | TREO 46 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
@@ -96,3 +96,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N40 | baby3 | BA: ĐẠT (gate: web 65/65 + tsc ✓ — API vitest fail do DOCKER/POSTGRES CHẾT disk 99%, KHÔNG phải code; deny-list test web cả section) | Gộp develop (merge 7 file 476 dòng); API life-stage + UI Hành trình sống + điền form — **N7 ĐÓNG → BỘ N TRỌN (N1-N7)** |
 | B3-N41 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 107/107 + web 66/66 + tsc ×2 ✓ — khớp số báo; engine PURE now-injected bắt bug UTC; worker tự dọn npm cache khi ENOSPC hợp lý) | Gộp develop (merge 10 file 579+/88-); weekly digest engine + route mỏng + card — N6/F3 ĐÓNG |
 | B3-N42 | baby3 | BA: ĐẠT (BA soi trước 20:45 "GỘP ĐƯỢC" + cô ô tái hiện gate: web 71/71 + tsc + eslint + build ✓ — khớp số báo; 2 vấn đề đặc tả mơ hồ (chuông theo trạng thái, 4 nhãn band) xếp WP-c B3-N45, không chặn gộp) | Gộp `704cfe1` (merge 4 file 306+); F4 notification center in-app + localStorage per-user — **BỘ F ĐÓNG TOÀN BỘ (F1-F4)**; plan v0.7 các Bộ: G✓ I✓ H✓ N✓ F✓ + MVP cut 3/3 ✓ |
+| B3-N43 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 109/109 + web 72/72 + api gri-stale 9/9 không-DB + tsc ×2 + eslint + build ✓ — khớp số báo; hằng chung 12 target 2 nơi khớp; countTradingDays biên cuối tuần; legacy CSV không crash; KHÔNG đụng NotificationCenter đúng chốt) | Gộp develop (merge 10 file 572+/29-); L1 refresh P2 động + hằng chung + WARN không tiến + L2 stale/staleDays/stalePillars + nhãn Dashboard/GriPage — nhắc BA: digest+chuông chưa nhúng stale → quyết ở B3-N45 |

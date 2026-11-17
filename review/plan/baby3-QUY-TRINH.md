@@ -723,3 +723,17 @@ Nguồn: docs/proposal-bo-tinh-nang-L-J-K-2026-11-17.md mục Bộ L (E1-E6 ki�
 **AC**: AC1 P2 động (GC=F + USDVND) + hằng số 12 ticker chung 2 nơi khớp (test); AC2 WARN khi ngày cuối không tiến (test log giả lập); AC3 `inputs_asof` theo trụ + `stale`/`staleDays` trên /api/gri/current + nhãn cũ rateDate >3 phiên (test); AC4 UI 2 bề mặt hiển thị nhãn cũ (test web); AC5 ≥6 test tổng + tsc/eslint XANH + <800 dòng + đúng scope (scripts + packages/shared hoặc api route + apps/web). Post `CHO-REVIEW B3-N43` khi xong. Gộp xong → Bộ L còn WP-b (L3), WP-c (L4+L5).
 
 **Ghi chú cho BA đã soi trước B3-N42:** 2 vấn đề (chuông theo trạng thái; 4 nhãn band) được xếp WP-c B3-N45 (L4+L5) — B3-N42 KHÔNG sửa lại, worker đừng đụng NotificationCenter trong WP này.
+
+### B3-N44 — Bộ L WP-b: L3 Parity production ↔ backtest (BA đề xuất 20:45 + ĐÍNH-CHÍNH 23:15 — duyệt Q08; đặc tả 02:25 18/11)
+
+Nguồn: docs/proposal-bo-tinh-nang-L-J-K-2026-11-17.md mục Bộ L, bằng chứng E4: backtest B2-N15 gộp CPI vào trụ Vĩ mô (packages/backtest/src/gri-backtest.ts:368-383) nhưng runGriDaily (routes/gri.ts, factorForPillar) KHÔNG gộp CPI → con số hiển thị là cấu hình f1=.600 trong khi GriPage.tsx:223 ghi "đã backtest (f1=.75, plan v0.6 — CPI Macro)" — nhãn kiểm chứng không mô tả con số đang hiển thị. ĐÍNH-CHÍNH BA: cấu hình đúng = 12 ticker giá + 2 CPI (CPI_USA/CPI_VNM World Bank) = 14 series.
+
+**Nội dung:**
+
+1. **1 hàm buildGriFactors() dùng chung** cho runGriBacktest VÀ runGriDaily (gồm CPI World Bank ffill không-lookahead đúng pattern B2-N15) — KHÔNG 2 đường chấm factor tách rời; runGriDaily ghi tiếp 3 cột inputs_* từ B3-N43 (giữ nguyên backward-compatible).
+2. **Test parity**: GRI daily chấm ngày D == giá trị chuỗi backtest ngày D với bộ trọng số chính thức f1=.750 (data fixture tmpdir, không DB).
+3. **Nhãn f1 trên UI lấy từ hằng số cấu hình đang chạy** — GriPage/Dashboard KHÔNG gõ tay "f1=.75" nữa: API /api/gri/current (hoặc cấu hình engine export) trả f1 đang dùng; nhãn hiển thị đúng mô hình thật.
+
+**Ràng buộc:** KHÔNG chi tiền (CPI World Bank free đã có fetch-worldbank-cpi); KHÔNG đụng NotificationCenter/griBand (chốt B3-N45); Postgres chết → bỏ test DB nếu vấp, ghi mệnh đề (route mỏng đọc CSV fixture tmpdir như B3-N43); giữ backward-compat cột CSV GRI (deep-equal test như B3-N11).
+
+**AC**: AC1 buildGriFactors() chung 2 đường + CPI gộp vào Vĩ mô đúng pattern B2-N15 (test); AC2 parity test ngày D khớp chuỗi backtest f1=.750 (test); AC3 nhãn f1 từ cấu hình chạy thật không gõ tay (test khẳng định nhãn chứa giá trị hằng số); AC4 ≥6 test + tsc/eslint XANH + <800 dòng + scope packages/backtest + apps/api + apps/web (nếu nhãn). Post `CHO-REVIEW B3-N44` khi xong. Gộp xong → Bộ L còn WP-c (B3-N45: L4+L5).
