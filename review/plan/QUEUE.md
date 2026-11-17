@@ -22,7 +22,8 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | CHỜ SẾP | — | FIREANT_TOKEN: cơ chế xong (wrapper đọc file `~/.config/smart-invest/fireant-token` — commit 3487a17); sếp echo JWT vào file 1 lần là cron refresh VN đủ 4 nguồn | — | Chờ sếp paste token |
 | ĐĂNG KÝ Bộ L | B3-N44 | Bộ L WP-b: L3 parity production↔backtest — 1 hàm buildGriFactors() dùng chung (gồm CPI) + test parity + nhãn f1 lấy từ cấu hình đang chạy | CHỜ NHẬN | Duyệt Q08 — giao khi B3-N43 gộp |
 | ĐĂNG KÝ Bộ L | B3-N45 | Bộ L WP-c: L4 griBand() một nguồn (packages/shared, thang plan 4.2) + L5 chuông theo SỰ KIỆN — gom luôn 2 vấn đề B3-N42 | CHỜ NHẬN | Duyệt Q08 — giao khi B3-N44 gộp |
-| CHỜ SẾP | Bộ J/K | BA soạn trong proposal 17/11 (chưa post ĐỀ-NGHỊ-ĐÁNH-GIÁ chính thức qua board) — pháp lý Bộ K có vùng ĐỎ/VÀNG cần Q03(14) | — | Chờ BA trình + sếp duyệt pháp lý |
+| ĐÃ DUYỆT Q08 | K0 + J1/J2/J3 | Bộ J-K phần (A) — BA trình ĐỀ-NGHỊ-ĐÁNH-GIÁ 23:14, duyệt 00:35 18/11: K0 POC nguồn BCTC (WP nghiên cứu kiểu B3-N05 — xen khi worker chờ review) → J1 bảng hỏi 5 bậc (engine PURE) → J2 5 template theo LOẠI tài sản đã backtest → J3 quy tắc nghiêng GRI (sau L4). Không nêu mã/sản phẩm, KHÔNG hiển thị user, không cần Postgres, deny-list chuẩn B3-N39 | CHỜ NHẬN | Sau Bộ L (B3-N45) |
+| CHỜ SẾP + Q03(14) | J4/J5 + K1-K4 | Bộ J-K phần (B) — UI hiển thị gợi ý phân bổ cho user + soi mã/kênh: vùng pháp lý ĐỎ/VÀNG (tiền lệ ITP 225 triệu) | — | Chờ sếp duyệt pháp lý |
 | ĐÃ ĐÓNG | R17b-LLM | → phương án free chấm-in-session ĐÃ TỰ QUYẾT (Q08) — giao **B3-N20** (đang làm) | — | Đóng |
 | ĐÃ ĐÓNG | Q04(3) | Hợp đồng dữ liệu chi tiền | — | Sếp chỉ đạo 31/10: "chưa có tiền — tận dụng nguồn free" → đóng đến khi public launch reconsider |
 | ĐÃ ĐÓNG | Q04(4) | Cron tích lũy CafeF | — | Bỏ (FireAnt đủ sâu) |
