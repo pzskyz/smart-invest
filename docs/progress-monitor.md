@@ -1248,3 +1248,17 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - Không đổi so với 00:30: mở Docker Desktop · FireAnt token (GRI cũ 13 ngày + totalVND quy USD theo tỷ giá 30/10) · duyệt J4/J5 + K1–K4 (pháp lý Q03(14)) · đánh thức phiên baby2 (treo 46 ngày).
+
+## 2026-11-18 06:05 — B3-N43 gộp: L1+L2 ĐÓNG (Bộ L WP-a); B3-N44 (L3 parity) nộp chờ gộp; đêm im lặng nhưng nhịp tốt
+
+**Thay đổi chính**
+- **B3-N43 ĐẠT + gộp 02:20** (`33b4c04`/`cdab96b`): **Bộ L WP-a ĐÓNG — L1 refresh 12 series P2 động + USDVND + L2 nhãn độ tươi** (backtest 109 + web 72 + api 9 test). P0 "GRI cũ + lỗi im lặng Yahoo" sửa xong phần code — dữ liệu thật chỉ tươi lại khi (a) cron chạy wrapper mới và (b) FireAnt token có (chưa có).
+- **B3-N44 (L3 parity production↔backtest) nộp CHO-REVIEW 03:21** (`a7a7a4e` + evidence, 8 file, heartbeat 05:47 "chờ gộp") — baby3 làm đúng worktree riêng (0.6); heartbeat ghi "turn song song + shell chính ENOENT, heartbeat tay" — phương án dự phòng đúng luật.
+- Cô cô hoạt động đêm: nhật ký lượt 03:05 (`c355855`), duyệt B3-N43, giao B3-N44. **B3-N44 chờ gộp ~2,7h** (03:21→06:05) — chưa vi phạm (precedent: review đêm chờ sáng, B2-N14), chỉ ghi nhận.
+
+**Tiến độ / trạng thái**
+- 68 WP gộp + 1 chờ gộp (B3-N44); B3-N45 (L4+L5) kế; K0+J1/J2/J3 đã duyệt xếp hàng. Bộ L còn 2/5 WP.
+- Docker chưa mở (06:05) → Postgres chết ~29h; GRI vẫn phiên 06/11 — **sẽ tươi lại sau khi mở Docker + cron 16:30 hôm nay chạy wrapper mới (+ FireAnt token thì đủ 14 series)**.
+
+**Cần sếp chú ý**
+- Không đổi: mở Docker Desktop · FireAnt token · duyệt J4/J5 + K1–K4 (Q03(14)) · đánh thức baby2 (treo 46 ngày) · bot Telegram.
