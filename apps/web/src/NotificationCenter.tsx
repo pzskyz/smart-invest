@@ -1,57 +1,85 @@
 /**
  * B3-N42 — F4: Notification center IN-APP — component THUẦN web.
  *
- * Gom thông báo từ data Dashboard đã fetch sẵn (props): GRI vượt ngưỡng
- * "theo dõi" (≥26 — R16), valuation reminders overdue, weekly digest tuần
- * hiện có. Badge số chưa đọc + panel danh sách; "Đánh dấu đã đọc" ghi
- * localStorage per-user (key `si_notif_read_<userId>`).
+ * Gom thông báo từ data Dashboard đã fetch sẵn (props): GRI — B3-N45 L5
+ * THEO SỰ KIỆN (griEventAlerts từ shared: vượt lên band / Δ≥10 / Δ≥20/7 phiên;
+ * GRI đứng yên trong band → KHÔNG tạo thông báo mới — bắt lỗi nhiễu E6),
+ * valuation reminders overdue, weekly digest tuần hiện có, nhãn stale
+ * B3-N43 (griStale). Badge số chưa đọc + panel danh sách; "Đánh dấu đã đọc"
+ * ghi localStorage per-user (key `si_notif_read_<userId>`).
  *
  * KHÔNG bảng DB, KHÔNG API mới, KHÔNG email/push — đúng luật Bộ F.
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { griEventAlerts, type GriEventAlert } from "@smart-invest/shared";
 
 export interface NotificationItem {
   /** Ổn định để lưu đã-đọc (kind + id nguồn) */
   id: string;
-  kind: "gri" | "reminder" | "digest";
+  kind: "gri" | "reminder" | "digest" | "stale";
   title: string;
   detail: string;
 }
 
 export interface NotificationCenterProps {
   userId: string;
-  griValue: number | null;
+  /** Legacy (B3-N42) — KHÔNG còn dùng để sinh thông báo: L5 chuông sự kiện
+   * đọc từ griHistory. Giữ cho call-site cũ không vỡ type. */
+  griValue?: number | null;
   griDate?: string | null;
+  /** B3-N45 L5: lịch sử GRI (từ /api/gri/history có sẵn) — chuông sự kiện
+   * cần phiên trước; không truyền → không sinh GRI item (không nhiễu). */
+  griHistory?: Array<{ date: string; gri: number }>;
+  /** B3-N45: nhãn độ tươi B3-N43 — stale → item "dữ liệu cũ N phiên" */
+  griStale?: { stale?: boolean; staleDays?: number; stalePillars?: string[] };
   reminders: Array<{ itemId: number; name: string; daysSince: number | null; overdue: boolean }>;
   digestWeekOf: string | null;
 }
 
 export const notifReadKey = (userId: string): string => `si_notif_read_${userId}`;
 
-/** GRI vượt ngưỡng "theo dõi" (26) trở lên mới thành thông báo (R16) */
-export function griLevelLabel(v: number): string {
-  if (v >= 76) return "cảnh báo đỏ";
-  if (v >= 51) return "cảnh báo vàng";
-  return "theo dõi";
-}
-
 /** Pure — gom items từ data đã fetch (dễ test không đụng localStorage) */
 export function buildNotifications({
-  griValue,
-  griDate,
+  griHistory,
+  griStale,
   reminders,
   digestWeekOf,
 }: Omit<NotificationCenterProps, "userId">): NotificationItem[] {
   const items: NotificationItem[] = [];
-  if (griValue !== null && griValue >= 26) {
+
+  // B3-N45 L5 — GRI THEO SỰ KIỆN: chỉ sự kiện (vượt lên band / Δ≥10 /
+  // Δ≥20/7 phiên) → id theo sự kiện, đứng yên band → 0 thông báo mới.
+  const events: GriEventAlert[] =
+    griHistory && griHistory.length >= 2 ? griEventAlerts(griHistory) : [];
+  const latestDate =
+    griHistory && griHistory.length > 0
+      ? [...griHistory].sort((a, b) => (a.date < b.date ? -1 : 1))[
+          griHistory.length - 1
+        ]!.date
+      : null;
+  for (const e of events.filter((ev) => ev.date === latestDate)) {
     items.push({
-      id: `gri-${griDate ?? "latest"}`,
+      id: e.id,
       kind: "gri",
-      title: `GRI ${Math.round(griValue * 10) / 10} — mức ${griLevelLabel(griValue)}`,
-      detail: `Phiên ${griDate ?? "gần nhất"} vượt ngưỡng theo dõi (26). Xem chi tiết ở card GRI trên Dashboard.`,
+      title: e.label,
+      detail: `${e.detail} Xem chi tiết ở card GRI trên Dashboard.`,
     });
   }
+
+  // B3-N43 → B3-N45: nhãn độ tươi vào chuông (stale là TRẠNG THÁI — id cố
+  // định "gri-stale", đánh dấu đã đọc sẽ tắt cho đến khi có phiên mới).
+  if (griStale?.stale === true) {
+    items.push({
+      id: "gri-stale",
+      kind: "stale",
+      title: "Dữ liệu GRI cũ",
+      detail: `dữ liệu cũ ${griStale.staleDays ?? "?"} phiên — ${(
+        griStale.stalePillars ?? []
+      ).join(", ")}.`,
+    });
+  }
+
   for (const r of reminders) {
     if (r.overdue) {
       items.push({
@@ -85,12 +113,17 @@ function readStoredIds(userId: string): string[] {
 
 export default function NotificationCenter({
   userId,
-  griValue,
-  griDate,
+  griHistory,
+  griStale,
   reminders,
   digestWeekOf,
 }: NotificationCenterProps) {
-  const items = buildNotifications({ griValue, griDate, reminders, digestWeekOf });
+  const items = buildNotifications({
+    griHistory,
+    griStale,
+    reminders,
+    digestWeekOf,
+  });
   const [open, setOpen] = useState(false);
   const [readIds, setReadIds] = useState<string[]>(() => readStoredIds(userId));
 

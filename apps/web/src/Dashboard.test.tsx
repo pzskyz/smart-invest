@@ -174,30 +174,30 @@ describe("Dashboard — card GRI (B2-N14)", () => {
     });
   }
 
-  it("gri=38 (vùng 26–51) → card hiện 38.0 + nhãn vàng 'rủi ro trung bình'", async () => {
+  it("gri=38 (vùng 26–51) → card hiện 38.0 + nhãn vàng 'Cảnh giác' (band shared plan 4.2)", async () => {
     mockWithGri({ gri: 38, ts: "2026-11-01T06:00:00Z" });
     render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
     const card = await waitFor(() => screen.getByTestId("gri-card"));
     await waitFor(() => expect(card.textContent).toContain("38.0"));
     const badge = card.querySelector("span.rounded");
-    expect(badge?.textContent).toContain("rủi ro trung bình");
-    expect(badge?.className).toContain("text-amber-300");
+    expect(badge?.textContent).toContain("Cảnh giác");
+    expect(badge?.className).toContain("text-amber-300"); // dark-theme badge theo band.id
     expect(card.textContent).toContain("Ngưỡng R16");
   });
 
-  it("gri=76 (>51) → nhãn đỏ 'rủi ro cao'; gri=12 (<26) → xanh 'rủi ro thấp'", async () => {
+  it("gri=76 (>51) → nhãn đỏ 'Nguy cơ cao'; gri=12 (<26) → xanh 'An toàn' (band shared)", async () => {
     mockWithGri({ gri: 76 });
     const { unmount } = render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
     const card = await waitFor(() => screen.getByTestId("gri-card"));
     await waitFor(() => expect(card.textContent).toContain("76.0"));
-    expect(card.querySelector("span.rounded")?.className).toContain("text-rose-300");
+    expect(card.querySelector("span.rounded")?.className).toContain("text-rose-300"); // dark-theme
     unmount();
 
     mockWithGri({ gri: 12 });
     render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
     const card2 = await waitFor(() => screen.getByTestId("gri-card"));
     await waitFor(() => expect(card2.textContent).toContain("12.0"));
-    expect(card2.querySelector("span.rounded")?.className).toContain("text-emerald-300");
+    expect(card2.querySelector("span.rounded")?.className).toContain("text-emerald-300"); // dark-theme
   });
 
   it("gri null → graceful 'Chưa có dữ liệu GRI', không crash, phần còn lại vẫn render", async () => {
@@ -207,7 +207,7 @@ describe("Dashboard — card GRI (B2-N14)", () => {
     // Phần còn lại của Dashboard vẫn hoạt động (tổng 100M từ fallback buy).
     await waitFor(() => expect(screen.getAllByText(/100[.,0-9 ]*₫/).length).toBeGreaterThan(0));
     // Không có badge nhãn rủi ro khi null.
-    expect(screen.queryByText(/rủi ro cao/)).toBeNull();
+    expect(screen.queryByText(/Nguy cơ cao/)).toBeNull();
   });
 
   it("endpoint trả shape lồng {current:{gri,ts}} → vẫn normalize đúng", async () => {
@@ -215,8 +215,10 @@ describe("Dashboard — card GRI (B2-N14)", () => {
     render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
     const card = await waitFor(() => screen.getByTestId("gri-card"));
     await waitFor(() => expect(card.textContent).toContain("51.0"));
-    // 51 rơi đúng biên trên dải vàng.
-    expect(card.querySelector("span.rounded")?.className).toContain("text-amber-300");
+    // B3-N45 L4: 51 rơi band NGUY CƠ CAO [51,76) theo plan 4.2 — biên cũ
+    // lệch (E5: Dashboard coi ≤51 là vàng) đã hết nhờ một nguồn griBand.
+    expect(card.querySelector("span.rounded")?.className).toContain("text-orange-300"); // dark-theme
+    expect(card.textContent).toContain("Nguy cơ cao");
     expect(card.textContent).toContain("cập nhật");
   });
 
@@ -387,7 +389,7 @@ describe("Dashboard — card GRI (B2-N14)", () => {
           weekOf: "2026-11-16",
           sections: [
             { title: "Danh mục", lines: ["Tổng giá trị quy đổi VND: 50.000.000 ₫"] },
-            { title: "GRI hiện tại", lines: ["GRI 33.4 (phiên 2026-11-17) — mức theo dõi."] },
+            { title: "GRI hiện tại", lines: ["GRI 33.4 (phiên 2026-11-17) — band Cảnh giác."] },
           ],
           disclaimer: "Tổng hợp thông tin — KHÔNG phải khuyến nghị đầu tư.",
         };

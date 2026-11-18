@@ -49,7 +49,7 @@ describe("weekly-digest engine (B3-N41)", () => {
     expect(danhMuc[0]).toContain("46.000.000");
     expect(danhMuc.some((l) => l.includes("USD") && l.includes("26.000.000"))).toBe(true);
     expect(d.sections[1]!.lines[0]).toContain("33.4");
-    expect(d.sections[1]!.lines[0]).toContain("theo dõi");
+    expect(d.sections[1]!.lines[0]).toContain("Cảnh giác"); // band shared plan 4.2
     expect(d.sections[3]!.lines[0]).toContain("VPBank");
     expect(d.sections[3]!.lines[0]).toContain("5.8%");
   });
@@ -110,12 +110,37 @@ describe("weekly-digest engine (B3-N41)", () => {
     expect(d.disclaimer).toBe("Tổng hợp thông tin — KHÔNG phải khuyến nghị đầu tư.");
   });
 
-  it("GRI các mức tên đúng — đỏ/vàng/theo dõi/bình thường", () => {
+  it("B3-N45 L4: GRI các mức band đúng — Khủng hoảng/Nguy cơ cao/Cảnh giác/An toàn (shared plan 4.2)", () => {
     const mk = (v: number) =>
       buildWeeklyDigest({ griCurrent: { value: v, date: null } }, FIXED_NOW).sections[0]!.lines[0];
-    expect(mk(80)).toContain("cảnh báo đỏ");
-    expect(mk(60)).toContain("cảnh báo vàng");
-    expect(mk(30)).toContain("theo dõi");
-    expect(mk(10)).toContain("bình thường");
+    expect(mk(80)).toContain("Khủng hoảng");
+    expect(mk(60)).toContain("Nguy cơ cao");
+    expect(mk(30)).toContain("Cảnh giác");
+    expect(mk(10)).toContain("An toàn");
+  });
+
+  it("B3-N45 AC3: stale (B3-N43) → dòng 'dữ liệu cũ N phiên — <trụ>' trong section GRI", () => {
+    const d = buildWeeklyDigest(
+      {
+        griCurrent: {
+          value: 60.5,
+          date: "2026-11-10",
+          stale: true,
+          staleDays: 6,
+          stalePillars: ["gri", "macro"],
+        },
+      },
+      FIXED_NOW,
+    );
+    const lines = d.sections[0]!.lines;
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toContain("dữ liệu cũ 6 phiên");
+    expect(lines[1]).toContain("gri, macro");
+    // không stale → chỉ 1 dòng
+    const fresh = buildWeeklyDigest(
+      { griCurrent: { value: 60.5, date: "2026-11-17", stale: false } },
+      FIXED_NOW,
+    );
+    expect(fresh.sections[0]!.lines).toHaveLength(1);
   });
 });

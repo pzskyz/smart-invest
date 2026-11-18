@@ -43,12 +43,12 @@ function mockBoth(current: unknown, history: unknown) {
 }
 
 describe("GriPage — GRI drill-down (B3-N13)", () => {
-  it("render điểm 49.8 + band AMBER (26–51) + ngày chấm + 3 trụ trọng số", async () => {
+  it("render điểm 49.8 + band Cảnh giác (26–51, shared plan 4.2) + ngày chấm + 3 trụ trọng số", async () => {
     mockBoth(CURRENT, { rows: [{ date: "2026-10-28", gri: 49.82, source: "gri_daily.csv" }], contract: "26" });
     render(<GriPage />);
 
     await waitFor(() => expect(screen.getByText("49.8")).toBeTruthy());
-    expect(screen.getByText(/AMBER trung bình \(26–51\)/)).toBeTruthy();
+    expect(screen.getByText(/Cảnh giác/)).toBeTruthy();
     expect(screen.getByText(/Ngày chấm: 2026-10-28/)).toBeTruthy();
     // 3 trụ với trọng số MVP 43,75/31,25/25
     expect(screen.getByText(/Market \(thị trường\)/)).toBeTruthy();
@@ -59,17 +59,17 @@ describe("GriPage — GRI drill-down (B3-N13)", () => {
     expect(screen.getByText(/Trụ còn lại \(Tâm lý \+ Địa chính trị\) = 0 MVP/)).toBeTruthy();
   });
 
-  it("band màu đổi theo ngưỡng: 76+ → RED, 12 → LOW", async () => {
+  it("band màu đổi theo ngưỡng: 76+ → Khủng hoảng, 12 → An toàn (shared)", async () => {
     mockBoth({ ...CURRENT, gri: 76 }, { rows: [{ date: "2026-10-28", gri: 76, source: "s" }] });
     const { unmount } = render(<GriPage />);
     await waitFor(() => expect(screen.getByText("76.0")).toBeTruthy());
-    expect(screen.getByText(/RED rủi ro cao \(≥76\)/)).toBeTruthy();
+    expect(screen.getByText(/Khủng hoảng/)).toBeTruthy();
     unmount();
 
     mockBoth({ ...CURRENT, gri: 12 }, { rows: [{ date: "2026-10-28", gri: 12, source: "s" }] });
     render(<GriPage />);
     await waitFor(() => expect(screen.getByText("12.0")).toBeTruthy());
-    expect(screen.getByText(/LOW \(dưới 26\)/)).toBeTruthy();
+    expect(screen.getByText(/An toàn/)).toBeTruthy();
   });
 
   it("sparkline: 1 điểm → svg có circle không polyline; nhiều điểm → polyline", async () => {

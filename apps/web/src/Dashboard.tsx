@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import WeeklyDigestCard from "./WeeklyDigestCard";
 import SavingsCompareCard from "./SavingsCompareCard";
 import NotificationCenter from "./NotificationCenter";
+import { griBand } from "@smart-invest/shared";
 import {
   api,
   fetchGriCurrent,
@@ -14,24 +15,22 @@ import {
   type Transaction,
 } from "./api";
 
-// Ngưỡng cảnh báo GRI R16: <26 xanh (thấp), 26–51 vàng (trung bình), >51 đỏ (cao).
-export function griTextClass(v: number): string {
-  if (v < 26) return "text-emerald-300";
-  if (v <= 51) return "text-amber-300";
-  return "text-rose-300";
-}
-
-export function griBadgeClass(v: number): string {
-  if (v < 26) return "bg-emerald-900/60 text-emerald-300";
-  if (v <= 51) return "bg-amber-900/60 text-amber-300";
-  return "bg-rose-900/60 text-rose-300";
-}
-
-export function griLevelLabel(v: number): string {
-  if (v < 26) return "rủi ro thấp";
-  if (v <= 51) return "rủi ro trung bình";
-  return "rủi ro cao";
-}
+// B3-N45 L4: nhãn band GRI lấy MỘT NGUỒN từ packages/shared (griBand theo
+// plan 4.2 — An toàn/Cảnh giác/Nguy cơ cao/Khủng hoảng). Trước đây Dashboard
+// hardcode 3 thang lệch biên 51 với GriPage/Telegram/chuông (E5).
+// Dashboard dark-theme giữ class riêng — map theo band.ID (ngưỡng vẫn 1 nguồn).
+const DARK_TEXT: Record<string, string> = {
+  an_toan: "text-emerald-300",
+  canh_giac: "text-amber-300",
+  nguy_co_cao: "text-orange-300",
+  khung_hoang: "text-rose-300",
+};
+const DARK_BADGE: Record<string, string> = {
+  an_toan: "bg-emerald-900/60 text-emerald-300",
+  canh_giac: "bg-amber-900/60 text-amber-300",
+  nguy_co_cao: "bg-orange-900/60 text-orange-300",
+  khung_hoang: "bg-rose-900/60 text-rose-300",
+};
 
 export const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -131,6 +130,9 @@ export default function Dashboard({
   const [items, setItems] = useState<AssetItemWithPrice[]>([]);
   const [txsByItem, setTxsByItem] = useState<Record<number, Transaction[]>>({});
   const [gri, setGri] = useState<GriCurrent>({ value: null, ts: null });
+  // B3-N45 L5: lịch sử GRI cho chuông theo sự kiện (route /api/gri/history có
+  // sẵn B3-N13 — KHÔNG API mới); fail → undefined, chuông bỏ GRI items.
+  const [griHistory, setGriHistory] = useState<Array<{ date: string; gri: number }> | null>(null);
   const [summary, setSummary] = useState<{
     totalVND: number;
     byCurrency: Array<{ currency: string; amount: number; rate?: number; rateDate?: string; amountVND?: number }>;
@@ -181,6 +183,16 @@ export default function Dashboard({
       return g;
     });
     void griPromise.catch(() => undefined);
+    // B3-N45 L5: history cho chuông sự kiện — fail im lặng (chuông bỏ GRI items)
+    http<{ rows?: Array<{ date: string; gri: number }> }>(
+      `${API_BASE_URL}/api/gri/history`,
+    )
+      .then((d) => {
+        if (!cancelled && Array.isArray(d.rows)) setGriHistory(d.rows);
+      })
+      .catch(() => {
+        // history fail → chuông không sinh GRI items (không nhiễu)
+      });
     (async () => {
       try {
         // Lấy items 1 lần qua endpoint ?userId= (B2-N07) thay vì lặp theo group.
@@ -436,8 +448,16 @@ export default function Dashboard({
         <div className="mt-3 flex justify-end">
           <NotificationCenter
             userId={userId}
-            griValue={gri.value}
-            griDate={gri.ts}
+            griHistory={griHistory ?? undefined}
+            griStale={
+              gri.stale === true
+                ? {
+                    stale: gri.stale,
+                    staleDays: gri.staleDays,
+                    stalePillars: gri.stalePillars,
+                  }
+                : undefined
+            }
             reminders={reminders?.reminders ?? []}
             digestWeekOf={digest?.weekOf ?? null}
           />
@@ -450,8 +470,8 @@ export default function Dashboard({
           <div className="flex items-center justify-between">
             <p className="text-sm text-slate-400">Chỉ số rủi ro toàn cầu (GRI)</p>
             {gri.value !== null && (
-              <span className={`rounded px-2 py-0.5 text-xs font-medium ${griBadgeClass(gri.value)}`}>
-                {griLevelLabel(gri.value)}
+              <span className={`rounded px-2 py-0.5 text-xs font-medium ${DARK_BADGE[griBand(gri.value).id]}`}>
+                {griBand(gri.value).label}
               </span>
             )}
           </div>
@@ -465,7 +485,7 @@ export default function Dashboard({
             <p className="mt-2 text-lg text-slate-500">Chưa có dữ liệu GRI — engine chưa chạy lần nào</p>
           ) : (
             <>
-              <p className={`mt-1 text-4xl font-bold ${griTextClass(gri.value)}`}>
+              <p className={`mt-1 text-4xl font-bold ${DARK_TEXT[griBand(gri.value).id]}`}>
                 {gri.value.toFixed(1)}
               </p>
               <div className="mt-3 h-2 overflow-hidden rounded bg-slate-800">

@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 // Test NotificationCenter (B3-N42 — F4): badge từ data + đã-đọc localStorage
 // per-user + panel render + rỗng graceful.
+// B3-N45 L5: chuông GRI THEO SỰ KIỆN (griEventAlerts) — đứng yên band → 0;
+// Δ≥10 → có; vượt band → id gri-<bandId>-<ngày>; stale (B3-N43) → item riêng.
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import NotificationCenter, { notifReadKey } from "./NotificationCenter";
@@ -8,10 +10,17 @@ import NotificationCenter, { notifReadKey } from "./NotificationCenter";
 const USER_A = "00000000-0000-0000-0000-000000000001";
 const USER_B = "00000000-0000-0000-0000-000000000002";
 
+// History có SỰ KIỆN ở phiên mới nhất: 58 (Cảnh giác) → 60.2 (Nguy cơ cao)
+// = vượt lên band → 1 GRI item id gri-nguy_co_cao-2026-11-17
 const FULL_PROPS = {
   userId: USER_A,
   griValue: 60.2,
   griDate: "2026-11-17",
+  // 45 (Cảnh giác) → 60.2 (Nguy cơ cao): band_up event id gri-nguy_co_cao-2026-11-17
+  griHistory: [
+    { date: "2026-11-16", gri: 45 },
+    { date: "2026-11-17", gri: 60.2 },
+  ],
   reminders: [
     { itemId: 1, name: "Căn hộ Q7", daysSince: 320, overdue: true },
     { itemId: 2, name: "Vàng để bàn", daysSince: 10, overdue: false },
@@ -25,17 +34,18 @@ afterEach(() => {
 });
 
 describe("NotificationCenter (B3-N42 — F4)", () => {
-  it("AC1: badge đếm đúng từ data — GRI ≥26 + overdue reminders + digest (non-overdue không tính)", () => {
+  it("AC1: badge đếm đúng từ data — GRI sự kiện band_up + overdue reminder + digest (non-overdue không tính; đứng yên band không tính)", () => {
     render(<NotificationCenter {...FULL_PROPS} />);
-    // 1 GRI + 1 reminder overdue (item 2 non-overdue bị loại) + 1 digest = 3
-    expect(screen.getByTestId("notif-badge").textContent).toBe("3");
+    // 45→60.2: band_up + Δ15.2≥10 = 2 sự kiện GRI + 1 reminder overdue
+    // (item 2 non-overdue bị loại) + 1 digest = 4 — TRẠNG THÁI GRI ≥26
+    // liên tục KHÔNG còn tạo item (E6)
+    expect(screen.getByTestId("notif-badge").textContent).toBe("4");
   });
 
-  it("GRI dưới ngưỡng 26 + không overdue + không digest → badge ẩn (rỗng graceful)", () => {
+  it("không history + không overdue + không digest → badge ẩn (rỗng graceful)", () => {
     render(
       <NotificationCenter
         userId={USER_A}
-        griValue={10}
         reminders={[{ itemId: 2, name: "Vàng để bàn", daysSince: 10, overdue: false }]}
         digestWeekOf={null}
       />,
@@ -54,8 +64,9 @@ describe("NotificationCenter (B3-N42 — F4)", () => {
     const rawA = window.localStorage.getItem(notifReadKey(USER_A));
     expect(rawA).not.toBeNull();
     const idsA = JSON.parse(rawA!) as string[];
-    expect(idsA).toHaveLength(3);
-    expect(idsA.some((i) => i.startsWith("gri-"))).toBe(true);
+    expect(idsA).toHaveLength(4);
+    expect(idsA).toContain("gri-nguy_co_cao-2026-11-17"); // id THEO SỰ KIỆN
+    expect(idsA).toContain("gri-d10-2026-11-17");
     expect(idsA.some((i) => i.startsWith("reminder-"))).toBe(true);
     expect(idsA.some((i) => i.startsWith("digest-"))).toBe(true);
     // user B KHÔNG bị ghi đè (per-user)
@@ -67,16 +78,16 @@ describe("NotificationCenter (B3-N42 — F4)", () => {
     await waitFor(() => {
       expect(screen.queryByTestId("notif-badge")).toBeNull();
     });
-    // user B mount → vẫn thấy badge 3 (dữ liệu riêng)
+    // user B mount → vẫn thấy badge 4 (dữ liệu riêng per-user)
     render(<NotificationCenter {...FULL_PROPS} userId={USER_B} />);
-    expect(screen.getByTestId("notif-badge").textContent).toBe("3");
+    expect(screen.getByTestId("notif-badge").textContent).toBe("4");
   });
 
   it("panel render đủ items đúng nội dung + đã-đọc mờ đi", () => {
     render(<NotificationCenter {...FULL_PROPS} />);
     fireEvent.click(screen.getByTestId("notif-toggle"));
-    expect(screen.getByTestId("notif-list").textContent).toContain("GRI 60.2");
-    expect(screen.getByTestId("notif-list").textContent).toContain("mức cảnh báo vàng");
+    expect(screen.getByTestId("notif-list").textContent).toContain("GRI vào band Nguy cơ cao");
+    expect(screen.getByTestId("notif-list").textContent).toContain("vào band Nguy cơ cao");
     expect(screen.getByTestId("notif-list").textContent).toContain("Căn hộ Q7 quá hạn định giá");
     expect(screen.getByTestId("notif-list").textContent).toContain(
       "Tổng hợp tuần 2026-11-16 sẵn sàng",
@@ -89,13 +100,107 @@ describe("NotificationCenter (B3-N42 — F4)", () => {
     // đánh dấu đọc → item đầu (GRI) vẫn hiển thị nhưng panel cho nút biến mất item? —
     // items vẫn đủ 3 (đã-đọc chỉ mờ + badge ẩn)
     fireEvent.click(screen.getByTestId("notif-mark-read"));
-    expect(screen.getByTestId("notif-list").children.length).toBe(3);
+    expect(screen.getByTestId("notif-list").children.length).toBe(4);
   });
 
   it("localStorage hỏng (JSON sai) → graceful rỗng, không crash", () => {
     window.localStorage.setItem(notifReadKey(USER_A), "{không-phải-json");
     render(<NotificationCenter {...FULL_PROPS} />);
-    // fallback [] → badge vẫn hiện 3 (không crash khi đọc hỏng)
-    expect(screen.getByTestId("notif-badge").textContent).toBe("3");
+    // fallback [] → badge vẫn hiện 4 (không crash khi đọc hỏng)
+    expect(screen.getByTestId("notif-badge").textContent).toBe("4");
+  });
+});
+
+// ── B3-N45 L5 — chuông GRI THEO SỰ KIỆN (không theo trạng thái) ─────────
+describe("NotificationCenter — chuông GRI theo sự kiện (B3-N45 L5)", () => {
+  afterEach(() => {
+    cleanup();
+    window.localStorage.clear();
+  });
+
+  it("AC2: GRI đứng yên 1 band 5 phiên (Δ nhỏ) → 0 GRI item (chỉ reminder+digest)", () => {
+    render(
+      <NotificationCenter
+        {...FULL_PROPS}
+        griHistory={[
+          { date: "2026-11-10", gri: 60 },
+          { date: "2026-11-11", gri: 60.3 },
+          { date: "2026-11-12", gri: 60.1 },
+          { date: "2026-11-13", gri: 60.5 },
+          { date: "2026-11-17", gri: 60.2 },
+        ]}
+      />,
+    );
+    // 60→60.2 nằm nguyên band Nguy cơ cao, |Δ| <10 → KHÔNG GRI item mới
+    expect(screen.queryByTestId("notif-item-gri-60")).toBeNull();
+    // badge = reminder 1 + digest 1 = 2 (không + GRI)
+    expect(screen.getByTestId("notif-badge").textContent).toBe("2");
+    fireEvent.click(screen.getByTestId("notif-toggle"));
+    expect(screen.getByTestId("notif-list").textContent).not.toContain("GRI vào band");
+  });
+
+  it("AC2: Δ≥10 so phiên trước → có GRI item; vượt LÊN band → id gri-<bandId>-<ngày>", () => {
+    render(
+      <NotificationCenter
+        {...FULL_PROPS}
+        griHistory={[
+          { date: "2026-11-10", gri: 44 },
+          { date: "2026-11-11", gri: 55.2 },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("notif-toggle"));
+    // 44 → 55.2: vừa vượt band (Cảnh giác → Nguy cơ cao) vừa Δ=11.2 ≥10
+    expect(screen.getByTestId("notif-item-gri-nguy_co_cao-2026-11-11")).toBeTruthy();
+    expect(screen.getByTestId("notif-item-gri-d10-2026-11-11")).toBeTruthy();
+    const list = screen.getByTestId("notif-list").textContent!;
+    expect(list).toContain("Nguy cơ cao");
+    expect(list).toContain("biến động mạnh");
+  });
+
+  it("AC3: stale (B3-N43) → item 'Dữ liệu GRI cũ' với N phiên + trụ; không stale → không item", () => {
+    render(
+      <NotificationCenter
+        {...FULL_PROPS}
+        griStale={{ stale: true, staleDays: 6, stalePillars: ["macro", "market"] }}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("notif-toggle"));
+    const staleItem = screen.getByTestId("notif-item-gri-stale");
+    expect(staleItem.textContent).toContain("Dữ liệu GRI cũ");
+    expect(staleItem.textContent).toContain("6 phiên");
+    expect(staleItem.textContent).toContain("macro, market");
+
+    // không stale → không item
+    cleanup();
+    window.localStorage.clear();
+    render(<NotificationCenter {...FULL_PROPS} />);
+    fireEvent.click(screen.getByTestId("notif-toggle"));
+    expect(screen.queryByTestId("notif-item-gri-stale")).toBeNull();
+  });
+
+  it("AC2: history rỗng/ít hơn 2 phiên → không sinh GRI item (không nhiễu, không crash)", () => {
+    render(
+      <NotificationCenter
+        {...FULL_PROPS}
+        griHistory={[{ date: "2026-11-17", gri: 80 }]}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("notif-toggle"));
+    // 1 phiên — không thể so sự kiện → 0 GRI items; vẫn có reminder+digest
+    expect(screen.getByTestId("notif-list").children.length).toBe(2);
+    expect(screen.getByTestId("notif-list").textContent).not.toContain("Khủng hoảng");
+  });
+
+  it("AC1: GRI item dùng nhãn griBand shared — panel không còn nhãn hardcode cũ (E5)", () => {
+    render(<NotificationCenter {...FULL_PROPS} />);
+    fireEvent.click(screen.getByTestId("notif-toggle"));
+    const list = screen.getByTestId("notif-list").textContent!;
+    // nhãn mới plan 4.2 xuất hiện
+    expect(list).toContain("Nguy cơ cao");
+    // nhãn cũ lệch biên không còn
+    for (const old of ["cảnh báo vàng", "mức theo dõi", "cảnh báo đỏ", "rủi ro trung bình"]) {
+      expect(list).not.toContain(old);
+    }
   });
 });
