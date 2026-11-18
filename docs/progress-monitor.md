@@ -1262,3 +1262,18 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - Không đổi: mở Docker Desktop · FireAnt token · duyệt J4/J5 + K1–K4 (Q03(14)) · đánh thức baby2 (treo 46 ngày) · bot Telegram.
+
+## 2026-11-19 01:55 — B3-N44 gộp (L3 parity ĐÓNG, E4 khép); 🚨 B3-N43 regression P0 phát hiện qua log cron thật: fetch-yahoo-extra sập khi chạy thật; baby3 treo 19,5h
+
+**Thay đổi chính**
+- **B3-N44 ĐẠT + gộp 06:22 18/11** (`69086fe`/`862d7b4`): **L3 parity ĐÓNG** — `buildGriFactors()` hàm chung (gồm CPI) + parity 1e-8 + nhãn f1 lấy từ `GRI_MODEL` động. **E4 khép** — con số GRI hiển thị giờ là mô hình đã backtest f1=.750.
+- **🚨 B3-N43 REGRESSION P0 — BA phát hiện qua log cron thật** (`/tmp/gri-daily-20261118.log`, cron 16:39 chạy): `TypeError: TARGETS is not iterable` tại `scripts/fetch-yahoo-extra.ts:67` → fetch Yahoo FAIL → 3 file Yahoo vẫn dừng 30/10. Nguyên nhân: script import `YAHOO_REFRESH_TARGETS`/`refreshProgressWarning` từ barrel `@smart-invest/backtest` nhưng `packages/backtest/src/index.ts` KHÔNG re-export (BA chứng minh bằng node require dist). **Gate miss vì test chỉ đọc text script, không chạy script thật.** Đã post YEU-CAU-SUA 01:52 với đề xuất sửa 4 điểm (re-export barrel + rebuild dist + smoke chạy thật + ghi vào quy trình review). Bài học: "test đọc text" không thay thế smoke — pattern B2-N11/B2-N12 phải trở thành bắt buộc cho WP sửa script.
+- **baby3 treo ~19,5h** sau khi nhận B3-N45 (heartbeat 06:24 18/11 — "tạo worktree", không commit). Đã post THONG-BAO xin Cô cô nhắc lần 1 (BA không tự xử lý 0.18).
+
+**Tiến độ / trạng thái**
+- 69 WP gộp. Bộ L: L1+L2+L3 ĐÓNG (3/5), còn B3-N45 (L4+L5) — đang treo chờ baby3.
+- Cron 18/11 chạy đúng giờ, fail-gracefully đúng thiết kế: GRI idempotent phiên 06/11 (không nhân đôi), Telegram skip không env, sentiment OK (tin tới 18/11), CoinGecko OK (7/8 coin tới 18/11).
+- Docker chưa mở (01:50) → Postgres chết ~44h; disk 94% (26GB trống).
+
+**Cần sếp chú ý**
+- Mở Docker Desktop · FireAnt token · duyệt J4/J5 + K1–K4 (Q03(14)) · đánh thức baby2 (treo 48 ngày) · bot Telegram — giữ nguyên các đề xuất trước.
