@@ -560,3 +560,25 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - **Giữ tư thế chỉ đọc**: không làm agent tự giao dịch kiểu Robinhood Agents (8/10 không muốn AI tự hành động — Vanguard; vùng đỏ pháp lý VN).
 
 ---
+
+## 2026-11-19 — Fmarket FUND360 + Infina/finapp + khung "đánh giá mức độ phù hợp" VN (bù gap 18/11 — lượt ≥08:00 hôm đó không chạy)
+
+**Phát hiện chính**
+
+- **Fmarket — FUND360 (ra mắt 11/03/2026)**: chọn quỹ theo mức độ ưu tiên cá nhân qua **3 chỉ số: Total Return · Sharpe · Max Drawdown** — người dùng tự đặt trọng số ưu tiên; khung câu hỏi "Quỹ nào phù hợp nhất với khẩu vị rủi ro của bạn?". Trước đó "So sánh quỹ" (7/2025) so >22 quỹ theo nhiều tiêu chí. Platform có phép UBCKNN từ 02/04/2018. Chi tiết cơ chế đặt trọng số không đọc được (trang bị cắt).
+- **Khung pháp lý VN về suitability**: chưa có văn bản 2026 quy định riêng bắt buộc app/phần mềm phải làm "đánh giá mức độ phù hợp" — **suitability là nghĩa vụ của TỔ CHỨC có giấy phép tư vấn/khuyến nghị đầu tư** (Luật CK 2019 + quy tắc đạo đức VASB), không phải của phần mềm. Tiền lệ xử phạt tiếp tục được nhắc: UBCKNN phạt CTCP ITP 225 triệu + cấm hoạt động 2 năm (17/04/2026) vì báo cáo phân tích + khuyến nghị mua/bán không phép.
+- **Danh sách app bị UBCKNN cảnh báo** (Passion Invest, Finhay, Tikop, **Infina**, Savenow, BUFF…): nguồn tìm thấy hôm nay KHÔNG ghi ngày — đối chiếu nền tảng UBCKNN thì đây là đợt cảnh báo **2022** (tiếp tục 4/2023) về hoạt động quản lý quỹ/kinh doanh CK chưa phép; **không tìm thấy tin 2026 xác nhận Infina đã nộp/được cấp phép** — trạng thái hiện tại không xác minh được.
+- **Hệ quả so sánh trực tiếp cho Bộ J**: Fmarket FUND360 chứng minh mô hình "3 chỉ số (lợi nhuận · Sharpe · maxDD) + người dùng tự chọn trọng số" đã là **chuẩn thị trường cho chọn quỹ** ở VN — đúng ngôn ngữ mà J2 (template đã backtest hiện CAGR/vol/maxDD) và K1 (kênh hợp hồ sơ) đang dùng. Khác biệt của ta: J2 backtest trên **toàn bộ gia sản đa lớp** (kể cả vàng/sổ/BĐS qua proxy), không chỉ chứng chỉ quỹ; và nối với GRI + X-Ray.
+
+**Nguồn**
+
+- [FUND360 (11/03/2026)](https://fmarket.vn/fmarket-ra-mat-tinh-nang-fund360-nen-tang-du-lieu-giup-ban-chon-quy-theo-tieu-chi-cua-ban) · [So sánh quỹ (7/2025)](https://fmarket.vn/fmarket-ra-mat-tinh-nang-so-sanh-quy) · [Top 7 app CCQ 2026](https://fmarket.vn/top-7-app-mua-chung-chi-quy) (fmarket.vn, xem 19/11)
+- [UBCKNN cảnh báo tư vấn CK trái phép — tiền lệ ITP 225 triệu (17/04/2026)](https://baochinhphu.vn/ubcknn-canh-bao-tu-van-chung-khoan-trai-phep-tren-mang-102260417181257955.htm) (Báo Chính phủ)
+- [UBCKNN khuyến cáo app giao dịch](https://www.ssc.gov.vn/webcenter/portal/ubck/pages_r/l/chitit?dDocName=APPSSCGOVVN162150163) · [cảnh báo 10/2022](https://baochinhphu.vn/canh-bao-ve-cac-ung-dung-dau-tu-chung-khoan-khong-phep-102221029134743224.htm) (ssc.gov.vn; danh sách 2022 — không phải tin 2026)
+
+**Hàm ý cho smart-invest**
+
+- **J2/K1 giữ đúng ngôn ngữ 3 chỉ số + tự chọn trọng số** (chuẩn FUND360) — nhưng khác biệt ở đa lớp gia sản + GRI + X-Ray, không phải ở chỉ số. AC của J2 thêm: hiển thị CAGR + Sharpe + maxDD cho từng template (Sharpe chưa có trong engine E1 — bổ khi làm J2).
+- **K1 KHÔNG giới thiệu/tiêu dùng tên sản phẩm hoặc app nào** — đặc biệt app từng nằm danh sách cảnh báo (nguồn chưa kiểm ngày) → giữ nguyên thiết kế "chỉ LOẠI kênh".
+- **Suitability không áp cho phần mềm không tư vấn** → củng cố vùng XANH của J1–J3 (bảng hỏi tự đánh giá + phân bổ LOẠI tài sản có nhãn tham khảo), J4/J5 + K2–K4 vẫn chờ sếp + Q03(14) vì chạm ranh giới khuyến nghị.
+- Bù gap: ngày 18/11 automation không chạy lượt nghiên cứu nào ≥08:00 (entry monitor 06:05/01:55/22:05 chứng minh); entry này gộp bù.
