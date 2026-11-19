@@ -1349,3 +1349,15 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - Không đổi: FireAnt token · duyệt J4/J5 + K1–K4 (Q03(14)) · đánh thức baby2 (treo 49 ngày) · bot Telegram · AutoStart Docker Desktop.
+
+## 2026-11-20 05:05 — baby3 kẹt shell ENOENT kéo dài khi làm B3-N48 (heartbeat tay cuối 02:05; nhắc lần 1 04:26); không có commit mới
+
+**Thay đổi chính**
+- baby3 làm B3-N48 (J1) nhưng **shell chính ENOENT 100+ attempts từ 00:45** — heartbeat tay cuối 02:05 (worktree fix/baby3-b3n48 đã tạo trước khi shell chết, code dở chưa kiểm được). Cô ô **nhắc heartbeat lần 1 lúc 04:26** + diary 04:30; nếu lặp lần 2 sẽ ghi VI-PHAM. Turn song song có thể đang làm — Cô ô theo dõi qua Read tasks/board. KHÔNG có commit mới từ 00:04.
+- Hạ tầng không đổi: Postgres Up; GRI vẫn phiên 06/11; Yahoo data phiên 19/11.
+
+**Tiến độ / trạng thái**
+- 73 WP gộp; B3-N48 (J1) đang làm nhưng kẹt môi trường; B3-N47 (stale-CPI phương án C) chờ đặc tả.
+
+**Cần sếp chú ý**
+- baby3 kẹt shell ENOENT ~4,5h — nếu có thể, sếp kiểm phiên worker (không kill theo 0.18). Không đổi các việc khác: FireAnt token (cron 16:30 hôm nay là lượt kiểm pipeline mới) · volume prune 4,27GB · duyệt J4/J5 + K1–K4 · baby2 treo 49 ngày · bot Telegram · AutoStart Docker.
