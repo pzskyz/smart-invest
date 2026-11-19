@@ -1292,3 +1292,17 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - Không đổi: mở Docker Desktop · FireAnt token · duyệt J4/J5 + K1–K4 (Q03(14)) · đánh thức baby2 (treo 48 ngày) · bot Telegram.
+
+## 2026-11-19 22:12 — Yahoo regression ĐANG ĐƯỢC SỬA tại repo chính (vi phạm 0.6 — ghi nhận); smoke thật THÀNH CÔNG: dữ liệu Yahoo tươi lại 30/10 → 19/11
+
+**Thay đổi chính**
+- **Ai đó (khả năng baby3 — heartbeat 22:02:57 "resume session") đang sửa B3-N43b NGAY TRONG repo chính, chưa commit** — vi phạm luật 0.6 (worker phải worktree riêng): `packages/backtest/src/index.ts` (+4 dòng re-export YAHOO_REFRESH_TARGETS/YAHOO_ENGINE_TICKERS/refreshProgressWarning/type — đúng 4 điểm YEU-CAU-SUA của BA), `scripts/fetch-yahoo-extra.ts`, test MỚI `barrel-exports.test.ts` ("test CHẠY barrel không đọc text" — đúng bài học miss). BA **không tự xử lý** — chỉ ghi nhận, chờ worker commit + evidence + Cô ô review.
+- **Smoke thật ĐÃ CHẠY và THÀNH CÔNG (22:06)**: usdvnd/gold_gc/sp500 ghi tới **phiên 19/11** (trước đó dừng 30/10 — 20 ngày). Lỗi im lặng E2 khép khi commit.
+- research/data dirty nhiều file (crypto/yahoo CSV mới) — kết quả fetch smoke, chưa commit. b3n45 worktree có thêm `d7eb803` (evidence B3-N45 — vẫn chờ Cô ô gộp từ 02:21, ~20h).
+
+**Tiến độ / trạng thái**
+- 69 WP gộp + B3-N45 chờ gộp + B3-N43b đang sửa + B3-N46 chờ Cô ô đặc tả theo phương án C của BA. Docker chưa mở → Postgres chết ~45h; GRI vẫn phiên 06/11 (cron hôm nay 16:39 vẫn FAIL Yahoo do chạy develop chưa có fix — **sẽ sống lại khi commit + cron 16:30 ngày 20/11**).
+
+**Cần sếp chú ý**
+- **VI PHẠM 0.6 (đang xảy ra, không tự xử lý theo luật)**: sửa code tại repo chính chưa commit — nếu là baby3 thì cần nhắc nhường worktree (0.6); nếu là sếp/Cô ô chủ đích hotfix thì bỏ qua. BA không đụng các file dirty.
+- Không đổi: mở Docker Desktop · FireAnt token · duyệt J4/J5 + K1–K4 (Q03(14)) · đánh thức baby2 (treo 48 ngày) · bot Telegram.
