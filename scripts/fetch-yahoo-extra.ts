@@ -11,7 +11,7 @@
  * Cột chuẩn date,ticker,close,open,high,low,volume. KHÔNG key, KHÔNG credential.
  */
 
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -64,7 +64,9 @@ function toRows(r: ChartResult, csvTicker: string): string[] {
 }
 
 async function main(): Promise<void> {
-  for (const [quote, file, ticker] of TARGETS) {
+  // B3-N43b: target giờ là object {quote,file,ticker} (YahooRefreshTarget từ engine)
+  // — destructuring cũ kiểu tuple làm sập script thật (TypeError "not iterable").
+  for (const { quote, file, ticker } of TARGETS) {
     try {
       const r = await fetchYahoo(quote);
       if (!r) {
