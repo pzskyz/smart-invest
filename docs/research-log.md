@@ -582,3 +582,32 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - **K1 KHÔNG giới thiệu/tiêu dùng tên sản phẩm hoặc app nào** — đặc biệt app từng nằm danh sách cảnh báo (nguồn chưa kiểm ngày) → giữ nguyên thiết kế "chỉ LOẠI kênh".
 - **Suitability không áp cho phần mềm không tư vấn** → củng cố vùng XANH của J1–J3 (bảng hỏi tự đánh giá + phân bổ LOẠI tài sản có nhãn tham khảo), J4/J5 + K2–K4 vẫn chờ sếp + Q03(14) vì chạm ranh giới khuyến nghị.
 - Bù gap: ngày 18/11 automation không chạy lượt nghiên cứu nào ≥08:00 (entry monitor 06:05/01:55/22:05 chứng minh); entry này gộp bù.
+
+## 2026-11-19 — K0 POC nguồn dữ liệu cơ bản doanh nghiệp (B3-N46 — bẫy mạng + cấu trúc URL đổi)
+
+**Phát hiện chính (probe thật 02:00–02:50 ICT, raw `/tmp/b3n46/`)**
+
+- **finfo-api.vndirect.com.vn KHÔNG tới được từ mạng này** — timeout 20–25s × 2 lượt hôm nay (IPv4 force vẫn HTTP=000, IP trống) — trùng khớp B3-N02 (29/10). API không chết (docs cộng đồng VNDS/vnquant xác nhận format `financial_statements` free/no-token) — là giới hạn egress mạng dev hiện tại. **finfo.vn (site sản phẩm) DNS chết** — `Could not resolve host`.
+- **CafeF đã ĐỔI CẤU TRÚC URL trang doanh nghiệp**: path cũ `s.cafef.vn/hose-VCB/financial-statement.chn` → 301 rồi 404. Path đúng hiện tại: `https://cafef.vn/du-lieu/hose/vcb-ngan-hang-thuong-mai-co-phan-ngoai-thuong-viet-nam.chn` (HTTP 200, 480KB, có mục BCTC + Tổng tài sản) + trang BCTC `cafef.vn/du-lieu/tai-bao-cao-tai-chinh/vcb.chn`. Bài học K2: scraper phải có regression check + URL phải lưu cấu hình được.
+- **FireAnt root `api.fireant.vn` KHÔNG phải docs API** (landing công ty 15KB) — docs cộng đồng định vị path fundamentals là `/companies/{symbol}/finance/income-statement|balance-sheet|cash-flow`; probe KHÔNG token trả **404 HTML IIS** (không phải 401) — không suy ra được gì thêm trước khi có token.
+- **VNDIRECT có Open API chính thức (MCP/OAuth 2.0 — chỉ đọc, miễn phí)** ngoài finfo unofficial — tiềm năng thay thế dài hạn; đăng ký cần TK VNDIRECT → quyết định sếp.
+- **SSI FastConnect/MCP**: `guide.ssi.com.vn` 200 (5.3MB, 44 mentions FastConnect); API key miễn phí NHƯNG phải mở TK SSI; SSI MCP chính thức công bố tra cứu BCTC + thông tin doanh nghiệp.
+
+**Hàm ý cho smart-invest**
+
+- Exit K0: nguồn CHÍNH = CafeF (duy nhất chạy được thật, free/no-token); fallback FireAnt-when-token / finfo-when-network / SSI-when-key. Không cần mệnh đề "K2 chỉ dùng giá + tin".
+- K2 scraper CafeF bắt buộc kèm regression check (pattern B3-N43: lastCsvDate/WARN khi không tiến) + URL cấu hình được — rủi ro cấu trúc đổi đã xảy ra thật.
+- Firewall pháp lý K2 giữ nguyên: dữ liệu BCTC chỉ dùng để SOI (mô tả fact), KHÔNG khuyến nghị mua/bán.
+
+## 2026-11-19 — K0 bổ sung (baby3 lượt kế): `api-finfo.vndirect.com.vn` SỐNG nhưng BCTC chết 2020-09-30 — host khác `finfo-api` bị timeout
+
+**Phát hiện chính (probe thật 19/11 ~01:50–01:58 ICT — trước lượt K0 02:00, raw /tmp/b3n46/)**
+
+- **`api-finfo.vndirect.com.vn` (host KHÁC `finfo-api.vndirect.com.vn`) — HTTP 200, KHÔNG token**: `GET /v4/financial_statements?q=code:VCB&size=3&page=1` → JSON `totalElements:28726` (itemCode/numericValue/fiscalDate — BCTC cấu trúc đầy đủ). Giải quyết một phần câu hỏi "finfo timeout" của entry trên: còn 1 host sống khác.
+- **NHƯNG dataset dừng 2020-09-30**: `order=-fiscal_date` lẫn `order=fiscal_date` đều trả `fiscalDate:"2020-09-30"`; range `fiscal_date:2024/2025/2026` → `totalElements:0`. → **BCTC finfo CHẾT 5 năm im lặng** (bài học B3-N43: sống ≠ tươi — phải probe mốc thời gian, không chỉ HTTP 200).
+- **FireAnt fundamentals KHÔNG token → 404 HTML IIS** (khớp entry trên); **SSI FCData PDF** probe HTTP 200 1.435.514 bytes 19 trang (bổ sung bằng chứng cho entry trên).
+
+**Hàm ý**
+
+- **Fallback `finfo-when-network` của Exit K0 HẠ CẤP**: finfo chỉ có BCTC đến 2020 — KHÔNG dùng được cho K2 (cần BCTC gần). Exit CHÍNH giữ nguyên **CafeF**; fallback thực dụng còn: FireAnt-when-token (sạch license nhất khi có) → SSI-when-key.
+- Lần sau probe nguồn "chết hay sống" phải kèm **mốc thời gian data mới nhất**, không chỉ HTTP 200 (ghi vào checklist K2 verify khi có token FireAnt: fetch income-statement + so năm mới nhất).
