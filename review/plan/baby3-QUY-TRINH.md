@@ -763,3 +763,17 @@ Nguồn: docs/proposal-bo-tinh-nang-L-J-K-2026-11-17.md mục Bộ K bảng WP K
 3. Exit: chọn 1 nguồn chính + ≥2 fallback ghi rõ lý do; nếu 0 nguồn khả thi không chi tiền → ghi mệnh đề ngoại lệ "K2 chỉ dùng giá + tin" (pattern B3-N05).
 
 **AC**: AC1 bảng ≥4 nguồn × 6 tiêu chí có bằng chứng thật (link + ngày + proof); AC2 ≥2 fallback khả dụng; AC3 exit quyết nguồn chính (hoặc mệnh đề ngoại lệ) có lý do; AC4 evidence file `review/plan/evidence/B3-N46-*.md` đúng template + entry research-log nếu phát hiện mới (đúng template, nối cuối); AC5 KHÔNG code sản phẩm (chỉ script thử nghiệm ngoài src nếu cần, KHÔNG commit vào apps/packages). Post `CHO-REVIEW B3-N46` khi xong. Gộp = evidence + bảng (nếu có file docs) → K2 chờ sếp + Q03(14).
+
+### B3-N48 — Bộ J J1: Bảng hỏi → hồ sơ 5 bậc (engine PURE — KHÔNG UI, KHÔNG hiển thị user; BA đề xuất Bộ J 23:14 — duyệt Q08 phần (A); đặc tả 00:15 20/11)
+
+Nguồn: docs/proposal-bo-tinh-nang-L-J-K-2026-11-17.md mục Bộ J bảng WP J1 (Module C1 — yêu cầu gốc C). Part (A) đã duyệt: engine PURE, KHÔNG nêu mã/sản phẩm, KHÔNG hiển thị cho user (UI là J5 — CHỜ SẾP). KHÔNG cần Postgres.
+
+**Nội dung:**
+
+1. Engine `investor-profile.ts` (packages/backtest): 8–10 câu hỏi tiếng Việt — mục tiêu, thời hạn, mức sụt chịu được (hỏi bằng VND trên số dư thật: "100 triệu còn 80 triệu sau 3 tháng — bạn làm gì?"), nhu cầu thanh khoản, độ ổn định thu nhập, kinh nghiệm, ràng buộc (vd "không crypto"); mỗi lựa chọn có điểm minh bạch → tổng điểm → 1 trong 5 bậc: Bảo thủ / Thận trọng / Cân bằng / Tăng trưởng / Chủ động.
+2. Result gồm: per-question scores + tổng + bậc + lý do "vì sao bạn là X" + disclaimer "công cụ tự đánh giá tham khảo — KHÔNG phải tư vấn đầu tư"; người dùng tự chọn bậc khác được → ghi nhận lệch (override: {chosen, scoredBand}).
+3. Ràng buộc user (vd "không crypto") được ghi nhận trong result cho J2 dùng (loại lớp tài sản tương ứng).
+
+**Ràng buộc:** KHÔNG Postgres, KHÔNG UI, KHÔNG API (J5 mới nối DB/UI — chờ sếp + Q03(14)); deny-list test quét output KHÔNG chứa tên mã/quỹ/sản phẩm đầu tư (chuẩn B3-N39); điểm và biên bậc đặt làm hằng export (J2/J3 dùng lại).
+
+**AC**: AC1 scoreProfile(answers) pure deterministic + per-question scores minh bạch (test); AC2 biên 5 bậc đúng (test điểm biên giữa các bậc); AC3 override ghi nhận lệch (test); AC4 ràng buộc ghi nhận (test); AC5 ≥8 test + deny-list + tsc/eslint XANH + <800 dòng + scope packages/backtest. Post `CHO-REVIEW B3-N48` khi xong. Gộp xong → J2 (B3-N49).
