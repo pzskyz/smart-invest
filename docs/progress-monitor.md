@@ -1306,3 +1306,15 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - **VI PHẠM 0.6 (đang xảy ra, không tự xử lý theo luật)**: sửa code tại repo chính chưa commit — nếu là baby3 thì cần nhắc nhường worktree (0.6); nếu là sếp/Cô ô chủ đích hotfix thì bỏ qua. BA không đụng các file dirty.
 - Không đổi: mở Docker Desktop · FireAnt token · duyệt J4/J5 + K1–K4 (Q03(14)) · đánh thức baby2 (treo 48 ngày) · bot Telegram.
+
+## 2026-11-19 22:45 — ✅ POSTGRES SỐNG LẠI: sếp hỏi "docker có sẵn mà sao chết?" → BA chẩn đoán + mở Docker + start si-postgres (pg_isready OK, port 5533)
+
+**Thay đổi chính**
+- **Nguyên nhân chết (chẩn đoán từ log Docker):** Docker Desktop cài `AutoStart=false` → máy reboot 20:23 17/11 → Docker không tự sống; lần mở tay 20:25 17/11 tự terminate ngay (log 4 dòng "launching → auto start: false → terminating") → `docker.sock` không tồn tại ~49h. Container si-postgres (restart=no) chết theo VM.
+- **Đã xử lý (theo yêu cầu trực tiếp sếp):** `open -a Docker` → daemon sống sau 5s; `docker start si-postgres` → **pg_isready accepting connections**, port 127.0.0.1:5533 đúng contract; monitoring/face-attendance tự sống theo restart policy riêng.
+- **Hệ quả:** pipeline DB sống — api vitest, J4/J5, K2+ chạy lại được. Cron GRI 16:30 ngày 20/11 sẽ chạy wrapper mới (P2 động) — nhưng VN-Index vẫn 06/11 nếu không có FireAnt token.
+- Disk 95% (25GB trống); docker volumes: 4,267GB reclaimable (36 volume test cũ) — chờ sếp duyệt prune.
+
+**Cần sếp chú ý**
+- Đề xuất bật **AutoStart Docker Desktop** (đỡ lặp lại sau mỗi reboot — ảnh hưởng máy chung nên để sếp quyết: setting → General → "Start Docker Desktop when you sign in").
+- FIREANT_TOKEN (GRI VN-Index vẫn 06/11) · duyệt volume prune 4,27GB · duyệt J4/J5 + K1–K4 (Q03(14)) · đánh thức baby2 · bot Telegram.
