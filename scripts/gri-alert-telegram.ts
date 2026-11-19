@@ -1,17 +1,17 @@
 /**
  * B3-N19 — GRI Alert qua Telegram (N1/F2, plan v0.7 mục 15).
  *
- * Đọc gri_daily.csv → GRI mới vs snapshot trước → điều kiện:
- *   - GRI vượt 76 (RED cao)
- *   - GRI vượt 51 (AMBER/ORANGE ranh cảnh báo)
- *   - Δ ≥ 10 điểm so với phiên trước (nhảy nhanh bất thường)
+ * B3-N45 L5: đọc gri_daily.csv → lịch sử GRI → SỰ KIỆN (evaluateLatestEvents
+ * theo griEventAlerts từ shared — L4 band một nguồn): vượt LÊN band /
+ * Δ≥10/phiên / |Δ|≥20/7 phiên. GRI đứng yên trong band → KHÔNG gửi (bắt lỗi
+ * nhiễu E6). Id sự kiện `gri-<kind>-<date>` idempotent.
  * Thỏa → POST sendMessage Telegram (chat_id từ env). Wording bắt buộc có
  * disclaimer KHÔNG tư vấn đầu tư.
  *
  * KHÔNG TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID → skip im lặng exit 0
  * (giống FireAnt fallback — không fail pipeline cron).
- * Idempotent: state /tmp/gri-alert-last.json — cùng ngày + cùng lý do đã
- * gửi → không gửi lại (cron chạy nhiều lần/ngày không spam).
+ * Idempotent: state /tmp/gri-alert-last.json — id sự kiện đã gửi → không
+ * gửi lại (cron chạy nhiều lần/ngày không spam).
  *
  * Cách chạy: npx tsx scripts/gri-alert-telegram.ts
  */
@@ -19,50 +19,42 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { griBand, griEventAlerts, type GriEventAlert } from "@smart-invest/shared";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(__dirname, "..", "research", "data");
 const GRI_CSV = join(DATA_DIR, "gri_daily.csv");
 const STATE_FILE = "/tmp/gri-alert-last.json";
 
+/**
+ * B3-N45 L5 — alert THEO SỰ KIỆN (không theo trạng thái): sự kiện từ
+ * griEventAlerts (packages/shared) — vượt LÊN band / Δ≥10 / Δ≥20-7 phiên;
+ * band từ griBand một nguồn (L4). Id = sự kiện → idempotent tự nhiên.
+ */
+
 export interface AlertDecision {
-  /** Có gửi alert không */
   shouldAlert: boolean;
-  /** Lý do (ngưỡng vượt) — hiển thị trong tin */
-  reason: string;
+  /** Các sự kiện của phiên mới nhất (id theo sự kiện) */
+  events: GriEventAlert[];
   /** GRI phiên mới nhất */
   current: number;
-  /** GRI phiên trước (so Δ) */
-  previous: number;
-  /** Δ = current - previous */
-  delta: number;
+  date: string;
 }
 
-/**
- * Đánh giá điều kiện alert — export cho test.
- * Điều kiện: GRI > 76 | GRI > 51 | Δ ≥ 10 (so phiên trước).
- */
-export function evaluateAlert(
-  current: number,
-  previous: number,
+/** Chọn sự kiện của PHIÊN MỚI NHẤT từ lịch sử GRI — export cho test */
+export function evaluateLatestEvents(
+  history: Array<{ date: string; gri: number }>,
 ): AlertDecision {
-  const delta = Number((current - previous).toFixed(2));
-  let reason: string | null = null;
-  if (current > 76) reason = "76";
-  else if (current > 51) reason = "51";
-  else if (Math.abs(delta) >= 10) reason = `nhảy ≥10 điểm/24h`;
-
-  if (!reason) {
-    return { shouldAlert: false, reason: "", current, previous, delta };
-  }
-  return { shouldAlert: true, reason, current, previous, delta };
+  const sorted = [...history].sort((a, b) => (a.date < b.date ? -1 : 1));
+  const last = sorted[sorted.length - 1];
+  if (!last) return { shouldAlert: false, events: [], current: 0, date: "" };
+  const events = griEventAlerts(sorted).filter((e) => e.date === last.date);
+  return { shouldAlert: events.length > 0, events, current: last.gri, date: last.date };
 }
 
-/** Đọc 2 giá trị GRI cuối từ gri_daily.csv → [current, previous, date] */
-export function readLastTwoGri(
-  csvPath = GRI_CSV,
-): [number, number, string] | null {
-  if (!existsSync(csvPath)) return null;
+/** Đọc lịch sử GRI từ gri_daily.csv (sorted ascending) */
+export function readGriHistory(csvPath = GRI_CSV): Array<{ date: string; gri: number }> {
+  if (!existsSync(csvPath)) return [];
   const lines = readFileSync(csvPath, "utf-8").trim().split("\n");
   const rows: Array<{ date: string; gri: number }> = [];
   for (let i = 1; i < lines.length; i++) {
@@ -72,15 +64,8 @@ export function readLastTwoGri(
       rows.push({ date, gri });
     }
   }
-  if (rows.length < 2) return null;
   rows.sort((a, b) => (a.date < b.date ? -1 : 1));
-  const last = rows[rows.length - 1];
-  const prev = rows[rows.length - 2];
-  return [last.gri, prev.gri, last.date];
-}
-
-function stateKey(date: string, reason: string): string {
-  return `${date}|${reason}`;
+  return rows;
 }
 
 /** Đọc state đã-gửi (idempotent) */
@@ -112,32 +97,35 @@ async function main(): Promise<void> {
     process.exit(0);
   }
 
-  const pair = readLastTwoGri();
-  if (!pair) {
+  const history = readGriHistory();
+  if (history.length < 2) {
     console.log("B3-N19: gri_daily.csv thiếu ≥2 phiên — skip alert.");
     process.exit(0);
   }
-  const [current, previous, date] = pair;
-  const decision = evaluateAlert(current, previous);
+  const decision = evaluateLatestEvents(history);
   if (!decision.shouldAlert) {
     console.log(
-      `B3-N19: GRI ${date} = ${current} (Δ ${decision.delta}) — không vượt ngưỡng, không gửi.`,
+      `B3-N19: GRI ${decision.date} = ${decision.current.toFixed(1)} — không có sự kiện mới (đứng yên band, Δ nhỏ), không gửi.`,
     );
     process.exit(0);
   }
 
-  // Idempotent: cùng ngày + cùng lý do đã gửi → skip
+  // Idempotent: id sự kiện đã gửi → skip
   const sent = readSentState();
-  const key = stateKey(date, decision.reason);
-  if (sent.has(key)) {
-    console.log(`B3-N19: alert ${key} đã gửi trước đó — skip (idempotent).`);
+  const newEvents = decision.events.filter((e) => !sent.has(e.id));
+  if (newEvents.length === 0) {
+    console.log("B3-N19: sự kiện đã gửi trước đó — skip (idempotent).");
     process.exit(0);
   }
 
-  const sign = decision.delta >= 0 ? `+${decision.delta.toFixed(1)}` : decision.delta.toFixed(1);
+  const bandLabel = griBand(decision.current).label;
+  const reasons = newEvents.map((e) => e.label).join("; ");
+  const staleNote = decision.events.some((e) => e.kind === "band_up")
+    ? ""
+    : ""; // stale hiển thị ở digest/chuông web — Telegram giữ tin gọn
   const text =
-    `⚠️ GRI hôm nay ${decision.current.toFixed(1)} (${sign} so phiên trước) — vượt ngưỡng ${decision.reason}. ` +
-    `Xem chi tiết: #/gri\n\n` +
+    `⚠️ GRI phiên ${decision.date} = ${decision.current.toFixed(1)} — band ${bandLabel}. ` +
+    `Sự kiện: ${reasons}.${staleNote} Xem chi tiết: #/gri\n\n` +
     `Mô phỏng dựa trên dữ liệu lịch sử — tham khảo, KHÔNG phải tư vấn mua/bán đầu tư.`;
 
   const url = `https://api.telegram.org/bot${token}/sendMessage`;
@@ -150,10 +138,10 @@ async function main(): Promise<void> {
     console.error(`B3-N19: Telegram sendMessage HTTP ${res.status} — gửi thất bại.`);
     process.exit(1);
   }
-  sent.add(key);
+  for (const e of newEvents) sent.add(e.id);
   writeSentState(sent);
   console.log(
-    `B3-N19: đã gửi alert Telegram — GRI ${date} = ${decision.current.toFixed(1)} (${sign}), ngưỡng ${decision.reason}.`,
+    `B3-N19: đã gửi alert Telegram — GRI ${decision.date} = ${decision.current.toFixed(1)}, band ${bandLabel}, sự kiện: ${reasons}.`,
   );
 }
 

@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { API_BASE_URL, http } from "./api.js";
+// B3-N45 L4: band MỘT NGUỒN từ packages/shared (plan 4.2) — hết thang local
+// lệch biên 51 với Dashboard/Telegram (E5).
+import { griBand } from "@smart-invest/shared";
 
 // ── Types (CONTRACT /api/gri/current + /api/gri/history — B3-N12/B3-N13) ──
 
@@ -28,26 +31,7 @@ interface GriHistory {
   contract?: string;
 }
 
-// ── Band màu theo ngưỡng R16 (26/51/76) ─────────────────────
-
-interface Band {
-  label: string;
-  textClass: string;
-  barClass: string;
-}
-
-function griBand(gri: number): Band {
-  if (gri < 26) {
-    return { label: "LOW (dưới 26)", textClass: "text-emerald-600", barClass: "bg-emerald-500" };
-  }
-  if (gri < 51) {
-    return { label: "AMBER trung bình (26–51)", textClass: "text-amber-600", barClass: "bg-amber-500" };
-  }
-  if (gri < 76) {
-    return { label: "ORANGE cao (51–76)", textClass: "text-orange-600", barClass: "bg-orange-500" };
-  }
-  return { label: "RED rủi ro cao (≥76)", textClass: "text-red-600", barClass: "bg-red-500" };
-}
+// ── Band màu — dùng griBand() MỘT NGUỒN từ @smart-invest/shared (L4) ──────
 
 // ── Sparkline SVG inline (không dependency) ──────────────────
 

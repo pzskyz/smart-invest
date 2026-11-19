@@ -13,6 +13,8 @@
  * (disclaimer "Tổng hợp thông tin — KHÔNG phải khuyến nghị đầu tư.").
  */
 
+import { griBand } from "@smart-invest/shared";
+
 export interface DigestPortfolioSummary {
   totalVND: number;
   byCurrency?: Array<{
@@ -27,6 +29,10 @@ export interface DigestPortfolioSummary {
 export interface DigestGriCurrent {
   value: number | null;
   date?: string | null;
+  /** B3-N45: nhãn độ tươi B3-N43 pass-through — stale → dòng "dữ liệu cũ N phiên" */
+  stale?: boolean;
+  staleDays?: number;
+  stalePillars?: string[];
 }
 
 export interface DigestReminder {
@@ -79,13 +85,6 @@ export function mondayOf(d: Date): string {
   return `${m.getFullYear()}-${mo}-${dd}`;
 }
 
-function griLevel(v: number): string {
-  if (v >= 76) return "cảnh báo đỏ";
-  if (v >= 51) return "cảnh báo vàng";
-  if (v >= 26) return "theo dõi";
-  return "bình thường";
-}
-
 /**
  * buildWeeklyDigest — pure, không DB. Input thiếu → section tương ứng bị bỏ
  * qua (không sinh dòng rỗng/vô nghĩa).
@@ -104,15 +103,20 @@ export function buildWeeklyDigest(input: DigestInput, now: Date = new Date()): W
   }
 
   if (input.griCurrent) {
-    const { value, date } = input.griCurrent;
-    sections.push({
-      title: "GRI hiện tại",
-      lines: [
-        value === null || value === undefined || !Number.isFinite(value)
-          ? "Chưa có dữ liệu GRI phiên gần nhất."
-          : `GRI ${Math.round(value * 10) / 10}${date ? ` (phiên ${date})` : ""} — mức ${griLevel(value)}.`,
-      ],
-    });
+    const { value, date, stale, staleDays, stalePillars } = input.griCurrent;
+    const lines =
+      value === null || value === undefined || !Number.isFinite(value)
+        ? ["Chưa có dữ liệu GRI phiên gần nhất."]
+        : [
+            `GRI ${Math.round(value * 10) / 10}${date ? ` (phiên ${date})` : ""} — band ${griBand(value).label}.`,
+          ];
+    // B3-N45: nhãn độ tươi B3-N43 vào digest
+    if (stale === true) {
+      lines.push(
+        `⚠️ dữ liệu cũ ${staleDays ?? "?"} phiên — ${(stalePillars ?? []).join(", ")}.`,
+      );
+    }
+    sections.push({ title: "GRI hiện tại", lines });
   }
 
   if (input.reminders) {

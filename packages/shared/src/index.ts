@@ -284,3 +284,164 @@ export interface LoginResponse {
   token: string;
   userId: string;
 }
+
+// ── B3-N45 L4 — thang band GRI plan 4.2 (MỘT NGUỒN cho mọi bề mặt) ──────
+// Trước đây 4 bề mặt dùng 4 thang lệch nhau (E5: GRI 60,49 mang 4 nhãn
+// khác nhau — Dashboard "rủi ro cao" biên ≤51, GriPage "ORANGE" biên <51,
+// Telegram ">51 AMBER", chuông "cảnh báo vàng"). Mọi bề mặt giờ gọi griBand()
+// từ đây — KHÔNG hardcode band nữa.
+
+export type GriBandId = "an_toan" | "canh_giac" | "nguy_co_cao" | "khung_hoang";
+
+export interface GriBand {
+  id: GriBandId;
+  /** Nhãn tiếng Việt theo plan 4.2 */
+  label: string;
+  /** Miêu tả khoảng (hiển thị) */
+  range: string;
+  /** Tailwind màu chữ — xanh/vàng/cam/đỏ */
+  textClass: string;
+  /** Tailwind cho badge */
+  badgeClass: string;
+  /** Tailwind cho bar sparkline */
+  barClass: string;
+}
+
+/** Bảng band theo plan 4.2: [0,26) · [26,51) · [51,76) · [76,100] */
+export const GRI_BANDS: Array<{ max: number; band: GriBand }> = [
+  {
+    max: 26,
+    band: {
+      id: "an_toan",
+      label: "An toàn",
+      range: "[0,26)",
+      textClass: "text-emerald-600",
+      badgeClass: "bg-emerald-100 text-emerald-800",
+      barClass: "bg-emerald-500",
+    },
+  },
+  {
+    max: 51,
+    band: {
+      id: "canh_giac",
+      label: "Cảnh giác",
+      range: "[26,51)",
+      textClass: "text-amber-600",
+      badgeClass: "bg-amber-100 text-amber-800",
+      barClass: "bg-amber-500",
+    },
+  },
+  {
+    max: 76,
+    band: {
+      id: "nguy_co_cao",
+      label: "Nguy cơ cao",
+      range: "[51,76)",
+      textClass: "text-orange-600",
+      badgeClass: "bg-orange-100 text-orange-800",
+      barClass: "bg-orange-500",
+    },
+  },
+  {
+    max: Number.POSITIVE_INFINITY,
+    band: {
+      id: "khung_hoang",
+      label: "Khủng hoảng",
+      range: "[76,100]",
+      textClass: "text-red-600",
+      badgeClass: "bg-red-100 text-red-800",
+      barClass: "bg-red-500",
+    },
+  },
+];
+
+/** griBand — HÀM DUY NHẤT xếp band theo thang plan 4.2 (L4).
+ * v < 0 hoặc > 100 → band biên gần nhất (clamp 0-100). */
+export function griBand(v: number): GriBand {
+  const x = Math.min(100, Math.max(0, v));
+  for (const entry of GRI_BANDS) {
+    if (x < entry.max) return entry.band;
+  }
+  return GRI_BANDS[GRI_BANDS.length - 1]!.band;
+}
+
+/** Thứ tự nghiêm trọng band (để so "vượt LÊN band") */
+export function griBandRank(id: GriBandId): number {
+  return GRI_BANDS.findIndex((b) => b.band.id === id);
+}
+
+// ── B3-N45 L5 — chuông GRI theo SỰ KIỆN (không theo trạng thái) ─────────
+// Trạng thái (GRI ≥26 liên tục) tạo nhiễu hằng ngày (E6). Thông báo chỉ khi:
+//   (a) vượt LÊN 1 band so phiên trước;
+//   (b) |Δ| ≥ 10 so phiên trước;
+//   (c) |Δ| ≥ 20 trong 7 phiên.
+// id THEO SỰ KIỆN: band-up → `gri-<bandId>-<ngày vào band>`; Δ → `gri-d10-<date>`
+// / `gri-d20-<date>`. Đứng yên 1 band + Δ nhỏ → 0 thông báo mới.
+
+export interface GriHistoryPoint {
+  date: string;
+  gri: number;
+}
+
+export interface GriEventAlert {
+  /** id sự kiện — idempotent (chuông/Telegram dùng làm key đã-gửi) */
+  id: string;
+  kind: "band_up" | "delta10" | "delta20_7";
+  /** Phiên sự kiện xảy ra */
+  date: string;
+  bandId?: GriBandId;
+  /** Nhãn hiển thị (từ griBand — một nguồn L4) */
+  label: string;
+  detail: string;
+}
+
+export function griEventAlerts(history: GriHistoryPoint[]): GriEventAlert[] {
+  const sorted = [...history].sort((a, b) => (a.date < b.date ? -1 : 1));
+  const events: GriEventAlert[] = [];
+  for (let i = 1; i < sorted.length; i++) {
+    const cur = sorted[i]!;
+    const prev = sorted[i - 1]!;
+    const curBand = griBand(cur.gri);
+    const prevBand = griBand(prev.gri);
+
+    // (a) vượt LÊN band
+    if (griBandRank(curBand.id) > griBandRank(prevBand.id)) {
+      events.push({
+        id: `gri-${curBand.id}-${cur.date}`,
+        kind: "band_up",
+        date: cur.date,
+        bandId: curBand.id,
+        label: `GRI vào band ${curBand.label}`,
+        detail: `${cur.gri.toFixed(1)} (phiên ${cur.date}) — vượt lên từ band ${prevBand.label} (${prev.gri.toFixed(1)}).`,
+      });
+    }
+
+    // (b) Δ ≥ 10 so phiên trước
+    const d1 = cur.gri - prev.gri;
+    if (Math.abs(d1) >= 10) {
+      events.push({
+        id: `gri-d10-${cur.date}`,
+        kind: "delta10",
+        date: cur.date,
+        label: `GRI nhảy ${d1 >= 0 ? "+" : ""}${d1.toFixed(1)} điểm/phiên`,
+        detail: `${prev.gri.toFixed(1)} → ${cur.gri.toFixed(1)} (phiên ${cur.date}) — biến động mạnh ≥10 điểm.`,
+      });
+    }
+
+    // (c) |Δ| ≥ 20 trong 7 phiên
+    if (i >= 7) {
+      const week = sorted[i - 7]!;
+      const d7 = cur.gri - week.gri;
+      if (Math.abs(d7) >= 20) {
+        events.push({
+          id: `gri-d20-${cur.date}`,
+          kind: "delta20_7",
+          date: cur.date,
+          label: `GRI biến động ${d7 >= 0 ? "+" : ""}${d7.toFixed(1)} điểm/7 phiên`,
+          detail: `${week.gri.toFixed(1)} → ${cur.gri.toFixed(1)} (phiên ${cur.date}) — vượt ngưỡng 20 điểm/7 phiên.`,
+        });
+      }
+    }
+  }
+  return events;
+}
