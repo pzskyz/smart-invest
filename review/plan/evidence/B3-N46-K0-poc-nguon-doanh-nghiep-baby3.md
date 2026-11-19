@@ -14,12 +14,12 @@ Ký hiệu: ✅ = probe thật thành công hôm nay (kèm HTTP + ngày) · ⚠�
 |---|---|---|
 | Chi phí | Miễn phí | Community docs xác nhận API nội bộ dùng trực tiếp không token |
 | License/điều khoản | Không chính thức — KHÔNG có docs công bố từ VNDIRECT cho finfo-api | WebSearch 19/11: docs chính thức không tồn tại; tham khảo package cộng đồng [VNDS (R)](https://rdrr.io/github/phamdinhkhanh/VNDS/src/R/tq_company_info.R) + [vnquant #6](https://github.com/phamdinhkhanh/vnquant/issues/6) |
-| Độ ổn định API | **KHÔNG đo được từ mạng này**: timeout 20–25s × 3 lượt (29/10 B3-N02 + 19/11 IPv4 force ×2, `HTTP=000 IP=trống`) | curl log `/tmp/b3n46/` |
+| Độ ổn định API | **KHÔNG đo được từ mạng này** (host `finfo-api`): timeout 20–25s × 3 lượt (29/10 B3-N02 + 19/11 IPv4 force ×2, `HTTP=000 IP=trống`) | curl log `/tmp/b3n46/` |
 | Độ phủ VN30 | ⚠️ Có — financial_statements full HK/kỳ cho mọi mã | Community docs (cùng nguồn trên) |
-| BCTC ≥5 năm | ⚠️ Có — endpoint lọc `fiscalYear` thoải mái | Community docs |
-| Truy cập không token | ⚠️ Đúng là không cần token (theo docs cộng đồng) — nhưng mạng hiện tại không tới được host | Probe thật 19/11 |
+| BCTC ≥5 năm | ❌ **PHÁT HIỆN BỔ SUNG (lượt kế 19/11 ~01:55 ICT)**: host khác `api-finfo.vndirect.com.vn/v4/financial_statements` — HTTP 200 KHÔNG token, `q=code:VCB` → `totalElements:28726` — NHƯNG `order=-fiscal_date` lẫn `order=fiscal_date` đều trả `fiscalDate:"2020-09-30"`; range 2024/2025/2026 → `totalElements:0` → **BCTC dừng 2020-09-30, chết 5 năm im lặng** | curl 19/11 `/tmp/b3n46/` |
+| Truy cập không token | ✅ (qua host `api-finfo`) — nhưng như trên, data không tươi | Probe thật 19/11 |
 
-Lưu ý thêm: **finfo.vn (site sản phẩm) DNS không phân giải được** từ máy này (`curl: (6) Could not resolve host`, 19/11) — sản phẩm finfo có thể đã đổi domain/hết hoạt động; chỉ còn `finfo-api.vndirect.com.vn`.
+Lưu ý thêm: **finfo.vn (site sản phẩm) DNS không phân giải được** từ máy này (`curl: (6) Could not resolve host`, 19/11) — sản phẩm finfo có thể đã đổi domain/hết hoạt động. Tổng hợp 2 lượt probe: `finfo-api` (price — timeout từ mạng này) · `api-finfo` (BCTC — sống, KHÔNG token, dữ liệu chết 2020). Bài học B3-N43 tái xác nhận: HTTP 200 ≠ dữ liệu tươi — phải probe mốc thời gian.
 
 ### 1.2 FireAnt fundamentals (cùng token VN giá — CHƯA CÓ TOKEN)
 
@@ -63,7 +63,7 @@ Lưu ý thêm: **finfo.vn (site sản phẩm) DNS không phân giải được**
 
 - **CHÍNH: CafeF trang doanh nghiệp (HTML scraping)** — duy nhất probe thật được hôm nay (200, có BCTC), miễn phí không token, phủ VN30. **Rủi ro ghi rõ**: scraping + cấu trúc URL đã đổi 1 lần (path cũ 404) → K2 phải đi kèm regression check (pattern B3-N43 lastCsvDate/WARN).
 - **Fallback 1: FireAnt fundamentals** — khi sếp cấp token (cùng token VN giá); đây là nguồn sạch nhất về license nếu token khả dụng.
-- **Fallback 2: finfo-api VNDIRECT** — free/no-token theo docs cộng đồng; KHÔNG probe được từ mạng này (timeout ×2 lần liền nhau 29/10→19/11) → thử lại từ mạng khác trước khi dùng.
+- **Fallback 2: finfo-api VNDIRECT** — free/no-token theo docs cộng đồng; KHÔNG probe được từ mạng này (timeout ×2 lần liền nhau 29/10→19/11). **Bổ sung lượt kế (19/11 ~01:55)**: host `api-finfo` financial_statements sống KHÔNG token NHƯNG **BCTC dừng 2020-09-30** → chỉ dùng được cho BCTC lịch sử đến 2020, KHÔNG dùng cho K2 (cần BCTC gần) — thực chất rơi khỏi fallback BCTC; giữ làm dự phòng dữ kiện lịch sử/giá khi network mở.
 - **Fallback 3: SSI FastConnect/MCP** — key miễn phí, cần sếp duyệt mở TK + đăng ký; SSI MCP chính thức có BCTC.
 - **Không rơi vào mệnh đề ngoại lệ** "K2 chỉ dùng giá + tin" — có ≥1 nguồn chính + 3 fallback khả dụng.
 

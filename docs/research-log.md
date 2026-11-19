@@ -598,3 +598,16 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 - Exit K0: nguồn CHÍNH = CafeF (duy nhất chạy được thật, free/no-token); fallback FireAnt-when-token / finfo-when-network / SSI-when-key. Không cần mệnh đề "K2 chỉ dùng giá + tin".
 - K2 scraper CafeF bắt buộc kèm regression check (pattern B3-N43: lastCsvDate/WARN khi không tiến) + URL cấu hình được — rủi ro cấu trúc đổi đã xảy ra thật.
 - Firewall pháp lý K2 giữ nguyên: dữ liệu BCTC chỉ dùng để SOI (mô tả fact), KHÔNG khuyến nghị mua/bán.
+
+## 2026-11-19 — K0 bổ sung (baby3 lượt kế): `api-finfo.vndirect.com.vn` SỐNG nhưng BCTC chết 2020-09-30 — host khác `finfo-api` bị timeout
+
+**Phát hiện chính (probe thật 19/11 ~01:50–01:58 ICT — trước lượt K0 02:00, raw /tmp/b3n46/)**
+
+- **`api-finfo.vndirect.com.vn` (host KHÁC `finfo-api.vndirect.com.vn`) — HTTP 200, KHÔNG token**: `GET /v4/financial_statements?q=code:VCB&size=3&page=1` → JSON `totalElements:28726` (itemCode/numericValue/fiscalDate — BCTC cấu trúc đầy đủ). Giải quyết một phần câu hỏi "finfo timeout" của entry trên: còn 1 host sống khác.
+- **NHƯNG dataset dừng 2020-09-30**: `order=-fiscal_date` lẫn `order=fiscal_date` đều trả `fiscalDate:"2020-09-30"`; range `fiscal_date:2024/2025/2026` → `totalElements:0`. → **BCTC finfo CHẾT 5 năm im lặng** (bài học B3-N43: sống ≠ tươi — phải probe mốc thời gian, không chỉ HTTP 200).
+- **FireAnt fundamentals KHÔNG token → 404 HTML IIS** (khớp entry trên); **SSI FCData PDF** probe HTTP 200 1.435.514 bytes 19 trang (bổ sung bằng chứng cho entry trên).
+
+**Hàm ý**
+
+- **Fallback `finfo-when-network` của Exit K0 HẠ CẤP**: finfo chỉ có BCTC đến 2020 — KHÔNG dùng được cho K2 (cần BCTC gần). Exit CHÍNH giữ nguyên **CafeF**; fallback thực dụng còn: FireAnt-when-token (sạch license nhất khi có) → SSI-when-key.
+- Lần sau probe nguồn "chết hay sống" phải kèm **mốc thời gian data mới nhất**, không chỉ HTTP 200 (ghi vào checklist K2 verify khi có token FireAnt: fetch income-statement + so năm mới nhất).
