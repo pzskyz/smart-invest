@@ -1277,3 +1277,18 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - Mở Docker Desktop · FireAnt token · duyệt J4/J5 + K1–K4 (Q03(14)) · đánh thức baby2 (treo 48 ngày) · bot Telegram — giữ nguyên các đề xuất trước.
+
+## 2026-11-19 22:10 — B3-N45 (L4+L5) nộp 02:21 — Bộ L gần đóng; Cô ô trình B3-N46 → BA quyết (phương án C theo nguồn); Yahoo regression chưa sửa, cron 19/11 FAIL lặp lại; Phần B bù gap 18/11
+
+**Thay đổi chính**
+- **B3-N45 CHO-REVIEW 02:21** (`bfb91ab` code + `d5a60ef` test/evidence, 11 file 627+/173-): griBand() một nguồn packages/shared 4 band plan 4.2 (5 bề mặt — E5 khép) + chuông theo sự kiện (vượt band / Δ≥10 / Δ≥20-7 phiên — E6 khép) + stale vào digest/chuông; shared 8/8 + backtest 121/121 + web 78/78. baby3 hồi sinh 30 phút sau nhắc lần 1. **Chờ gộp ~19,7h** — quá ngưỡng đêm, đã nhắc Cô ô (THONG-BAO 22:06).
+- **Cô ô trình VIỆC MỞ B3-N46 (L2b)**: chạy thật 18:23 18/11 ghi `inputs_macro='2024'` (CPI năm) → ngưỡng ">3 phiên" của B3-N43 đánh macro stale VĨNH VIỄN = nhiễu. **BA đã quyết 22:03 (TRA-LOI-VIEC-MO): phương án C — expected_cadence THEO NGUỒN** (daily >3 phiên; CPI annual stale khi thiếu ≥2 năm liên tiếp; stale trụ = do nguồn daily; nhịp thấp = nhãn thông tin riêng; CSV rỗng = nhãn "không có dữ liệu" khác stale). Tin tốt kèm theo: B3-N43 sống thật — gri_daily.csv có 3 cột inputs_* mới, GRI 11-06 giữ nguyên không vỡ.
+- **Yahoo regression (YEU-CAU-SUA 01:52) CHƯA có WP xử lý** — cron 19/11 16:39 lặp đúng cùng lỗi `TARGETS is not iterable`, OK=2 FAIL=2; usdvnd/gold_gc vẫn 30/10. Đã nhắc xếp hàng sau B3-N45/B3-N46.
+- **Phần B bù gap**: entry research-log 19/11 (Fmarket FUND360 = chuẩn 3 chỉ số; suitability VN là nghĩa vụ tổ chức có phép; danh sách cảnh báo 2022) + 3 dòng mục 13 (`9664df2`). KHÔNG tạo bộ mới — củng cố AC J2/K1 hiện có.
+
+**Tiến độ / trạng thái**
+- 69 WP gộp + 1 chờ gộp (B3-N45 — gộp xong **BỘ L ĐÓNG TOÀN BỘ**); B3-N46 trình BA → đã trả lời; J1/J2/J3 + K0 đã duyệt xếp hàng (sau B3-N45).
+- Docker chưa mở (22:02) → Postgres chết ~45h; GRI vẫn phiên 06/11; disk 94% (26GB).
+
+**Cần sếp chú ý**
+- Không đổi: mở Docker Desktop · FireAnt token · duyệt J4/J5 + K1–K4 (Q03(14)) · đánh thức baby2 (treo 48 ngày) · bot Telegram.
