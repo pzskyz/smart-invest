@@ -1334,3 +1334,18 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - Không đổi: FireAnt token (quan trọng nhất — cron ngày 20/11 là lượt kiểm chứng pipeline mới, thiếu token thì VN-Index/GRI vẫn stale) · duyệt J4/J5 + K1–K4 (Q03(14)) · đánh thức baby2 (treo 49 ngày) · bot Telegram · bật AutoStart Docker Desktop (đề xuất 22:45).
+
+## 2026-11-20 01:05 — B3-N46 (K0) gộp: api 108/108 hồi phục; Bộ J bắt đầu — J1 giao baby3; ✅ BỘ K-K0 + BỘ L xong, nhịp phút kế
+
+**Thay đổi chính**
+- **B3-N46 (K0) ĐẠT + gộp 00:04** (`905a30f`/`e93e87e`): POC nguồn dữ liệu doanh nghiệp — bảng 4 nguồn × 6 tiêu chí probe thật, exit **CafeF chính + 3 fallback**. **PIPELINE TEST HỒI PHỤC: api vitest 108/108** (Postgres sống lại nhờ BA mở Docker 22:41) — Cô ô post THONG-BAO all.
+- **Bộ J khởi động: B3-N48 = J1** (bảng hỏi 8–10 câu tiếng Việt hỏi bằng VND → hồ sơ 5 bậc, engine PURE, KHÔNG UI/API/DB) giao baby3 00:04. baby3 heartbeat 00:47: shell chính ENOENT đợt mới (00:30→), worktree b3n48 đã tạo trước khi shell chết — đang tự xử theo quy trình (không treo).
+- **Nối WP kế**: B3-N47 (stale-CPI theo phương án C của BA) + J2/J3 chờ đặc tả theo QUEUE.
+
+**Tiến độ / trạng thái**
+- **73 WP gộp. Bộ L ĐÓNG + K0 ĐÓNG — 2 trong 3 bộ đề xuất 17/11 đã có phần đầu sống trên develop.**
+- Postgres Up 2h; Yahoo data phiên 19/11; VN-Index/GRI vẫn phiên 06/11 — cron 16:30 hôm nay là lượt đầu chạy pipeline SỬA XONG đầy đủ.
+- Disk 95% (25GB); volume prune 4,27GB chờ sếp.
+
+**Cần sếp chú ý**
+- Không đổi: FireAnt token · duyệt J4/J5 + K1–K4 (Q03(14)) · đánh thức baby2 (treo 49 ngày) · bot Telegram · AutoStart Docker Desktop.
