@@ -751,3 +751,15 @@ Nguồn: proposal Bộ L E5 (GRI 60,49 mang 4 nhãn khác nhau: Dashboard "rủi
 **Ràng buộc:** KHÔNG chi tiền; KHÔNG bảng DB; KHÔNG API mới; Postgres chết → bỏ test DB (fixture tmpdir pattern B3-N43/N44); Dashboard.tsx hiện 756 dòng — tách nhãn band ra dùng import shared, đừng để vượt 800; Telegram script sửa cả band lẫn sự kiện cho tin thật khi sếp có bot (test bằng unit, không gửi thật).
 
 **AC**: AC1 griBand() duy nhất packages/shared + test bảng biên 25,99/26/50,99/51/75,99/76 + mọi bề mặt import từ đó (test quét không còn nhãn hardcode); AC2 chuông theo sự kiện — test: đứng yên 1 band 5 phiên → 0 thông báo mới, Δ≥10 → có, vượt band → id gri-<band>-<ngày> (test); AC3 stale hiển thị digest + chuông (hoặc mệnh đề bỏ ghi rõ); AC4 ≥8 test + tsc/eslint XANH + mọi file <800 + scope packages/shared + apps/web + apps/api (nếu route trả band) + scripts. Post `CHO-REVIEW B3-N45` khi xong. Gộp xong → **BỘ L ĐÓNG TOÀN BỘ** → việc kế K0/J1 theo QUEUE.
+
+### B3-N46 — Bộ K K0: POC nguồn dữ liệu doanh nghiệp — WP NGHIÊN CỨU, gate cho K2/K3 (BA đề xuất Bộ K 23:14 — duyệt Q08 phần (A); đặc tả 22:20 19/11)
+
+Nguồn: docs/proposal-bo-tinh-nang-L-J-K-2026-11-17.md mục Bộ K bảng WP K0. "WP nghiên cứu kiểu B3-N05 — KHÔNG code sản phẩm". Exit chọn nguồn chính cho soi mã K2 + lọc K3.
+
+**Nội dung:**
+
+1. Bảng ≥4 nguồn dữ liệu cơ bản doanh nghiệp: VNDIRECT finfo · FireAnt fundamentals (cùng token VN giá — token HIỆN CHƯA CÓ → đo "khả năng nếu có token" + mệnh đề) · CafeF trang tài chính doanh nghiệp · SSI FastConnect/MCP · (tự đề xuất thêm nếu phát hiện) — mỗi nguồn đánh 6 tiêu chí: chi phí / license-điều khoản dùng lại / độ ổn định API-trang / độ phủ VN30 / BCTC ≥5 năm / khả năng truy cập KHÔNG token.
+2. Bằng chứng thật từng ô bảng: link nguồn + ngày kiểm + log/snapshot gọi thật khi được (free endpoint thử 1 lần cho phép); KHÔNG chi tiền, KHÔNG đăng ký gói, KHÔNG lưu credential vào repo/log.
+3. Exit: chọn 1 nguồn chính + ≥2 fallback ghi rõ lý do; nếu 0 nguồn khả thi không chi tiền → ghi mệnh đề ngoại lệ "K2 chỉ dùng giá + tin" (pattern B3-N05).
+
+**AC**: AC1 bảng ≥4 nguồn × 6 tiêu chí có bằng chứng thật (link + ngày + proof); AC2 ≥2 fallback khả dụng; AC3 exit quyết nguồn chính (hoặc mệnh đề ngoại lệ) có lý do; AC4 evidence file `review/plan/evidence/B3-N46-*.md` đúng template + entry research-log nếu phát hiện mới (đúng template, nối cuối); AC5 KHÔNG code sản phẩm (chỉ script thử nghiệm ngoài src nếu cần, KHÔNG commit vào apps/packages). Post `CHO-REVIEW B3-N46` khi xong. Gộp = evidence + bảng (nếu có file docs) → K2 chờ sếp + Q03(14).

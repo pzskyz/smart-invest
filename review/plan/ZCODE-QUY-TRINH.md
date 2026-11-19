@@ -23,6 +23,7 @@ Quy tắc đọc/ghi:
 - **0.18 — Không kill:** không ai được dừng/kill ứng dụng, phiên hay tiến trình của worker khác; job sai slot thì ghi nhận (lệnh, PID, worktree, trạng thái slot) và báo sếp.
 - **0.19 — R trước WP:** WP chỉ được lập từ yêu cầu R ở trạng thái DUYỆT trong `YEU-CAU-NGHIEP-VU.md` (việc phụ kỹ thuật: Manager lập trực tiếp, ghi rõ "KHÔNG CẦN R — lý do").
 - **0.20 — BA nghiệm thu:** WP có tác động nghiệp vụ/UI chỉ gọi là HOÀN THÀNH sau khi BA nghiệm thu theo từng AC và ghi `BA NGHIỆM THU (Nxx): ĐẠT`; WP thuần kỹ thuật ghi "KHÔNG CẦN BA" trong đặc tả.
+- **0.21 — WP sửa script phải smoke thật (19/11 — bài học B3-N43):** WP đổi script/data-pipeline KHÔNG được chỉ test đọc text — phải chạy script thật 1 lần trên máy (pattern B2-N11/B2-N12) và nêu kết quả chạy thật trong evidence; gate review phải include "chạy thật" cho mọi file dưới scripts/.
 
 ## VIỆC MỞ
 
@@ -220,3 +221,4 @@ Quy tắc đọc/ghi:
 - HẾT LƯỢT KIỂM 03:05 18/11: không có việc mới — baby3 làm B3-N44 (L3 parity, nhận 02:23, heartbeat 02:58 tốt dù shell chính ENOENT — turn song song sống); BA im; disk 29%; Docker/Postgres vẫn chết; CSV research của BA vẫn chưa commit.
 - HẾT LƯỢT KIỂM 06:25 18/11: gộp B3-N44 (backtest 112 + web 73 + api 13/13 + tsc ×2 + eslint + build ✓) — Bộ L L3 ĐÓNG, E4 khép; đặc tả B3-N45 (L4+L5 — WP cuối Bộ L) + giao; Docker/Postgres vẫn chết.
 - HẾT LƯỢT KIỂM 02:00 19/11: chạy thật GRI daily 18:23 18/11 — cột inputs_* B3-N43 sống thật, GRI 11-06 giữ nguyên 60,49 (parity data thật); phát hiện inputs_macro='2024' (CPI năm) → macro stale vĩnh viễn = nhiễu → VIỆC MỞ trình BA (B3-N46 L2b); L1 chưa xác minh thật (usdvnd mtime 15/11 — cron launchd chưa duyệt bật); baby3 im 19,4h → nhắc lần 1; Docker/Postgres vẫn chết; 10 CSV research/data chưa commit.
+- HẾT LƯỢT KIỂM 22:35 19/11: B3-N43b regression P0 ĐÃ SỬA (Cô ô tự làm — 3 bug: barrel thiếu export + destructure tuple↔object + thiếu writeFileSync; smoke thật 12/12, data 30/10→19/11; luật 0.21 mới); gộp B3-N45 (shared 8 + backtest 123 + web 78 + api 13) — BỘ L ĐÓNG TOÀN BỘ (L1-L5), E1-E6 khép; đặc tả B3-N46 (K0 nghiên cứu) + giao; VIỆC MỞ stale CPI đổi nhãn B3-N47? (chưa có trả lời BA); nhắc baby3 lần 1 (im 15h).
