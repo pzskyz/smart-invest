@@ -77,6 +77,22 @@ export {
   type ImportMeta,
 } from "./import-parser.js";
 export {
+  ALLOCATION_TEMPLATES,
+  TIEN_GUI_LAI_CO_DINH,
+  J2_BACKTEST_PERIOD,
+  J2_PAST_LABEL,
+  J2_DISCLAIMER,
+  J2_GIA_DINH,
+  J2_GIOI_HAN,
+  classesExcludedByConstraints,
+  runTemplateBacktests,
+  type J2AssetClass,
+  type AllocationRange,
+  type J2Template,
+  type TemplateBacktestResult,
+  type J2PerClass,
+} from "./allocation-templates.js";
+export {
   INVESTOR_QUESTIONS,
   INVESTOR_PROFILE_BANDS,
   INVESTOR_PROFILE_DISCLAIMER,
