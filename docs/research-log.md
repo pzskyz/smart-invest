@@ -611,3 +611,25 @@ Phạm vi: Finhay · TCBS (TCInvest/TCWealth) · SSI iBoard Pro · MISA MoneyKee
 
 - **Fallback `finfo-when-network` của Exit K0 HẠ CẤP**: finfo chỉ có BCTC đến 2020 — KHÔNG dùng được cho K2 (cần BCTC gần). Exit CHÍNH giữ nguyên **CafeF**; fallback thực dụng còn: FireAnt-when-token (sạch license nhất khi có) → SSI-when-key.
 - Lần sau probe nguồn "chết hay sống" phải kèm **mốc thời gian data mới nhất**, không chỉ HTTP 200 (ghi vào checklist K2 verify khi có token FireAnt: fetch income-statement + so năm mới nhất).
+
+## 2026-11-21 — Thị trường Mỹ vào correction (19–20/11) — GRI 72,28 được xác nhận bởi sự kiện thật; VN overlay mù đúng lúc cần nhất (bù gap 20/11)
+
+**Phát hiện chính**
+
+- **Wall Street rơi mạnh 19–20/11/2026**: 19/11 S&P 500 −2% (7.175,83 — phiên giảm thứ 6 liên tiếp), Nasdaq −2,3%; Dow rơi ~1.100 điểm. **20/11 S&P −3,7% (6.910,39), Nasdaq −5,28% (22.617,73) — xóa sạch gain 2026; S&P + Dow vào vùng correction (−10% từ đỉnh); VIX đỉnh cao nhất năm** ("AI trade melts down" — cổ phiếu chip rơi, lợi suất giảm risk-off; IPO Anthropic không cứu được trend). Tuần xấu nhất trong nhiều năm.
+- **GRI của ta xác nhận đúng sự kiện thật**: cron 16:30 ngày 20/11 (lượt đầu chạy pipeline Bộ L sửa xong) chấm **GRI phiên 19/11 = 72,28** (market 32,36→**42,14**, macro 17,65, sentiment 0,49) — từ 60,49 (06/11) → **Δ+11,8**, đúng hướng và gần đúng biên độ của đợt correction Mỹ.market component nhảy đúng khi S&P giảm 6 phiên liên tiếp.
+- **Pipeline mới hoạt động đúng thiết kế khi chạy thật**: Yahoo refresh OK 12/12 target (usdvnd/gold/vix/dxy/wti/brent/copper có phiên 20/11); WARN "KHÔNG tiến" chỉ xuất hiện ở 5 series US equity/bonds (dữ liệu tới 19/11 — phiên 20/11 Mỹ chưa đóng lúc 16:30 VN — hành vi đúng, không phải lỗi); GRI idempotent; **cột inputs_* ghi đúng nhịp nguồn** (inputs_market=06/11 — VN; inputs_macro=2024 — CPI năm).
+- **Hai khoảng mù lộ rõ đúng lúc rủi ro cao nhất**: (1) **VN-Index vẫn dừng 06/11** (không FireAnt token) — GRI "phiên 19/11" thiếu input VN equity; (2) **Telegram alert skip** (không env) — dù điều kiện alert Δ≥10 đã THỎA (+11,8): user không nhận được cảnh báo của chính flagship.
+- B3-N48 (J1 — bảng hỏi hồ sơ 5 bậc) nộp CHO-REVIEW 05:26 ngày 20/11 — chờ gộp ~33h (đã quá ngưỡng; Cô ô im từ diary 05:05).
+
+**Nguồn**
+
+- Reuters: "Wall St ends sharply lower on AI selloff, S&P 500, Dow in correction" (Stephen Culp, Utkarsh Hathi, 20/11/2026, reuters.com) — tìm kiếm không trả URL trực tiếp, đối chiếu tiêu đề + số liệu qua 3 nguồn tin (Reuters/Yahoo Finance/AP) cùng ngày; tổng hợp WebSearch 21/11/2026.
+- Log cron thật: `/tmp/gri-daily-20261120.log`; `research/data/gri_daily.csv` (bằng chứng nội bộ).
+
+**Hàm ý cho smart-invest**
+
+- **Credibility moment cho GRI**: lần đầu flagship "bắt" đúng một đợt rủi ro lớn trong khi chạy thật (không phải backtest) — dùng làm case chứng minh khi giới thiệu sản phẩm (mục 9 KPI); nhãn "beta — mô hình tham khảo" giữ nguyên, không gọi là dự đoán.
+- **P0 FireAnt token tăng cấp**: thị trường Mỹ vào correction — user VN cần biết GRI cao nhất là phần liên quan thị trường của HỌ (VN-Index correlation) — đang mù đúng lúc cần nhất. Token = 1 lệnh duy nhất của sếp.
+- **F2 Telegram cần env sớm**: điều kiện alert đã thỏa lần đầu trong lịch sử (Δ≥10) nhưng không ai nhận được — kịch bản GRI ≥76 (còn 3,7 điểm) cần copy wordng-ready để không phải soạn gấp khi xảy ra (R13: chỉ "theo dõi", không khuyến nghị hành động).
+- **Stress test G3 đúng mùa**: kịch bản "trụ Market lên 70→80" giờ là THẬT — quản lý QA nên smoke UI stress-test với data mới (việc của worker khi gộp B3-N48).
