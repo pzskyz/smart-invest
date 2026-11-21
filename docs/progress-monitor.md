@@ -1420,3 +1420,16 @@ Quy tắc ghi:
 **Cần sếp chú ý**
 - **Docker Desktop chết 2 lần trong 2 ngày** (reboot 17/11 + engine crash 21/11) — đề xuất: (1) bật AutoStart; (2) kiểm nguyên nhân engine crash (disk 95% / RAM) — volume prune 4,27GB còn chờ duyệt.
 - Không đổi: FireAnt token (P0) · TELEGRAM env (GRI 72,28 sát ngưỡng 76) · duyệt J4/J5 + K1–K4 (Q03(14)) · baby2 treo 50 ngày.
+
+## 2026-11-21 21:05 — B3-N47 gộp: VIỆC MỞ stale khép (api 113/113); HÀNG ĐỢI ENGINE ĐÃ DUYỆT = 0 — baby3 rảnh, mọi việc kế chờ cổng sếp
+
+**Thay đổi chính**
+- **B3-N47 (L2b stale CPI) ĐẠT + gộp 20:32** (`182578c`/`6adddae`): computeGriStaleness phân biệt tần suất + CPI_YEAR_GRACE=1 — VIỆC MỞ 19/11 khép, **api 113/113**. Bộ L giờ trọn vẹn (L1-L5 + B3-N47 nối tiếp).
+- **Hàng đợi engine đã duyệt = 0** — baby3 post XIN-VIEC, heartbeat "RẢNH chờ việc mới" (20:59). Toàn bộ việc kế (J4/J5 + K1-K4) nằm ở cổng duyệt sếp + Q03(14).
+- Postgres Up 28 phút (sau restart 20:35 của BA); GRI giữ phiên 19/11 = 72,28.
+
+**Tiến độ / trạng thái**
+- 77 WP gộp. **Tổng kết các bộ từ đề xuất 17/11: Bộ L ĐÓNG TOÀN BỘ (L1-L5 + L2b), Bộ J engine ĐÓNG (J1-J3), K0 ĐÓNG — trong ~48h.** Chỉ còn phần user-facing (J4/J5, K1-K4) — cổng pháp lý sếp.
+
+**Cần sếp chú ý**
+- **Cổng duyệt duy nhất còn lại đang chặn toàn pipeline**: J4/J5 + K1-K4 (Q03(14)) — duyệt thì BA đặc tả + trình ngay trong lượt kế. Kèm các việc cũ: FireAnt token · TELEGRAM env · volume prune 4,27GB (Docker crash 2 lần/2 ngày) · baby2 treo 50 ngày · AutoStart Docker.
