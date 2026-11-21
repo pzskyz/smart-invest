@@ -1404,3 +1404,19 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - Không đổi: FireAnt token (P0) · TELEGRAM env (GRI sát band Khủng hoảng — alert bị skip là thiệt hại thật) · volume prune 4,27GB · duyệt J4/J5 + K1–K4 (Q03(14)) · baby2 treo 50 ngày · AutoStart Docker · automation nghỉ ~34h hôm qua.
+
+## 2026-11-21 20:40 — B3-N50 (J3) gộp: PHẦN A BỘ J XONG ENGINE (J1-J3, 150 test); B3-N47 (L2b) nộp sau 7 phút; 🔄 Docker Desktop engine chết lần 2 trong 2 ngày — đã restart, Postgres sống lại
+
+**Thay đổi chính**
+- **B3-N50 (J3) ĐẠT + gộp 20:02** (`db06deb`/`6602840`): quy tắc nghiêng theo GRI CÓ LÝ DO — **PHẦN A BỘ J XONG ENGINE (J1-J3, 150 test)**. Phần hiển thị user (J4/J5) vẫn chờ sếp pháp lý.
+- **B3-N47 (L2b stale CPI) nộp sau 7 phút** (`fef5358`): triển khai theo tinh thần phương án C của BA — stale khi **thiếu năm trước** (thiếu năm hiện hành là bình thường, `CPI_YEAR_GRACE=1` World Bank trễ công bố). Chờ gộp.
+- **Vụ 0.6 được team tự ghi nhận + stash**: khi gộp B3-N50, thư mục chính có 2 file draft dở (index.ts + allocation-template) — baby3 THONG-BAO 20:02 stash đúng 0.6. BA xác nhận git working tree sạch code (chỉ research/data).
+- **🔄 Docker Desktop engine chết lần 2 trong 2 ngày** (20:31: "Docker Desktop is unable to start" — KHÔNG phải reboot, daemon backend sống nhưng engine fail; load average lúc đó ~11 — khả năng do áp lực CPU/mem từ vitest + 95% disk). **BA đã quit + restart: daemon sống sau 15s, si-postgres started, pg_isready OK** (sống lại ~22:40 hôm qua → chết ~20:31 → sống lại 20:35 hôm nay).
+
+**Tiến độ / trạng thái**
+- 76 WP gộp + 1 chờ gộp (B3-N47). BỘ L ĐÓNG (L1-L5) + B3-N47 nối tiếp; BỘ J phần A ENGINE ĐÓNG (J1-J3); K0 ĐÓNG — chỉ còn K1 (đã duyệt) + J4/J5 + K1-K4 (chờ sếp pháp lý).
+- Cron 21/11: GRI giữ phiên 19/11 (5 series US equity fetch failed — sẽ chấm 20/11 khi fetch OK; VIX đã 29,63).
+
+**Cần sếp chú ý**
+- **Docker Desktop chết 2 lần trong 2 ngày** (reboot 17/11 + engine crash 21/11) — đề xuất: (1) bật AutoStart; (2) kiểm nguyên nhân engine crash (disk 95% / RAM) — volume prune 4,27GB còn chờ duyệt.
+- Không đổi: FireAnt token (P0) · TELEGRAM env (GRI 72,28 sát ngưỡng 76) · duyệt J4/J5 + K1–K4 (Q03(14)) · baby2 treo 50 ngày.
