@@ -77,6 +77,17 @@ export {
   type ImportMeta,
 } from "./import-parser.js";
 export {
+  INVESTOR_QUESTIONS,
+  INVESTOR_PROFILE_BANDS,
+  INVESTOR_PROFILE_DISCLAIMER,
+  scoreProfile,
+  type InvestorQuestion,
+  type InvestorQuestionOption,
+  type InvestorBand,
+  type InvestorBandId,
+  type InvestorProfileResult,
+} from "./investor-profile.js";
+export {
   SAVINGS_RATES,
   SAVINGS_RATES_DISCLAIMER,
   SAVINGS_RATES_SOURCE,
