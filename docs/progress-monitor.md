@@ -1390,3 +1390,17 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - Không đổi: FireAnt token (P0 — correction Mỹ đang diễn ra, VN overlay mù) · TELEGRAM env · volume prune 4,27GB · duyệt J4/J5 + K1–K4 (Q03(14)) · baby2 treo 50 ngày · AutoStart Docker · automation nghỉ ~34h hôm qua (lần 2 trong 4 ngày).
+
+## 2026-11-21 20:05 — B3-N49 (J2) gộp — 5 template đã backtest sống; J3 (B3-N50) nộp sau 47 phút; cron 21/11: GRI giữ 19/11 do 5 series US equity fetch failed lần này (VIX đã 29,63)
+
+**Thay đổi chính**
+- **B3-N49 (J2) ĐẠT + gộp** (`6ea1b31`/`ee77fd1`): 5 template phân bổ ĐÃ BACKTEST theo loại tài sản (140 test). **Bộ J: J1✓ J2✓ — còn J3.**
+- **B3-N50 (J3 — quy tắc nghiêng theo GRI có lý do) nộp CHO-REVIEW 17:18** (`a4010db`) — 47 phút sau khi giao. Chờ gộp ~2,7h lúc kiểm. J3 xong → phần engine duyệt Q08 của Bộ J (J1-J3) ĐÓNG; K1 theo QUEUE.
+- **Cron 21/11: OK=3 FAIL=1** — 5 series US equity/bonds (sp500/dow/nasdaq/treasury/t-bill) **"FAIL fetch failed"** → dừng 19/11; VIX/DXY/gold/WTI/brent/copper có phiên **20/11 (VIX 29,63 — đỉnh năm)**. GRI idempotent giữ phiên 19/11 = 72,28 (đúng: market pool không có series nào có 20/11). Lượt fetch kế (cron 22/11) nếu sp500 thành công → GRI sẽ chấm phiên 20/11 với S&P −3,7% → **có thể chạm/vượt 76 (Khủng hoảng)**.
+- Postgres Up 42h; Yahoo fix B3-N43b hoạt động ổn định 2 ngày liên tiếp (WARN đúng logic).
+
+**Tiến độ / trạng thái**
+- 75 WP gộp + 1 chờ gộp (B3-N50/J3). Bộ L + K0 + J1 + J2 ĐÓNG.
+
+**Cần sếp chú ý**
+- Không đổi: FireAnt token (P0) · TELEGRAM env (GRI sát band Khủng hoảng — alert bị skip là thiệt hại thật) · volume prune 4,27GB · duyệt J4/J5 + K1–K4 (Q03(14)) · baby2 treo 50 ngày · AutoStart Docker · automation nghỉ ~34h hôm qua.
