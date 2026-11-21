@@ -1376,3 +1376,17 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - FireAnt token (tăng cấp P0 — correction Mỹ đang diễn ra, VN overlay mù) · TELEGRAM_BOT_TOKEN/CHAT_ID · duyệt volume prune 4,27GB · duyệt J4/J5 + K1–K4 (Q03(14)) · baby2 treo 50 ngày · AutoStart Docker · kiểm automation nghỉ 34h.
+
+## 2026-11-21 16:35 — B3-N48 (J1) gộp — Bộ J mở màn; J2 nộp chỉ sau 73 phút; cron 21/11 đang chạy lúc kiểm
+
+**Thay đổi chính**
+- **B3-N48 (J1) ĐẠT + gộp** (`da0a129`/`8746579`): bảng hỏi → hồ sơ 5 bậc engine PURE — 131 test. **BỘ J MỞ MÀN.**
+- **B3-N49 (J2 — 5 template phân bổ ĐÃ BACKTEST) nộp CHO-REVIEW 16:14** (`684f0fb`+`c6e5d14`) — chỉ 73 phút sau khi giao 15:01; baby3 hồi sinh sau nhắc lần 1 (15:01). Chờ gộp ~20 phút lúc kiểm.
+- **Cron 16:30 ngày 21/11 đang chạy** lúc kiểm (log mới tạo, các fetch timeout 120s chưa xong) — kết quả GRI phiên mới (sau correction Mỹ) sẽ có trong ~5-10 phút; lượt monitor kế sẽ ghi.
+- Postgres Up 42h ổn định.
+
+**Tiến độ / trạng thái**
+- 74 WP gộp + 1 chờ gộp (B3-N49/J2). Bộ L + K0 + J1 ĐÓNG; còn J2→J3 (đã duyệt) → K1 → J4/J5 (chờ sếp pháp lý).
+
+**Cần sếp chú ý**
+- Không đổi: FireAnt token (P0 — correction Mỹ đang diễn ra, VN overlay mù) · TELEGRAM env · volume prune 4,27GB · duyệt J4/J5 + K1–K4 (Q03(14)) · baby2 treo 50 ngày · AutoStart Docker · automation nghỉ ~34h hôm qua (lần 2 trong 4 ngày).
