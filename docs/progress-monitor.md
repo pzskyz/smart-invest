@@ -1361,3 +1361,18 @@ Quy tắc ghi:
 
 **Cần sếp chú ý**
 - baby3 kẹt shell ENOENT ~4,5h — nếu có thể, sếp kiểm phiên worker (không kill theo 0.18). Không đổi các việc khác: FireAnt token (cron 16:30 hôm nay là lượt kiểm pipeline mới) · volume prune 4,27GB · duyệt J4/J5 + K1–K4 · baby2 treo 49 ngày · bot Telegram · AutoStart Docker.
+
+## 2026-11-21 15:15 — ✅ Cron 20/11 chạy pipeline Bộ L thành công: GRI 72,28 (Nguy cơ cao) khớp correction Mỹ thật; J1 chờ gộp ~33h; automation nghỉ ~34h
+
+**Thay đổi chính**
+- **Cron 16:30 ngày 20/11 — lượt đầu chạy pipeline Bộ L sửa xong — THÀNH CÔNG** (`/tmp/gri-daily-20261120.log`): Yahoo 12/12 target OK; WARN "KHÔNG tiến" đúng logic (US phiên 20/11 chưa đóng lúc 16:30 VN); GRI **phiên 19/11 = 72,28** (market 42,14 — từ 32,36; Δ+11,8 từ 60,49) — **khớp correction Mỹ thật 19–20/11** (S&P −3,7% vào correction, Nasdaq −5,28% xóa gain 2026, VIX đỉnh năm — Reuters "AI selloff"). Lần đầu flagship bắt đúng một đợt rủi ro lớn khi chạy thật.
+- **Nghiên cứu 21/11 (bù gap 20/11)**: entry research-log + 3 dòng mục 13 (`a50cdf3`).
+- **B3-N48 (J1) CHO-REVIEW từ 05:26 20/11 — ~33h chưa gộp**; baby3 heartbeat stale ~31h (worker nộp xong, chờ review). Đã nhắc lần 2 trên board.
+- **Automation nghiên cứu/monitor nghỉ ~34h** (lượt cuối 05:05 20/11 → 15:00 21/11) — lần 2 trong 4 ngày; nếu không chủ ý, sếp kiểm cấu hình automation.
+
+**Tiến độ / trạng thái**
+- 73 WP gộp + 1 chờ gộp (B3-N48/J1). Postgres Up 40h ổn định. Disk 95%.
+- **Hai khoảng mù đúng lúc rủi ro cao**: FireAnt token (VN-Index 06/11) + Telegram env (alert Δ≥10 thỏa lần đầu lịch sử nhưng skip).
+
+**Cần sếp chú ý**
+- FireAnt token (tăng cấp P0 — correction Mỹ đang diễn ra, VN overlay mù) · TELEGRAM_BOT_TOKEN/CHAT_ID · duyệt volume prune 4,27GB · duyệt J4/J5 + K1–K4 (Q03(14)) · baby2 treo 50 ngày · AutoStart Docker · kiểm automation nghỉ 34h.
