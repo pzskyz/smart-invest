@@ -169,6 +169,44 @@ function goldInVnd(gold: PriceSeries, usdvnd?: PriceSeries): PriceSeries {
   return { ticker: gold.ticker, rows };
 }
 
+/** Chuẩn bị data J2 (dùng lại cho J3 tilt): vàng quy VND + tiền gửi synthetic */
+export function prepareJ2Data(priceData: Map<string, PriceSeries>): Map<string, PriceSeries> {
+  const prepared = new Map(priceData);
+  if (prepared.has("GC=F") && prepared.has("USDVND")) {
+    prepared.set("GC=F", goldInVnd(prepared.get("GC=F")!, prepared.get("USDVND")));
+  }
+  const dateSet = new Set<string>();
+  for (const s of prepared.values()) for (const r of s.rows) dateSet.add(r.date);
+  const allDates = [...dateSet].sort();
+  prepared.set("TIEN_GUI", depositSeries(allDates));
+  return prepared;
+}
+
+/** Backtest 1 bộ trọng số % trên data J2 đã chuẩn bị (dùng lại cho J3 tilt) */
+export function runJ2Weights(
+  prepared: Map<string, PriceSeries>,
+  weights: Array<{ assetClass: J2AssetClass; weight: number }>,
+): BacktestReport {
+  const assetMap: Record<string, string> = {
+    tien_gui: "TIEN_GUI",
+    vang: "GC=F",
+    co_phieu_vn: "VNINDEX",
+    co_phieu_my: "GSPC",
+    crypto: "BTC",
+  };
+  return runBacktest(
+    {
+      assetMap,
+      allocations: weights.map((w) => ({ assetClass: w.assetClass, weight: w.weight / 100 })),
+      rebalance: { frequency: "annual" },
+      fees: { rate: 0.0015 },
+      period: J2_BACKTEST_PERIOD,
+      initialCapital: 1_000_000_000,
+    },
+    prepared,
+  );
+}
+
 /** Series tiền gửi synthetic: giá trị tăng theo lãi cố định theo ngày phiên VN */
 function depositSeries(dates: string[]): PriceSeries {
   const rows = dates.map((date) => {
@@ -297,16 +335,7 @@ export function runTemplateBacktests(
     );
   }
 
-  // Chuẩn bị data: vàng quy VND + series tiền gửi synthetic theo ngày phiên VN
-  const prepared = new Map(priceData);
-  if (prepared.has("GC=F") && prepared.has("USDVND")) {
-    prepared.set("GC=F", goldInVnd(prepared.get("GC=F")!, prepared.get("USDVND")));
-  }
-  // ngày phiên: union dates của VNINDEX (chuỗi dài nhất) hoặc series bất kỳ
-  const dateSet = new Set<string>();
-  for (const s of prepared.values()) for (const r of s.rows) dateSet.add(r.date);
-  const allDates = [...dateSet].sort();
-  prepared.set("TIEN_GUI", depositSeries(allDates));
+  const prepared = prepareJ2Data(priceData);
 
   const assetMap: Record<string, string> = {
     tien_gui: "TIEN_GUI",

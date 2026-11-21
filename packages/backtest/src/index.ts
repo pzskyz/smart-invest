@@ -77,6 +77,14 @@ export {
   type ImportMeta,
 } from "./import-parser.js";
 export {
+  GRI_TILT_RULES,
+  applyGriTilt,
+  runGriTilt,
+  type GriTiltRule,
+  type GriTiltInput,
+  type GriTiltResult,
+} from "./gri-tilt.js";
+export {
   ALLOCATION_TEMPLATES,
   TIEN_GUI_LAI_CO_DINH,
   J2_BACKTEST_PERIOD,

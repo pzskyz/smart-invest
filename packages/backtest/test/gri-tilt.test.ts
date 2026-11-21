@@ -1,0 +1,172 @@
+// Test B3-N50 — J3: quy tắc nghiêng theo GRI CÓ LÝ DO.
+// Dataset thật research/data (2020–2025) — KHÔNG fetch mới, KHÔNG DB.
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  GRI_TILT_RULES,
+  applyGriTilt,
+  runGriTilt,
+} from "../src/gri-tilt.js";
+import { loadCsvDir } from "../src/csv-loader.js";
+
+const DATA_DIR = join(process.cwd(), "..", "..", "research", "data");
+const PRICE_FILES = ["vnindex.csv", "sp500.csv", "gold_gc.csv", "usdvnd.csv", "btc_usd.csv"];
+const serieses = await loadCsvDir(DATA_DIR, PRICE_FILES);
+
+const CB_WEIGHTS = [
+  { assetClass: "co_phieu_vn" as const, weight: 22.5 },
+  { assetClass: "co_phieu_my" as const, weight: 15 },
+  { assetClass: "tien_gui" as const, weight: 47.5 },
+  { assetClass: "vang" as const, weight: 15 },
+];
+
+describe("GRI_TILT_RULES + applyGriTilt (B3-N50 J3 — AC1)", () => {
+  it("AC1: quy tắc theo band — Nguy cơ cao/Khủng hoảng CÓ; An toàn/Cảnh giác KHÔNG; deltas đối xứng", () => {
+    expect(GRI_TILT_RULES.filter((r) => r.bandId === "nguy_co_cao").length).toBeGreaterThan(0);
+    expect(GRI_TILT_RULES.filter((r) => r.bandId === "khung_hoang").length).toBeGreaterThan(0);
+    expect(GRI_TILT_RULES.filter((r) => r.bandId === "an_toan")).toEqual([]);
+    expect(GRI_TILT_RULES.filter((r) => r.bandId === "canh_giac")).toEqual([]);
+    for (const band of ["nguy_co_cao", "khung_hoang"] as const) {
+      const sum = GRI_TILT_RULES.filter((r) => r.bandId === band).reduce((s, r) => s + r.delta, 0);
+      expect(sum).toBe(0);
+    }
+    // Khủng hoảng phòng thủ MẠNH HƠN: tổng cổ phiếu −20 vs −10
+    const cphiSum = (b: "nguy_co_cao" | "khung_hoang") =>
+      GRI_TILT_RULES.filter((r) => r.bandId === b && r.assetClass.startsWith("co_phieu")).reduce(
+        (s, r) => s + r.delta,
+        0,
+      );
+    expect(Math.abs(cphiSum("khung_hoang"))).toBeGreaterThan(Math.abs(cphiSum("nguy_co_cao")));
+  });
+
+  it("applyGriTilt: delta đúng lớp (VN −6, Mỹ −4, TG +6, vàng +4) + sum 100; band không quy tắc → nguyên vẹn", () => {
+    const { weights: adj, rules } = applyGriTilt(CB_WEIGHTS, "nguy_co_cao");
+    expect(rules).toHaveLength(4);
+    const get = (ac: string) => adj.find((w) => w.assetClass === ac)!.weight;
+    expect(get("co_phieu_vn")).toBeCloseTo(16.5, 4);
+    expect(get("co_phieu_my")).toBeCloseTo(11, 4);
+    expect(get("tien_gui")).toBeCloseTo(53.5, 4);
+    expect(get("vang")).toBeCloseTo(19, 4);
+    expect(Math.abs(adj.reduce((s, w) => s + w.weight, 0) - 100)).toBeLessThan(0.01);
+    const noRule = applyGriTilt(CB_WEIGHTS, "an_toan");
+    expect(noRule.rules).toEqual([]);
+    expect(noRule.weights).toBe(CB_WEIGHTS);
+  });
+
+  it("biên clamp: weights cổ phiếu nhỏ tilt khung_hoang → clamp ≥0 + chuẩn hoá 100", () => {
+    const small = [
+      { assetClass: "co_phieu_vn" as const, weight: 4 },
+      { assetClass: "co_phieu_my" as const, weight: 4 },
+      { assetClass: "tien_gui" as const, weight: 70 },
+      { assetClass: "vang" as const, weight: 22 },
+    ];
+    const { weights: adj } = applyGriTilt(small, "khung_hoang");
+    for (const w of adj) {
+      expect(w.weight).toBeGreaterThanOrEqual(0);
+    }
+    expect(Math.abs(adj.reduce((s, w) => s + w.weight, 0) - 100)).toBeLessThan(0.01);
+    // cổ phiếu clamp về 0 (4-10 < 0)
+    expect(adj.find((w) => w.assetClass === "co_phieu_vn")!.weight).toBe(0);
+  });
+});
+
+describe("runGriTilt — guard + backtest có/không (dataset thật)", () => {
+  it("AC2: GRI stale → KHÔNG nghiêng + reason 'dữ liệu cũ' + weights = template gốc", () => {
+    const r = runGriTilt({
+      bandId: "can_bang",
+      griBandId: "khung_hoang",
+      stale: true,
+      priceData: serieses,
+    });
+    expect(r.applied).toBe(false);
+    expect(r.reasons.join(" ")).toContain("dữ liệu cũ");
+    expect(r.adjustedWeights).toEqual(r.originalWeights);
+    expect(r.backtestWith).toEqual(r.backtestWithout);
+  });
+
+  it("AC5: công tắc enabled=false → không nghiêng + reason công tắc", () => {
+    const r = runGriTilt({
+      bandId: "can_bang",
+      griBandId: "nguy_co_cao",
+      enabled: false,
+      priceData: serieses,
+    });
+    expect(r.applied).toBe(false);
+    expect(r.reasons.join(" ")).toContain("TẮT");
+    expect(r.adjustedWeights).toEqual(r.originalWeights);
+  });
+
+  it("AC1: band An toàn/Cảnh giác → không nghiêng + reason giữ template gốc", () => {
+    for (const band of ["an_toan", "canh_giac"] as const) {
+      const r = runGriTilt({ bandId: "can_bang", griBandId: band, priceData: serieses });
+      expect(r.applied).toBe(false);
+      expect(r.reasons.join(" ")).toContain("không quy tắc nghiêng");
+      expect(r.adjustedWeights).toEqual(r.originalWeights);
+    }
+  });
+
+  it("AC3/AC4: Nguy cơ cao → áp dụng — 4 reasons; backtest có/không hữu hạn; sum 100", () => {
+    const r = runGriTilt({ bandId: "can_bang", griBandId: "nguy_co_cao", priceData: serieses });
+    expect(r.applied).toBe(true);
+    expect(r.reasons).toHaveLength(4);
+    for (const reason of r.reasons) {
+      expect(reason).toContain("Nguy cơ cao");
+    }
+    expect(r.adjustedWeights).not.toEqual(r.originalWeights);
+    const sum = r.adjustedWeights.reduce((s, w) => s + w.weight, 0);
+    expect(Math.abs(sum - 100)).toBeLessThan(0.01);
+    expect(Number.isFinite(r.backtestWith.cagr)).toBe(true);
+    expect(Number.isFinite(r.backtestWithout.cagr)).toBe(true);
+    expect(r.backtestWith.maxDrawdown).toBeGreaterThanOrEqual(0);
+    expect(r.pastLabel.toLowerCase()).toContain("kết quả quá khứ");
+    expect(r.disclaimer).toContain("KHÔNG phải tư vấn đầu tư");
+  });
+
+  it("AC4: Khủng hoảng phòng thủ mạnh hơn — tổng cổ phiếu giảm 20 điểm % + tiền gửi/vàng tăng", () => {
+    const r = runGriTilt({
+      bandId: "tang_truong",
+      griBandId: "khung_hoang",
+      priceData: serieses,
+    });
+    expect(r.applied).toBe(true);
+    const get = (ac: string) => r.adjustedWeights.find((w) => w.assetClass === ac)!.weight;
+    const orig = (ac: string) => r.originalWeights.find((w) => w.assetClass === ac)!.weight;
+    expect(get("co_phieu_vn") + get("co_phieu_my")).toBeCloseTo(
+      orig("co_phieu_vn") + orig("co_phieu_my") - 20,
+      2,
+    );
+    expect(get("tien_gui")).toBeGreaterThan(orig("tien_gui"));
+    expect(get("vang")).toBeGreaterThan(orig("vang"));
+    expect(Number.isFinite(r.backtestWith.cagr)).toBe(true);
+  });
+
+  it("constraints J1 truyền tiếp — khong_crypto loại lớp + tilt vẫn áp; sum 100", () => {
+    const r = runGriTilt({
+      bandId: "chu_dong",
+      griBandId: "nguy_co_cao",
+      constraints: ["không crypto"],
+      priceData: serieses,
+    });
+    expect(r.excludedClasses).toContain("crypto");
+    expect(r.originalWeights.find((w) => w.assetClass === "crypto")).toBeUndefined();
+    expect(r.applied).toBe(true);
+    const sum = r.adjustedWeights.reduce((s, w) => s + w.weight, 0);
+    expect(Math.abs(sum - 100)).toBeLessThan(0.01);
+  });
+
+  it("AC5 deny-list: output KHÔNG chứa tên mã/quỹ/ETF/bảo hiểm cụ thể", () => {
+    const r = runGriTilt({ bandId: "chu_dong", griBandId: "khung_hoang", priceData: serieses });
+    const all = JSON.stringify(r).toLowerCase();
+    for (const w of [
+      "vcb",
+      "fpt",
+      "quỹ mở",
+      "etf",
+      "bảo hiểm nhân thọ",
+      "fmarket",
+      "vinamilk",
+    ]) {
+      expect(all).not.toContain(w);
+    }
+  });
+});
