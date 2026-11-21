@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N49 | baby3 | Bộ J J2 (duyệt Q08 phần A) | P1 | ĐANG LÀM — giao 15:10 21/11 | J2 5 template phân bổ ĐÃ BACKTEST theo loại tài sản (backtest thật 2020-2025 dataset hiện có, KHÔNG fetch mới) — engine PURE; gộp xong → J3 (B3-N50 nghiêng GRI) |
+| B3-N50 | baby3 | Bộ J J3 (duyệt Q08 phần A) | P1 | ĐANG LÀM — giao 16:40 21/11 | J3 quy tắc nghiêng theo GRI (Nguy cơ cao/Khủng hoảng) — chỉ áp khi không stale + backtest có/không quy tắc + công tắc; engine PURE; gộp xong → phần (A) Bộ J xong engine, J4/J5 UI chờ sếp |
 | (baby2 VI-PHAM) | baby2 | — | — | TREO 46 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
@@ -103,3 +103,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N43b | Cô ô (P0, tiền lệ B3-N09) | BA đã chẩn đoán bug 1; cô ô chạy thật lộ thêm bug 2+3 — smoke thật 12/12 target, data 30/10 → 19/11 | Gộp `d122010` (barrel + destructure + writeFileSync + test barrel chạy thật); **LUẬT 0.21 mới: WP sửa script phải smoke thật** |
 | B3-N46 | baby3 | BA: ĐẠT (evidence 4 nguồn × 6 tiêu chí probe thật; phát hiện finfo BCTC chết 2020 — "HTTP 200 ≠ tươi" → hạ cấp; exit CafeF chính + 3 fallback; KHÔNG code/chi tiền/credential) | Gộp `905a30f` (evidence + research-log +29); **K0 ĐÓNG** — gate cho K2/K3; K2 chờ sếp + Q03(14) |
 | B3-N48 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 131/131 + tsc + eslint ✓ — khớp số báo; biên 5 bậc đủ test; override + constraints 2 nhánh; deny-list không tên sản phẩm; barrel export đủ — đã học B3-N43b; 0 marker; 290/229 <800) | Gộp develop (merge 4 file 550+); J1 investor-profile engine PURE — nền cho J2 template / J3 nghiêng GRI |
+| B3-N49 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 140/140 + tsc + eslint ✓ — khớp số báo; backtest thật metrics finite + thứ tự rủi ro sanity; khong_crypto loại lớp đúng; khong_co_phieu_don_le không loại lớp (proxy) — quyết nghiệp vụ đúng; tiền gửi synthetic 6% vol≈0; 0 marker; 381/184 <800) | Gộp develop (merge 4 file 602+); J2 5 template ĐÃ BACKTEST — metrics + giả định + nhãn quá khứ |

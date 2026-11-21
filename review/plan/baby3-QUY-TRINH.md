@@ -791,3 +791,17 @@ Nguồn: docs/proposal-bo-tinh-nang-L-J-K-2026-11-17.md mục Bộ J bảng WP J
 **Ràng buộc:** KHÔNG fetch mới (dùng dataset đã có — yahoo tươi 19/11); KHÔNG Postgres; deny-list test quét output KHÔNG chứa tên mã (vcb/fpt/ssi…)/quỹ mở/ETF tên riêng/bảo hiểm — chỉ LOẠI tài sản.
 
 **AC**: AC1 5 template dải % hợp lệ (sum biên 100, dải mỗi lớp min<max) + khớp 5 bậc J1 (test); AC2 backtest thật 2020–2025 → metrics đầy đủ cho 5 template (test khẳng định metrics hữu hạn + không NaN); AC3 ràng buộc J1 loại lớp đúng (test khong_crypto → crypto 0); AC4 giả định + giới hạn + nhãn quá khứ trong result (test khẳng định chuỗi); AC5 ≥8 test + deny-list + tsc/eslint XANH + <800 dòng + scope packages/backtest. Post `CHO-REVIEW B3-N49` khi xong. Gộp xong → J3 (B3-N50 — quy tắc nghiêng GRI, dùng griBand L4 + stale L2).
+
+### B3-N50 — Bộ J J3: Quy tắc nghiêng theo GRI CÓ LÝ DO (engine PURE — BA đề xuất Bộ J — duyệt Q08 phần (A); đặc tả 16:40 21/11)
+
+Nguồn: docs/proposal-bo-tinh-nang-L-J-K-2026-11-17.md mục Bộ J bảng WP J3 (Module C3). Dùng griBand() (L4/B3-N45), stale fields (L2/B3-N43), ALLOCATION_TEMPLATES (J2/B3-N49). KHÔNG UI/API/Postgres.
+
+**Nội dung:**
+
+1. Bảng quy tắc nghiêng theo band hiện tại (id từ griBand): **Nguy cơ cao** → giảm dải cổ phiếu VN/Mỹ 5–10 điểm %, tăng tiền gửi/vàng; **Khủng hoảng** → phòng thủ mạnh hơn (ghi số cụ thể từng quy tắc); An toàn/Cảnh giác → KHÔNG nghiêng (giữ template).
+2. Input: template của bậc (J2) + bandId + stale (chỉ áp khi GRI KHÔNG stale — stale → trả template gốc + reason 'GRI dữ liệu cũ — không nghiêng'); output: adjusted template + reasons (mỗi quy tắc 1 chuỗi lý do) + backtest CÓ/KHÔNG quy tắc trên dataset 2020–2025 (metrics minh bạch "quy tắc này làm gì trong quá khứ" — pattern J2).
+3. Công tắc tắt: enabled=false → template gốc không nghiêng.
+
+**Ràng buộc:** KHÔNG fetch mới; deny-list không tên mã/sản phẩm; KHÔNG khuyến nghị giao dịch cụ thể (chỉ dải % theo LOẠI); disclaimer tái dùng hằng J2.
+
+**AC**: AC1 bảng quy tắc theo band — test biên (Nguy cơ cao/Khủng hoảng có quy tắc; An toàn/Cảnh giác không); AC2 stale → không nghiêng + reason (test); AC3 mỗi quy tắc có lý do (test); AC4 backtest có/không quy tắc metrics hữu hạn (test); AC5 công tắc + ≥8 test + deny-list + tsc/eslint XANH + <800 + scope packages/backtest. Post `CHO-REVIEW B3-N50` khi xong. Gộp xong → phần (A) Bộ J còn J2-J3 xong; J4/J5 (UI) CHỜ SẾP + Q03(14) → hàng đợi kế K0's K2 cũng chờ sếp → báo cáo sếp quyết.
