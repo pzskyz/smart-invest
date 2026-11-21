@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N48 | baby3 | Bộ J J1 (duyệt Q08 phần A) | P1 | ĐANG LÀM — giao 00:15 20/11 | J1 Bảng hỏi → hồ sơ 5 bậc engine PURE (KHÔNG UI/API/Postgres; UI là J5 chờ sếp); gộp xong → J2 (B3-N49) → J3 |
+| B3-N49 | baby3 | Bộ J J2 (duyệt Q08 phần A) | P1 | ĐANG LÀM — giao 15:10 21/11 | J2 5 template phân bổ ĐÃ BACKTEST theo loại tài sản (backtest thật 2020-2025 dataset hiện có, KHÔNG fetch mới) — engine PURE; gộp xong → J3 (B3-N50 nghiêng GRI) |
 | (baby2 VI-PHAM) | baby2 | — | — | TREO 46 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
@@ -102,3 +102,4 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | B3-N45 | baby3 | BA: ĐẠT (gate develop sau rebuild: shared 8/8 + backtest 121/121 + web 78/78 + tsc + eslint + build ✓ — khớp số báo; biên 51→nguy_co_cao E5 khép; đứng yên 5 phiên → 0 sự kiện E6 khép; id theo sự kiện; KHÔNG API mới) | Gộp develop (merge 13 file 762+/174-); L4 griBand một nguồn + L5 chuông sự kiện + stale vào digest/chuông — **BỘ L ĐÓNG TOÀN BỘ (L1-L5), E1-E6 đều khép** |
 | B3-N43b | Cô ô (P0, tiền lệ B3-N09) | BA đã chẩn đoán bug 1; cô ô chạy thật lộ thêm bug 2+3 — smoke thật 12/12 target, data 30/10 → 19/11 | Gộp `d122010` (barrel + destructure + writeFileSync + test barrel chạy thật); **LUẬT 0.21 mới: WP sửa script phải smoke thật** |
 | B3-N46 | baby3 | BA: ĐẠT (evidence 4 nguồn × 6 tiêu chí probe thật; phát hiện finfo BCTC chết 2020 — "HTTP 200 ≠ tươi" → hạ cấp; exit CafeF chính + 3 fallback; KHÔNG code/chi tiền/credential) | Gộp `905a30f` (evidence + research-log +29); **K0 ĐÓNG** — gate cho K2/K3; K2 chờ sếp + Q03(14) |
+| B3-N48 | baby3 | BA: ĐẠT (gate develop sau rebuild: backtest 131/131 + tsc + eslint ✓ — khớp số báo; biên 5 bậc đủ test; override + constraints 2 nhánh; deny-list không tên sản phẩm; barrel export đủ — đã học B3-N43b; 0 marker; 290/229 <800) | Gộp develop (merge 4 file 550+); J1 investor-profile engine PURE — nền cho J2 template / J3 nghiêng GRI |

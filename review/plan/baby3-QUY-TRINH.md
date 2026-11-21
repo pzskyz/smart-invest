@@ -777,3 +777,17 @@ Nguồn: docs/proposal-bo-tinh-nang-L-J-K-2026-11-17.md mục Bộ J bảng WP J
 **Ràng buộc:** KHÔNG Postgres, KHÔNG UI, KHÔNG API (J5 mới nối DB/UI — chờ sếp + Q03(14)); deny-list test quét output KHÔNG chứa tên mã/quỹ/sản phẩm đầu tư (chuẩn B3-N39); điểm và biên bậc đặt làm hằng export (J2/J3 dùng lại).
 
 **AC**: AC1 scoreProfile(answers) pure deterministic + per-question scores minh bạch (test); AC2 biên 5 bậc đúng (test điểm biên giữa các bậc); AC3 override ghi nhận lệch (test); AC4 ràng buộc ghi nhận (test); AC5 ≥8 test + deny-list + tsc/eslint XANH + <800 dòng + scope packages/backtest. Post `CHO-REVIEW B3-N48` khi xong. Gộp xong → J2 (B3-N49).
+
+### B3-N49 — Bộ J J2: 5 template phân bổ ĐÃ BACKTEST theo loại tài sản (engine PURE — BA đề xuất Bộ J — duyệt Q08 phần (A); đặc tả 15:10 21/11)
+
+Nguồn: docs/proposal-bo-tinh-nang-L-J-K-2026-11-17.md mục Bộ J bảng WP J2 (Module C2). Dùng đầu ra J1 (B3-N48: INVESTOR_PROFILE_BANDS + constraints). KHÔNG UI/API/Postgres; KHÔNG nêu tên sản phẩm/mã cụ thể (LOẠI tài sản được phép).
+
+**Nội dung:**
+
+1. Hằng `ALLOCATION_TEMPLATES` (packages/backtest): 5 template tương ứng 5 bậc Bảo thủ→Chủ động — dải % theo LOẠI tài sản (tiền gửi · vàng · cổ phiếu VN · cổ phiếu Mỹ · crypto), mỗi lớp 1 dải [min,max] và dải tổng = 100; đặt hằng export cho J3/J4 dùng lại.
+2. Backtest THẬT mỗi template trên dataset hiện có (2020–2025, research/data: VNINDEX/proxy, sp500, GC=F × USDVND, BTC; tiền gửi = lãi cố định giả định ghi rõ) — qua runBacktest engine → metrics CAGR, vol, maxDD, thời gian hồi phục cho từng template + từng lớp đóng góp.
+3. Result: metrics + **giả định** (lãi tiền gửi cố định x%/năm — ghi số, vàng GC=F×USDVND chưa tính chênh SJC, chưa tính phí/thuế) + **giới hạn** + nhãn "kết quả quá khứ — không cam kết kết quả tương lai"; ràng buộc J1 (constraints từ scoreProfile — vd khong_crypto) → lớp tương ứng bị loại (0%) + ghi nhận trong result.
+
+**Ràng buộc:** KHÔNG fetch mới (dùng dataset đã có — yahoo tươi 19/11); KHÔNG Postgres; deny-list test quét output KHÔNG chứa tên mã (vcb/fpt/ssi…)/quỹ mở/ETF tên riêng/bảo hiểm — chỉ LOẠI tài sản.
+
+**AC**: AC1 5 template dải % hợp lệ (sum biên 100, dải mỗi lớp min<max) + khớp 5 bậc J1 (test); AC2 backtest thật 2020–2025 → metrics đầy đủ cho 5 template (test khẳng định metrics hữu hạn + không NaN); AC3 ràng buộc J1 loại lớp đúng (test khong_crypto → crypto 0); AC4 giả định + giới hạn + nhãn quá khứ trong result (test khẳng định chuỗi); AC5 ≥8 test + deny-list + tsc/eslint XANH + <800 dòng + scope packages/backtest. Post `CHO-REVIEW B3-N49` khi xong. Gộp xong → J3 (B3-N50 — quy tắc nghiêng GRI, dùng griBand L4 + stale L2).
