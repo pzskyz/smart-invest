@@ -90,6 +90,13 @@ export interface GriSnapshot {
 /** Ngưỡng stale: >3 phiên giao dịch (spec Bộ L L2) */
 export const GRI_STALE_SESSIONS = 3;
 
+/** B3-N47 L2b — grace NĂM cho trụ tần suất năm (CPI World Bank công bố
+ * trễ): stale khi asofYear < sessionYear − 1 − CPI_YEAR_GRACE. */
+export const CPI_YEAR_GRACE = 1;
+
+/** Format năm-only ('YYYY') — trụ tần suất NĂM (CPI) */
+const CPI_YEAR_RE = /^\d{4}$/;
+
 /** Tính stale/staleDays/stalePillars cho 1 row gri_daily (pure). today
  * truyền vào được (test). Đầu vào thiếu (inputs_* undefined) → trụ đó
  * KHÔNG tính stale (chưa ghi metadata cũ — không bịa). */
@@ -107,10 +114,25 @@ export function computeGriStaleness(
   if (staleDays > GRI_STALE_SESSIONS) stalePillars.push("gri");
   for (const [name, asof] of pillars) {
     if (!asof) continue;
-    const gap = countTradingDays(asof, row.date);
-    if (gap > GRI_STALE_SESSIONS) {
-      stalePillars.push(name);
-      if (gap > staleDays) staleDays = gap;
+    // B3-N47 L2b: phân biệt TẦN SUẤT nguồn theo trụ:
+    //  - trụ NĂM (CPI World Bank — inputs_* chỉ có năm 'YYYY'): World Bank
+    //    công bố trễ → thiếu năm hiện hành là bình thường; chỉ STALE khi
+    //    thiếu cả năm trước với grace thêm CPI_YEAR_GRACE năm
+    //    (asof < sessionYear − 1 − CPI_YEAR_GRACE). staleDays tính theo NĂM.
+    //  - trụ NGÀY (market/sentiment): giữ ngưỡng >3 phiên (B3-N43).
+    if (CPI_YEAR_RE.test(asof)) {
+      const sessionYear = Number(row.date.slice(0, 4));
+      const gapYears = sessionYear - Number(asof);
+      if (gapYears > 1 + CPI_YEAR_GRACE) {
+        stalePillars.push(name);
+        if (gapYears > staleDays) staleDays = gapYears;
+      }
+    } else {
+      const gap = countTradingDays(asof, row.date);
+      if (gap > GRI_STALE_SESSIONS) {
+        stalePillars.push(name);
+        if (gap > staleDays) staleDays = gap;
+      }
     }
   }
   return { stale: stalePillars.length > 0, staleDays, stalePillars };

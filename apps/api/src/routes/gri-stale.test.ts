@@ -155,3 +155,59 @@ describe("readGriSnapshot stale fields + route (B3-N43 L2, không DB)", () => {
     resetGriCache();
   });
 });
+
+// ── B3-N47 L2b — trụ tần suất NĂM (CPI World Bank công bố trễ) ──────────
+describe("trụ tần suất NÂM — CPI_YEAR_GRACE (B3-N47 L2b)", () => {
+  const mkRow = (date: string, inputsMacro?: string) => ({
+    date,
+    inputs_market: date, // market tươi — chỉ xét macro
+    inputs_macro: inputsMacro,
+    inputs_sentiment: date,
+  });
+
+  it("AC1: inputs_macro='2024' + phiên 2026 → macro KHÔNG stale (World Bank chưa công bố 2025 — hết nhiễu)", () => {
+    const r = computeGriStaleness(mkRow("2026-06-10", "2024"), "2026-06-10");
+    expect(r.stalePillars).not.toContain("macro");
+    // market/sentiment tươi → tổng thể không stale
+    expect(r.stale).toBe(false);
+  });
+
+  it("AC2: inputs_macro='2024' + phiên 2030 → STALE macro (thiếu nhiều năm trước) + staleDays theo NÂM", () => {
+    const r = computeGriStaleness(mkRow("2030-03-05", "2024"), "2030-03-05");
+    expect(r.stalePillars).toContain("macro");
+    expect(r.stale).toBe(true);
+    // staleDays tính theo NÂM (2030−2024 = 6), không theo phiên
+    expect(r.staleDays).toBe(6);
+  });
+
+  it("AC1 biên: có đúng NÂM TRƯỚC ('2025' + phiên 2026) → không stale; grace +1 ('2024') → cũng không", () => {
+    expect(
+      computeGriStaleness(mkRow("2026-06-10", "2025"), "2026-06-10").stalePillars,
+    ).not.toContain("macro");
+    expect(
+      computeGriStaleness(mkRow("2026-06-10", "2024"), "2026-06-10").stalePillars,
+    ).not.toContain("macro");
+    // grace biên: '2023' + phiên 2026 → 2026−1−1=2024 > 2023 → STALE
+    expect(
+      computeGriStaleness(mkRow("2026-06-10", "2023"), "2026-06-10").stalePillars,
+    ).toContain("macro");
+  });
+
+  it("staleDays năm ghép với phiên cũ — lấy max(gri phiên, macro năm)", () => {
+    // phiên chấm 2030 (lệch 4 ngày ~2 phiên <3) + macro '2024' (6 năm) → staleDays 6
+    const r = computeGriStaleness(mkRow("2030-03-05", "2024"), "2030-03-09");
+    expect(r.stalePillars).toContain("macro");
+    expect(r.staleDays).toBe(6);
+  });
+
+  it("trụ NGÀY giữ >3 phiên — không regress (market/sentiment full-date)", () => {
+    const r = computeGriStaleness(
+      mkRow("2026-11-10", "2026-11-10"),
+      "2026-11-18",
+    );
+    // market/sentiment inputs = ngày chấm → gap 0; stale theo phiên chấm?
+    // phiên 10/11 → 18/11 = 6 phiên (11,12,13,16,17,18) >3 → stalePillars chứa 'gri' thôi
+    expect(r.stalePillars).toEqual(["gri"]);
+    expect(r.staleDays).toBe(6);
+  });
+});
