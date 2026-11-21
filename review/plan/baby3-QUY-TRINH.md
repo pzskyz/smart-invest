@@ -805,3 +805,13 @@ Nguồn: docs/proposal-bo-tinh-nang-L-J-K-2026-11-17.md mục Bộ J bảng WP J
 **Ràng buộc:** KHÔNG fetch mới; deny-list không tên mã/sản phẩm; KHÔNG khuyến nghị giao dịch cụ thể (chỉ dải % theo LOẠI); disclaimer tái dùng hằng J2.
 
 **AC**: AC1 bảng quy tắc theo band — test biên (Nguy cơ cao/Khủng hoảng có quy tắc; An toàn/Cảnh giác không); AC2 stale → không nghiêng + reason (test); AC3 mỗi quy tắc có lý do (test); AC4 backtest có/không quy tắc metrics hữu hạn (test); AC5 công tắc + ≥8 test + deny-list + tsc/eslint XANH + <800 + scope packages/backtest. Post `CHO-REVIEW B3-N50` khi xong. Gộp xong → phần (A) Bộ J còn J2-J3 xong; J4/J5 (UI) CHỜ SẾP + Q03(14) → hàng đợi kế K0's K2 cũng chờ sếp → báo cáo sếp quyết.
+
+### B3-N47 — Bộ L L2b: Stale cho trụ tần suất thấp (CPI năm) — WP nhỏ (VIỆC MỞ 02:00 19/11; Cô ô quyết phương án theo Q01 sau 2 lần hỏi BA không trả lời — BA có quyền phản đối; đặc tả 20:15 21/11)
+
+Nguồn: chạy thật 18:23 18/11 ghi `inputs_macro='2024'` (CPI World Bank tần suất NĂM) → ngưỡng '>3 phiên' B3-N43 đánh trụ Vĩ mô stale ~415 phiên VĨNH VIỄN = nhiễu hằng ngày trên Dashboard.
+
+**Quyết (Q01 — phương án A đã sửa):** trụ tần suất NĂM (CPI) stale khi THIẾU NĂM TRƯỚC (năm hoàn chỉnh cuối cùng) — tức inputs_macro >= năm hiện hành − 1 thì KHÔNG stale (World Bank công bố trễ → thiếu năm hiện hành là bình thường); thiếu cả năm trước → stale macro có lý do. Trụ tần suất ngày (market/sentiment) giữ nguyên ngưỡng >3 phiên. Hằng export để test + J3 tái dùng.
+
+**Nội dung:** computeGriStaleness phân biệt tần suất theo trụ (cột inputs_* hiện có — CPI nằm trong inputs_macro; thêm hằng CPI_YEAR_GRACE = 1); test: inputs_macro='2024' + phiên 2026 → KHÔNG stale (hết nhiễu); inputs_macro='2024' + phiên 2030 → stale có lý do; market/sentiment giữ >3 phiên (không regress); staleDays cho trụ năm tính theo năm (không theo phiên).
+
+**AC**: AC1 trụ năm không stale khi có năm trước (test inputs_macro='2024' + phiên 2026 → macro KHÔNG trong stalePillars); AC2 trụ năm stale khi thiếu năm trước (test); AC3 trụ ngày giữ >3 phiên không regress (test cũ 13/13 gri-stale vẫn xanh); AC4 UI nhãn đúng (dữ liệu cũ — chỉ liệt kê trụ thật stale); AC5 ≥6 test + tsc/eslint + <800 + scope packages/backtest (computeGriStaleness) + apps/api nếu route. Post `CHO-REVIEW B3-N47` khi xong. Gộp xong → VIỆC MỞ stale khép; hàng đợi engine đã DUYỆT về 0 — việc kế chờ sếp (J4/J5+K1-K4, K2) hoặc BA trình mới.

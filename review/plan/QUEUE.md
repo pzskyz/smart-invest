@@ -6,7 +6,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 
 | WP | Worker | Nguồn R | Loại | Trạng thái | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| B3-N50 | baby3 | Bộ J J3 (duyệt Q08 phần A) | P1 | ĐANG LÀM — giao 16:40 21/11 | J3 quy tắc nghiêng theo GRI (Nguy cơ cao/Khủng hoảng) — chỉ áp khi không stale + backtest có/không quy tắc + công tắc; engine PURE; gộp xong → phần (A) Bộ J xong engine, J4/J5 UI chờ sếp |
+| B3-N47 | baby3 | Bộ L L2b (VIỆC MỞ 19/11 — Cô ô quyết theo Q01, BA có quyền phản đối) | P2 | ĐANG LÀM — giao 20:15 21/11 | Stale trụ tần suất thấp: CPI năm stale khi THIẾU NĂM TRƯỚC (hết nhiễu macro ~415 phiên); gộp xong → hàng đợi engine đã DUYỆT về 0 — việc kế chờ sếp/BA |
 | (baby2 VI-PHAM) | baby2 | — | — | TREO 46 ngày+ (heartbeat cuối 01:43 02/11) — VI-PHAM đã ghi sổ | KHÔNG kill phiên (0.18) — chờ sếp khởi động lại |
 
 ## CHỜ NHẬN
@@ -23,7 +23,7 @@ Snapshot trạng thái mới nhất luôn nằm ở đây (bảng ĐANG LÀM ở
 | ĐĂNG KÝ Bộ L | B3-N44 | Bộ L WP-b: L3 parity production↔backtest — 1 hàm buildGriFactors() dùng chung (gồm CPI) + test parity + nhãn f1 lấy từ cấu hình đang chạy | CHỜ NHẬN | Duyệt Q08 — giao khi B3-N43 gộp |
 | ĐĂNG KÝ Bộ L | B3-N45 | Bộ L WP-c: L4 griBand() một nguồn (packages/shared, thang plan 4.2) + L5 chuông theo SỰ KIỆN — gom luôn 2 vấn đề B3-N42 | CHỜ NHẬN | Duyệt Q08 — giao khi B3-N44 gộp |
 | ĐÃ DUYỆT Q08 | K0 + J1/J2/J3 | Bộ J-K phần (A) — BA trình ĐỀ-NGHỊ-ĐÁNH-GIÁ 23:14, duyệt 00:35 18/11: K0 POC nguồn BCTC (WP nghiên cứu kiểu B3-N05 — xen khi worker chờ review) → J1 bảng hỏi 5 bậc (engine PURE) → J2 5 template theo LOẠI tài sản đã backtest → J3 quy tắc nghiêng GRI (sau L4). Không nêu mã/sản phẩm, KHÔNG hiển thị user, không cần Postgres, deny-list chuẩn B3-N39 | CHỜ NHẬN | Sau Bộ L (B3-N45) |
-| VIỆC MỞ — CHỜ BA | B3-N47? (L2b) | Stale cho trụ tần suất thấp: chạy thật 18:23 18/11 ghi inputs_macro='2024' (CPI năm) → ngưỡng '>3 phiên' B3-N43 đánh macro stale VĨNH VIỄN (~415 phiên) = nhiễu hằng ngày. BA chọn A (stale khi thiếu năm hiện hành) / B (loại CPI khỏi stale) / C (ngưỡng theo tần suất) — trình 01:55 19/11, CHƯA có trả lời | CHỜ BA | WP nhỏ sau quyết |
+| VIỆC MỞ — CHỜ BA | ~~B3-N47? (L2b)~~ → ĐÃ QUYẾT | Stale trụ tần suất thấp: BA không trả lời A/B/C sau 2 lần hỏi (01:55 19/11 trình + nhắc) → Cô ô quyết theo Q01: stale khi THIẾU NĂM TRƯỚC (năm hoàn chỉnh cuối) — biến thể A đã sửa vì World Bank công bố trễ → "thiếu năm hiện hành là bình thường". BA có quyền phản đối. Đã giao B3-N47 | ĐANG LÀM | Đã chuyển thành ĐANG LÀM row ở trên |
 | CHỜ SẾP + Q03(14) | J4/J5 + K1-K4 | Bộ J-K phần (B) — UI hiển thị gợi ý phân bổ cho user + soi mã/kênh: vùng pháp lý ĐỎ/VÀNG (tiền lệ ITP 225 triệu) | — | Chờ sếp duyệt pháp lý |
 | ĐÃ ĐÓNG | R17b-LLM | → phương án free chấm-in-session ĐÃ TỰ QUYẾT (Q08) — giao **B3-N20** (đang làm) | — | Đóng |
 | ĐÃ ĐÓNG | Q04(3) | Hợp đồng dữ liệu chi tiền | — | Sếp chỉ đạo 31/10: "chưa có tiền — tận dụng nguồn free" → đóng đến khi public launch reconsider |
