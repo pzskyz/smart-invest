@@ -1,8 +1,8 @@
 /**
  * B3-N32 — P0: Multi-currency normalize — GET /api/portfolio/summary?userId=
  *
- * Đọc items theo userId → value mỗi item (net invested như risk-xray) → quy
- * đổi về VND:
+ * Đọc items theo userId → value mỗi item = VỐN ĐÃ BỎ VÀO (net invested như risk-xray;
+ * KHÔNG phải giá thị trường) → quy đổi về VND theo asset_item.currency:
  *   - currency VND → nguyên gốc;
  *   - currency USD → × tỷ giá gần nhất từ usdvnd.csv (Yahoo B2-N12) — rate +
  *     rateDate ghi vào meta;
@@ -74,7 +74,33 @@ export interface PortfolioSummary {
   usd: { rate: number; date: string } | null;
   /** Giá trị VND theo asset_class (cho J4 gap) — chỉ tài sản đã định giá được, amount ≠ 0 */
   holdings: PortfolioHolding[];
+  /** Khoản có tiền tệ ngoài danh sách hỗ trợ → đã dùng suy từ asset_class (hành vi cũ) */
+  warnings: PortfolioWarning[];
 }
+
+export interface PortfolioWarning {
+  itemId: number;
+  itemName: string;
+  storedCurrency: string | null;
+  usedCurrency: string;
+  reason: string;
+}
+
+/** Tiền tệ hỗ trợ quy đổi (khớp CURRENCY_OPTIONS ở Assets UI, trừ "Khác"). */
+export const SUPPORTED_CURRENCIES = new Set(["VND", "USD", "SJC"]);
+
+/** Hành vi cũ B3-N32 — chỉ còn dùng làm phương án dự phòng có cảnh báo. */
+function classDerivedCurrency(classCode: string): string {
+  return classCode === "crypto" ? "USD" : classCode === "gold" ? "SJC" : "VND";
+}
+
+/**
+ * Bản chất giá trị trong summary: VỐN ĐÃ BỎ VÀO (giá vốn ròng = tiền đã đưa vào trừ tiền đã rút ra), KHÔNG theo
+ * giá thị trường, KHÔNG tính định giá lại (revaluation) hay price snapshot.
+ */
+export const VALUATION_BASIS = "net_invested" as const;
+export const VALUATION_BASIS_LABEL =
+  "Theo vốn đã bỏ vào (giá vốn ròng = tiền đã đưa vào trừ tiền đã rút ra), chưa theo giá thị trường.";
 
 /**
  * Tính tổng gia sản quy VND (B3-N32). Dùng chung cho route summary và J4 gap để J4
@@ -87,7 +113,8 @@ export async function computePortfolioSummary(
 ): Promise<PortfolioSummary> {
   // Value mỗi item (net invested như risk-xray) + currency từ asset_class.code
   const result = await db.execute(sql`
-    SELECT ai.id AS item_id, ac.code AS class_code, ac.name AS class_name,
+    SELECT ai.id AS item_id, ai.name AS item_name, ai.currency AS item_currency,
+           ac.code AS class_code, ac.name AS class_name,
            COALESCE(SUM(
              CASE
                WHEN t.type IN ('buy', 'deposit') THEN t.qty * t.price
@@ -100,10 +127,12 @@ export async function computePortfolioSummary(
     JOIN asset_group ag ON ag.id = ai.group_id
     LEFT JOIN "transaction" t ON t.item_id = ai.id
     WHERE ag.user_id = ${userId}
-    GROUP BY ai.id, ac.code, ac.name
+    GROUP BY ai.id, ai.name, ai.currency, ac.code, ac.name
   `);
   const rows = result.rows as unknown as Array<{
     item_id: number;
+    item_name: string;
+    item_currency: string | null;
     class_code: string;
     class_name: string;
     amount: string | null;
@@ -119,17 +148,31 @@ export async function computePortfolioSummary(
   >();
   const unpriced: Array<{ itemId: number; currency: string }> = [];
   const holdings: PortfolioHolding[] = [];
+  const warnings: PortfolioWarning[] = [];
   let totalVND = 0;
 
   for (const r of rows) {
     const amount = Number(r.amount) || 0;
     if (amount === 0) continue;
 
-    // class_code = currency ngữ nghĩa: securities/gold/real_estate... mặc định
-    // VND; USD chỉ tồn tại qua currency field — dùng class_code làm proxy
-    // currency (khớp CLASS_DEFAULTS: crypto=USD, gold=SJC, còn lại VND).
-    const currency =
-      r.class_code === "crypto" ? "USD" : r.class_code === "gold" ? "SJC" : "VND";
+    // Tiền tệ lấy từ asset_item.currency (đúng dữ liệu người dùng nhập). Chỉ khi giá trị
+    // không thuộc danh sách hỗ trợ (NULL / "Khác" / tự gõ) mới GIỮ hành vi cũ (suy từ
+    // asset_class: crypto=USD, gold=SJC, còn lại VND) và ghi vào warnings — không đoán thầm.
+    const stored = (r.item_currency ?? "").trim().toUpperCase();
+    let currency: string;
+    if (SUPPORTED_CURRENCIES.has(stored)) {
+      currency = stored;
+    } else {
+      currency = classDerivedCurrency(r.class_code);
+      warnings.push({
+        itemId: r.item_id,
+        itemName: r.item_name,
+        storedCurrency: r.item_currency,
+        usedCurrency: currency,
+        reason:
+          "Tiền tệ của khoản này không thuộc danh sách hỗ trợ (VND/USD/SJC) — tạm suy theo loại tài sản; hãy sửa tiền tệ của khoản.",
+      });
+    }
 
     const entry = byCurrency.get(currency) ?? { currency, amount: 0 };
     entry.amount += amount;
@@ -162,7 +205,7 @@ export async function computePortfolioSummary(
     ...(e.rateDate !== undefined ? { rateDate: e.rateDate } : {}),
     ...(e.amountVND !== undefined ? { amountVND: e.amountVND } : {}),
   }));
-  return { totalVND, byCurrency: byCurrencyList, unpriced, usd, holdings };
+  return { totalVND, byCurrency: byCurrencyList, unpriced, usd, holdings, warnings };
 }
 
 export function registerPortfolioSummaryRoutes(
@@ -183,7 +226,12 @@ export function registerPortfolioSummaryRoutes(
         totalVND: sum.totalVND,
         byCurrency: sum.byCurrency,
         unpriced: sum.unpriced,
-        meta: sum.usd ? { usdRate: sum.usd.rate, usdRateDate: sum.usd.date } : {},
+        warnings: sum.warnings,
+        meta: {
+          ...(sum.usd ? { usdRate: sum.usd.rate, usdRateDate: sum.usd.date } : {}),
+          valuationBasis: VALUATION_BASIS,
+          valuationBasisLabel: VALUATION_BASIS_LABEL,
+        },
         disclaimer: SUMMARY_DISCLAIMER,
       });
     } catch (err) {

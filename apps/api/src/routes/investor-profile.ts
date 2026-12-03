@@ -47,7 +47,7 @@ import {
   upsertInvestorProfile,
   type Db,
 } from "../db/repo.js";
-import { computePortfolioSummary } from "./portfolio-summary.js";
+import { VALUATION_BASIS, VALUATION_BASIS_LABEL, computePortfolioSummary } from "./portfolio-summary.js";
 import { readGriSnapshot, type GriSnapshot } from "./gri.js";
 import type { InvestorProfileRow } from "../db/schema.js";
 
@@ -392,6 +392,9 @@ export function registerInvestorProfileRoutes(
         profile: { band: alloc.profile.band, griTiltEnabled: alloc.profile.griTiltEnabled },
         gri: tilt.gri,
         totalVND: summary.totalVND,
+        valuationBasis: VALUATION_BASIS,
+        valuationBasisLabel: VALUATION_BASIS_LABEL,
+        warnings: summary.warnings,
         importHint: gap.state === "empty" ? "Chưa có tài sản — nhập tài sản hoặc giao dịch tại #/import để so sánh." : null,
       };
     } catch (err) {

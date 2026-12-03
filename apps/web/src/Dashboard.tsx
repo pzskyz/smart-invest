@@ -33,6 +33,8 @@ const DARK_BADGE: Record<string, string> = {
   khung_hoang: "bg-rose-900/60 text-rose-300",
 };
 
+const FORMAT_NUM = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+
 export const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
   style: "currency",
   currency: "VND",
@@ -136,6 +138,8 @@ export default function Dashboard({
   const [griHistory, setGriHistory] = useState<Array<{ date: string; gri: number }> | null>(null);
   const [summary, setSummary] = useState<{
     totalVND: number;
+    warnings?: Array<{ itemId: number; itemName: string; storedCurrency: string | null; usedCurrency: string; reason: string }>;
+    meta?: { valuationBasisLabel?: string };
     byCurrency: Array<{ currency: string; amount: number; rate?: number; rateDate?: string; amountVND?: number }>;
     unpriced: Array<{ itemId: number; currency: string }>;
     disclaimer: string;
@@ -565,17 +569,30 @@ export default function Dashboard({
           <p className="mt-1 text-4xl font-bold text-emerald-300">
             {summary ? FORMAT_VND.format(summary.totalVND) : FORMAT_VND.format(totalValue)}
           </p>
-          <p className="mt-2 text-xs text-slate-500">
-            * Giá trị tính từ giao dịch (buy/sell/revaluation);{" "}
-            {anyAutoValued
-              ? "một số tài sản đã định giá tự động qua price snapshot."
-              : "chưa có tài sản nào định giá tự động qua price snapshot."}
-          </p>
+          {summary ? (
+            <p className="mt-2 text-xs text-slate-500" data-testid="total-basis">
+              * {summary.meta?.valuationBasisLabel ?? "Theo vốn đã bỏ vào (giá vốn ròng), chưa theo giá thị trường."} Không
+              gồm định giá lại hay giá thị trường.
+            </p>
+          ) : (
+            <p className="mt-2 text-xs text-slate-500">
+              * Giá trị tính từ giao dịch (buy/sell/revaluation);{" "}
+              {anyAutoValued
+                ? "một số tài sản đã định giá tự động qua price snapshot."
+                : "chưa có tài sản nào định giá tự động qua price snapshot."}
+            </p>
+          )}
+          {summary && summary.warnings && summary.warnings.length > 0 && (
+            <p className="mt-2 text-xs text-amber-300" data-testid="currency-warnings">
+              ⚠️ {summary.warnings.length} khoản có tiền tệ ngoài danh sách hỗ trợ (VND/USD/SJC) — tạm suy theo loại tài sản:{" "}
+              {summary.warnings.map((w) => w.itemName).join(", ")}.
+            </p>
+          )}
           {summary && summary.byCurrency.length > 0 && (
             <div className="mt-3 space-y-1 text-xs text-slate-400" data-testid="currency-breakdown">
               {summary.byCurrency.map((c) => (
                 <div key={c.currency}>
-                  {c.currency}: {FORMAT_VND.format(c.amount)}
+                  {c.currency}: {c.currency === "VND" ? FORMAT_VND.format(c.amount) : FORMAT_NUM.format(c.amount) + " " + c.currency}
                   {c.rate !== undefined && ` × ${c.rate} VND/USD`}
                   {c.amountVND !== undefined && ` = ${FORMAT_VND.format(c.amountVND)}`}
                 </div>

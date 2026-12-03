@@ -52,8 +52,8 @@ beforeAll(async () => {
     [groupId],
   );
   const cryptoRes = await pool.query(
-    `INSERT INTO asset_item (class_id, group_id, name)
-     VALUES ((SELECT id FROM asset_class WHERE code = 'crypto'), $1, 'BTC') RETURNING id`,
+    `INSERT INTO asset_item (class_id, group_id, name, currency)
+     VALUES ((SELECT id FROM asset_class WHERE code = 'crypto'), $1, 'BTC', 'USD') RETURNING id`,
     [groupId],
   );
   await pool.query(
@@ -161,5 +161,104 @@ describe("GET /api/portfolio/summary (B3-N32 — P0 multi-currency)", () => {
     });
     const body = res.json() as { unpriced: unknown[] };
     expect(Array.isArray(body.unpriced)).toBe(true);
+  });
+});
+
+// ── J4b: tiền tệ lấy từ asset_item.currency, KHÔNG suy từ asset_class ──
+describe("summary theo asset_item.currency (J4b)", () => {
+  let u2 = "";
+  let tok2 = "";
+  async function item(groupId: number, cls: string, name: string, currency: string, qty: number, price: number) {
+    const it = await pool.query(
+      `INSERT INTO asset_item (class_id, group_id, name, currency)
+       VALUES ((SELECT id FROM asset_class WHERE code = $1), $2, $3, $4) RETURNING id`,
+      [cls, groupId, name, currency],
+    );
+    await pool.query(
+      `INSERT INTO "transaction" (item_id, type, qty, price, fee, date) VALUES ($1, 'buy', $2, $3, '0', '2025-01-10')`,
+      [(it.rows[0] as { id: number }).id, String(qty), String(price)],
+    );
+  }
+  beforeAll(async () => {
+    const u = await pool.query(
+      "INSERT INTO app_user (username, password_hash) VALUES ('curuser', $1) RETURNING id",
+      [hashPassword("cur-pass-123")],
+    );
+    u2 = (u.rows[0] as { id: string }).id;
+    const g = await pool.query("INSERT INTO asset_group (user_id, name) VALUES ($1, 'Cur suite') RETURNING id", [u2]);
+    const gid = (g.rows[0] as { id: number }).id;
+    await item(gid, "securities", "CK USD", "USD", 1000, 1); // 1.000 USD
+    await item(gid, "securities", "CK VND", "VND", 1000, 50_000); // 50tr
+    await item(gid, "gold", "Vàng", "SJC", 10, 8_000_000); // 80tr
+    await item(gid, "crypto", "Crypto thường", "usd", 1, 500); // 500 USD (chữ thường vẫn nhận)
+    await item(gid, "crypto", "Crypto tự gõ", "Khác", 1, 100); // ngoài danh sách → dự phòng theo class (USD) + cảnh báo
+    await item(gid, "cash", "Tiền gửi USD", "USD", 1, 200); // 200 USD dù class cash
+    const login = await app.inject({ method: "POST", url: "/api/auth/login", payload: { username: "curuser", password: "cur-pass-123" } });
+    tok2 = (login.json() as { token: string }).token;
+  });
+  const summary = async () => {
+    const res = await app.inject({ method: "GET", url: `/api/portfolio/summary?userId=${u2}`, headers: { authorization: `Bearer ${tok2}` } });
+    expect(res.statusCode).toBe(200);
+    return res.json() as {
+      totalVND: number;
+      byCurrency: Array<{ currency: string; amount: number; rate?: number; amountVND?: number }>;
+      warnings: Array<{ itemId: number; itemName: string; storedCurrency: string | null; usedCurrency: string; reason: string }>;
+      meta: { usdRate: number; valuationBasis: string; valuationBasisLabel: string };
+    };
+  };
+
+  it("chứng khoán USD 1.000 USD × tỷ giá → VND đúng; chứng khoán VND giữ nguyên; vàng SJC cộng thẳng", async () => {
+    const b = await summary();
+    const rate = b.meta.usdRate;
+    expect(rate).toBeGreaterThan(20000);
+    const usd = b.byCurrency.find((c) => c.currency === "USD")!;
+    // 1000 (CK USD) + 500 (crypto 'usd') + 100 (crypto 'Khác' → dự phòng USD) + 200 (tiền gửi USD)
+    expect(usd.amount).toBe(1800);
+    expect(usd.amountVND).toBeCloseTo(1800 * rate, 3);
+    const vnd = b.byCurrency.find((c) => c.currency === "VND")!;
+    expect(vnd.amountVND).toBe(50_000_000);
+    expect(b.byCurrency.find((c) => c.currency === "SJC")!.amountVND).toBe(80_000_000);
+    expect(b.totalVND).toBeCloseTo(130_000_000 + 1800 * rate, 3);
+  });
+
+  it("tiền tệ lấy từ item, KHÔNG từ class: tiền gửi (class cash) bằng USD được nhân tỷ giá; crypto lưu VND KHÔNG bị coi là USD", async () => {
+    const g = await pool.query("SELECT id FROM asset_group WHERE user_id = $1", [u2]);
+    await item((g.rows[0] as { id: number }).id, "crypto", "Crypto VND", "VND", 1, 1_000_000);
+    const b = await summary();
+    expect(b.byCurrency.find((c) => c.currency === "VND")!.amountVND).toBe(51_000_000);
+    expect(b.byCurrency.find((c) => c.currency === "USD")!.amount).toBe(1800); // không đổi
+  });
+
+  it("tiền tệ ngoài danh sách (Khác) → giữ hành vi cũ (theo class) + warnings, không đoán thầm; chữ thường 'usd' KHÔNG cảnh báo", async () => {
+    const b = await summary();
+    expect(b.warnings).toHaveLength(1);
+    expect(b.warnings[0]).toMatchObject({ itemName: "Crypto tự gõ", storedCurrency: "Khác", usedCurrency: "USD" });
+    expect(b.warnings[0]!.reason).toContain("không thuộc danh sách hỗ trợ");
+  });
+
+  it("meta ghi rõ bản chất giá trị: vốn đã bỏ vào (giá vốn ròng), chưa theo giá thị trường", async () => {
+    const b = await summary();
+    expect(b.meta.valuationBasis).toBe("net_invested");
+    expect(b.meta.valuationBasisLabel).toContain("vốn đã bỏ vào");
+    expect(b.meta.valuationBasisLabel).toContain("chưa theo giá thị trường");
+  });
+
+  it("USD không có tỷ giá → unpriced (dataDir rỗng), không vào tổng", async () => {
+    const { mkdtempSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { computePortfolioSummary } = await import("./portfolio-summary.js");
+    const empty = mkdtempSync(join(tmpdir(), "si-nofx-"));
+    try {
+      const created2 = createDb(TEST_URL);
+      const sum = await computePortfolioSummary(created2.db, u2, empty);
+      await created2.pool.end();
+      expect(sum.usd).toBeNull();
+      expect(sum.unpriced.length).toBeGreaterThanOrEqual(4); // 4 khoản USD
+      expect(sum.unpriced.every((x) => x.currency === "USD")).toBe(true);
+      expect(sum.totalVND).toBe(131_000_000); // VND 51tr + SJC 80tr
+    } finally {
+      rmSync(empty, { recursive: true, force: true });
+    }
   });
 });

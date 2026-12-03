@@ -590,6 +590,19 @@ export const MyAllocationGapResponseSchema = z.object({
     bandLabel: z.string().nullable(),
   }),
   totalVND: z.number(),
+  /** Bản chất giá trị: vốn đã bỏ vào (giá vốn ròng), KHÔNG phải giá thị trường */
+  valuationBasis: z.literal("net_invested"),
+  valuationBasisLabel: z.string(),
+  /** Khoản có tiền tệ ngoài danh sách hỗ trợ (đã suy theo loại tài sản, không đoán thầm) */
+  warnings: z.array(
+    z.object({
+      itemId: z.number().int(),
+      itemName: z.string(),
+      storedCurrency: z.string().nullable(),
+      usedCurrency: z.string(),
+      reason: z.string(),
+    }),
+  ),
   importHint: z.string().nullable(),
 });
 export type MyAllocationGapResponse = z.infer<typeof MyAllocationGapResponseSchema>;

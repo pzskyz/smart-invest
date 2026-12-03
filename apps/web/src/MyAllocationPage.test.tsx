@@ -296,6 +296,21 @@ describe("J4 — mục 'So với tài sản hiện có'", () => {
     expect(screen.getByTestId("allocation-profile")).toBeTruthy();
   });
 
+  it("J4b: ghi rõ giá trị là vốn đã bỏ vào (chưa theo giá thị trường); cảnh báo tiền tệ ngoài danh sách", async () => {
+    seedAuth();
+    serveGap({ ...GAP_OK, warnings: [{ itemId: 7, itemName: "Khoản lạ", storedCurrency: "Khác", usedCurrency: "USD", reason: "hãy sửa tiền tệ" }] });
+    render(<MyAllocationPage />);
+    const basis = await screen.findByTestId("gap-basis");
+    expect(basis.textContent).toContain("vốn đã bỏ vào");
+    expect(basis.textContent).toContain("chưa theo giá thị trường");
+    const warn = screen.getByTestId("gap-warnings");
+    expect(warn.textContent).toContain("Khoản lạ");
+    expect(warn.textContent).toContain("USD");
+    fireEvent.click(screen.getByText("Vì sao ra các con số này", { selector: "summary" }));
+    expect(screen.getByTestId("gap-section").textContent).not.toContain("tổng quy đổi VND");
+    expectNoDenied(screen.getByTestId("gap-section").textContent ?? "");
+  });
+
   it("nghiêng bật → ghi chú dải đã dịch", async () => {
     seedAuth();
     serveGap({ ...GAP_OK, tiltApplied: true });

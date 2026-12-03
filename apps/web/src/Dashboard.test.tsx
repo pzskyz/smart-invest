@@ -92,6 +92,41 @@ describe("Dashboard — tổng quan tài sản", () => {
     expect(screen.getByText("Vàng")).toBeTruthy();
   });
 
+  it("J4b: tổng từ summary ghi đúng bản chất 'vốn đã bỏ vào (giá vốn ròng), chưa theo giá thị trường' + cảnh báo tiền tệ ngoài danh sách", async () => {
+    mockFetch((url) => {
+      if (url.endsWith("/api/asset-classes")) return CLASSES;
+      if (url.includes("/api/asset-groups")) return GROUPS;
+      if (url.includes("/api/asset-items/1/transactions")) return [tx(1, "buy", "1", "50000000")];
+      if (url.includes("/api/asset-items/2/transactions")) return [tx(2, "buy", "1", "50000000")];
+      if (url.includes("/api/asset-items")) return ITEMS;
+      if (url.includes("/api/portfolio/summary"))
+        return {
+          totalVND: 100_000_000,
+          byCurrency: [
+            { currency: "VND", amount: 99_000_000, amountVND: 99_000_000 },
+            { currency: "USD", amount: 1000, rate: 25985, amountVND: 25_985_000 },
+          ],
+          unpriced: [],
+          warnings: [{ itemId: 7, itemName: "Khoản lạ", storedCurrency: "Khác", usedCurrency: "USD", reason: "x" }],
+          meta: { valuationBasis: "net_invested", valuationBasisLabel: "Theo vốn đã bỏ vào (giá vốn ròng = tiền đã đưa vào trừ tiền đã rút ra), chưa theo giá thị trường." },
+          disclaimer: "",
+        };
+      return [];
+    });
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    const basis = await screen.findByTestId("total-basis");
+    expect(basis.textContent).toContain("vốn đã bỏ vào");
+    expect(basis.textContent).toContain("chưa theo giá thị trường");
+    expect(basis.textContent).not.toContain("revaluation");
+    const warn = await screen.findByTestId("currency-warnings");
+    // breakdown USD ghi đơn vị USD, không gắn ₫
+    expect(warn.textContent).toContain("Khoản lạ");
+    expect(warn.textContent).toContain("Khoản lạ");
+    const bd = screen.getByTestId("currency-breakdown").textContent ?? "";
+    expect(bd).toContain("USD: 1.000 USD");
+    expect(bd).not.toMatch(/USD: 1\.000[^U]*₫ ×/);
+  });
+
   it("hiển thị nhãn 'chưa định giá tự động' khi latestPrice=null (fallback tx)", async () => {
     mockFetch((url) => {
       if (url.endsWith("/api/asset-classes")) return CLASSES;

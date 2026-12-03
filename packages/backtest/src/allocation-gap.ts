@@ -270,7 +270,7 @@ export function computeAllocationGap(input: GapInput): GapResult {
     },
     {
       subject: "Tỷ trọng hiện tại",
-      text: "Tỷ trọng hiện tại = giá trị VND của lớp / mẫu số. Giá trị lấy từ tổng quy đổi VND của bạn (tài sản USD nhân tỷ giá gần nhất).",
+      text: "Tỷ trọng hiện tại = giá trị VND của lớp / mẫu số. Giá trị mỗi loại là VỐN ĐÃ BỎ VÀO (giá vốn ròng = tiền đã đưa vào trừ tiền đã rút ra), chưa theo giá thị trường, quy đổi VND (tài sản USD nhân tỷ giá gần nhất).",
     },
     {
       subject: "Lệch so với dải",

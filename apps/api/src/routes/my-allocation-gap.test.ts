@@ -34,6 +34,7 @@ interface TestUser {
 let userA: TestUser;
 let userB: TestUser;
 let userC: TestUser;
+let userD: TestUser;
 
 async function createUser(username: string): Promise<TestUser> {
   const res = await pool.query(
@@ -47,13 +48,13 @@ async function createUser(username: string): Promise<TestUser> {
 }
 
 /** Tạo item thuộc class với 1 giao dịch mua qty×price. */
-async function addItem(userId: string, classCode: string, name: string, qty: number, price: number): Promise<void> {
+async function addItem(userId: string, classCode: string, name: string, qty: number, price: number, currency = "VND"): Promise<void> {
   let g = await pool.query("SELECT id FROM asset_group WHERE user_id = $1 LIMIT 1", [userId]);
   if (g.rows.length === 0) g = await pool.query("INSERT INTO asset_group (user_id, name) VALUES ($1, 'J4 suite') RETURNING id", [userId]);
   const groupId = (g.rows[0] as { id: number }).id;
   const it = await pool.query(
-    "INSERT INTO asset_item (class_id, group_id, name) VALUES ((SELECT id FROM asset_class WHERE code = $1), $2, $3) RETURNING id",
-    [classCode, groupId, name],
+    "INSERT INTO asset_item (class_id, group_id, name, currency) VALUES ((SELECT id FROM asset_class WHERE code = $1), $2, $3, $4) RETURNING id",
+    [classCode, groupId, name, currency],
   );
   await pool.query(
     'INSERT INTO "transaction" (item_id, type, qty, price, fee, date) VALUES ($1, \'buy\', $2, $3, \'0\', \'2025-01-10\')',
@@ -73,6 +74,7 @@ beforeAll(async () => {
   userA = await createUser("j4-user-a");
   userB = await createUser("j4-user-b");
   userC = await createUser("j4-user-c");
+  userD = await createUser("j4-user-d");
 }, 60_000);
 
 afterAll(async () => {
@@ -131,7 +133,7 @@ describe("có tài sản", () => {
     await addItem(userA.id, "cash", "Sổ tiết kiệm", 1, 400_000_000);
     await addItem(userA.id, "gold", "Vàng miếng", 10, 8_000_000); // 80tr
     await addItem(userA.id, "securities", "Cổ phiếu", 1000, 50_000); // 50tr
-    await addItem(userA.id, "crypto", "Crypto", 1, 2_000); // 2.000 USD × tỷ giá
+    await addItem(userA.id, "crypto", "Crypto", 1, 2_000, "USD"); // 2.000 USD × tỷ giá
     await addItem(userA.id, "real_estate", "Nhà", 1, 3_000_000_000);
     await addItem(userA.id, "debt", "Thẻ", 1, 30_000_000);
     const sum = await app.inject({ method: "GET", url: `/api/portfolio/summary?userId=${userA.id}`, headers: auth(userA) });
@@ -190,6 +192,24 @@ describe("có tài sản", () => {
     expect(g.state).toBe("no_in_scope");
     expect(g.outside[0]!.amountVND).toBe(1_000_000_000);
     expect(JSON.stringify(g)).not.toContain("NaN");
+  });
+
+  it("J4b — chứng khoán USD vào lớp cổ phiếu Mỹ QUA ĐƯỜNG API THẬT; chứng khoán VND vào cổ phiếu VN; why/basis ghi vốn đã bỏ vào", async () => {
+    await putProfile(userD, false);
+    await addItem(userD.id, "securities", "CK USD", 1000, 1, "USD"); // 1.000 USD
+    await addItem(userD.id, "securities", "CK VND", 1000, 50_000, "VND"); // 50tr
+    const sum = await app.inject({ method: "GET", url: `/api/portfolio/summary?userId=${userD.id}`, headers: auth(userD) });
+    const rate = (sum.json() as { meta: { usdRate: number } }).meta.usdRate;
+    const g = MyAllocationGapResponseSchema.parse((await gap(userD)).json());
+    expect(layerOf(g, "co_phieu_my").amountVND).toBeCloseTo(1000 * rate, 3);
+    expect(layerOf(g, "co_phieu_vn").amountVND).toBe(50_000_000);
+    expect(g.valuationBasis).toBe("net_invested");
+    expect(g.valuationBasisLabel).toContain("vốn đã bỏ vào");
+    expect(g.valuationBasisLabel).toContain("chưa theo giá thị trường");
+    expect(g.warnings).toEqual([]);
+    const why = g.why.find((w) => w.subject === "Tỷ trọng hiện tại")!.text;
+    expect(why).toContain("VỐN ĐÃ BỎ VÀO");
+    expect(why).not.toContain("tổng quy đổi VND");
   });
 
   it("nghiêng GRI: tắt → dải gốc; bật + GRI cao → dải dịch (tiltApplied)", async () => {

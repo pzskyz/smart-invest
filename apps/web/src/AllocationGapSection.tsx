@@ -76,6 +76,9 @@ function Body({ d }: { d: MyAllocationGapResponse }) {
 
   return (
     <>
+      <p className="mb-2 rounded bg-slate-800 px-3 py-2 text-xs text-slate-300" data-testid="gap-basis">
+        Giá trị dùng để so sánh: {d.valuationBasisLabel}
+      </p>
       {d.state === "no_in_scope" ? (
         <p data-testid="gap-no-scope" className="mb-3 text-sm text-slate-300">
           Chưa có tài sản thuộc 5 loại trong phạm vi phân bổ (tiền gửi, vàng, cổ phiếu VN, cổ phiếu Mỹ, crypto) nên
@@ -179,6 +182,18 @@ function Footer({ d }: { d: MyAllocationGapResponse }) {
           Nợ phải trả: <span className="tabular-nums">{vnd(d.liabilities.amountVND)}</span> — hiển thị riêng, KHÔNG trừ vào
           mẫu số.
         </p>
+      )}
+      {d.warnings.length > 0 && (
+        <div className="mt-2 rounded bg-slate-800 p-3 text-sm text-amber-200" data-testid="gap-warnings">
+          <p className="font-medium">⚠ {d.warnings.length} khoản có tiền tệ ngoài danh sách hỗ trợ</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-slate-300">
+            {d.warnings.map((w) => (
+              <li key={w.itemId}>
+                {w.itemName}: tiền tệ "{w.storedCurrency ?? "trống"}" — tạm tính như {w.usedCurrency}. {w.reason}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {d.unpriced && (
         <p className="mt-2 rounded bg-slate-800 p-3 text-sm text-slate-300" data-testid="gap-unpriced">

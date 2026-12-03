@@ -93,7 +93,7 @@ export function buildWeeklyDigest(input: DigestInput, now: Date = new Date()): W
   const sections: DigestSection[] = [];
 
   if (input.portfolioSummary && Number.isFinite(input.portfolioSummary.totalVND)) {
-    const lines = [`Tổng giá trị quy đổi VND: ${fmtVND(input.portfolioSummary.totalVND)} ₫`];
+    const lines = [`Tổng giá trị quy đổi VND (theo vốn đã bỏ vào, chưa theo giá thị trường): ${fmtVND(input.portfolioSummary.totalVND)} ₫`];
     for (const c of input.portfolioSummary.byCurrency ?? []) {
       const amountVND = c.amountVND ?? c.amount;
       const ratePart = c.rate !== undefined ? ` (tỷ giá ${c.rate})` : "";

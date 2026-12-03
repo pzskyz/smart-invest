@@ -159,6 +159,9 @@ const GAP_BASE = {
   gri: { value: 20, date: "2026-12-02", stale: false, bandId: "binh_thuong", bandLabel: "Bình thường" },
   unpriced: null,
   importHint: null,
+  valuationBasis: "net_invested",
+  valuationBasisLabel: "Theo vốn đã bỏ vào (giá vốn ròng = tiền đã đưa vào trừ tiền đã rút ra), chưa theo giá thị trường.",
+  warnings: [] as MyAllocationGapResponse["warnings"],
 } as const;
 
 const L = (assetClass: string, label: string, amountVND: number, currentPct: number, min: number, max: number) => {
