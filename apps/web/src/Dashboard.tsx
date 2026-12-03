@@ -3,7 +3,7 @@ import WeeklyDigestCard from "./WeeklyDigestCard";
 import SavingsCompareCard from "./SavingsCompareCard";
 import NotificationCenter from "./NotificationCenter";
 import InvestorProfileCard from "./InvestorProfileCard";
-import { griBand, type MyAllocationGapResponse } from "@smart-invest/shared";
+import { griBand, type MyAllocationGapResponse, type WatchlistResponse } from "@smart-invest/shared";
 import { investorApi } from "./investorProfileApi.js";
 import {
   api,
@@ -76,12 +76,19 @@ export default function Dashboard({
 
   // Nhắc cân bằng lại (chuông F4): so tài sản với phân bổ đã chọn — chưa có hồ sơ / lỗi → không nhắc
   const [allocGap, setAllocGap] = useState<MyAllocationGapResponse | null>(null);
+  const [watchEvents, setWatchEvents] = useState<WatchlistResponse["events"]>([]);
   useEffect(() => {
     let cancelled = false;
     investorApi
       .myAllocationGap()
       .then((g) => {
         if (!cancelled) setAllocGap(g);
+      })
+      .catch(() => undefined);
+    investorApi
+      .watchlist()
+      .then((w) => {
+        if (!cancelled && w && Array.isArray(w.events)) setWatchEvents(w.events);
       })
       .catch(() => undefined);
     return () => {
@@ -375,6 +382,7 @@ export default function Dashboard({
             reminders={reminders?.reminders ?? []}
             digestWeekOf={digest?.weekOf ?? null}
             allocationGap={allocGap}
+            watchEvents={watchEvents}
           />
         </div>
       </header>

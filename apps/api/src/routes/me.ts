@@ -18,6 +18,7 @@ import {
   assetGroup,
   assetItem,
   auditLog,
+  watchlistItem,
   investorProfile,
   investorProfileHistory,
   transaction,
@@ -98,6 +99,7 @@ export function registerMeRoutes(app: FastifyInstance, db: Db): void {
       ? await db.select().from(transaction).where(inArray(transaction.itemId, itemIds)).orderBy(asc(transaction.id))
       : [];
     const [profile] = await db.select().from(investorProfile).where(eq(investorProfile.userId, userId));
+    const watch = await db.select().from(watchlistItem).where(eq(watchlistItem.userId, userId)).orderBy(asc(watchlistItem.symbol));
     const history = await db
       .select()
       .from(investorProfileHistory)
@@ -156,6 +158,13 @@ export function registerMeRoutes(app: FastifyInstance, db: Db): void {
         bandId: h.bandId,
         answers: h.answers,
         changedAt: h.changedAt.toISOString(),
+      })),
+      watchlist: watch.map((w) => ({
+        symbol: w.symbol,
+        note: w.note,
+        alertPct: w.alertPct,
+        createdAt: w.createdAt.toISOString(),
+        updatedAt: w.updatedAt.toISOString(),
       })),
       auditLog: audit.map((a) => ({
         id: a.id,

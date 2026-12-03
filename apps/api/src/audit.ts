@@ -30,6 +30,8 @@ export const AUDITED_ROUTES: Record<string, string> = {
   "POST /api/import/commit": "import",
   "PUT /api/investor-profile": "investor_profile",
   "DELETE /api/investor-profile": "investor_profile",
+  "PUT /api/watchlist/:symbol": "watchlist",
+  "DELETE /api/watchlist/:symbol": "watchlist",
 };
 
 /** POST chỉ TÍNH TOÁN (không ghi dữ liệu của user) — không audit. Route ghi mới phải vào 1 trong 2 danh sách (test chặn). */

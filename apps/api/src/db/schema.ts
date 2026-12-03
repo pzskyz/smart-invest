@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
   unique,
+  real,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -157,3 +158,22 @@ export const auditLog = pgTable("audit_log", {
 
 export type AuditLogRow = typeof auditLog.$inferSelect;
 export type InvestorProfileRow = typeof investorProfile.$inferSelect;
+
+// K4 — danh sách theo dõi mã VN30 + "nhật ký luận điểm" do người dùng tự ghi (thay cho tín hiệu).
+export const watchlistItem = pgTable(
+  "watchlist_item",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => appUser.id, { onDelete: "cascade" }),
+    symbol: text("symbol").notNull(),
+    note: text("note"),
+    /** Ngưỡng biến động giá 1 phiên (%) để vào chuông */
+    alertPct: real("alert_pct").notNull().default(5),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("watchlist_user_symbol_uq").on(t.userId, t.symbol)],
+);
+export type WatchlistItemRow = typeof watchlistItem.$inferSelect;

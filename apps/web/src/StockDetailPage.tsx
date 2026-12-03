@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { StockDetailResponse } from "@smart-invest/shared";
 import { API_BASE_URL, HttpError, http } from "./api.js";
+import { investorApi } from "./investorProfileApi.js";
 
 // ── K2 — Trang #/stock/<MÃ>: "Mã này trong tài sản của TÔI" ──
 // DỮ KIỆN (có nguồn + ngày) tách khỏi DIỄN GIẢI. Không giá mục tiêu, không nhãn đánh giá mua/bán. Màu trung tính.
@@ -164,6 +165,8 @@ function Detail({ d }: { d: StockDetailResponse }) {
         </ul>
       </section>
 
+      <WatchBox symbol={d.symbol} />
+
       <section className="rounded-lg bg-slate-900 p-4 text-slate-100" data-testid="stock-news">
         <h2 className="text-lg font-semibold">Tin có nhắc {d.symbol}</h2>
         {d.news.length === 0 ? (
@@ -197,5 +200,82 @@ function Fact({ label, value }: { label: string; value: string }) {
       <dt className="text-xs text-slate-400">{label}</dt>
       <dd className="tabular-nums">{value}</dd>
     </div>
+  );
+}
+
+/** K4 — Theo dõi + nhật ký luận điểm (người dùng tự ghi) */
+function WatchBox({ symbol }: { symbol: string }) {
+  const [watched, setWatched] = useState<boolean | null>(null);
+  const [note, setNote] = useState("");
+  const [alertPct, setAlertPct] = useState(5);
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => {
+    investorApi
+      .watchlist()
+      .then((w) => {
+        const it = w.items.find((i) => i.symbol === symbol);
+        setWatched(!!it);
+        setNote(it?.note ?? "");
+        setAlertPct(it?.alertPct ?? 5);
+      })
+      .catch(() => setWatched(false));
+  }, [symbol]);
+  async function save() {
+    setMsg(null);
+    try {
+      await investorApi.watch(symbol, { note: note.trim() === "" ? null : note, alertPct });
+      setWatched(true);
+      setMsg("Đã lưu.");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : String(e));
+    }
+  }
+  async function unwatch() {
+    setMsg(null);
+    try {
+      await investorApi.unwatch(symbol);
+      setWatched(false);
+      setMsg("Đã bỏ theo dõi.");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : String(e));
+    }
+  }
+  return (
+    <section className="rounded-lg bg-slate-900 p-4 text-slate-100" data-testid="stock-watch">
+      <h2 className="text-lg font-semibold">Theo dõi & nhật ký luận điểm</h2>
+      <p className="text-xs text-slate-400">Ghi lý do bạn quan tâm mã này để tự đối chiếu sau — ứng dụng không đưa tín hiệu.</p>
+      <textarea
+        className="mt-2 w-full rounded bg-slate-800 p-2 text-sm"
+        rows={3}
+        maxLength={2000}
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+        aria-label="Nhật ký luận điểm"
+      />
+      <label className="mt-2 flex items-center gap-2 text-sm text-slate-300">
+        Chuông khi giá 1 phiên thay đổi ≥
+        <input
+          type="number"
+          min={1}
+          max={30}
+          value={alertPct}
+          onChange={(e) => setAlertPct(Number(e.target.value) || 5)}
+          className="w-16 rounded bg-slate-800 px-2 py-1"
+          aria-label="Ngưỡng chuông (%)"
+        />
+        %
+      </label>
+      <div className="mt-2 flex gap-2">
+        <button type="button" className="rounded bg-slate-600 px-3 py-1.5 text-sm" onClick={save}>
+          {watched ? "Lưu" : "Theo dõi"}
+        </button>
+        {watched && (
+          <button type="button" className="rounded bg-slate-800 px-3 py-1.5 text-sm" onClick={unwatch}>
+            Bỏ theo dõi
+          </button>
+        )}
+      </div>
+      {msg && <p className="mt-1 text-xs text-slate-400">{msg}</p>}
+    </section>
   );
 }

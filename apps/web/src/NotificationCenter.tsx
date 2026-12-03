@@ -17,7 +17,7 @@ import { griEventAlerts, type GriEventAlert } from "@smart-invest/shared";
 export interface NotificationItem {
   /** Ổn định để lưu đã-đọc (kind + id nguồn) */
   id: string;
-  kind: "gri" | "reminder" | "digest" | "stale" | "rebalance";
+  kind: "gri" | "reminder" | "digest" | "stale" | "rebalance" | "watch";
   title: string;
   detail: string;
 }
@@ -44,6 +44,8 @@ export interface NotificationCenterProps {
   } | null;
   /** Ngày hiện tại (test truyền cố định) */
   today?: Date;
+  /** K4 — sự kiện mã theo dõi (/api/watchlist) */
+  watchEvents?: Array<{ id: string; symbol: string; kind: "gia" | "tin"; text: string }>;
 }
 
 /** Nhắc xem lại phân bổ đầu mỗi quý: 14 ngày đầu quý (nghiên cứu 03/12 — cân bằng lại theo quý giữ được ngưỡng sụt giảm). */
@@ -59,8 +61,18 @@ export function buildNotifications({
   digestWeekOf,
   allocationGap,
   today = new Date(),
+  watchEvents,
 }: Omit<NotificationCenterProps, "userId">): NotificationItem[] {
   const items: NotificationItem[] = [];
+
+  for (const e of watchEvents ?? []) {
+    items.push({
+      id: e.id,
+      kind: "watch",
+      title: `${e.symbol}: ${e.kind === "gia" ? "biến động giá" : "tin mới có nhắc mã"}`,
+      detail: `${e.text} Xem #/watchlist.`,
+    });
+  }
 
   // Nhắc cân bằng lại: (1) lớp lệch dải > ngưỡng — id theo tháng + tập lớp lệch (đổi tập → nhắc mới);
   // (2) đầu quý — id theo quý. Chỉ khi đã có hồ sơ (allocationGap có mặt).

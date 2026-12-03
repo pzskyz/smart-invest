@@ -10,6 +10,7 @@ const Assets = lazy(() => import("./Assets"));
 const ModelLab = lazy(() => import("./ModelLab"));
 const StockScreenPage = lazy(() => import("./StockScreenPage"));
 const StockDetailPage = lazy(() => import("./StockDetailPage"));
+const WatchlistPage = lazy(() => import("./WatchlistPage"));
 const GoalPlanner = lazy(() => import("./GoalPlanner"));
 const GriPage = lazy(() => import("./GriPage"));
 const TaxPage = lazy(() => import("./TaxPage"));
@@ -49,6 +50,7 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "channels", label: "Kênh", render: page(ChannelsPage) },
   { id: "stock-screen", label: "Lọc mã", render: page(StockScreenPage) },
   { id: "stock", label: "Chi tiết mã", hidden: true, render: page(StockDetailPage) },
+  { id: "watchlist", label: "Theo dõi", render: page(WatchlistPage) },
   { id: "privacy", label: "Dữ liệu", render: ({ logout }) => <PrivacyPage onDeleted={logout} /> },
 ];
 

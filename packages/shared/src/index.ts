@@ -816,3 +816,40 @@ export const StockDetailResponseSchema = z.object({
   disclaimer: z.string(),
 });
 export type StockDetailResponse = z.infer<typeof StockDetailResponseSchema>;
+
+/** K4 — danh sách theo dõi + sự kiện có nguồn (biến động giá ≥ ngưỡng, tin mới có nhắc mã). */
+export const WatchlistUpsertSchema = z
+  .object({
+    /** nhật ký luận điểm do người dùng tự ghi */
+    note: z.string().max(2000).nullable().optional(),
+    alertPct: z.number().min(1).max(30).optional(),
+  })
+  .strict();
+export const WatchlistResponseSchema = z.object({
+  items: z.array(
+    z.object({
+      symbol: z.string(),
+      sector: z.string().nullable(),
+      note: z.string().nullable(),
+      alertPct: z.number(),
+      lastPrice: z.number().nullable(),
+      lastDate: z.string().nullable(),
+      change1d: z.number().nullable(),
+      createdAt: z.string(),
+      updatedAt: z.string(),
+    }),
+  ),
+  events: z.array(
+    z.object({
+      id: z.string(),
+      symbol: z.string(),
+      kind: z.enum(["gia", "tin"]),
+      date: z.string(),
+      text: z.string(),
+      link: z.string().nullable(),
+    }),
+  ),
+  maxItems: z.number().int(),
+  disclaimer: z.string(),
+});
+export type WatchlistResponse = z.infer<typeof WatchlistResponseSchema>;

@@ -26,7 +26,9 @@ import {
   type StockBar,
   type UniverseRow,
 } from "@smart-invest/backtest";
-import type { StockDetailResponse, StockScreenResponse } from "@smart-invest/shared";
+import { WatchlistUpsertSchema, type StockDetailResponse, type StockScreenResponse, type WatchlistResponse } from "@smart-invest/shared";
+import { and, eq } from "drizzle-orm";
+import { watchlistItem } from "../db/schema.js";
 import { authUserIdOf } from "../ownership.js";
 import { getInvestorProfile, type Db } from "../db/repo.js";
 import { computeMarketValuation } from "./portfolio-summary.js";
@@ -84,6 +86,12 @@ async function readOptional(path: string): Promise<string | null> {
     return null;
   }
 }
+
+export const WATCHLIST_MAX = 30;
+/** Tin có nhắc mã trong số ngày gần nhất này → vào sự kiện */
+export const WATCH_NEWS_DAYS = 3;
+export const WATCHLIST_DISCLAIMER =
+  "Sự kiện chỉ là dữ kiện có nguồn (biến động giá, tin có nhắc mã) — không phải tín hiệu mua/bán. Nhật ký luận điểm do bạn tự ghi.";
 
 export function registerStockScreenRoutes(app: FastifyInstance, db: Db, deps: StockScreenDeps = {}): void {
   const now = deps.now ?? (() => new Date());
@@ -195,6 +203,99 @@ export function registerStockScreenRoutes(app: FastifyInstance, db: Db, deps: St
       disclaimer: STOCK_DETAIL_DISCLAIMER,
     };
     return body;
+  });
+
+  // ── K4: danh sách theo dõi ───────────────────────────────
+  app.get("/api/watchlist", async (request, reply) => {
+    const userId = authUserIdOf(request);
+    if (!userId) return reply.status(401).send({ error: "Cần đăng nhập (Bearer token)" });
+    const rows = await db.select().from(watchlistItem).where(eq(watchlistItem.userId, userId)).orderBy(watchlistItem.symbol);
+    const dir = deps.dataDir ?? (await findResearchDataDir(fileURLToPath(import.meta.url)));
+    const data = await loadStockData(dir);
+    const newsCsv = await readOptional(join(dir, "sentiment_headlines.csv"));
+    const today = now();
+    const cutoff = new Date(today.getTime() - WATCH_NEWS_DAYS * 86_400_000).toISOString().slice(0, 10);
+    const events: WatchlistResponse["events"] = [];
+    const items: WatchlistResponse["items"] = rows.map((r) => {
+      const bars = data?.prices.get(r.symbol) ?? [];
+      const last = bars[bars.length - 1];
+      const prev = bars[bars.length - 2];
+      const change1d = last && prev ? last.adjClose / prev.adjClose - 1 : null;
+      if (last && change1d !== null && Math.abs(change1d) * 100 >= r.alertPct) {
+        events.push({
+          id: `watch-gia-${r.symbol}-${last.date}`,
+          symbol: r.symbol,
+          kind: "gia",
+          date: last.date,
+          text: `${r.symbol} ${change1d < 0 ? "giảm" : "tăng"} ${(Math.abs(change1d) * 100).toFixed(1).replace(".", ",")}% phiên ${last.date} (ngưỡng bạn đặt ${r.alertPct}%). Nguồn: FireAnt.`,
+          link: null,
+        });
+      }
+      if (newsCsv) {
+        for (const n of headlinesForSymbol(newsCsv, r.symbol, 5).filter((x) => x.date >= cutoff)) {
+          events.push({ id: `watch-tin-${r.symbol}-${n.link}`, symbol: r.symbol, kind: "tin", date: n.date, text: `${n.source}: ${n.headline}`, link: n.link });
+        }
+      }
+      return {
+        symbol: r.symbol,
+        sector: data?.universe.find((u) => u.symbol === r.symbol)?.sector ?? null,
+        note: r.note,
+        alertPct: r.alertPct,
+        lastPrice: last ? (last.close ?? last.adjClose) : null,
+        lastDate: last?.date ?? null,
+        change1d,
+        createdAt: r.createdAt.toISOString(),
+        updatedAt: r.updatedAt.toISOString(),
+      };
+    });
+    events.sort((a, b) => b.date.localeCompare(a.date) || a.symbol.localeCompare(b.symbol));
+    const body: WatchlistResponse = { items, events, maxItems: WATCHLIST_MAX, disclaimer: WATCHLIST_DISCLAIMER };
+    return body;
+  });
+
+  app.put<{ Params: { symbol: string } }>("/api/watchlist/:symbol", async (request, reply) => {
+    const userId = authUserIdOf(request);
+    if (!userId) return reply.status(401).send({ error: "Cần đăng nhập (Bearer token)" });
+    const symbol = String(request.params.symbol ?? "").toUpperCase();
+    const parsed = WatchlistUpsertSchema.safeParse(request.body ?? {});
+    if (!parsed.success) return reply.status(400).send({ error: "Body không hợp lệ", issues: parsed.error.issues });
+    const dir = deps.dataDir ?? (await findResearchDataDir(fileURLToPath(import.meta.url)));
+    const data = await loadStockData(dir);
+    if (!data?.universe.some((u) => u.symbol === symbol)) return reply.status(404).send({ error: `${symbol} không thuộc danh sách VN30 hiện có` });
+    const existing = await db
+      .select()
+      .from(watchlistItem)
+      .where(and(eq(watchlistItem.userId, userId), eq(watchlistItem.symbol, symbol)));
+    if (existing.length === 0) {
+      const count = (await db.select().from(watchlistItem).where(eq(watchlistItem.userId, userId))).length;
+      if (count >= WATCHLIST_MAX) return reply.status(400).send({ error: `Tối đa ${WATCHLIST_MAX} mã theo dõi` });
+    }
+    const nowTs = new Date();
+    const [row] = await db
+      .insert(watchlistItem)
+      .values({ userId, symbol, note: parsed.data.note ?? null, alertPct: parsed.data.alertPct ?? 5, createdAt: nowTs, updatedAt: nowTs })
+      .onConflictDoUpdate({
+        target: [watchlistItem.userId, watchlistItem.symbol],
+        set: {
+          ...(parsed.data.note !== undefined ? { note: parsed.data.note } : {}),
+          ...(parsed.data.alertPct !== undefined ? { alertPct: parsed.data.alertPct } : {}),
+          updatedAt: nowTs,
+        },
+      })
+      .returning();
+    return { symbol: row!.symbol, note: row!.note, alertPct: row!.alertPct };
+  });
+
+  app.delete<{ Params: { symbol: string } }>("/api/watchlist/:symbol", async (request, reply) => {
+    const userId = authUserIdOf(request);
+    if (!userId) return reply.status(401).send({ error: "Cần đăng nhập (Bearer token)" });
+    const symbol = String(request.params.symbol ?? "").toUpperCase();
+    const del = await db
+      .delete(watchlistItem)
+      .where(and(eq(watchlistItem.userId, userId), eq(watchlistItem.symbol, symbol)))
+      .returning();
+    if (del.length === 0) return reply.status(404).send({ error: "Mã không có trong danh sách theo dõi" });
+    return reply.status(204).send();
   });
 
   app.get("/api/stock-screen", async (request, reply) => {

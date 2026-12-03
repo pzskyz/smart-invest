@@ -5,6 +5,7 @@ import type {
   MyAllocationGapResponse,
   MyAllocationResponse,
   StockScreenResponse,
+  WatchlistResponse,
 } from "@smart-invest/shared";
 import { API_BASE_URL, HttpError, http } from "./api.js";
 
@@ -58,6 +59,14 @@ export const investorApi = {
       throw e;
     }
   },
+  /** K4 — danh sách theo dõi + sự kiện */
+  watchlist: () => http<WatchlistResponse>(`${API_BASE_URL}/api/watchlist`),
+  watch: (symbol: string, body: { note?: string | null; alertPct?: number } = {}) =>
+    http<{ symbol: string; note: string | null; alertPct: number }>(`${API_BASE_URL}/api/watchlist/${encodeURIComponent(symbol)}`, {
+      method: "PUT",
+      body: JSON.stringify(body),
+    }),
+  unwatch: (symbol: string) => http<undefined>(`${API_BASE_URL}/api/watchlist/${encodeURIComponent(symbol)}`, { method: "DELETE" }),
   /** K3 — lọc VN30 theo hồ sơ. null khi chưa có hồ sơ (404); 503 (chưa dữ liệu) ném HttpError. */
   stockScreen: async (): Promise<StockScreenResponse | null> => {
     try {
