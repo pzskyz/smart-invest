@@ -4,7 +4,7 @@
  * chỉ thông tin tham khảo.
  */
 
-import { FORMAT_VND } from "./Dashboard";
+import { FORMAT_VND } from "./dashboard/calc";
 
 export interface SavingsCompareData {
   holdings: Array<{ name: string; amount: number; estInterest12m: number }>;

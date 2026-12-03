@@ -15,111 +15,12 @@ import {
   type GriCurrent,
   type Transaction,
 } from "./api";
+import TotalValueCard from "./dashboard/TotalValueCard";
+import type { PortfolioSummary } from "./dashboard/types";
+import { DARK_BADGE, DARK_TEXT, FORMAT_VND, emergencyFundMonths, fundRingClass, itemValueFromTx, qtyHeldFromTx, type ItemValuation } from "./dashboard/calc";
 
-// B3-N45 L4: nhãn band GRI lấy MỘT NGUỒN từ packages/shared (griBand theo
-// plan 4.2 — An toàn/Cảnh giác/Nguy cơ cao/Khủng hoảng). Trước đây Dashboard
-// hardcode 3 thang lệch biên 51 với GriPage/Telegram/chuông (E5).
-// Dashboard dark-theme giữ class riêng — map theo band.ID (ngưỡng vẫn 1 nguồn).
-const DARK_TEXT: Record<string, string> = {
-  an_toan: "text-emerald-300",
-  canh_giac: "text-amber-300",
-  nguy_co_cao: "text-orange-300",
-  khung_hoang: "text-rose-300",
-};
-const DARK_BADGE: Record<string, string> = {
-  an_toan: "bg-emerald-900/60 text-emerald-300",
-  canh_giac: "bg-amber-900/60 text-amber-300",
-  nguy_co_cao: "bg-orange-900/60 text-orange-300",
-  khung_hoang: "bg-rose-900/60 text-rose-300",
-};
-
-const FORMAT_NUM = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
-
-export const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
-  style: "currency",
-  currency: "VND",
-  maximumFractionDigits: 0,
-});
-
-// Tính giá trị ước tính của 1 item từ transactions:
-// buy/deposit → cộng qty*price; sell/withdraw → trừ; revaluation → ghi đè giá trị (qty*price).
-// Nếu không có snapshot, hiển thị nhãn "chưa định giá tự động".
-function itemValueFromTx(txs: Transaction[]): number {
-  let value = 0;
-  for (const t of txs) {
-    const qty = Number(t.qty ?? "0");
-    const price = Number(t.price ?? "0");
-    if (t.type === "revaluation") {
-      value = qty * price; // ghi đè
-    } else if (t.type === "buy" || t.type === "deposit" || t.type === "interest" || t.type === "dividend" || t.type === "rental_income") {
-      value += qty * price - Number(t.fee ?? "0");
-    } else if (t.type === "sell" || t.type === "withdraw" || t.type === "fee") {
-      value -= qty * price + Number(t.fee ?? "0");
-    }
-  }
-  return value;
-}
-
-// Tổng số lượng đang giữ từ transactions (buy/deposit/... +, sell/withdraw/fee -).
-// Dùng để nhân với latestPrice khi có price snapshot (B2-N08).
-function qtyHeldFromTx(txs: Transaction[]): number {
-  let qty = 0;
-  for (const t of txs) {
-    const n = Number(t.qty ?? "0");
-    if (t.type === "buy" || t.type === "deposit" || t.type === "interest" || t.type === "dividend" || t.type === "rental_income") {
-      qty += n;
-    } else if (t.type === "sell" || t.type === "withdraw" || t.type === "fee") {
-      qty -= n;
-    }
-    // revaluation không đổi qty.
-  }
-  return qty;
-}
-
-type ItemValuation = {
-  item: AssetItemWithPrice;
-  value: number;
-  lastTx?: Transaction;
-  autoValued: boolean;
-};
-
-// ── G4: Quỹ dự phòng 6 tháng (B3-N18) ────────────────────────
-// Chi tiêu TB 3 tháng = SUM(withdraw + fee) trong 90 ngày qua ÷ 3 —
-// KHÔNG tính buy (đầu tư không phải chi tiêu), KHÔNG tính lãi/cổ tức
-// (chỉ dòng tiền ra thật). Số dư thanh khoản = value items class cash.
-export function emergencyFundMonths(
-  monthlySpend: number,
-  liquidityBalance: number,
-): number {
-  if (monthlySpend <= 0) return Infinity;
-  return liquidityBalance / monthlySpend;
-}
-
-export function fundRingClass(months: number): {
-  ring: string;
-  text: string;
-  label: string;
-} {
-  if (months >= 6) {
-    return {
-      ring: "text-emerald-400",
-      text: "text-emerald-300",
-      label: "Đủ nguyên tắc 6 tháng",
-    };
-  }
-  if (months >= 3) {
-    return {
-      ring: "text-amber-400",
-      text: "text-amber-300",
-      label: "Trung bình — nên tích thêm lên 6 tháng",
-    };
-  }
-  return {
-    ring: "text-rose-400",
-    text: "text-rose-300",
-    label: "Thiếu — dưới 3 tháng chi tiêu",
-  };
-}
+// Hàm thuần + định dạng: dashboard/calc.ts (re-export giữ tương thích import cũ)
+export { FORMAT_VND, emergencyFundMonths, fundRingClass } from "./dashboard/calc";
 
 export default function Dashboard({
   userId,
@@ -135,26 +36,8 @@ export default function Dashboard({
   const [gri, setGri] = useState<GriCurrent>({ value: null, ts: null });
   // B3-N45 L5: lịch sử GRI cho chuông theo sự kiện (route /api/gri/history có
   // sẵn B3-N13 — KHÔNG API mới); fail → undefined, chuông bỏ GRI items.
-  const [refreshing, setRefreshing] = useState(false);
-  const [refreshNote, setRefreshNote] = useState<string | null>(null);
   const [griHistory, setGriHistory] = useState<Array<{ date: string; gri: number }> | null>(null);
-  const [summary, setSummary] = useState<{
-    totalVND: number;
-    warnings?: Array<{ itemId: number; itemName: string; storedCurrency: string | null; usedCurrency: string; reason: string }>;
-    meta?: { valuationBasisLabel?: string };
-    // si-market-valuation: lớp định giá thị trường (có thể thiếu ở API cũ)
-    market?: {
-      totalVND: number;
-      netInvestedVND: number;
-      diffVND: number;
-      staleCount: number;
-      byBasis: Record<"price_snapshot" | "revaluation" | "net_invested", { count: number; valueVND: number }>;
-      label: string;
-    };
-    byCurrency: Array<{ currency: string; amount: number; rate?: number; rateDate?: string; amountVND?: number }>;
-    unpriced: Array<{ itemId: number; currency: string }>;
-    disclaimer: string;
-  } | null>(null);
+  const [summary, setSummary] = useState<PortfolioSummary | null>(null);
   // B3-N37: so lãi suất sổ tiết kiệm — chỉ thông tin, KHÔNG khuyến nghị chuyển
   const [savings, setSavings] = useState<{
     holdings: Array<{ name: string; amount: number; estInterest12m: number }>;
@@ -232,11 +115,11 @@ export default function Dashboard({
         // B3-N32: summary quy đổi đa tiền tệ từ API (totalVND + breakdown)
         // (giữ bản local để weekly-digest POST dùng — state closure còn null)
         const captured: {
-          summary?: { totalVND: number; market?: { totalVND: number; netInvestedVND: number; diffVND: number; staleCount: number; byBasis: Record<"price_snapshot" | "revaluation" | "net_invested", { count: number; valueVND: number }>; label: string; }; byCurrency: Array<{ currency: string; amount: number; rate?: number; rateDate?: string; amountVND?: number }>; unpriced: Array<{ itemId: number; currency: string }>; disclaimer: string };
+          summary?: PortfolioSummary;
           savings?: { holdings: Array<{ name: string; amount: number; estInterest12m: number }>; best: { bank: string; term: string; rate: number }; table: Array<{ bank: string; term3m: number; term6m: number; term12m: number }>; updatedAt: string; source: string; disclaimer: string };
           reminders?: { reminders: Array<{ itemId: number; name: string; className?: string; lastValuedAt: string | null; daysSince: number | null; overdue: boolean }>; cycleDays: number; disclaimer: string };
         } = {};
-        await http<{ totalVND: number; market?: { totalVND: number; netInvestedVND: number; diffVND: number; staleCount: number; byBasis: Record<"price_snapshot" | "revaluation" | "net_invested", { count: number; valueVND: number }>; label: string; }; byCurrency: Array<{ currency: string; amount: number; rate?: number; rateDate?: string; amountVND?: number }>; unpriced: Array<{ itemId: number; currency: string }>; disclaimer: string }>(
+        await http<PortfolioSummary>(
           `${API_BASE_URL}/api/portfolio/summary?userId=${encodeURIComponent(userId)}`,
         )
           .then((d) => {
@@ -573,105 +456,13 @@ export default function Dashboard({
           )}
         </div>
 
-        {/* Tổng giá trị — B3-N32: totalVND quy đổi qua summary API */}
-        <div className="rounded-lg bg-gradient-to-br from-emerald-900/40 to-slate-900 p-6">
-          <p className="text-sm text-slate-400">
-            {summary?.market ? "Giá trị ước tính (quy đổi VND)" : "Tổng giá trị tài sản (quy đổi VND)"}
-          </p>
-          <p className="mt-1 text-4xl font-bold text-emerald-300" data-testid="total-value">
-            {summary?.market
-              ? FORMAT_VND.format(summary.market.totalVND)
-              : summary
-                ? FORMAT_VND.format(summary.totalVND)
-                : FORMAT_VND.format(totalValue)}
-          </p>
-          {summary?.market && (
-            <div className="mt-2 space-y-1 text-xs text-slate-400" data-testid="market-valuation">
-              <p>
-                Vốn đã bỏ vào: <span className="font-medium text-slate-200">{FORMAT_VND.format(summary.market.netInvestedVND)}</span>
-                {" · "}Chênh lệch so với vốn:{" "}
-                <span className="font-medium text-slate-200" data-testid="market-diff">
-                  {summary.market.diffVND >= 0 ? "+" : "−"}
-                  {FORMAT_VND.format(Math.abs(summary.market.diffVND))}
-                </span>
-              </p>
-              <p data-testid="market-basis">
-                Căn cứ: {summary.market.byBasis.price_snapshot.count} khoản theo giá thị trường đã lưu ·{" "}
-                {summary.market.byBasis.revaluation.count} khoản theo lần định giá lại ·{" "}
-                {summary.market.byBasis.net_invested.count} khoản theo vốn (chưa có giá)
-              </p>
-              {summary.market.staleCount > 0 && (
-                <p className="text-amber-300" data-testid="market-stale">
-                  ⚠️ {summary.market.staleCount} khoản có giá/định giá đã cũ — bấm "Làm mới giá" hoặc định giá lại.
-                </p>
-              )}
-              <p className="text-slate-500">* {summary.market.label}</p>
-              <button
-                type="button"
-                className="rounded bg-slate-700 px-2 py-1 text-xs text-slate-100 hover:bg-slate-600 disabled:opacity-50"
-                disabled={refreshing}
-                data-testid="refresh-prices"
-                onClick={async () => {
-                  setRefreshing(true);
-                  setRefreshNote(null);
-                  try {
-                    const r = await http<{ refreshed: Array<{ symbol: string }>; failed: Array<{ symbol: string; error: string }>; market: NonNullable<typeof summary>["market"] }>(
-                      `${API_BASE_URL}/api/portfolio/refresh-prices`,
-                      { method: "POST", body: JSON.stringify({}) },
-                    );
-                    setSummary((s) => (s && r.market ? { ...s, market: r.market } : s));
-                    setRefreshNote(
-                      `Đã cập nhật ${r.refreshed.length} mã` +
-                        (r.failed.length > 0 ? ` · chưa lấy được: ${r.failed.map((f) => f.symbol).join(", ")}` : ""),
-                    );
-                  } catch (err) {
-                    setRefreshNote(err instanceof Error ? err.message : String(err));
-                  } finally {
-                    setRefreshing(false);
-                  }
-                }}
-              >
-                {refreshing ? "Đang lấy giá…" : "↻ Làm mới giá"}
-              </button>
-              {refreshNote && <p data-testid="refresh-note">{refreshNote}</p>}
-            </div>
-          )}
-          {summary ? (
-            <p className="mt-2 text-xs text-slate-500" data-testid="total-basis">
-              * {summary.meta?.valuationBasisLabel ?? "Theo vốn đã bỏ vào (giá vốn ròng), chưa theo giá thị trường."} Không
-              gồm định giá lại hay giá thị trường.
-            </p>
-          ) : (
-            <p className="mt-2 text-xs text-slate-500">
-              * Giá trị tính từ giao dịch (buy/sell/revaluation);{" "}
-              {anyAutoValued
-                ? "một số tài sản đã định giá tự động qua price snapshot."
-                : "chưa có tài sản nào định giá tự động qua price snapshot."}
-            </p>
-          )}
-          {summary && summary.warnings && summary.warnings.length > 0 && (
-            <p className="mt-2 text-xs text-amber-300" data-testid="currency-warnings">
-              ⚠️ {summary.warnings.length} khoản có tiền tệ ngoài danh sách hỗ trợ (VND/USD/SJC) — tạm suy theo loại tài sản:{" "}
-              {summary.warnings.map((w) => w.itemName).join(", ")}.
-            </p>
-          )}
-          {summary && summary.byCurrency.length > 0 && (
-            <div className="mt-3 space-y-1 text-xs text-slate-400" data-testid="currency-breakdown">
-              {summary.byCurrency.map((c) => (
-                <div key={c.currency}>
-                  {c.currency}: {c.currency === "VND" ? FORMAT_VND.format(c.amount) : FORMAT_NUM.format(c.amount) + " " + c.currency}
-                  {c.rate !== undefined && ` × ${c.rate} VND/USD`}
-                  {c.amountVND !== undefined && ` = ${FORMAT_VND.format(c.amountVND)}`}
-                </div>
-              ))}
-            </div>
-          )}
-          {summary && summary.unpriced.length > 0 && (
-            <p className="mt-2 text-xs text-rose-300" data-testid="unpriced-warning">
-              ⚠️ {summary.unpriced.length} tài sản currency chưa có tỷ giá — KHÔNG vào tổng.
-            </p>
-          )}
-        </div>
+        {/* Tổng giá trị — B3-N32 + si-market-valuation (dashboard/TotalValueCard) */}
+        <TotalValueCard
+          summary={summary}
+          totalValue={totalValue}
+          anyAutoValued={anyAutoValued}
+          onMarket={(market) => setSummary((s) => (s ? { ...s, market } : s))}
+        />
 
         {/* J5b: hồ sơ nhà đầu tư — bậc hiện tại hoặc CTA làm bảng hỏi */}
         <InvestorProfileCard />

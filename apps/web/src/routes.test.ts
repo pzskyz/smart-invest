@@ -19,7 +19,7 @@ describe("routes — bảng route duy nhất", () => {
 
   it("mọi link nội bộ href=\"#…\" trong mã nguồn trỏ tới route có thật, dạng #/id", () => {
     // Vite đọc nguyên văn mọi file nguồn (không cần API Node trong web tsconfig)
-    const files = import.meta.glob(["./*.tsx", "./*.ts", "!./*.test.*"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+    const files = import.meta.glob(["./**/*.tsx", "./**/*.ts", "!./**/*.test.*"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
     expect(Object.keys(files).length).toBeGreaterThan(10);
     const ids = new Set(ROUTES.map((r) => r.id));
     const bad: string[] = [];
