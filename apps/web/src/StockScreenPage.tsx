@@ -207,6 +207,9 @@ function Row({ i, open, toggle }: { i: Item; open: boolean; toggle: () => void }
             {i.symbol}
           </button>
           {i.inMyPortfolio && <span className="ml-1 text-xs text-slate-400">(đang có)</span>}
+          <a className="ml-2 text-xs text-sky-300 underline" href={`#/stock/${i.symbol}`} aria-label={`Chi tiết ${i.symbol}`}>
+            chi tiết
+          </a>
         </td>
         <td className="p-2 text-slate-300">{i.sector}</td>
         <td className="p-2">

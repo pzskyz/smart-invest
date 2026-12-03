@@ -210,8 +210,8 @@ describe("parse CSV", () => {
     expect(u).toEqual({ universe: [{ symbol: "FPT", exchange: "HOSE", sector: "Công nghệ" }], fetchedAt: "2026-12-03T14:00:00Z", listSource: "ssi-iboard" });
     const s = parseStocksCsv("date,ticker,close,adj_close,value\n2026-12-02,FPT,45100,45100.00,1000\n2026-12-03,FPT,45600,45600.00,2000\n2026-12-03,X,0,0,1\n");
     expect(s.get("FPT")).toEqual([
-      { date: "2026-12-02", adjClose: 45100, value: 1000 },
-      { date: "2026-12-03", adjClose: 45600, value: 2000 },
+      { date: "2026-12-02", adjClose: 45100, value: 1000, close: 45100 },
+      { date: "2026-12-03", adjClose: 45600, value: 2000, close: 45600 },
     ]);
     expect(s.has("X")).toBe(false);
     expect(parseIndexCsv("date,ticker,close,open\n2026-12-03,VN30,1753.24,1\n").get("2026-12-03")).toBe(1753.24);

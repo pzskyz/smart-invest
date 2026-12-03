@@ -682,3 +682,4 @@ systemctl --user start si-gri-daily.service        # chạy tay ngay 1 lượt
 - Tái hiện: `FIREANT_TOKEN=… npx tsx scripts/fetch-vn30-universe.ts` (job hằng ngày `gri-daily-wrapper.sh` tự chạy khi có token). Lấy được < 25 mã → KHÔNG ghi đè file cũ.
 - Phải dùng `adj_close` để đo biến động/sụt giảm: giá thô có các bước nhảy do chia cổ tức bằng cổ phiếu (ví dụ ACB 01→02/06/2022: 31.100 → 25.350, thực tế +1,9% sau điều chỉnh).
 - Mã mới niêm yết (vd TCX, VPL) có ít phiên → bộ lọc gắn "Chưa đủ dữ liệu" khi < 240 phiên.
+| `vn30_fundamentals.csv` (K2, 03/12) | P/E, EPS, vốn hoá, tỷ suất cổ tức, số CP lưu hành, sở hữu nước ngoài, doanh thu + lợi nhuận 4 quý — 1 dòng/mã, `as_of` = ngày lấy | FireAnt `/symbols/{S}/fundamental` (cùng script, cần token) |

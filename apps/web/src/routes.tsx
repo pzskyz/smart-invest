@@ -9,6 +9,7 @@ const Dashboard = lazy(() => import("./Dashboard"));
 const Assets = lazy(() => import("./Assets"));
 const ModelLab = lazy(() => import("./ModelLab"));
 const StockScreenPage = lazy(() => import("./StockScreenPage"));
+const StockDetailPage = lazy(() => import("./StockDetailPage"));
 const GoalPlanner = lazy(() => import("./GoalPlanner"));
 const GriPage = lazy(() => import("./GriPage"));
 const TaxPage = lazy(() => import("./TaxPage"));
@@ -27,6 +28,8 @@ export interface RouteCtx {
 export interface RouteDef {
   id: string;
   label: string;
+  /** Không hiện trên thanh điều hướng (trang con, vd #/stock/<MÃ>) */
+  hidden?: boolean;
   render: (ctx: RouteCtx) => ReactElement;
 }
 
@@ -45,6 +48,7 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "my-allocation", label: "Phân bổ", render: page(MyAllocationPage) },
   { id: "channels", label: "Kênh", render: page(ChannelsPage) },
   { id: "stock-screen", label: "Lọc mã", render: page(StockScreenPage) },
+  { id: "stock", label: "Chi tiết mã", hidden: true, render: page(StockDetailPage) },
   { id: "privacy", label: "Dữ liệu", render: ({ logout }) => <PrivacyPage onDeleted={logout} /> },
 ];
 

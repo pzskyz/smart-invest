@@ -54,7 +54,7 @@
 1. ~~Công tắc "áp chỉ báo bối cảnh"~~ — XONG 03/12 tối (cột `context_tilt_enabled`, migration 0006, mặc định tắt; bật → J4 so với `previewWeights`).
 2. ~~Thời hạn làm trần bậc~~ — XONG 03/12 tối (`HORIZON_BAND_CAP` trong scoreProfile; hồ sơ cũ áp khi lưu lại).
 3. ~~Nhắc cân bằng lại~~ — XONG 03/12 tối (chuông F4: lớp lệch dải > 5 điểm % + 14 ngày đầu mỗi quý).
-4. K2 xem chi tiết 1 mã; K4 danh sách theo dõi + chuông.
+4. ~~K2 xem chi tiết 1 mã~~ — XONG 03/12 tối (`#/stock/<MÃ>`: dữ kiện có nguồn + ngày, vị thế, diễn giải theo hồ sơ, tin có nhắc mã). Chưa: vị thế gián tiếp qua ETF, "nếu tỷ trọng lên X%". Còn K4 danh sách theo dõi + chuông.
 5. Thu hẹp dải Bảo thủ (góc rủi ro cao sụt 5,3% > ngưỡng 5%).
 
 **Nợ kiểm thử (dồn sang 04/12 theo chỉ đạo build/test tối thiểu):** commit chỉ báo bối cảnh mới chạy tsc (backtest/api/web) + smoke API trên dev server; CHƯA có unit test cho `context-indicators.ts`, chưa chạy full gate + e2e. Migration 0006 viết tay (chưa có `drizzle/meta/0006_snapshot.json` — lần `drizzle-kit generate` sau cần kiểm diff). Chưa test cho công tắc context (API giữ cờ khi PUT không gửi, J4 dùng previewWeights).

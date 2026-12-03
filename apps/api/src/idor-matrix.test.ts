@@ -80,6 +80,7 @@ const MATRIX: Record<string, Spec> = {
   "GET /api/my-allocation": { kind: "self", probe: { method: "GET", url: (a) => `/api/my-allocation?userId=${a.userId}` } },
   "GET /api/my-allocation/gap": { kind: "self", probe: { method: "GET", url: (a) => `/api/my-allocation/gap?userId=${a.userId}` } },
   "GET /api/channel-fit": { kind: "self", probe: { method: "GET", url: (a) => `/api/channel-fit?userId=${a.userId}` } },
+  "GET /api/stock/:symbol": { kind: "self", probe: { method: "GET", url: () => "/api/stock/FPT" } },
   "GET /api/stock-screen": { kind: "self", probe: { method: "GET", url: (a) => `/api/stock-screen?userId=${a.userId}` } },
   "POST /api/portfolio/refresh-prices": { kind: "self", probe: { method: "POST", url: () => "/api/portfolio/refresh-prices", payload: () => ({}) } },
   "GET /api/me/audit": { kind: "self", probe: { method: "GET", url: (a) => `/api/me/audit?userId=${a.userId}` } },

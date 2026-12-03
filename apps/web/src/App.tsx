@@ -29,7 +29,7 @@ export default function App() {
   return (
     <div>
       <nav className="sticky top-0 z-10 flex items-center gap-4 border-b border-slate-800 bg-slate-950/95 px-4 py-2 text-sm">
-        {ROUTES.map((r) => (
+        {ROUTES.filter((r) => !r.hidden).map((r) => (
           <button
             key={r.id}
             className={route.id === r.id ? "font-semibold text-emerald-400" : "text-slate-300 hover:text-slate-100"}

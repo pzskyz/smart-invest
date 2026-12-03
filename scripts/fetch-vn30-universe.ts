@@ -13,6 +13,9 @@
  *     close     = giá đóng cửa VND nguyên (chưa điều chỉnh)
  *     adj_close = close / adjRatio (FireAnt) — đã điều chỉnh cổ tức/chia tách, dùng tính lợi suất/biến động
  *     value     = giá trị khớp lệnh trong phiên (VND, FireAnt totalValue) — dùng đo thanh khoản
+ *   vn30_fundamentals.csv  symbol,as_of,pe,eps,market_cap,dividend_yield,shares_outstanding,
+ *                          foreign_ownership,sales_ttm,net_profit_ttm,source  (FireAnt /symbols/{S}/fundamental;
+ *                          K2 — dữ kiện có nguồn + ngày; lỗi từng mã → bỏ trống dòng đó)
  * KHÔNG hardcode token; chỉ đọc process.env.FIREANT_TOKEN.
  */
 import { mkdirSync, renameSync, writeFileSync } from "node:fs";
@@ -80,6 +83,9 @@ async function main(): Promise<void> {
   const uni: string[] = ["symbol,exchange,icb_code,sector,list_source,fetched_at"];
   const px: string[] = ["date,ticker,close,adj_close,value"];
   const failed: string[] = [];
+  const fund: string[] = ["symbol,as_of,pe,eps,market_cap,dividend_yield,shares_outstanding,foreign_ownership,sales_ttm,net_profit_ttm,source"];
+  const asOf = END_DATE;
+  const n = (x: unknown): string => (typeof x === "number" && Number.isFinite(x) ? String(x) : "");
   for (const { symbol, exchange } of symbols.sort((a, b) => a.symbol.localeCompare(b.symbol))) {
     try {
       const prof = (await getJson(`${FIREANT}/symbols/${symbol}/profile`, auth)) as { icbCode?: string };
@@ -95,6 +101,14 @@ async function main(): Promise<void> {
         const close = r.priceClose * 1000;
         px.push(`${r.date.slice(0, 10)},${symbol},${Math.round(close)},${(close / ratio).toFixed(2)},${Math.round(r.totalValue ?? 0)}`);
       }
+      try {
+        const f = (await getJson(`${FIREANT}/symbols/${symbol}/fundamental`, auth)) as Record<string, unknown>;
+        fund.push(
+          [symbol, asOf, n(f.pe), n(f.eps), n(f.marketCap), n(f.dividendYield), n(f.sharesOutstanding), n(f.foreignOwnership), n(f.sales_TTM), n(f.netProfit_TTM), "fireant"].join(","),
+        );
+      } catch (e) {
+        console.warn(`  ${symbol} fundamental lỗi:`, e instanceof Error ? e.message : e);
+      }
       uni.push(`${symbol},${exchange},${prof.icbCode ?? ""},${sectorFromIcb(prof.icbCode)},${source},${fetchedAt}`);
       console.log(`  ${symbol}: ${rows.length} phiên, ngành ${sectorFromIcb(prof.icbCode)}`);
     } catch (e) {
@@ -106,6 +120,7 @@ async function main(): Promise<void> {
   if (uni.length - 1 < 25) throw new Error(`Chỉ lấy được ${uni.length - 1} mã — KHÔNG ghi đè dữ liệu cũ`);
   writeAtomic(join(DATA_DIR, "vn30_universe.csv"), uni.join("\n") + "\n");
   writeAtomic(join(DATA_DIR, "vn30_stocks.csv"), px.join("\n") + "\n");
+  if (fund.length > 1) writeAtomic(join(DATA_DIR, "vn30_fundamentals.csv"), fund.join("\n") + "\n");
   console.log(`Xong: ${uni.length - 1} mã, ${px.length - 1} dòng giá${failed.length ? `; lỗi: ${failed.join(", ")}` : ""}`);
 }
 

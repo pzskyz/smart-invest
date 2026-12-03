@@ -14,6 +14,9 @@ import {
   INVESTOR_PROFILE_BANDS,
   findResearchDataDir,
   fitProfileFromJ1,
+  headlinesForSymbol,
+  measureStock,
+  parseFundamentalsCsv,
   parseIndexCsv,
   parseStocksCsv,
   parseUniverseCsv,
@@ -23,7 +26,7 @@ import {
   type StockBar,
   type UniverseRow,
 } from "@smart-invest/backtest";
-import type { StockScreenResponse } from "@smart-invest/shared";
+import type { StockDetailResponse, StockScreenResponse } from "@smart-invest/shared";
 import { authUserIdOf } from "../ownership.js";
 import { getInvestorProfile, type Db } from "../db/repo.js";
 import { computeMarketValuation } from "./portfolio-summary.js";
@@ -71,8 +74,128 @@ async function loadStockData(dir: string): Promise<StockData | null> {
   return data;
 }
 
+export const STOCK_DETAIL_DISCLAIMER =
+  "Dữ kiện có nguồn và ngày; phần diễn giải chỉ so đặc tính quá khứ với hồ sơ của bạn. Không giá mục tiêu, không phải tư vấn đầu tư.";
+
+async function readOptional(path: string): Promise<string | null> {
+  try {
+    return await readFile(path, "utf-8");
+  } catch {
+    return null;
+  }
+}
+
 export function registerStockScreenRoutes(app: FastifyInstance, db: Db, deps: StockScreenDeps = {}): void {
   const now = deps.now ?? (() => new Date());
+
+  /** K2 — "Mã này trong tài sản của TÔI" */
+  app.get<{ Params: { symbol: string } }>("/api/stock/:symbol", async (request, reply) => {
+    const userId = authUserIdOf(request);
+    if (!userId) return reply.status(401).send({ error: "Cần đăng nhập (Bearer token)" });
+    const symbol = String(request.params.symbol ?? "").toUpperCase();
+    if (!/^[A-Z0-9]{2,10}$/.test(symbol)) return reply.status(400).send({ error: "Mã không hợp lệ" });
+    const dir = deps.dataDir ?? (await findResearchDataDir(fileURLToPath(import.meta.url)));
+    const data = await loadStockData(dir);
+    if (!data) return reply.status(503).send({ error: "Chưa có dữ liệu mã VN30", hint: "Chạy: FIREANT_TOKEN=… npx tsx scripts/fetch-vn30-universe.ts" });
+    const u = data.universe.find((x) => x.symbol === symbol);
+    if (!u) return reply.status(404).send({ error: `${symbol} không thuộc danh sách VN30 hiện có` });
+    const bars = data.prices.get(symbol) ?? [];
+    const last = bars[bars.length - 1];
+    const lastYear = bars.slice(-252);
+    // Đỉnh/đáy 52 tuần theo giá ĐÃ điều chỉnh (phiên mới nhất adj = giá thô) — giá thô lệch qua đợt chia cổ phiếu
+    const closes = lastYear.map((b) => b.adjClose);
+    const m = measureStock(bars, data.index);
+    const yearAgo = bars.length > 252 ? bars[bars.length - 253]! : null;
+    const fundCsv = await readOptional(join(dir, "vn30_fundamentals.csv"));
+    const f = fundCsv ? (parseFundamentalsCsv(fundCsv).get(symbol) ?? null) : null;
+    const newsCsv = await readOptional(join(dir, "sentiment_headlines.csv"));
+
+    // vị thế của user
+    const mv = await computeMarketValuation(db, userId, deps.dataDir);
+    let qty = 0;
+    let valueVND = 0;
+    const vn30Syms = new Set(data.universe.map((x) => x.symbol));
+    const sectorOf = new Map(data.universe.map((x) => [x.symbol, x.sector]));
+    let vn30Total = 0;
+    let sectorTotal = 0;
+    for (const it of mv.items) {
+      if (!it.symbol || it.valueVND === null || it.valueVND <= 0) continue;
+      if (it.symbol === symbol) {
+        qty += it.qtyHeld;
+        valueVND += it.valueVND;
+      }
+      if (vn30Syms.has(it.symbol)) {
+        vn30Total += it.valueVND;
+        if (sectorOf.get(it.symbol) === u.sector) sectorTotal += it.valueVND;
+      }
+    }
+    const total = mv.totalVND;
+
+    // so với hồ sơ (nếu có)
+    let profileFit: StockDetailResponse["profileFit"] = null;
+    const row = await getInvestorProfile(db, userId);
+    const band = row ? INVESTOR_PROFILE_BANDS.find((b) => b.id === row.bandId) : undefined;
+    if (row && band) {
+      const profile = { ...fitProfileFromJ1(scoreProfile(row.answers, row.bandId as InvestorBandId)), constraints: [...row.constraints] };
+      const one = screenStocks({ profile, universe: [u], prices: data.prices, index: data.index }).items[0]!;
+      profileFit = { band: { id: band.id, label: band.label }, label: one.label, labelText: one.labelText, checks: one.checks };
+    }
+
+    const pct = (x: number) => (x * 100).toFixed(1).replace(".", ",") + "%";
+    const interpretation: string[] = [];
+    if (m.volAnn !== null && m.maxDrawdown !== null)
+      interpretation.push(`Trong ${m.sessions} phiên gần nhất, giá đã điều chỉnh của ${symbol} biến động ${pct(m.volAnn)}/năm và có lúc giảm ${pct(m.maxDrawdown)} từ đỉnh.`);
+    if (m.beta !== null)
+      interpretation.push(`Beta ${m.beta.toFixed(2).replace(".", ",")}: khi VN30 thay đổi 1%, ${symbol} trong quá khứ thay đổi trung bình khoảng ${m.beta.toFixed(2).replace(".", ",")}%.`);
+    if (valueVND > 0 && total > 0) interpretation.push(`${symbol} chiếm ${pct(valueVND / total)} tổng tài sản đã quy đổi của bạn.`);
+    if (sectorTotal > 0 && vn30Total > 0)
+      interpretation.push(`Ngành ${u.sector} chiếm ${pct(sectorTotal / vn30Total)} phần cổ phiếu VN30 bạn đang có.`);
+
+    const body: StockDetailResponse = {
+      symbol,
+      sector: u.sector,
+      exchange: u.exchange,
+      facts: {
+        price: {
+          last: last ? (last.close ?? last.adjClose) : null,
+          date: last?.date ?? null,
+          high52w: closes.length ? Math.max(...closes) : null,
+          low52w: closes.length ? Math.min(...closes) : null,
+          change1y: yearAgo && last ? last.adjClose / yearAgo.adjClose - 1 : null,
+          source: "FireAnt (giá đóng cửa; đỉnh/đáy 52 tuần và thay đổi 1 năm theo giá đã điều chỉnh cổ tức/chia tách)",
+        },
+        fundamentals: f
+          ? {
+              asOf: f.asOf,
+              pe: f.pe,
+              eps: f.eps,
+              marketCap: f.marketCap,
+              dividendYield: f.dividendYield,
+              foreignOwnership: f.foreignOwnership,
+              salesTtm: f.salesTtm,
+              netProfitTtm: f.netProfitTtm,
+              source: "FireAnt /fundamental",
+            }
+          : null,
+        measure: m,
+      },
+      position: {
+        held: valueVND > 0,
+        qty,
+        valueVND,
+        shareOfTotal: total > 0 ? valueVND / total : null,
+        shareOfVn30Holdings: vn30Total > 0 ? valueVND / vn30Total : null,
+        sectorShareOfVn30Holdings: vn30Total > 0 ? sectorTotal / vn30Total : null,
+        note: "Tính trên khoản có mã trong tài sản của bạn (giá thị trường gần nhất). Chưa tính phần nắm gián tiếp qua quỹ/ETF chỉ số.",
+      },
+      profileFit,
+      sectorPeers: data.universe.filter((x) => x.sector === u.sector && x.symbol !== symbol).map((x) => x.symbol).sort(),
+      news: newsCsv ? headlinesForSymbol(newsCsv, symbol) : [],
+      interpretation,
+      disclaimer: STOCK_DETAIL_DISCLAIMER,
+    };
+    return body;
+  });
 
   app.get("/api/stock-screen", async (request, reply) => {
     const userId = authUserIdOf(request);

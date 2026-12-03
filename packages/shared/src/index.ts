@@ -759,3 +759,60 @@ export const StockScreenResponseSchema = z.object({
   disclaimer: z.string(),
 });
 export type StockScreenResponse = z.infer<typeof StockScreenResponseSchema>;
+
+/** K2 — GET /api/stock/:symbol: "Mã này trong tài sản của TÔI" — DỮ KIỆN có nguồn + ngày, tách DIỄN GIẢI;
+ * KHÔNG giá mục tiêu, KHÔNG nhãn đánh giá mua/bán. */
+export const StockDetailResponseSchema = z.object({
+  symbol: z.string(),
+  sector: z.string(),
+  exchange: z.string(),
+  facts: z.object({
+    price: z.object({ last: z.number().nullable(), date: z.string().nullable(), high52w: z.number().nullable(), low52w: z.number().nullable(), change1y: z.number().nullable(), source: z.string() }),
+    fundamentals: z
+      .object({
+        asOf: z.string(),
+        pe: z.number().nullable(),
+        eps: z.number().nullable(),
+        marketCap: z.number().nullable(),
+        dividendYield: z.number().nullable(),
+        foreignOwnership: z.number().nullable(),
+        salesTtm: z.number().nullable(),
+        netProfitTtm: z.number().nullable(),
+        source: z.string(),
+      })
+      .nullable(),
+    measure: z.object({
+      sessions: z.number(),
+      from: z.string().nullable(),
+      to: z.string().nullable(),
+      volAnn: z.number().nullable(),
+      maxDrawdown: z.number().nullable(),
+      beta: z.number().nullable(),
+      worstYear: z.number().nullable(),
+      liquidityVnd: z.number().nullable(),
+    }),
+  }),
+  position: z.object({
+    held: z.boolean(),
+    qty: z.number(),
+    valueVND: z.number(),
+    shareOfTotal: z.number().nullable(),
+    shareOfVn30Holdings: z.number().nullable(),
+    sectorShareOfVn30Holdings: z.number().nullable(),
+    note: z.string(),
+  }),
+  /** So với ngưỡng hồ sơ (null khi chưa có hồ sơ) */
+  profileFit: z
+    .object({
+      band: z.object({ id: z.string(), label: z.string() }),
+      label: z.string(),
+      labelText: z.string(),
+      checks: z.array(z.object({ id: z.string(), pass: z.boolean(), text: z.string() })),
+    })
+    .nullable(),
+  sectorPeers: z.array(z.string()),
+  news: z.array(z.object({ date: z.string(), source: z.string(), headline: z.string(), link: z.string() })),
+  interpretation: z.array(z.string()),
+  disclaimer: z.string(),
+});
+export type StockDetailResponse = z.infer<typeof StockDetailResponseSchema>;

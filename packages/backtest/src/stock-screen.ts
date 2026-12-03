@@ -68,6 +68,71 @@ export interface StockBar {
   date: string;
   adjClose: number;
   value: number;
+  /** Giá đóng cửa chưa điều chỉnh (VND) — hiển thị giá; tính toán dùng adjClose */
+  close?: number;
+}
+
+export interface StockFundamentals {
+  symbol: string;
+  asOf: string;
+  pe: number | null;
+  eps: number | null;
+  marketCap: number | null;
+  dividendYield: number | null;
+  sharesOutstanding: number | null;
+  foreignOwnership: number | null;
+  salesTtm: number | null;
+  netProfitTtm: number | null;
+  source: string;
+}
+
+export function parseFundamentalsCsv(csv: string): Map<string, StockFundamentals> {
+  const { header, rows } = rowsOf(csv);
+  const i = (n: string) => header.indexOf(n);
+  const v = (r: string[], n: string): number | null => {
+    const s = r[i(n)]?.trim();
+    const x = s ? Number(s) : NaN;
+    return Number.isFinite(x) ? x : null;
+  };
+  const out = new Map<string, StockFundamentals>();
+  for (const r of rows) {
+    const sym = r[i("symbol")]?.trim().toUpperCase();
+    if (!sym) continue;
+    out.set(sym, {
+      symbol: sym,
+      asOf: r[i("as_of")]?.trim() ?? "",
+      pe: v(r, "pe"),
+      eps: v(r, "eps"),
+      marketCap: v(r, "market_cap"),
+      dividendYield: v(r, "dividend_yield"),
+      sharesOutstanding: v(r, "shares_outstanding"),
+      foreignOwnership: v(r, "foreign_ownership"),
+      salesTtm: v(r, "sales_ttm"),
+      netProfitTtm: v(r, "net_profit_ttm"),
+      source: r[i("source")]?.trim() || "fireant",
+    });
+  }
+  return out;
+}
+
+/** Tin có nhắc mã (từ nguyên — "FPT" không khớp "FPTS"); mới → cũ, tối đa limit */
+export function headlinesForSymbol(
+  csv: string,
+  symbol: string,
+  limit = 10,
+): Array<{ date: string; source: string; headline: string; link: string }> {
+  const lines = csv.trim().split(/\r?\n/).slice(1);
+  const re = new RegExp(`(^|[^\\p{L}\\p{N}])${symbol.replace(/[^A-Z0-9]/gi, "")}($|[^\\p{L}\\p{N}])`, "u");
+  const out: Array<{ date: string; source: string; headline: string; link: string }> = [];
+  for (const l of lines) {
+    // date,channel,source,"headline",link — headline có thể chứa dấu phẩy trong ngoặc kép
+    const m = /^([^,]*),([^,]*),([^,]*),("(?:[^"]|"")*"|[^,]*),(.*)$/.exec(l);
+    if (!m) continue;
+    const headline = m[4]!.startsWith('"') ? m[4]!.slice(1, -1).replace(/""/g, '"') : m[4]!;
+    if (!re.test(headline)) continue;
+    out.push({ date: m[1]!, source: m[3]!, headline, link: m[5]! });
+  }
+  return out.sort((a, b) => b.date.localeCompare(a.date)).slice(0, limit);
 }
 
 export interface StockMeasure {
@@ -345,14 +410,15 @@ export function parseUniverseCsv(csv: string): { universe: UniverseRow[]; fetche
 
 export function parseStocksCsv(csv: string): Map<string, StockBar[]> {
   const { header, rows } = rowsOf(csv);
-  const [iD, iT, iA, iV] = ["date", "ticker", "adj_close", "value"].map((n) => header.indexOf(n));
+  const [iD, iT, iA, iV, iC] = ["date", "ticker", "adj_close", "value", "close"].map((n) => header.indexOf(n));
   const out = new Map<string, StockBar[]>();
   for (const r of rows) {
     const t = r[iT!]?.trim().toUpperCase();
     const a = Number(r[iA!]);
     if (!t || !(a > 0)) continue;
     const list = out.get(t) ?? [];
-    list.push({ date: r[iD!]!.trim(), adjClose: a, value: Number(r[iV!]) || 0 });
+    const c = iC! >= 0 ? Number(r[iC!]) : NaN;
+    list.push({ date: r[iD!]!.trim(), adjClose: a, value: Number(r[iV!]) || 0, ...(c > 0 ? { close: c } : {}) });
     out.set(t, list);
   }
   return out;
