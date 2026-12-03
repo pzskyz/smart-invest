@@ -48,6 +48,7 @@ export const PROFILE: InvestorProfileResponse = {
   answers: { q_muc_tieu: "tang_deu", q_thoi_han: "dai", q_rang_buoc: "khong_crypto" },
   constraints: ["không crypto"],
   griTiltEnabled: true,
+  contextTiltEnabled: false,
   createdAt: "2026-12-03T00:00:00Z",
   updatedAt: "2026-12-03T00:00:00Z",
   disclaimer: "Công cụ tự đánh giá tham khảo — KHÔNG phải tư vấn đầu tư. (từ API profile)",

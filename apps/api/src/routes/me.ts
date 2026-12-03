@@ -145,6 +145,7 @@ export function registerMeRoutes(app: FastifyInstance, db: Db): void {
             score: profile.score,
             constraints: profile.constraints,
             griTiltEnabled: profile.griTiltEnabled,
+            contextTiltEnabled: profile.contextTiltEnabled,
             createdAt: profile.createdAt.toISOString(),
             updatedAt: profile.updatedAt.toISOString(),
           }

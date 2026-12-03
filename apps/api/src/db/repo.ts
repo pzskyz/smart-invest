@@ -292,6 +292,7 @@ export async function upsertInvestorProfile(
     score: number;
     constraints: string[];
     griTiltEnabled: boolean;
+    contextTiltEnabled?: boolean;
   },
 ): Promise<InvestorProfileRow> {
   return db.transaction(async (tx) => {
@@ -307,6 +308,7 @@ export async function upsertInvestorProfile(
           score: input.score,
           constraints: input.constraints,
           griTiltEnabled: input.griTiltEnabled,
+          ...(input.contextTiltEnabled !== undefined ? { contextTiltEnabled: input.contextTiltEnabled } : {}),
           updatedAt: now,
         },
       })

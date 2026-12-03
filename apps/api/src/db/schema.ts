@@ -123,6 +123,8 @@ export const investorProfile = pgTable("investor_profile", {
   score: integer("score").notNull(),
   constraints: text("constraints").array().notNull().default(sql`'{}'::text[]`),
   griTiltEnabled: boolean("gri_tilt_enabled").notNull().default(true),
+  /** Áp 3 chỉ báo bối cảnh (VIX / MA200 / USD-VND) vào phân bổ — mặc định TẮT (nghiên cứu 03/12) */
+  contextTiltEnabled: boolean("context_tilt_enabled").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

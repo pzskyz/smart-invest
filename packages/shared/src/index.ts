@@ -458,8 +458,10 @@ export const InvestorProfileUpsertSchema = z
     answers: z.record(z.string().min(1).max(60), z.string().min(1).max(60)),
     /** ràng buộc bổ sung ngoài ràng buộc suy ra từ đáp án (vd "không crypto") */
     constraints: z.array(z.string().min(1).max(60)).max(10).optional(),
-    /** bật/tắt nghiêng theo GRI (J3) — mặc định bật */
+    /** bật/tắt nghiêng theo GRI (J3) — hồ sơ mới mặc định TẮT; không gửi → giữ giá trị đã lưu */
     griTiltEnabled: z.boolean().optional(),
+    /** áp 3 chỉ báo bối cảnh vào phân bổ — mặc định TẮT; không gửi → giữ giá trị đã lưu */
+    contextTiltEnabled: z.boolean().optional(),
   })
   .strict();
 export type InvestorProfileUpsert = z.infer<typeof InvestorProfileUpsertSchema>;
@@ -471,6 +473,7 @@ export const InvestorProfileResponseSchema = z.object({
   answers: z.record(z.string(), z.string()),
   constraints: z.array(z.string()),
   griTiltEnabled: z.boolean(),
+  contextTiltEnabled: z.boolean().default(false),
   createdAt: z.string(),
   updatedAt: z.string(),
   disclaimer: z.string(),
@@ -565,6 +568,10 @@ export const ContextIndicatorsSchema = z.object({
   /** Trọng số nếu áp các chỉ báo đang bật lên phân bổ hiện tại (đã kẹp vào dải bậc) */
   previewWeights: z.array(AllocationWeightSchema),
   activeCount: z.number().int(),
+  /** người dùng bật áp chỉ báo trong hồ sơ */
+  enabled: z.boolean().default(false),
+  /** đã áp vào phân bổ (enabled + có chỉ báo vượt ngưỡng) — khi đó J4 so với previewWeights */
+  applied: z.boolean().default(false),
   disclaimer: z.string(),
 });
 export type ContextIndicators = z.infer<typeof ContextIndicatorsSchema>;

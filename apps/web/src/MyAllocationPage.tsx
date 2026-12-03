@@ -348,8 +348,12 @@ function ContextSection({ d }: { d: MyAllocationResponse }) {
     <div className="rounded-lg bg-slate-900 p-4 text-slate-100" data-testid="allocation-context">
       <h2 className="text-lg font-semibold">Chỉ báo bối cảnh theo lớp tài sản</h2>
       <p className="mt-1 text-xs text-slate-400">
-        {c.activeCount === 0 ? "Hiện không chỉ báo nào vượt ngưỡng." : `${c.activeCount} chỉ báo đang vượt ngưỡng.`} Phần này chỉ để tham khảo,
-        chưa thay đổi phân bổ ở trên.
+        {c.activeCount === 0 ? "Hiện không chỉ báo nào vượt ngưỡng." : `${c.activeCount} chỉ báo đang vượt ngưỡng.`}{" "}
+        {c.applied
+          ? "Bạn đã bật áp chỉ báo trong hồ sơ: phần so với tài sản hiện có dùng cột “Nếu áp chỉ báo”."
+          : c.enabled
+            ? "Bạn đã bật áp chỉ báo; hiện không chỉ báo nào vượt ngưỡng nên phân bổ giữ nguyên."
+            : "Đang chỉ để tham khảo (bật “Áp chỉ báo bối cảnh” trong #/profile để áp vào phân bổ)."}
       </p>
       <ul className="mt-3 space-y-2 text-sm">
         {c.indicators.map((i) => (

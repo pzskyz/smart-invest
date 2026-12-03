@@ -85,6 +85,21 @@ export default function InvestorProfilePage() {
     }
   }
 
+  async function toggleContext() {
+    if (!profile) return;
+    setError(null);
+    try {
+      const saved = await investorApi.saveProfile({
+        answers: profile.answers,
+        constraints: profile.constraints,
+        contextTiltEnabled: !profile.contextTiltEnabled,
+      });
+      setProfile(saved);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
   async function doDelete() {
     setDeleting(true);
     setError(null);
@@ -160,6 +175,7 @@ export default function InvestorProfilePage() {
           deleting={deleting}
           onEdit={startEdit}
           onToggleTilt={toggleTilt}
+          onToggleContext={toggleContext}
           onAskDelete={() => setConfirmingDelete(true)}
           onCancelDelete={() => setConfirmingDelete(false)}
           onConfirmDelete={doDelete}
@@ -299,6 +315,7 @@ function ResultView(props: {
   deleting: boolean;
   onEdit: () => void;
   onToggleTilt: () => void;
+  onToggleContext: () => void;
   onAskDelete: () => void;
   onCancelDelete: () => void;
   onConfirmDelete: () => void;
@@ -371,6 +388,30 @@ function ResultView(props: {
           <span
             className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
               profile.griTiltEnabled ? "left-5" : "left-0.5"
+            }`}
+          />
+        </button>
+      </div>
+
+      <div className="flex items-center justify-between rounded-lg bg-slate-900 text-slate-100 p-4">
+        <div>
+          <p className="font-medium">Áp chỉ báo bối cảnh</p>
+          <p className="text-xs text-slate-400">
+            Khi bật, VIX &gt; 25 / VN-Index dưới trung bình 200 phiên / USD-VND tăng &gt; 2% trong 6 tháng sẽ dịch tối đa 5 điểm % mỗi chỉ báo, luôn trong dải bậc của bạn.
+          </p>
+        </div>
+        <button
+          role="switch"
+          aria-checked={profile.contextTiltEnabled ?? false}
+          aria-label="Áp chỉ báo bối cảnh"
+          onClick={props.onToggleContext}
+          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+            profile.contextTiltEnabled ? "bg-emerald-600" : "bg-slate-700"
+          }`}
+        >
+          <span
+            className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${
+              profile.contextTiltEnabled ? "left-5" : "left-0.5"
             }`}
           />
         </button>

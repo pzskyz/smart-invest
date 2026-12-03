@@ -171,6 +171,7 @@ function profileResponse(row: InvestorProfileRow): InvestorProfileResponse | nul
     answers: row.answers,
     constraints: row.constraints,
     griTiltEnabled: row.griTiltEnabled,
+    contextTiltEnabled: row.contextTiltEnabled,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     disclaimer: INVESTOR_PROFILE_DISCLAIMER,
@@ -243,7 +244,9 @@ export function registerInvestorProfileRoutes(
     const constraints = [...new Set([...scored.constraints, ...extra])];
     // Không gửi griTiltEnabled → giữ lựa chọn đã lưu; hồ sơ MỚI mặc định TẮT nghiêng tự động
     // (nghiên cứu 03/12: nghiêng GRI hằng tháng nhiễu, turnover ~4×, ngoài mẫu kém hơn).
-    const griTiltEnabled = parsed.data.griTiltEnabled ?? (await getInvestorProfile(db, userId))?.griTiltEnabled ?? false;
+    const existing = await getInvestorProfile(db, userId);
+    const griTiltEnabled = parsed.data.griTiltEnabled ?? existing?.griTiltEnabled ?? false;
+    const contextTiltEnabled = parsed.data.contextTiltEnabled ?? existing?.contextTiltEnabled ?? false;
     const row = await upsertInvestorProfile(db, {
       userId,
       answers,
@@ -251,6 +254,7 @@ export function registerInvestorProfileRoutes(
       score: scored.totalScore,
       constraints,
       griTiltEnabled,
+      contextTiltEnabled,
     });
     const body = profileResponse(row);
     if (!body) return reply.status(500).send({ error: "Hồ sơ lưu bậc không hợp lệ" });
@@ -395,10 +399,13 @@ export function registerInvestorProfileRoutes(
         try {
           const indicators = computeContextIndicators(await contextData(deps.dataDir));
           const preview = applyContextTilts(tilt.adjustedWeights, indicators, template.ranges);
+          const activeCount = indicators.filter((i) => i.active).length;
           return {
             indicators: indicators.map(({ deltas: _d, ...i }) => i),
             previewWeights: withLabel(preview),
-            activeCount: indicators.filter((i) => i.active).length,
+            activeCount,
+            enabled: row.contextTiltEnabled,
+            applied: row.contextTiltEnabled && activeCount > 0,
             disclaimer: CONTEXT_DISCLAIMER,
           };
         } catch {
@@ -531,9 +538,13 @@ export function registerInvestorProfileRoutes(
           weights: alloc.template.weights.map((w) => ({ assetClass: w.assetClass as J2AssetClass, weight: w.weight })),
         },
         tilt: {
-          applied: tilt.applied,
+          // Chỉ báo bối cảnh đã áp (hồ sơ bật + có chỉ báo vượt ngưỡng) → so với trọng số sau chỉ báo
+          applied: tilt.applied || alloc.context?.applied === true,
           originalWeights: tilt.originalWeights.map((w) => ({ assetClass: w.assetClass as J2AssetClass, weight: w.weight })),
-          adjustedWeights: tilt.adjustedWeights.map((w) => ({ assetClass: w.assetClass as J2AssetClass, weight: w.weight })),
+          adjustedWeights: (alloc.context?.applied ? alloc.context.previewWeights : tilt.adjustedWeights).map((w) => ({
+            assetClass: w.assetClass as J2AssetClass,
+            weight: w.weight,
+          })),
         },
         unpriced:
           summary.unpriced.length > 0

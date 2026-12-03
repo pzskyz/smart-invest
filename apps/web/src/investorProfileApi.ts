@@ -33,7 +33,7 @@ export const investorApi = {
       throw e;
     }
   },
-  saveProfile: (body: { answers: Record<string, string>; constraints?: string[]; griTiltEnabled?: boolean }) =>
+  saveProfile: (body: { answers: Record<string, string>; constraints?: string[]; griTiltEnabled?: boolean; contextTiltEnabled?: boolean }) =>
     http<InvestorProfileResponse>(`${API_BASE_URL}/api/investor-profile`, {
       method: "PUT",
       body: JSON.stringify(body),

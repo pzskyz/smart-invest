@@ -51,10 +51,10 @@
 | 3 chỉ báo bối cảnh (VIX > 25, VN-Index < MA200, USD/VND +2%/6 tháng) | Hiển thị + xem trước trong `#/my-allocation`; **chưa áp** vào phân bổ | (commit này) |
 
 **Còn lại (theo thứ tự):**
-1. Công tắc "áp chỉ báo bối cảnh" trong hồ sơ (cột mới `context_tilt_enabled`, mặc định tắt) — khi bật thì phân bổ dùng `previewWeights`.
+1. ~~Công tắc "áp chỉ báo bối cảnh"~~ — XONG 03/12 tối (cột `context_tilt_enabled`, migration 0006, mặc định tắt; bật → J4 so với `previewWeights`).
 2. Thời hạn làm trần bậc (< 1 năm → tối đa Thận trọng; 1–2 năm → tối đa Cân bằng) — WP trong tài liệu nghiên cứu.
 3. Nhắc cân bằng lại theo quý / khi lệch ≥ 3–5 điểm % (đưa vào chuông F4).
 4. K2 xem chi tiết 1 mã; K4 danh sách theo dõi + chuông.
 5. Thu hẹp dải Bảo thủ (góc rủi ro cao sụt 5,3% > ngưỡng 5%).
 
-**Nợ kiểm thử (dồn sang 04/12 theo chỉ đạo build/test tối thiểu):** commit chỉ báo bối cảnh mới chạy tsc (backtest/api/web) + smoke API trên dev server; CHƯA có unit test cho `context-indicators.ts`, chưa chạy full gate + e2e.
+**Nợ kiểm thử (dồn sang 04/12 theo chỉ đạo build/test tối thiểu):** commit chỉ báo bối cảnh mới chạy tsc (backtest/api/web) + smoke API trên dev server; CHƯA có unit test cho `context-indicators.ts`, chưa chạy full gate + e2e. Migration 0006 viết tay (chưa có `drizzle/meta/0006_snapshot.json` — lần `drizzle-kit generate` sau cần kiểm diff). Chưa test cho công tắc context (API giữ cờ khi PUT không gửi, J4 dùng previewWeights).
