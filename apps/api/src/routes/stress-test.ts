@@ -29,6 +29,7 @@ import {
   computePortfolioSummary,
 } from "./portfolio-summary.js";
 import { fileURLToPath } from "node:url";
+import { resolveUser } from "../ownership.js";
 
 export const STRESS_DISCLAIMER =
   "Mô phỏng dựa trên dữ liệu lịch sử — tham khảo, KHÔNG phải tư vấn mua/bán đầu tư.";
@@ -81,11 +82,9 @@ export function registerStressTestRoutes(
   opts: { dataDir?: string } = {},
 ): void {
   app.get("/api/stress-test", async (request, reply) => {
-    const query = request.query as { userId?: string };
-    const userId = query.userId;
-    if (!userId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
-      return reply.status(400).send({ error: "userId bắt buộc (uuid hợp lệ)" });
-    }
+    const owner = resolveUser(request, (request.query as { userId?: string }).userId);
+    if (!owner.ok) return reply.status(owner.status).send({ error: owner.error });
+    const userId = owner.userId;
 
     try {
       // Giá trị mỗi class: computePortfolioSummary().holdings (B3-N32) — quy đổi VND theo

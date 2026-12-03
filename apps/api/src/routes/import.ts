@@ -14,12 +14,12 @@ import { sql } from "drizzle-orm";
 import { parseBrokerCsv, SUPPORTED_SOURCES, type BrokerSource } from "@smart-invest/backtest";
 import type { PoolClient } from "pg";
 import type { Db } from "../db/repo.js";
+import { resolveUser } from "../ownership.js";
 
 export const IMPORT_DISCLAIMER =
   "Import chỉ hỗ trợ format phổ biến đã ghi — kiểm tra kết quả trước khi dùng.";
 
 const MAX_CSV_BYTES = 2 * 1024 * 1024; // 2MB
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface ImportBody {
   source?: string;
@@ -65,13 +65,14 @@ export function registerImportRoutes(app: FastifyInstance, db: Db): void {
   // POST /api/import/commit — parse lại + INSERT all-or-nothing
   app.post("/api/import/commit", async (request, reply) => {
     const body = request.body as Partial<ImportBody> | null;
+    // si-P0-idor: userId lấy từ token (gửi kèm khác token → 403), không tin body — kiểm TRƯỚC khi đọc CSV
+    const owner = resolveUser(request, body?.userId);
+    if (!owner.ok) return reply.status(owner.status).send({ error: owner.error });
+    const userId = owner.userId;
     const v = validateBody(body ?? {});
     if (!v.ok) return reply.status(v.status).send({ error: v.error });
 
-    const { userId, groupId } = body ?? {};
-    if (!userId || !UUID_RE.test(userId)) {
-      return reply.status(400).send({ error: "userId bắt buộc (uuid hợp lệ)" });
-    }
+    const { groupId } = body ?? {};
     if (!groupId || !Number.isInteger(groupId) || groupId <= 0) {
       return reply.status(400).send({ error: "groupId bắt buộc (số nguyên > 0)" });
     }

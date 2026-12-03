@@ -120,13 +120,20 @@ afterAll(async () => {
 }, 30_000);
 
 describe("GET /api/valuation-reminders (B3-N38 — H3)", () => {
-  it("thiếu userId → 400; không token → 401", async () => {
+  it("thiếu userId → dùng token; userId khác token → 403; không token → 401", async () => {
     const noUser = await app.inject({
       method: "GET",
       url: "/api/valuation-reminders",
       headers: { authorization: `Bearer ${token}` },
     });
-    expect(noUser.statusCode).toBe(400);
+    // si-P0-idor: thiếu userId → dùng user của token (200); userId KHÁC token → 403
+    expect(noUser.statusCode).toBe(200);
+    const otherUser = await app.inject({
+      method: "GET",
+      url: "/api/valuation-reminders?userId=00000000-0000-4000-8000-000000000009",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(otherUser.statusCode).toBe(403);
 
     const noToken = await app.inject({
       method: "GET",

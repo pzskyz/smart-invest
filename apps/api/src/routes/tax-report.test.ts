@@ -4,6 +4,7 @@ import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../index.js";
 import { createDb } from "../db/repo.js";
+import { hashPassword } from "../auth.js";
 import { uniqueTestDbName } from "../test-db.js";
 
 const HOST = "127.0.0.1:5533";
@@ -51,6 +52,8 @@ beforeAll(async () => {
   } else {
     token = (login.json() as { token: string }).token;
   }
+  const me = await pool.query("SELECT id FROM app_user WHERE username = 'taxadmin'");
+  USER_ID = (me.rows[0] as { id: string }).id;
 }, 30_000);
 
 afterAll(async () => {
@@ -61,7 +64,8 @@ afterAll(async () => {
   delete process.env.APP_TOKEN_SECRET;
 }, 30_000);
 
-const USER_ID = "7f0e6d5c-4b3a-4c21-9e8d-0f1e2d3c4b5a";
+// si-P0-idor: dữ liệu phải thuộc chính user đăng nhập (taxadmin) — lấy id thật sau login
+let USER_ID = "";
 
 async function seedFixture(): Promise<void> {
   // asset_class cần 1 class có code "stock"; item + group user USER_ID; 3 tx đa năm
@@ -94,7 +98,7 @@ async function seedFixture(): Promise<void> {
 }
 
 describe("GET /api/tax-report — FIFO theo năm (B3-N21)", () => {
-  it("AC4: không token → 401; thiếu userId → 400", async () => {
+  it("AC4: không token → 401; thiếu userId → dùng token; userId khác token → 403", async () => {
     const noToken = await app.inject({ method: "GET", url: "/api/tax-report?userId=x" });
     expect(noToken.statusCode).toBe(401);
 
@@ -103,7 +107,14 @@ describe("GET /api/tax-report — FIFO theo năm (B3-N21)", () => {
       url: "/api/tax-report",
       headers: { authorization: `Bearer ${token}` },
     });
-    expect(noUser.statusCode).toBe(400);
+    // si-P0-idor: thiếu userId → dùng user của token (200); userId KHÁC token → 403
+    expect(noUser.statusCode).toBe(200);
+    const otherUser = await app.inject({
+      method: "GET",
+      url: "/api/tax-report?userId=00000000-0000-4000-8000-000000000009",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(otherUser.statusCode).toBe(403);
   });
 
   it("AC1-AC3: trả FIFO theo năm + disclaimer; lọc year=2024 đúng số", async () => {
@@ -156,10 +167,14 @@ describe("GET /api/tax-report — FIFO theo năm (B3-N21)", () => {
   });
 
   it("userId không có data → years rỗng + disclaimer vẫn có", async () => {
+    // si-P0-idor: dữ liệu rỗng phải thử bằng CHÍNH user rỗng (token đó), không dùng userId lạ
+    await pool.query("INSERT INTO app_user (username, password_hash) VALUES ('taxempty', $1)", [hashPassword("taxempty-pass-123")]);
+    const emptyLogin = await app.inject({ method: "POST", url: "/api/auth/login", payload: { username: "taxempty", password: "taxempty-pass-123" } });
+    const emptyToken = (emptyLogin.json() as { token: string }).token;
     const res = await app.inject({
       method: "GET",
-      url: `/api/tax-report?userId=00000000-0000-0000-0000-000000000000`,
-      headers: { authorization: `Bearer ${token}` },
+      url: "/api/tax-report",
+      headers: { authorization: `Bearer ${emptyToken}` },
     });
     expect(res.statusCode).toBe(200);
     const body = res.json() as { years: unknown[]; disclaimer: string };

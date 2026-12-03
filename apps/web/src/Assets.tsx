@@ -7,7 +7,6 @@ import {
   type Transaction,
 } from "./api";
 
-const DEFAULT_USER_ID = "65804a08-9165-4d0a-a64a-920e1570493a";
 
 const TRANSACTION_TYPES: Record<string, string> = {
   buy: "Mua",
@@ -287,8 +286,8 @@ type ItemWithTransactions = {
   editingTxId: number | null;
 };
 
-export default function App() {
-  const [userId, setUserId] = useState(DEFAULT_USER_ID);
+// si-P0-idor: dữ liệu luôn là của user đăng nhập (server cũng ép theo token) — bỏ ô nhập UUID tay
+export default function App({ userId }: { userId: string }) {
   const [classes, setClasses] = useState<AssetClass[]>([]);
   const [groups, setGroups] = useState<AssetGroup[]>([]);
   const [items, setItems] = useState<Record<number, ItemWithTransactions[]>>({});
@@ -350,12 +349,7 @@ export default function App() {
       <header className="mx-auto mb-6 max-w-4xl">
         <h1 className="text-3xl font-bold tracking-tight">Quản lý tài sản — Module A</h1>
         <p className="mt-1 text-sm text-slate-400">
-          Dữ liệu người dùng (UUID tạm, chưa có auth):{" "}
-          <input
-            className="rounded bg-slate-800 px-2 py-0.5 font-mono text-xs"
-            value={userId}
-            onChange={(e) => setUserId(e.target.value)}
-          />
+          Dữ liệu tài sản của tài khoản đang đăng nhập.
         </p>
         {error && (
           <p className="mt-2 rounded bg-rose-900/40 px-3 py-1 text-rose-300">Lỗi: {error}</p>

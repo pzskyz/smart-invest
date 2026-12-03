@@ -12,7 +12,8 @@ export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 // userId truyền qua body/query dạng UUID (TODO: auth ở Phase sau).
 
 export const CreateAssetGroupSchema = z.object({
-  userId: z.string().uuid(),
+  // si-P0-idor: tuỳ chọn — server lấy chủ nhóm từ token; gửi kèm mà khác token → 403
+  userId: z.string().uuid().optional(),
   name: z.string().min(1).max(200),
 });
 export type CreateAssetGroup = z.infer<typeof CreateAssetGroupSchema>;

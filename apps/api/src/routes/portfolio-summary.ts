@@ -21,6 +21,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findResearchDataDir } from "@smart-invest/backtest";
 import type { Db } from "../db/repo.js";
+import { resolveUser } from "../ownership.js";
 
 export const SUMMARY_DISCLAIMER =
   "Tổng quy đổi VND chỉ mang tính tham khảo — KHÔNG phải khuyến nghị đầu tư.";
@@ -223,11 +224,9 @@ export function registerPortfolioSummaryRoutes(
   opts: { dataDir?: string } = {},
 ): void {
   app.get("/api/portfolio/summary", async (request, reply) => {
-    const query = request.query as { userId?: string };
-    const userId = query.userId;
-    if (!userId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
-      return reply.status(400).send({ error: "userId bắt buộc (uuid hợp lệ)" });
-    }
+    const owner = resolveUser(request, (request.query as { userId?: string }).userId);
+    if (!owner.ok) return reply.status(owner.status).send({ error: owner.error });
+    const userId = owner.userId;
 
     try {
       const sum = await computePortfolioSummary(db, userId, opts.dataDir);

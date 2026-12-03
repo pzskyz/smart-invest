@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
 import { computeTaxReport, type TaxTx } from "@smart-invest/backtest";
 import type { Db } from "../db/repo.js";
+import { resolveUser } from "../ownership.js";
 
 // B3-N21 — H1 phần 1: GET /api/tax-report?userId=&year= — báo cáo thuế theo
 // năm (FIFO + GTGD 0,1% + dividends + fees). Disclaimer bắt buộc: KHÔNG thay
@@ -28,10 +29,9 @@ function toIsoDate(d: Date | string): string {
 export function registerTaxReportRoutes(app: FastifyInstance, db: Db): void {
   app.get("/api/tax-report", async (request, reply) => {
     const query = request.query as { userId?: string; year?: string };
-    const userId = query.userId;
-    if (!userId) {
-      return reply.status(400).send({ error: "Thiếu userId" });
-    }
+    const owner = resolveUser(request, query.userId);
+    if (!owner.ok) return reply.status(owner.status).send({ error: owner.error });
+    const userId = owner.userId;
     const yearFilter = query.year ? Number(query.year) : undefined;
     if (query.year && (!Number.isInteger(yearFilter) || yearFilter! < 1900 || yearFilter! > 2200)) {
       return reply.status(400).send({ error: "year không hợp lệ" });

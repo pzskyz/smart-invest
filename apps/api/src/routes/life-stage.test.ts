@@ -59,7 +59,7 @@ afterAll(async () => {
 }, 30_000);
 
 describe("GET /api/life-stage (B3-N40 — N7 p2)", () => {
-  it("age sai → 400; userId sai → 400; không token → 401", async () => {
+  it("age sai → 400; userId khác token → 403; không token → 401", async () => {
     const badAge = await app.inject({
       method: "GET",
       url: `/api/life-stage?userId=${userId}&age=999`,
@@ -73,7 +73,8 @@ describe("GET /api/life-stage (B3-N40 — N7 p2)", () => {
       url: "/api/life-stage?userId=khong-phai-uuid&age=28",
       headers: { authorization: `Bearer ${token}` },
     });
-    expect(badUser.statusCode).toBe(400);
+    // si-P0-idor: userId gửi kèm KHÁC user của token → 403 (không còn chỉ là lỗi định dạng)
+    expect(badUser.statusCode).toBe(403);
 
     const noToken = await app.inject({
       method: "GET",

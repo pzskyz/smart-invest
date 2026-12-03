@@ -16,14 +16,13 @@ import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
 import { savingsRateTable } from "@smart-invest/backtest";
 import type { Db } from "../db/repo.js";
+import { resolveUser } from "../ownership.js";
 
 export function registerSavingsCompareRoutes(app: FastifyInstance, db: Db): void {
   app.get("/api/savings-compare", async (request, reply) => {
-    const query = request.query as { userId?: string };
-    const userId = query.userId;
-    if (!userId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
-      return reply.status(400).send({ error: "userId bắt buộc (uuid hợp lệ)" });
-    }
+    const owner = resolveUser(request, (request.query as { userId?: string }).userId);
+    if (!owner.ok) return reply.status(owner.status).send({ error: owner.error });
+    const userId = owner.userId;
 
     try {
       // Sổ tiết kiệm = items class 'cash' (seed DB không có class 'savings'

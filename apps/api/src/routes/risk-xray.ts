@@ -20,6 +20,7 @@ import {
   aggregateHoldingsByClass,
   computePortfolioSummary,
 } from "./portfolio-summary.js";
+import { resolveUser } from "../ownership.js";
 
 export const XRAY_DISCLAIMER =
   "Phân tích tham khảo — KHÔNG phải khuyến nghị mua/bán đầu tư.";
@@ -30,11 +31,9 @@ export function registerRiskXrayRoutes(
   opts: { dataDir?: string } = {},
 ): void {
   app.get("/api/risk-xray", async (request, reply) => {
-    const query = request.query as { userId?: string };
-    const userId = query.userId;
-    if (!userId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
-      return reply.status(400).send({ error: "userId bắt buộc (uuid hợp lệ)" });
-    }
+    const owner = resolveUser(request, (request.query as { userId?: string }).userId);
+    if (!owner.ok) return reply.status(owner.status).send({ error: owner.error });
+    const userId = owner.userId;
 
     try {
       const summary = await computePortfolioSummary(db, userId, opts.dataDir);

@@ -92,23 +92,34 @@ afterAll(async () => {
 }, 30_000);
 
 describe("GET /api/risk-xray (B3-N25 — G2 phần 1)", () => {
-  it("thiếu userId → 400; không token → 401 (auth middleware)", async () => {
+  it("thiếu userId → dùng token; userId khác token → 403; không token → 401 (auth middleware)", async () => {
     const noUser = await app.inject({
       method: "GET",
       url: "/api/risk-xray",
       headers: { authorization: `Bearer ${token}` },
     });
-    expect(noUser.statusCode).toBe(400);
+    // si-P0-idor: thiếu userId → dùng user của token (200); userId KHÁC token → 403
+    expect(noUser.statusCode).toBe(200);
+    const otherUser = await app.inject({
+      method: "GET",
+      url: "/api/risk-xray?userId=00000000-0000-4000-8000-000000000009",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(otherUser.statusCode).toBe(403);
 
     const noToken = await app.inject({ method: "GET", url: "/api/risk-xray?userId=x" });
     expect(noToken.statusCode).toBe(401);
   });
 
   it("userId không có items → totalAmount 0 + byFactor [] graceful + disclaimer", async () => {
+    // si-P0-idor: dữ liệu rỗng phải thử bằng CHÍNH user rỗng (token đó), không dùng userId lạ
+    await pool.query("INSERT INTO app_user (username, password_hash) VALUES ('xrayempty', $1)", [hashPassword("xrayempty-pass-123")]);
+    const emptyLogin = await app.inject({ method: "POST", url: "/api/auth/login", payload: { username: "xrayempty", password: "xrayempty-pass-123" } });
+    const emptyToken = (emptyLogin.json() as { token: string }).token;
     const res = await app.inject({
       method: "GET",
-      url: "/api/risk-xray?userId=00000000-0000-0000-0000-000000000009",
-      headers: { authorization: `Bearer ${token}` },
+      url: "/api/risk-xray",
+      headers: { authorization: `Bearer ${emptyToken}` },
     });
     expect(res.statusCode).toBe(200);
     const body = res.json() as {
@@ -162,6 +173,7 @@ describe("GET /api/risk-xray (B3-N25 — G2 phần 1)", () => {
 // ── si-correctness-sweep: quy đổi tiền tệ theo asset_item.currency (không cộng thô USD như VND) ──
 describe("GET /api/risk-xray — quy đổi VND theo asset_item.currency", () => {
   let u2 = "";
+  let u2Token = "";
   beforeAll(async () => {
     const u = await pool.query("INSERT INTO app_user (username, password_hash) VALUES ('xrayfx', $1) RETURNING id", [hashPassword("xray-fx-pass-123")]);
     u2 = (u.rows[0] as { id: string }).id;
@@ -176,10 +188,13 @@ describe("GET /api/risk-xray — quy đổi VND theo asset_item.currency", () =>
     };
     await add("securities", "CK VND", "VND", 1000, 50_000); // 50.000.000 VND
     await add("crypto", "Crypto USD", "USD", 1, 1000); // 1.000 USD
+    // si-P0-idor: đọc dữ liệu u2 bằng token CỦA u2
+    const l = await app.inject({ method: "POST", url: "/api/auth/login", payload: { username: "xrayfx", password: "xray-fx-pass-123" } });
+    u2Token = (l.json() as { token: string }).token;
   });
 
   it("khoản USD được nhân tỷ giá: totalAmount = 50tr + 1.000×rate (KHÔNG phải 50.001.000 như cộng thô)", async () => {
-    const auth = { authorization: `Bearer ${token}` };
+    const auth = { authorization: `Bearer ${u2Token}` };
     const sum = await app.inject({ method: "GET", url: `/api/portfolio/summary?userId=${u2}`, headers: auth });
     const rate = (sum.json() as { meta: { usdRate: number } }).meta.usdRate;
     expect(rate).toBeGreaterThan(20000);
@@ -195,7 +210,7 @@ describe("GET /api/risk-xray — quy đổi VND theo asset_item.currency", () =>
   });
 
   it("tỷ trọng từng factor = engine chạy trên số ĐÃ quy đổi (crypto ≈ 34%, không phải ≈ 0,002%)", async () => {
-    const auth = { authorization: `Bearer ${token}` };
+    const auth = { authorization: `Bearer ${u2Token}` };
     const sum = await app.inject({ method: "GET", url: `/api/portfolio/summary?userId=${u2}`, headers: auth });
     const rate = (sum.json() as { meta: { usdRate: number } }).meta.usdRate;
     const res = await app.inject({ method: "GET", url: `/api/risk-xray?userId=${u2}`, headers: auth });

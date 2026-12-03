@@ -106,13 +106,20 @@ afterAll(async () => {
 }, 30_000);
 
 describe("GET /api/stress-test (B3-N27 — G3)", () => {
-  it("thiếu userId → 400; không token → 401 (auth middleware)", async () => {
+  it("thiếu userId → dùng token; userId khác token → 403; không token → 401 (auth middleware)", async () => {
     const noUser = await app.inject({
       method: "GET",
       url: "/api/stress-test",
       headers: { authorization: `Bearer ${token}` },
     });
-    expect(noUser.statusCode).toBe(400);
+    // si-P0-idor: thiếu userId → dùng user của token (200); userId KHÁC token → 403
+    expect(noUser.statusCode).toBe(200);
+    const otherUser = await app.inject({
+      method: "GET",
+      url: "/api/stress-test?userId=00000000-0000-4000-8000-000000000009",
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(otherUser.statusCode).toBe(403);
 
     const noToken = await app.inject({ method: "GET", url: "/api/stress-test?userId=x" });
     expect(noToken.statusCode).toBe(401);
@@ -147,10 +154,14 @@ describe("GET /api/stress-test (B3-N27 — G3)", () => {
   });
 
   it("userId không có tài sản → scenarios rỗng graceful", async () => {
+    // si-P0-idor: dữ liệu rỗng phải thử bằng CHÍNH user rỗng (token đó), không dùng userId lạ
+    await pool.query("INSERT INTO app_user (username, password_hash) VALUES ('stressempty', $1)", [hashPassword("stressempty-pass-123")]);
+    const emptyLogin = await app.inject({ method: "POST", url: "/api/auth/login", payload: { username: "stressempty", password: "stressempty-pass-123" } });
+    const emptyToken = (emptyLogin.json() as { token: string }).token;
     const res = await app.inject({
       method: "GET",
-      url: "/api/stress-test?userId=00000000-0000-0000-0000-000000000009",
-      headers: { authorization: `Bearer ${token}` },
+      url: "/api/stress-test",
+      headers: { authorization: `Bearer ${emptyToken}` },
     });
     expect(res.statusCode).toBe(200);
     const body = res.json() as { scenarios: unknown[]; disclaimer: string };
@@ -192,7 +203,10 @@ describe("GET /api/stress-test — quy đổi VND theo asset_item.currency", () 
     const fx = await latestUsdVndRate(tmpData);
     expect(fx).not.toBeNull();
 
-    const res = await app.inject({ method: "GET", url: `/api/stress-test?userId=${uid}`, headers: { authorization: `Bearer ${token}` } });
+    // si-P0-idor: đọc dữ liệu uid bằng token CỦA uid
+    const fxLogin = await app.inject({ method: "POST", url: "/api/auth/login", payload: { username: "stressfx", password: "stress-fx-pass-123" } });
+    const fxToken = (fxLogin.json() as { token: string }).token;
+    const res = await app.inject({ method: "GET", url: `/api/stress-test?userId=${uid}`, headers: { authorization: `Bearer ${fxToken}` } });
     expect(res.statusCode).toBe(200);
     const body = res.json() as { scenarios: unknown; pillarScores: { market: number; macro: number; sentiment: number }; valuationBasis: string; valuationBasisLabel: string; warnings: unknown[]; unpriced: unknown[] };
 

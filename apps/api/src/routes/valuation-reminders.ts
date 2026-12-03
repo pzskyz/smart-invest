@@ -14,6 +14,7 @@
 import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
 import type { Db } from "../db/repo.js";
+import { resolveUser } from "../ownership.js";
 
 export const VALUATION_REMINDER_DISCLAIMER =
   "Nhắc định giá chỉ mang tính tham khảo — KHÔNG phải khuyến nghị đầu tư.";
@@ -23,11 +24,9 @@ export const VALUATION_CYCLE_DAYS = 180;
 
 export function registerValuationReminderRoutes(app: FastifyInstance, db: Db): void {
   app.get("/api/valuation-reminders", async (request, reply) => {
-    const query = request.query as { userId?: string };
-    const userId = query.userId;
-    if (!userId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
-      return reply.status(400).send({ error: "userId bắt buộc (uuid hợp lệ)" });
-    }
+    const owner = resolveUser(request, (request.query as { userId?: string }).userId);
+    if (!owner.ok) return reply.status(owner.status).send({ error: owner.error });
+    const userId = owner.userId;
 
     try {
       // Lần định giá gần nhất: MAX(revaluation.date) — fallback created_at

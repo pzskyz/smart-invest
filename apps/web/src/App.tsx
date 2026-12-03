@@ -160,7 +160,7 @@ export default function App() {
       {route === "dashboard" ? (
         <Dashboard userId={user!.userId} username={user!.username} />
       ) : route === "assets" ? (
-        <Assets />
+        <Assets userId={user!.userId} />
       ) : route === "goal-planner" ? (
         <GoalPlanner userId={user!.userId} />
       ) : route === "gri" ? (

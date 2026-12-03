@@ -21,6 +21,10 @@ import { registerAudit } from "./audit.js";
 import { registerMeRoutes } from "./routes/me.js";
 import { createDb, type Db } from "./db/repo.js";
 
+/** si-P0-idor: danh sách route đã đăng ký ("METHOD /url") — test ma trận IDOR dùng để
+ * khẳng định MỌI route đều có trong ma trận (route mới thêm mà quên phân loại → test đỏ). */
+export const registeredRoutes = new WeakMap<FastifyInstance, string[]>();
+
 export function buildApp(
   db: Db = createDb().db,
   deps: {
@@ -59,7 +63,12 @@ export function buildApp(
   // rate-limit/cors — routes thuộc scope plugin để hook rate-limit áp đúng
   // (plugin register không await nhưng route sync trên root nằm ngoài scope
   // plugin — thực nghiệm cho thấy login không bị limit nếu không bọc).
+  const routeList: string[] = [];
+  registeredRoutes.set(app, routeList);
   app.register(async function routes(instance) {
+    instance.addHook("onRoute", (r) => {
+      for (const m of [r.method].flat()) if (m !== "HEAD") routeList.push(`${m} ${r.url}`);
+    });
     instance.get("/health", async (): Promise<HealthResponse> => ({ ok: true }));
 
     // B3-N16: Auth — login + middleware bảo vệ mọi /api (trừ health/login).

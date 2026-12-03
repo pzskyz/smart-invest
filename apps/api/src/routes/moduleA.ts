@@ -27,6 +27,7 @@ import {
   updateTransaction,
   type Db,
 } from "../db/repo.js";
+import { canAccessGroup, canAccessItem, canAccessTransaction, resolveUser } from "../ownership.js";
 
 function error400(reply: FastifyReply, message: string) {
   return reply.code(400).send({ error: message });
@@ -49,7 +50,7 @@ const parseBody = <T,>(schema: z.ZodType<T>, req: FastifyRequest) =>
 
 const IdParamsSchema = z.object({ id: z.coerce.number().int().positive() });
 const ItemIdParamsSchema = z.object({ id: z.coerce.number().int().positive() });
-const ListGroupsQuerySchema = z.object({ userId: z.string().uuid() });
+const ListGroupsQuerySchema = z.object({ userId: z.string().uuid().optional() });
 // Hỗ trợ ?userId (bắt buộc uuid) hoặc ?groupId (số dương). Hai query song song;
 // người gọi phải truyền ít nhất một, ưu tiên userId nếu cả hai cùng có.
 const ListItemsQuerySchema = z
@@ -197,22 +198,30 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
 
   // 2. POST /api/asset-groups { userId, name }
   app.post("/api/asset-groups", async (req, reply) => {
+    // si-P0-idor: chủ nhóm = user của token (userId body khác token → 403)
+    const owner = resolveUser(req, (req.body as { userId?: unknown } | null)?.userId);
+    if (!owner.ok) return reply.code(owner.status).send({ error: owner.error });
     const b = parseBody(CreateAssetGroupSchema, req);
     if (!b.ok) return error400(reply, b.error);
-    return reply.code(201).send(await createAssetGroup(db, b.value));
+    return reply.code(201).send(await createAssetGroup(db, { ...b.value, userId: owner.userId }));
   });
 
   // 3. GET /api/asset-groups?userId=
   app.get("/api/asset-groups", async (req, reply) => {
     const q = parseQuery(ListGroupsQuerySchema, req);
     if (!q.ok) return error400(reply, q.error);
-    return listAssetGroups(db, q.value.userId);
+    const owner = resolveUser(req, q.value.userId);
+    if (!owner.ok) return reply.code(owner.status).send({ error: owner.error });
+    return listAssetGroups(db, owner.userId);
   });
 
   // 3b. DELETE /api/asset-groups/:id (cascade xóa items + transactions theo FK)
   app.delete("/api/asset-groups/:id", async (req, reply) => {
     const p = parse(IdParamsSchema, req.params);
     if (!p.ok) return error400(reply, p.error);
+    if (!(await canAccessGroup(db, req, p.value.id))) {
+      return reply.code(404).send({ error: "nhóm tài sản không tồn tại" });
+    }
     const removed = await deleteAssetGroup(db, p.value.id);
     if (!removed) return reply.code(404).send({ error: "nhóm tài sản không tồn tại" });
     return reply.code(204).send();
@@ -222,6 +231,9 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
   app.post("/api/asset-items", async (req, reply) => {
     const b = parseBody(CreateAssetItemSchema, req);
     if (!b.ok) return error400(reply, b.error);
+    if (!(await canAccessGroup(db, req, b.value.groupId))) {
+      return reply.code(404).send({ error: "nhóm tài sản không tồn tại" });
+    }
     const cls = await getAssetClassByCode(db, b.value.assetClassCode);
     if (!cls) return error400(reply, `asset class code '${b.value.assetClassCode}' không tồn tại`);
     const item = await createAssetItem(db, {
@@ -254,6 +266,9 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
       req,
     );
     if (!b.ok) return error400(reply, b.error);
+    if (!(await canAccessGroup(db, req, b.value.groupId))) {
+      return reply.code(404).send({ error: "nhóm tài sản không tồn tại" });
+    }
     const cls = await getAssetClassByCode(db, b.value.assetClassCode);
     if (!cls) return error400(reply, `asset class code '${b.value.assetClassCode}' không tồn tại`);
     // Tạo item
@@ -284,9 +299,14 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
     const q = parseQuery(ListItemsQuerySchema, req);
     if (!q.ok) return error400(reply, q.error);
     if (q.value.userId !== undefined) {
-      return listAssetItemsByUser(db, q.value.userId);
+      const owner = resolveUser(req, q.value.userId);
+      if (!owner.ok) return reply.code(owner.status).send({ error: owner.error });
+      return listAssetItemsByUser(db, owner.userId);
     }
     // groupId bắt buộc ở đây vì refine đã đảm bảo có userId HOẶC groupId.
+    if (!(await canAccessGroup(db, req, q.value.groupId as number))) {
+      return reply.code(404).send({ error: "nhóm tài sản không tồn tại" });
+    }
     return listAssetItemsByGroup(db, q.value.groupId as number);
   });
 
@@ -294,6 +314,9 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
   app.get("/api/asset-items/:id", async (req, reply) => {
     const p = parse(IdParamsSchema, req.params);
     if (!p.ok) return error400(reply, p.error);
+    if (!(await canAccessItem(db, req, p.value.id))) {
+      return reply.code(404).send({ error: "asset item không tồn tại" });
+    }
     const item = await getAssetItem(db, p.value.id);
     if (!item) return reply.code(404).send({ error: "asset item không tồn tại" });
     return item;
@@ -305,6 +328,9 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
     if (!p.ok) return error400(reply, p.error);
     const b = parseBody(UpdateAssetItemSchema, req);
     if (!b.ok) return error400(reply, b.error);
+    if (!(await canAccessItem(db, req, p.value.id))) {
+      return reply.code(404).send({ error: "asset item không tồn tại" });
+    }
     const updated = await updateAssetItem(db, p.value.id, b.value);
     if (!updated) return reply.code(404).send({ error: "asset item không tồn tại" });
     return updated;
@@ -314,6 +340,9 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
   app.delete("/api/asset-items/:id", async (req, reply) => {
     const p = parse(IdParamsSchema, req.params);
     if (!p.ok) return error400(reply, p.error);
+    if (!(await canAccessItem(db, req, p.value.id))) {
+      return reply.code(404).send({ error: "asset item không tồn tại" });
+    }
     const removed = await deleteAssetItem(db, p.value.id);
     if (!removed) return reply.code(404).send({ error: "asset item không tồn tại" });
     return reply.code(204).send();
@@ -324,7 +353,9 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
     const p = parse(ItemIdParamsSchema, req.params);
     if (!p.ok) return error400(reply, p.error);
     const existing = await getAssetItem(db, p.value.id);
-    if (!existing) return reply.code(404).send({ error: "asset item không tồn tại" });
+    if (!existing || !(await canAccessItem(db, req, p.value.id))) {
+      return reply.code(404).send({ error: "asset item không tồn tại" });
+    }
     const b = parseBody(CreateTransactionSchema, req);
     if (!b.ok) return error400(reply, b.error);
     const tx = await createTransaction(db, {
@@ -344,7 +375,9 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
     const p = parse(ItemIdParamsSchema, req.params);
     if (!p.ok) return error400(reply, p.error);
     const existing = await getAssetItem(db, p.value.id);
-    if (!existing) return reply.code(404).send({ error: "asset item không tồn tại" });
+    if (!existing || !(await canAccessItem(db, req, p.value.id))) {
+      return reply.code(404).send({ error: "asset item không tồn tại" });
+    }
     return listTransactions(db, p.value.id);
   });
 
@@ -363,6 +396,9 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
       req,
     );
     if (!b.ok) return error400(reply, b.error);
+    if (!(await canAccessTransaction(db, req, p.value.id))) {
+      return reply.code(404).send({ error: "giao dịch không tồn tại" });
+    }
     const { date: dateStr, ...rest } = b.value;
     const patch = { ...rest, date: dateStr ? new Date(dateStr) : undefined };
     const updated = await updateTransaction(db, p.value.id, patch);
@@ -374,6 +410,9 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
   app.delete("/api/transactions/:id", async (req, reply) => {
     const p = parse(IdParamsSchema, req.params);
     if (!p.ok) return error400(reply, p.error);
+    if (!(await canAccessTransaction(db, req, p.value.id))) {
+      return reply.code(404).send({ error: "giao dịch không tồn tại" });
+    }
     const removed = await deleteTransaction(db, p.value.id);
     if (!removed) return reply.code(404).send({ error: "giao dịch không tồn tại" });
     return reply.code(204).send();

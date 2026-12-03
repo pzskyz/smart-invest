@@ -11,14 +11,13 @@
 
 import type { FastifyInstance } from "fastify";
 import { suggestLifeStageGoals } from "@smart-invest/backtest";
+import { resolveUser } from "../ownership.js";
 
 export function registerLifeStageRoutes(app: FastifyInstance): void {
   app.get("/api/life-stage", async (request, reply) => {
     const query = request.query as { userId?: string; age?: string; dependents?: string };
-    const userId = query.userId;
-    if (!userId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
-      return reply.status(400).send({ error: "userId bắt buộc (uuid hợp lệ)" });
-    }
+    const owner = resolveUser(request, query.userId);
+    if (!owner.ok) return reply.status(owner.status).send({ error: owner.error });
 
     const age = Number(query.age);
     if (!Number.isInteger(age) || age < 0 || age > 120) {
