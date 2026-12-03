@@ -166,6 +166,9 @@ export const YAHOO_REFRESH_TARGETS: YahooRefreshTarget[] = [
   { quote: "HG%3DF", file: "copper_hg.csv", ticker: "HG" },
   { quote: "%5ETNX", file: "treasury_10y.csv", ticker: "TNX" },
   { quote: "%5EIRX", file: "t_bill_13w.csv", ticker: "IRX" },
+  // K1a bước 0: BTC-USD (Yahoo, 7 ngày/tuần) → btc_usd.csv — nguồn đo lớp crypto của J2/K1 (5 năm).
+  // KHÔNG ghi crypto_btc.csv (CoinGecko, fetch-coingecko-history.ts) — 2 file khác nguồn, cùng ticker BTC.
+  { quote: "BTC-USD", file: "btc_usd.csv", ticker: "BTC" },
 ];
 
 /** Ticker giá engine (MARKET + MACRO) có refresh qua Yahoo — VNINDEX/VN30
