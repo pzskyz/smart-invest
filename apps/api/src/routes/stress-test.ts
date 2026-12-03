@@ -12,7 +12,6 @@
  */
 
 import type { FastifyInstance } from "fastify";
-import { sql } from "drizzle-orm";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -23,6 +22,12 @@ import {
 } from "@smart-invest/backtest";
 import type { PriceSeries } from "@smart-invest/shared";
 import type { Db } from "../db/repo.js";
+import {
+  VALUATION_BASIS,
+  VALUATION_BASIS_LABEL,
+  aggregateHoldingsByClass,
+  computePortfolioSummary,
+} from "./portfolio-summary.js";
 import { fileURLToPath } from "node:url";
 
 export const STRESS_DISCLAIMER =
@@ -83,32 +88,19 @@ export function registerStressTestRoutes(
     }
 
     try {
-      const allocRes = await db.execute(sql`
-        SELECT ac.code AS class_code,
-               COALESCE(SUM(
-                 CASE
-                   WHEN t.type IN ('buy', 'deposit') THEN t.qty * t.price
-                   WHEN t.type IN ('sell', 'withdraw') THEN -(t.qty * t.price)
-                   ELSE 0
-                 END
-               ), 0) AS amount
-        FROM asset_item ai
-        JOIN asset_class ac ON ac.id = ai.class_id
-        JOIN asset_group ag ON ag.id = ai.group_id
-        LEFT JOIN "transaction" t ON t.item_id = ai.id
-        WHERE ag.user_id = ${userId}
-        GROUP BY ac.code
-      `);
-      const allocRows = allocRes.rows as unknown as Array<{
-        class_code: string;
-        amount: string | null;
-      }>;
-      const classAllocations: ClassAllocation[] = allocRows
-        .map((r) => ({ assetClass: r.class_code, amount: Number(r.amount) || 0 }))
-        .filter((r) => r.amount > 0);
+      // Giá trị mỗi class: computePortfolioSummary().holdings (B3-N32) — quy đổi VND theo
+      // asset_item.currency, theo vốn đã bỏ vào; KHÔNG cộng thô qty×price khác tiền tệ.
+      const summary = await computePortfolioSummary(db, userId, opts.dataDir);
+      const classAllocations: ClassAllocation[] = aggregateHoldingsByClass(summary.holdings);
+      const basisFields = {
+        valuationBasis: VALUATION_BASIS,
+        valuationBasisLabel: VALUATION_BASIS_LABEL,
+        unpriced: summary.unpriced,
+        warnings: summary.warnings,
+      };
 
       if (classAllocations.length === 0) {
-        return reply.send({ scenarios: [], disclaimer: STRESS_DISCLAIMER });
+        return reply.send({ scenarios: [], ...basisFields, disclaimer: STRESS_DISCLAIMER });
       }
 
       // Pillar scores từ gri_daily.csv phiên mới nhất + sentiment ngày mới nhất
@@ -128,7 +120,7 @@ export function registerStressTestRoutes(
       if (vnindex) serieses.set("VNINDEX", vnindex);
 
       const stress = computeStressTest(classAllocations, pillarScores, serieses);
-      return reply.send({ ...stress, pillarScores });
+      return reply.send({ ...stress, pillarScores, ...basisFields });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       request.log.error({ err: msg }, "stress-test failed");

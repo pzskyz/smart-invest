@@ -297,7 +297,6 @@ export default function Dashboard({
           `${API_BASE_URL}/api/weekly-digest`,
           {
             method: "POST",
-            headers: { "content-type": "application/json" },
             body: JSON.stringify({
               portfolioSummary: captured.summary ?? null,
               griCurrent: griNow ? { value: griNow.value, date: griNow.ts } : null,

@@ -11,6 +11,8 @@ import { createDb } from "../db/repo.js";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { uniqueTestDbName } from "../test-db.js";
+import { computeStressTest, loadCsv } from "@smart-invest/backtest";
+import { latestUsdVndRate } from "./portfolio-summary.js";
 
 const HOST = "127.0.0.1:5533";
 const CREDENTIALS = "si:si_local_dev";
@@ -64,6 +66,7 @@ beforeAll(async () => {
   // KHÔNG ghi vào research/data thật (sự cố 03/12: test ghi đè file thật rồi cron chấm trên fixture).
   tmpData = await fs.mkdtemp(join(tmpdir(), "si-stress-"));
   await fs.copyFile(join(REAL_DATA, "vnindex.csv"), join(tmpData, "vnindex.csv"));
+  await fs.copyFile(join(REAL_DATA, "usdvnd.csv"), join(tmpData, "usdvnd.csv")); // tỷ giá cho quy đổi USD
   // Component market 50 → stress lên 70 → Δ20; dữ liệu tạm cho route
   await fs.writeFile(
     join(tmpData, "gri_daily.csv"),
@@ -167,5 +170,42 @@ describe("GET /api/stress-test (B3-N27 — G3)", () => {
         body.scenarios[i].portfolioImpact,
       );
     }
+  });
+});
+
+// ── si-correctness-sweep: khoản USD quy đổi theo tỷ giá (không cộng thô như VND) ──
+describe("GET /api/stress-test — quy đổi VND theo asset_item.currency", () => {
+  it("số stress = engine chạy trên giá trị ĐÃ quy đổi (CK VND 50tr + crypto 1.000 USD × tỷ giá)", async () => {
+    const u = await pool.query("INSERT INTO app_user (username, password_hash) VALUES ('stressfx', $1) RETURNING id", [hashPassword("stress-fx-pass-123")]);
+    const uid = (u.rows[0] as { id: string }).id;
+    const g = await pool.query("INSERT INTO asset_group (user_id, name) VALUES ($1, 'FX') RETURNING id", [uid]);
+    const gid = (g.rows[0] as { id: number }).id;
+    const add = async (cls: string, name: string, cur: string, qty: number, price: number) => {
+      const it = await pool.query(
+        "INSERT INTO asset_item (class_id, group_id, name, currency) VALUES ((SELECT id FROM asset_class WHERE code = $1), $2, $3, $4) RETURNING id",
+        [cls, gid, name, cur],
+      );
+      await pool.query('INSERT INTO "transaction" (item_id, type, qty, price, fee, date) VALUES ($1, \'buy\', $2, $3, \'0\', \'2025-01-10\')', [(it.rows[0] as { id: number }).id, String(qty), String(price)]);
+    };
+    await add("securities", "CK VND", "VND", 1000, 50_000);
+    await add("crypto", "Crypto USD", "USD", 1, 1000);
+    const fx = await latestUsdVndRate(tmpData);
+    expect(fx).not.toBeNull();
+
+    const res = await app.inject({ method: "GET", url: `/api/stress-test?userId=${uid}`, headers: { authorization: `Bearer ${token}` } });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as { scenarios: unknown; pillarScores: { market: number; macro: number; sentiment: number }; valuationBasis: string; valuationBasisLabel: string; warnings: unknown[]; unpriced: unknown[] };
+
+    const vnindex = await loadCsv(join(tmpData, "vnindex.csv"));
+    const series = new Map([["VNINDEX", vnindex]]);
+    const expected = computeStressTest([{ assetClass: "securities", amount: 50_000_000 }, { assetClass: "crypto", amount: 1000 * fx!.rate }], body.pillarScores, series);
+    const rawSum = computeStressTest([{ assetClass: "securities", amount: 50_000_000 }, { assetClass: "crypto", amount: 1000 }], body.pillarScores, series);
+    const viaJson = (x: unknown) => JSON.parse(JSON.stringify(x)) as unknown; // response đi qua JSON (-0 → 0)
+    expect(body.scenarios).toEqual(viaJson(expected.scenarios));
+    expect(body.scenarios).not.toEqual(viaJson(rawSum.scenarios)); // cộng thô cho số khác
+    expect(body.valuationBasis).toBe("net_invested");
+    expect(body.valuationBasisLabel).toContain("chưa theo giá thị trường");
+    expect(body.warnings).toEqual([]);
+    expect(body.unpriced).toEqual([]);
   });
 });

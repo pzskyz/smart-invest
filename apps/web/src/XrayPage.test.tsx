@@ -275,3 +275,54 @@ describe("XrayPage — fix P0 401 (B3-N28)", () => {
     expect(screen.queryByTestId("xray-table")).toBeNull();
   });
 });
+
+// ── si-correctness-sweep: trang phải gửi userId (route /api/risk-xray bắt buộc → trước đây 400 trên UI thật) ──
+describe("XrayPage — gửi userId + nhãn vốn đã bỏ vào", () => {
+  it("GET /api/risk-xray kèm ?userId= của người đăng nhập (và stress-test cũng vậy)", async () => {
+    seedAuth();
+    const fn = mockFetch((url) => (url.includes("/api/risk-xray") ? REPORT : {}));
+    render(<XrayPage />);
+    await screen.findByTestId("xray-table");
+    const urls = fn.mock.calls.map((c) => String(c[0]));
+    const xr = urls.find((u) => u.includes("/api/risk-xray"))!;
+    expect(new URL(xr).searchParams.get("userId")).toBe("00000000-0000-0000-0000-000000000001");
+    const st = urls.find((u) => u.includes("/api/stress-test"))!;
+    expect(new URL(st).searchParams.get("userId")).toBe("00000000-0000-0000-0000-000000000001");
+  });
+
+  it("hiện nhãn 'vốn đã bỏ vào … chưa theo giá thị trường' từ response + cảnh báo tiền tệ ngoài danh sách", async () => {
+    seedAuth();
+    mockFetch((url) =>
+      url.includes("/api/risk-xray")
+        ? {
+            ...REPORT,
+            valuationBasisLabel: "Theo vốn đã bỏ vào (giá vốn ròng = tiền đã đưa vào trừ tiền đã rút ra), chưa theo giá thị trường.",
+            warnings: [{ itemId: 3, itemName: "Khoản lạ", storedCurrency: "Khác", usedCurrency: "USD", reason: "x" }],
+          }
+        : {},
+    );
+    render(<XrayPage />);
+    const basis = await screen.findByTestId("xray-basis");
+    expect(basis.textContent).toContain("vốn đã bỏ vào");
+    expect(basis.textContent).toContain("chưa theo giá thị trường");
+    expect((await screen.findByTestId("xray-currency-warnings")).textContent).toContain("Khoản lạ");
+  });
+
+  it("stress section cũng ghi nhãn vốn đã bỏ vào khi response có", async () => {
+    seedAuth();
+    mockFetch((url) =>
+      url.includes("/api/stress-test")
+        ? {
+            scenarios: [{ pillar: "market", currentScore: 30, stressedScore: 70, portfolioImpact: -0.1, empirical: true, message: "m" }],
+            pillarScores: { market: 30, macro: 10, sentiment: 0 },
+            disclaimer: "d",
+            valuationBasisLabel: "Theo vốn đã bỏ vào (giá vốn ròng), chưa theo giá thị trường.",
+          }
+        : url.includes("/api/risk-xray")
+          ? REPORT
+          : {},
+    );
+    render(<XrayPage />);
+    expect((await screen.findByTestId("stress-basis")).textContent).toContain("vốn đã bỏ vào");
+  });
+});

@@ -99,7 +99,7 @@ export function buildApp(
     registerStressTestRoutes(instance, db, { dataDir: deps.dataDir });
 
     // B3-N25: G2 phần 1 — GET /api/risk-xray (exposure theo factor + overlap)
-    registerRiskXrayRoutes(instance, db);
+    registerRiskXrayRoutes(instance, db, { dataDir: deps.dataDir });
 
     // B3-N32: P0 multi-currency — GET /api/portfolio/summary (quy đổi VND)
     registerPortfolioSummaryRoutes(instance, db, { dataDir: deps.dataDir });
