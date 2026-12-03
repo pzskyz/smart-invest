@@ -53,7 +53,7 @@
 **Còn lại (theo thứ tự):**
 1. ~~Công tắc "áp chỉ báo bối cảnh"~~ — XONG 03/12 tối (cột `context_tilt_enabled`, migration 0006, mặc định tắt; bật → J4 so với `previewWeights`).
 2. ~~Thời hạn làm trần bậc~~ — XONG 03/12 tối (`HORIZON_BAND_CAP` trong scoreProfile; hồ sơ cũ áp khi lưu lại).
-3. Nhắc cân bằng lại theo quý / khi lệch ≥ 3–5 điểm % (đưa vào chuông F4).
+3. ~~Nhắc cân bằng lại~~ — XONG 03/12 tối (chuông F4: lớp lệch dải > 5 điểm % + 14 ngày đầu mỗi quý).
 4. K2 xem chi tiết 1 mã; K4 danh sách theo dõi + chuông.
 5. Thu hẹp dải Bảo thủ (góc rủi ro cao sụt 5,3% > ngưỡng 5%).
 

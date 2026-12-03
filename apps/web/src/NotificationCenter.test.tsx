@@ -5,7 +5,7 @@
 // Δ≥10 → có; vượt band → id gri-<bandId>-<ngày>; stale (B3-N43) → item riêng.
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import NotificationCenter, { notifReadKey } from "./NotificationCenter";
+import NotificationCenter, { buildNotifications, notifReadKey } from "./NotificationCenter";
 
 const USER_A = "00000000-0000-0000-0000-000000000001";
 const USER_B = "00000000-0000-0000-0000-000000000002";
@@ -202,5 +202,31 @@ describe("NotificationCenter — chuông GRI theo sự kiện (B3-N45 L5)", () =
     for (const old of ["cảnh báo vàng", "mức theo dõi", "cảnh báo đỏ", "rủi ro trung bình"]) {
       expect(list).not.toContain(old);
     }
+  });
+});
+
+describe("nhắc cân bằng lại (03/12)", () => {
+  const gap = (flagged: boolean) => ({
+    state: "ok",
+    flaggedCount: flagged ? 1 : 0,
+    threshold: 5,
+    layers: [
+      { label: "cổ phiếu VN", flagged, gapPoints: flagged ? 7.25 : 0 },
+      { label: "vàng", flagged: false, gapPoints: 0 },
+    ],
+  });
+  const base = { reminders: [], digestWeekOf: null };
+  it("lớp lệch dải → 1 thông báo có số; không lệch giữa quý → không có", () => {
+    const mid = new Date("2026-12-03T00:00:00Z");
+    const on = buildNotifications({ ...base, allocationGap: gap(true), today: mid }).filter((i) => i.kind === "rebalance");
+    expect(on).toHaveLength(1);
+    expect(on[0]!.detail).toContain("cổ phiếu VN lệch 7,3 điểm %");
+    expect(buildNotifications({ ...base, allocationGap: gap(false), today: mid }).filter((i) => i.kind === "rebalance")).toHaveLength(0);
+  });
+  it("14 ngày đầu quý → nhắc xem lại theo quý (id theo quý); chưa có hồ sơ → không nhắc", () => {
+    const q1 = new Date("2027-01-05T00:00:00Z");
+    const items = buildNotifications({ ...base, allocationGap: gap(false), today: q1 });
+    expect(items.map((i) => i.id)).toContain("rebalance-quarter-2027Q1");
+    expect(buildNotifications({ ...base, allocationGap: null, today: q1 }).some((i) => i.kind === "rebalance")).toBe(false);
   });
 });

@@ -17,7 +17,7 @@ import { griEventAlerts, type GriEventAlert } from "@smart-invest/shared";
 export interface NotificationItem {
   /** Ổn định để lưu đã-đọc (kind + id nguồn) */
   id: string;
-  kind: "gri" | "reminder" | "digest" | "stale";
+  kind: "gri" | "reminder" | "digest" | "stale" | "rebalance";
   title: string;
   detail: string;
 }
@@ -35,7 +35,19 @@ export interface NotificationCenterProps {
   griStale?: { stale?: boolean; staleDays?: number; stalePillars?: string[] };
   reminders: Array<{ itemId: number; name: string; daysSince: number | null; overdue: boolean }>;
   digestWeekOf: string | null;
+  /** So tài sản với phân bổ đã chọn (/api/my-allocation/gap) — null/thiếu: chưa có hồ sơ → không nhắc */
+  allocationGap?: {
+    state: string;
+    flaggedCount: number;
+    threshold: number;
+    layers: Array<{ label: string; flagged: boolean; gapPoints: number }>;
+  } | null;
+  /** Ngày hiện tại (test truyền cố định) */
+  today?: Date;
 }
+
+/** Nhắc xem lại phân bổ đầu mỗi quý: 14 ngày đầu quý (nghiên cứu 03/12 — cân bằng lại theo quý giữ được ngưỡng sụt giảm). */
+export const REBALANCE_QUARTER_WINDOW_DAYS = 14;
 
 export const notifReadKey = (userId: string): string => `si_notif_read_${userId}`;
 
@@ -45,8 +57,38 @@ export function buildNotifications({
   griStale,
   reminders,
   digestWeekOf,
+  allocationGap,
+  today = new Date(),
 }: Omit<NotificationCenterProps, "userId">): NotificationItem[] {
   const items: NotificationItem[] = [];
+
+  // Nhắc cân bằng lại: (1) lớp lệch dải > ngưỡng — id theo tháng + tập lớp lệch (đổi tập → nhắc mới);
+  // (2) đầu quý — id theo quý. Chỉ khi đã có hồ sơ (allocationGap có mặt).
+  if (allocationGap) {
+    const ym = today.toISOString().slice(0, 7);
+    const flagged = allocationGap.layers.filter((l) => l.flagged);
+    if (allocationGap.state === "ok" && flagged.length > 0) {
+      const fmt = (x: number) => Math.abs(x).toFixed(1).replace(".", ",");
+      items.push({
+        id: `rebalance-gap-${ym}-${flagged.map((l) => l.label).join("|")}`,
+        kind: "rebalance",
+        title: `Phân bổ lệch dải ở ${flagged.length} loại tài sản`,
+        detail: `${flagged.map((l) => `${l.label} lệch ${fmt(l.gapPoints)} điểm %`).join("; ")} (ngưỡng ${allocationGap.threshold} điểm %). Xem #/my-allocation.`,
+      });
+    }
+    const m = today.getUTCMonth();
+    const qStart = new Date(Date.UTC(today.getUTCFullYear(), m - (m % 3), 1));
+    const dayInQ = Math.floor((today.getTime() - qStart.getTime()) / 86_400_000);
+    if (dayInQ < REBALANCE_QUARTER_WINDOW_DAYS) {
+      const q = `${today.getUTCFullYear()}Q${Math.floor(m / 3) + 1}`;
+      items.push({
+        id: `rebalance-quarter-${q}`,
+        kind: "rebalance",
+        title: `Đầu quý ${q}: xem lại phân bổ`,
+        detail: "Kiểm tra định kỳ theo quý giúp tỷ trọng các loại tài sản không trôi xa dải bạn đã chọn. Xem #/my-allocation.",
+      });
+    }
+  }
 
   // B3-N45 L5 — GRI THEO SỰ KIỆN: chỉ sự kiện (vượt lên band / Δ≥10 /
   // Δ≥20/7 phiên) → id theo sự kiện, đứng yên band → 0 thông báo mới.
