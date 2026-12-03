@@ -68,7 +68,13 @@ function readLatestSentiment(sentPath: string): number | null {
   return n === 0 ? null : (sum / n) * 100;
 }
 
-export function registerStressTestRoutes(app: FastifyInstance, db: Db): void {
+/** dataDir: thư mục dữ liệu nghiên cứu (mặc định research/data thật). Test PHẢI truyền
+ * thư mục tạm — route chỉ ĐỌC, không bao giờ ghi vào dataDir. */
+export function registerStressTestRoutes(
+  app: FastifyInstance,
+  db: Db,
+  opts: { dataDir?: string } = {},
+): void {
   app.get("/api/stress-test", async (request, reply) => {
     const query = request.query as { userId?: string };
     const userId = query.userId;
@@ -107,7 +113,7 @@ export function registerStressTestRoutes(app: FastifyInstance, db: Db): void {
 
       // Pillar scores từ gri_daily.csv phiên mới nhất + sentiment ngày mới nhất
       // (findResearchDataDir từ file:// URL — pattern B3-N09b/B3-N25)
-      const dataDir = await findResearchDataDir(fileURLToPath(import.meta.url));
+      const dataDir = opts.dataDir ?? (await findResearchDataDir(fileURLToPath(import.meta.url)));
       const gri = readLastTwoGri(join(dataDir, "gri_daily.csv"));
       const latest = gri ? gri[gri.length - 1] : null;
       const pillarScores = {

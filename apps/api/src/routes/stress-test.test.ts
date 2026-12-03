@@ -2,6 +2,7 @@
 // seed gri_daily.csv tạm (scenario từ component thật).
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { promises as fs } from "node:fs";
+import { tmpdir } from "node:os";
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../index.js";
@@ -25,6 +26,8 @@ let token = "";
 let userId = "";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const REAL_DATA = join(__dirname, "../../../../research/data"); // CHỈ ĐỌC (copy vnindex)
+let tmpData = "";
 
 beforeAll(async () => {
   process.env.APP_TOKEN_SECRET = SECRET;
@@ -57,7 +60,19 @@ beforeAll(async () => {
     [(itemRes.rows[0] as { id: number }).id],
   );
 
-  app = buildApp(created.db);
+  // Thư mục dữ liệu TẠM: fixture gri_daily.csv + bản SAO (chỉ đọc nguồn) của vnindex.csv.
+  // KHÔNG ghi vào research/data thật (sự cố 03/12: test ghi đè file thật rồi cron chấm trên fixture).
+  tmpData = await fs.mkdtemp(join(tmpdir(), "si-stress-"));
+  await fs.copyFile(join(REAL_DATA, "vnindex.csv"), join(tmpData, "vnindex.csv"));
+  // Component market 50 → stress lên 70 → Δ20; dữ liệu tạm cho route
+  await fs.writeFile(
+    join(tmpData, "gri_daily.csv"),
+    "date,gri,market_component,macro_component,sentiment_component\n" +
+      "2026-10-28,49.8,19.07,18.24,0.5\n2026-11-06,60.49,32.36,15.63,0.5\n",
+    "utf-8",
+  );
+
+  app = buildApp(created.db, { dataDir: tmpData });
 
   const login = await app.inject({
     method: "POST",
@@ -76,24 +91,6 @@ beforeAll(async () => {
   }
   expect(login.statusCode).toBe(200);
   token = (login.json() as { token: string }).token;
-
-  // Ghi gri_daily.csv tạm vào research/data (cwd apps/api → ../../research/data)
-  // — CHỈ nếu chưa có (không đè dataset thật; test xong khôi phục)
-  const griCsv = join(__dirname, "../../../../research/data/gri_daily.csv");
-  try {
-    const original = await fs.readFile(griCsv, "utf-8");
-    await fs.writeFile(griCsv + ".bak", original, "utf-8");
-  } catch {
-    // chưa có file — không backup
-  }
-  // Component market 50 → stress lên 70 → Δ20; dữ liệu tạm cho route
-  await fs.writeFile(
-    griCsv,
-    "date,gri,market_component,macro_component,sentiment_component\n" +
-      "2026-10-28,49.8,19.07,18.24,0.5\n2026-11-06,60.49,32.36,15.63,0.5\n",
-    "utf-8",
-  );
-  // .bak vẫn giữ — afterAll khôi phục
 }, 30_000);
 
 afterAll(async () => {
@@ -101,15 +98,7 @@ afterAll(async () => {
   await pool.end();
   await adminPool.query(`DROP DATABASE IF EXISTS ${TEST_DB}`);
   await adminPool.end();
-  // Khôi phục gri_daily.csv thật từ .bak
-  const griCsv = join(__dirname, "../../../../research/data/gri_daily.csv");
-  try {
-    const bak = await fs.readFile(griCsv + ".bak", "utf-8");
-    await fs.writeFile(griCsv, bak, "utf-8");
-    await fs.rm(griCsv + ".bak");
-  } catch {
-    // không có .bak — thôi
-  }
+  await fs.rm(tmpData, { recursive: true, force: true });
   delete process.env.APP_TOKEN_SECRET;
 }, 30_000);
 

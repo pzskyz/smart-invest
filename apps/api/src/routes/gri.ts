@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import { randomBytes } from "node:crypto";
 import { promises as fs } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -205,44 +206,31 @@ export async function runGriDaily(
     ...(inputsSentiment ? { inputs_sentiment: inputsSentiment } : {}),
   };
 
-  // Idempotent: bỏ dòng cũ cùng date rồi append dòng mới (giữ sentiment
-  // component cũ của các dòng chưa có cột mới — undefined → không ghi)
-  const existing = await readGriRows(outFile).catch(() => []);
-  const kept = existing.filter((r) => r.date !== row.date);
-  const hasNewCol =
-    row.sentiment_component !== undefined ||
-    existing.some((r) => r.sentiment_component !== undefined);
-  const hasInputs =
-    row.inputs_market !== undefined ||
-    row.inputs_macro !== undefined ||
-    row.inputs_sentiment !== undefined ||
-    existing.some(
-      (r) => r.inputs_market !== undefined || r.inputs_macro !== undefined,
-    );
-  const header = [
-    "date",
-    "gri",
-    "market_component",
-    "macro_component",
-    ...(hasNewCol ? ["sentiment_component"] : []),
-    ...(hasInputs
-      ? ["inputs_market", "inputs_macro", "inputs_sentiment"]
-      : []),
-  ].join(",");
-  const lines = [header];
-  for (const r of [...kept, row]) {
-    const base = `${r.date},${r.gri},${r.market_component},${r.macro_component}`;
-    const parts = [base];
-    if (hasNewCol) parts.push(r.sentiment_component !== undefined ? String(r.sentiment_component) : "");
-    if (hasInputs)
-      parts.push(
-        r.inputs_market ?? "",
-        r.inputs_macro ?? "",
-        r.inputs_sentiment ?? "",
-      );
-    lines.push(parts.join(","));
+  // Idempotent: bỏ dòng cũ cùng date rồi append dòng mới. Dòng cũ được ghi lại
+  // NGUYÊN VĂN từng ô theo TÊN CỘT (không parse-rồi-in-lại) nên không rơi cột/giá trị
+  // (sự cố 03/12: sentiment_component + inputs_macro 'YYYY' của dòng cũ bị mất).
+  const table = await readGriTable(outFile).catch(() => ({ header: [] as string[], rows: [] as GriTableRow[] }));
+  const kept = table.rows.filter((r) => r.row.date !== row.date);
+  const newCells: Record<string, string> = {
+    date: row.date,
+    gri: String(row.gri),
+    market_component: String(row.market_component),
+    macro_component: String(row.macro_component),
+    sentiment_component: row.sentiment_component !== undefined ? String(row.sentiment_component) : "",
+    inputs_market: row.inputs_market ?? "",
+    inputs_macro: row.inputs_macro ?? "",
+    inputs_sentiment: row.inputs_sentiment ?? "",
+  };
+  // Header = các cột file cũ (đúng thứ tự, kể cả cột lạ) + cột chuẩn còn thiếu mà dòng mới
+  // có giá trị. Không bao giờ bỏ cột đã có.
+  const header = table.header.length > 0 ? [...table.header] : [...GRI_BASE_COLUMNS];
+  for (const col of GRI_BASE_COLUMNS) {
+    if (!header.includes(col) && (newCells[col] ?? "") !== "") header.push(col);
   }
-  await fs.writeFile(outFile, lines.join("\n") + "\n", "utf-8");
+  const lines = [header.join(",")];
+  for (const r of kept) lines.push(header.map((c) => r.raw[c] ?? "").join(","));
+  lines.push(header.map((c) => newCells[c] ?? "").join(","));
+  await writeFileAtomic(outFile, lines.join("\n") + "\n");
   return row;
 }
 
@@ -331,32 +319,80 @@ async function readSentimentAsof(dataDir: string): Promise<string | null> {
   }
 }
 
-/** Đọc các dòng gri_daily.csv (bỏ header, parse số an toàn). */
-async function readGriRows(outFile: string): Promise<GriDailyRow[]> {
+/** 4 cột đầu bắt buộc + 4 cột mở rộng (B3-N23 sentiment, B3-N43 L2 inputs_*). */
+const GRI_BASE_COLUMNS = [
+  "date",
+  "gri",
+  "market_component",
+  "macro_component",
+  "sentiment_component",
+  "inputs_market",
+  "inputs_macro",
+  "inputs_sentiment",
+] as const;
+
+/** Ngày đầu vào mỗi trụ: 'YYYY-MM-DD' (chuỗi giá) hoặc 'YYYY' (CPI tần suất năm). */
+const INPUT_ASOF_RE = /^\d{4}(-\d{2}-\d{2})?$/;
+
+interface GriTableRow {
+  row: GriDailyRow;
+  /** Ô nguyên văn theo TÊN cột — dùng để ghi lại dòng cũ không đổi byte. */
+  raw: Record<string, string>;
+}
+
+/**
+ * Đọc gri_daily.csv THEO HEADER (không theo vị trí cột): chịu được file 4/5/8 cột
+ * và cột lạ. sentiment_component số (rỗng → undefined); inputs_* nhận 'YYYY-MM-DD' hoặc 'YYYY'.
+ */
+async function readGriTable(outFile: string): Promise<{ header: string[]; rows: GriTableRow[] }> {
   const raw = await fs.readFile(outFile, "utf-8");
   const lines = raw.trim().split("\n");
-  const rows: GriDailyRow[] = [];
+  const header = (lines[0] ?? "").split(",").map((h) => h.trim());
+  const rows: GriTableRow[] = [];
   for (let i = 1; i < lines.length; i++) {
     const cols = lines[i].split(",");
-    const date = cols[0]?.trim();
-    const gri = Number(cols[1]);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(gri)) continue;
+    const cells: Record<string, string> = {};
+    header.forEach((h, idx) => {
+      cells[h] = (cols[idx] ?? "").replace(/\r$/, "");
+    });
+    const date = (cells.date ?? "").trim();
+    const gri = Number(cells.gri);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || cells.gri === "" || !Number.isFinite(gri)) continue;
     const row: GriDailyRow = {
       date,
       gri,
-      market_component: Number(cols[2]) || 0,
-      macro_component: Number(cols[3]) || 0,
+      market_component: Number(cells.market_component) || 0,
+      macro_component: Number(cells.macro_component) || 0,
     };
-    // B3-N43 L2: cột inputs_* (có thể thiếu ở file cũ — vị trí 5/6/7 khi có
-    // sentiment_component; header chi phối — parse theo vị trí cột date+4..)
-    if (cols.length >= 8) {
-      if (/^\d{4}-\d{2}-\d{2}$/.test(cols[5]?.trim() ?? "")) row.inputs_market = cols[5].trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(cols[6]?.trim() ?? "")) row.inputs_macro = cols[6].trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(cols[7]?.trim() ?? "")) row.inputs_sentiment = cols[7].trim();
+    const sent = (cells.sentiment_component ?? "").trim();
+    if (sent !== "" && Number.isFinite(Number(sent))) row.sentiment_component = Number(sent);
+    for (const k of ["inputs_market", "inputs_macro", "inputs_sentiment"] as const) {
+      const v = (cells[k] ?? "").trim();
+      if (INPUT_ASOF_RE.test(v)) row[k] = v;
     }
-    rows.push(row);
+    rows.push({ row, raw: cells });
   }
-  return rows;
+  return { header, rows };
+}
+
+/** Đọc các dòng gri_daily.csv (parse theo header). */
+export async function readGriRows(outFile: string): Promise<GriDailyRow[]> {
+  return (await readGriTable(outFile)).rows.map((r) => r.row);
+}
+
+/**
+ * Ghi file nguyên tử: ghi ra file tạm cùng thư mục rồi rename (POSIX rename nguyên tử) —
+ * crash/đồng thời giữa chừng không để lại file dở, người đọc chỉ thấy bản cũ hoặc bản mới.
+ */
+export async function writeFileAtomic(path: string, content: string): Promise<void> {
+  const tmp = `${path}.tmp-${process.pid}-${randomBytes(4).toString("hex")}`;
+  try {
+    await fs.writeFile(tmp, content, "utf-8");
+    await fs.rename(tmp, path);
+  } catch (err) {
+    await fs.rm(tmp, { force: true }).catch(() => undefined);
+    throw err;
+  }
 }
 
 /**
@@ -441,7 +477,7 @@ export function registerGriRoutes(app: FastifyInstance, dataDir?: string): void 
   // B3-N13: lịch sử GRI cho trang drill-down + sparkline.
   // File thiếu/rỗng → 200 {rows: []} (không lỗi — graceful).
   app.get("/api/gri/history", async () => {
-    const rows = await readGriHistory();
+    const rows = await readGriHistory(dataDir);
     if (rows.length === 0) return { rows: [] };
     return { rows, contract: "26" };
   });

@@ -21,7 +21,12 @@ import { createDb, type Db } from "./db/repo.js";
 
 export function buildApp(
   db: Db = createDb().db,
-  deps: { investorProfile?: InvestorProfileDeps } = {},
+  deps: {
+    investorProfile?: InvestorProfileDeps;
+    /** Thư mục dữ liệu nghiên cứu cho các route ĐỌC research/data (gri, stress-test, portfolio…).
+     * Mặc định research/data thật; test PHẢI truyền thư mục tạm (mkdtemp). */
+    dataDir?: string;
+  } = {},
 ): FastifyInstance {
   const app = Fastify({ logger: true });
 
@@ -66,7 +71,7 @@ export function buildApp(
     registerGoalPlanRoutes(instance);
 
     // B3-N12: GRI hằng ngày — GET /api/gri/current (CONTRACT B2-N14 phụ thuộc)
-    registerGriRoutes(instance);
+    registerGriRoutes(instance, deps.dataDir);
 
     // B3-N21: báo cáo thuế theo năm — GET /api/tax-report (FIFO, disclaimer)
     registerTaxReportRoutes(instance, db);
@@ -88,16 +93,16 @@ export function buildApp(
     registerWeeklyDigestRoutes(instance);
 
     // J5a: hồ sơ nhà đầu tư + "Phân bổ của TÔI" — /api/investor-profile, /api/my-allocation
-    registerInvestorProfileRoutes(instance, db, deps.investorProfile);
+    registerInvestorProfileRoutes(instance, db, { dataDir: deps.dataDir, ...deps.investorProfile });
 
     // B3-N27: G3 stress test theo trụ GRI — GET /api/stress-test (Bộ G cuối)
-    registerStressTestRoutes(instance, db);
+    registerStressTestRoutes(instance, db, { dataDir: deps.dataDir });
 
     // B3-N25: G2 phần 1 — GET /api/risk-xray (exposure theo factor + overlap)
     registerRiskXrayRoutes(instance, db);
 
     // B3-N32: P0 multi-currency — GET /api/portfolio/summary (quy đổi VND)
-    registerPortfolioSummaryRoutes(instance, db);
+    registerPortfolioSummaryRoutes(instance, db, { dataDir: deps.dataDir });
   });
 
   return app;

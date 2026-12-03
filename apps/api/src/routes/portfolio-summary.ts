@@ -54,7 +54,11 @@ function dataDirFromModule(): Promise<string> {
   return Promise.resolve(findResearchDataDir(fileURLToPath(import.meta.url)));
 }
 
-export function registerPortfolioSummaryRoutes(app: FastifyInstance, db: Db): void {
+export function registerPortfolioSummaryRoutes(
+  app: FastifyInstance,
+  db: Db,
+  opts: { dataDir?: string } = {},
+): void {
   app.get("/api/portfolio/summary", async (request, reply) => {
     const query = request.query as { userId?: string };
     const userId = query.userId;
@@ -88,7 +92,7 @@ export function registerPortfolioSummaryRoutes(app: FastifyInstance, db: Db): vo
       }>;
 
       // Quy đổi
-      const dataDir = await dataDirFromModule();
+      const dataDir = opts.dataDir ?? (await dataDirFromModule());
       const usd = await latestUsdVndRate(dataDir);
 
       const byCurrency = new Map<

@@ -51,18 +51,21 @@ import type { InvestorProfileRow } from "../db/schema.js";
 export interface InvestorProfileDeps {
   griSnapshot?: () => Promise<GriSnapshot>;
   priceData?: () => Promise<Map<string, PriceSeries>>;
+  /** Thư mục dữ liệu nghiên cứu (mặc định research/data thật) — chỉ ĐỌC. */
+  dataDir?: string;
 }
 
 const J2_PRICE_FILES = ["vnindex.csv", "sp500.csv", "gold_gc.csv", "usdvnd.csv", "btc_usd.csv"];
 
 let priceDataCache: Map<string, PriceSeries> | null = null;
-async function defaultPriceData(): Promise<Map<string, PriceSeries>> {
-  if (priceDataCache) return priceDataCache;
-  const dir = await findResearchDataDir(fileURLToPath(import.meta.url));
+async function defaultPriceData(dataDir?: string): Promise<Map<string, PriceSeries>> {
+  if (!dataDir && priceDataCache) return priceDataCache;
+  const dir = dataDir ?? (await findResearchDataDir(fileURLToPath(import.meta.url)));
   // CHỈ 5 file J2 cần. loadCsvDir cả thư mục sẽ để crypto_btc.csv (ticker BTC, chỉ vài
   // phiên cuối) đè btc_usd.csv → backtest 2020 thiếu giá BTC.
-  priceDataCache = await loadCsvDir(dir, J2_PRICE_FILES);
-  return priceDataCache;
+  const loaded = await loadCsvDir(dir, J2_PRICE_FILES);
+  if (!dataDir) priceDataCache = loaded;
+  return loaded;
 }
 
 // runTemplateBacktests chạy 10 backtest — cache theo (nguồn dữ liệu, ràng buộc).
@@ -122,8 +125,8 @@ export function registerInvestorProfileRoutes(
   db: Db,
   deps: InvestorProfileDeps = {},
 ): void {
-  const getPriceData = deps.priceData ?? defaultPriceData;
-  const getGri = deps.griSnapshot ?? (() => readGriSnapshot());
+  const getPriceData = deps.priceData ?? (() => defaultPriceData(deps.dataDir));
+  const getGri = deps.griSnapshot ?? (() => readGriSnapshot(deps.dataDir));
 
   app.get("/api/investor-profile/questions", async () => ({
     questions: INVESTOR_QUESTIONS,
