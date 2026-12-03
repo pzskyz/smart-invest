@@ -1,0 +1,31 @@
+symbol,exchange,icb_code,sector,list_source,fetched_at
+ACB,HOSE,8355,Ngân hàng,ssi-iboard,2026-12-03T14:06:41.320Z
+BID,HOSE,8355,Ngân hàng,ssi-iboard,2026-12-03T14:06:41.320Z
+BSR,HOSE,0533,Dầu khí,ssi-iboard,2026-12-03T14:06:41.320Z
+CTG,HOSE,8355,Ngân hàng,ssi-iboard,2026-12-03T14:06:41.320Z
+FPT,HOSE,9537,Công nghệ,ssi-iboard,2026-12-03T14:06:41.320Z
+GAS,HOSE,7573,Tiện ích,ssi-iboard,2026-12-03T14:06:41.320Z
+GVR,HOSE,1353,Nguyên vật liệu,ssi-iboard,2026-12-03T14:06:41.320Z
+HDB,HOSE,8355,Ngân hàng,ssi-iboard,2026-12-03T14:06:41.320Z
+HPG,HOSE,1757,Nguyên vật liệu,ssi-iboard,2026-12-03T14:06:41.320Z
+LPB,HOSE,8355,Ngân hàng,ssi-iboard,2026-12-03T14:06:41.320Z
+MBB,HOSE,8355,Ngân hàng,ssi-iboard,2026-12-03T14:06:41.320Z
+MCH,HOSE,3577,Hàng tiêu dùng,ssi-iboard,2026-12-03T14:06:41.320Z
+MSN,HOSE,3577,Hàng tiêu dùng,ssi-iboard,2026-12-03T14:06:41.320Z
+MWG,HOSE,5373,Dịch vụ tiêu dùng,ssi-iboard,2026-12-03T14:06:41.320Z
+SAB,HOSE,3533,Hàng tiêu dùng,ssi-iboard,2026-12-03T14:06:41.320Z
+SHB,HOSE,8355,Ngân hàng,ssi-iboard,2026-12-03T14:06:41.320Z
+SSB,HOSE,8355,Ngân hàng,ssi-iboard,2026-12-03T14:06:41.320Z
+SSI,HOSE,8781,Dịch vụ tài chính,ssi-iboard,2026-12-03T14:06:41.320Z
+STB,HOSE,8355,Ngân hàng,ssi-iboard,2026-12-03T14:06:41.320Z
+TCB,HOSE,8355,Ngân hàng,ssi-iboard,2026-12-03T14:06:41.320Z
+TCX,HOSE,8781,Dịch vụ tài chính,ssi-iboard,2026-12-03T14:06:41.320Z
+VCB,HOSE,8355,Ngân hàng,ssi-iboard,2026-12-03T14:06:41.320Z
+VHM,HOSE,8633,Bất động sản,ssi-iboard,2026-12-03T14:06:41.320Z
+VIB,HOSE,8355,Ngân hàng,ssi-iboard,2026-12-03T14:06:41.320Z
+VIC,HOSE,8633,Bất động sản,ssi-iboard,2026-12-03T14:06:41.320Z
+VJC,HOSE,5751,Dịch vụ tiêu dùng,ssi-iboard,2026-12-03T14:06:41.320Z
+VNM,HOSE,3577,Hàng tiêu dùng,ssi-iboard,2026-12-03T14:06:41.320Z
+VPB,HOSE,8355,Ngân hàng,ssi-iboard,2026-12-03T14:06:41.320Z
+VPL,HOSE,5755,Dịch vụ tiêu dùng,ssi-iboard,2026-12-03T14:06:41.320Z
+VRE,HOSE,8637,Bất động sản,ssi-iboard,2026-12-03T14:06:41.320Z

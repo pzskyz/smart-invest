@@ -16,6 +16,7 @@ import { registerValuationReminderRoutes } from "./routes/valuation-reminders.js
 import { registerLifeStageRoutes } from "./routes/life-stage.js";
 import { registerWeeklyDigestRoutes } from "./routes/weekly-digest.js";
 import { registerInvestorProfileRoutes, type InvestorProfileDeps } from "./routes/investor-profile.js";
+import { registerStockScreenRoutes } from "./routes/stock-screen.js";
 import { registerAuth } from "./auth.js";
 import type { QuoteFetcher } from "./quotes.js";
 import { registerAudit } from "./audit.js";
@@ -114,6 +115,9 @@ export function buildApp(
 
     // J5a: hồ sơ nhà đầu tư + "Phân bổ của TÔI" — /api/investor-profile, /api/my-allocation
     registerInvestorProfileRoutes(instance, db, { dataDir: deps.dataDir, ...deps.investorProfile });
+
+    // K3: lọc VN30 theo hồ sơ — GET /api/stock-screen
+    registerStockScreenRoutes(instance, db, { dataDir: deps.dataDir });
 
     // B3-N27: G3 stress test theo trụ GRI — GET /api/stress-test (Bộ G cuối)
     registerStressTestRoutes(instance, db, { dataDir: deps.dataDir });

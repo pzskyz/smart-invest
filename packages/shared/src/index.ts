@@ -676,3 +676,53 @@ export const MyAllocationGapResponseSchema = z.object({
   importHint: z.string().nullable(),
 });
 export type MyAllocationGapResponse = z.infer<typeof MyAllocationGapResponseSchema>;
+
+/** K3 — GET /api/stock-screen: lọc VN30 theo hồ sơ (trong/vượt ngưỡng + lý do; KHÔNG xếp hạng). */
+export const StockScreenResponseSchema = z.object({
+  profile: z.object({
+    band: z.object({ id: z.string(), label: z.string() }),
+    volTolerance: z.number().nullable(),
+    constraints: z.array(z.string()),
+  }),
+  thresholds: z.object({
+    drawdownLimit: z.number(),
+    volLimit: z.number().nullable(),
+    betaLimit: z.number(),
+    liquidityMinVnd: z.number(),
+    shortHorizon: z.boolean(),
+  }),
+  data: z.object({
+    listSource: z.string().nullable(),
+    fetchedAt: z.string().nullable(),
+    lastDate: z.string().nullable(),
+    stale: z.boolean(),
+    universeSize: z.number(),
+  }),
+  items: z.array(
+    z.object({
+      symbol: z.string(),
+      sector: z.string(),
+      exchange: z.string(),
+      label: z.enum(["trong_nguong", "vuot_nguong", "chua_du_du_lieu", "loai_theo_rang_buoc"]),
+      labelText: z.string(),
+      checks: z.array(z.object({ id: z.string(), pass: z.boolean(), text: z.string() })),
+      notes: z.array(z.string()),
+      inMyPortfolio: z.boolean(),
+      measure: z.object({
+        sessions: z.number(),
+        from: z.string().nullable(),
+        to: z.string().nullable(),
+        volAnn: z.number().nullable(),
+        maxDrawdown: z.number().nullable(),
+        beta: z.number().nullable(),
+        worstYear: z.number().nullable(),
+        liquidityVnd: z.number().nullable(),
+      }),
+    }),
+  ),
+  counts: z.record(z.string(), z.number()),
+  mySectorShares: z.array(z.object({ sector: z.string(), share: z.number() })),
+  summaryNote: z.string().nullable(),
+  disclaimer: z.string(),
+});
+export type StockScreenResponse = z.infer<typeof StockScreenResponseSchema>;

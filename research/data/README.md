@@ -671,3 +671,14 @@ systemctl --user start si-gri-daily.service        # chạy tay ngay 1 lượt
   `journalctl --user -u si-gri-daily.service`.
 - `Linger=no` (mặc định) → timer chỉ chạy khi user đang đăng nhập; muốn chạy cả khi logout:
   `sudo loginctl enable-linger $USER`.
+
+## K3 — vũ trụ VN30 cho bộ lọc theo hồ sơ (2026-12-03)
+
+| File | Nội dung | Nguồn |
+|---|---|---|
+| `vn30_universe.csv` | 30 mã thành phần VN30 + sàn + mã ICB + ngành (gom từ ICB) + nguồn danh sách + thời điểm lấy | Danh sách: SSI iBoard `iboard-query.ssi.com.vn/stock/group/VN30` (công khai) → dự phòng VNDIRECT finfo `api-finfo.vndirect.com.vn/v4/stocks?q=indexCode:VN30`; ngành: FireAnt `/symbols/{S}/profile` |
+| `vn30_stocks.csv` | `date,ticker,close,adj_close,value` từ 2022-01-01: giá đóng cửa VND, giá ĐÃ điều chỉnh (`close / adjRatio` của FireAnt) và giá trị khớp lệnh trong phiên (VND) | FireAnt `/symbols/{S}/historical-quotes` (cần token) |
+
+- Tái hiện: `FIREANT_TOKEN=… npx tsx scripts/fetch-vn30-universe.ts` (job hằng ngày `gri-daily-wrapper.sh` tự chạy khi có token). Lấy được < 25 mã → KHÔNG ghi đè file cũ.
+- Phải dùng `adj_close` để đo biến động/sụt giảm: giá thô có các bước nhảy do chia cổ tức bằng cổ phiếu (ví dụ ACB 01→02/06/2022: 31.100 → 25.350, thực tế +1,9% sau điều chỉnh).
+- Mã mới niêm yết (vd TCX, VPL) có ít phiên → bộ lọc gắn "Chưa đủ dữ liệu" khi < 240 phiên.
