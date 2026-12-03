@@ -1,0 +1,17 @@
+# si-P0-cron — GRI hằng ngày trên Linux (thay launchd plist cho macOS).
+# Cài bằng: bash scripts/systemd/install-timers.sh  (thay @REPO@ bằng đường dẫn repo)
+[Unit]
+Description=smart-invest — refresh dataset + chấm GRI hằng ngày
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=@REPO@
+# Env tuỳ chọn (KHÔNG commit): TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, FIREANT_TOKEN.
+# Dấu '-' = file không tồn tại thì bỏ qua (wrapper tự skip bước thiếu env).
+EnvironmentFile=-%h/.config/smart-invest/env
+ExecStart=/bin/bash @REPO@/scripts/gri-daily-wrapper.sh
+# 4 fetch × timeout 120s + chấm điểm — chặn treo vô hạn
+TimeoutStartSec=20min
+Nice=10

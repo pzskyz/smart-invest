@@ -644,3 +644,30 @@ Dump custom format nén sẵn (~1/10 kích thước DB), phù hợp giữ cả t
 
 ---
 *baby3 — WP B3-N33, loại A, nhánh `fix/baby3-b3n33`, base develop `e62df98`.*
+
+
+## GRI hằng ngày + backup DB trên Linux — systemd user timer (si-P0-cron, 03/12)
+
+Máy dev hiện tại chạy Linux nên `gri-daily.launchd.plist` (macOS) không dùng được.
+Thay bằng systemd **user** timer trong `scripts/systemd/`:
+
+| Unit | Lịch | Việc |
+|---|---|---|
+| `si-gri-daily.timer` | 16:30 hằng ngày, `Persistent=true` (máy tắt thì chạy bù khi bật) | `scripts/gri-daily-wrapper.sh` (refresh 4 nguồn → sentiment → chấm GRI → Telegram nếu có env) |
+| `si-backup-db.timer` | 03:15 hằng ngày | `scripts/backup-db.sh` (pg_dump -Fc, retention 7 ngày, `backups/` đã gitignore) |
+
+```bash
+bash scripts/systemd/install-timers.sh             # cài + bật cả 2 timer (tự thay @REPO@)
+bash scripts/systemd/install-timers.sh --status    # lịch kế + 5 dòng journal cuối
+bash scripts/systemd/install-timers.sh --uninstall # gỡ sạch
+systemctl --user start si-gri-daily.service        # chạy tay ngay 1 lượt
+```
+
+- Env bí mật đặt ở `~/.config/smart-invest/env` (chmod 600, **KHÔNG commit**):
+  `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `FIREANT_TOKEN`. Thiếu file/biến thì wrapper
+  WARN + skip bước đó, GRI vẫn chấm với dữ liệu có sẵn. `FIREANT_TOKEN` vẫn đọc được từ
+  `~/.config/smart-invest/fireant-token` như trước.
+- Log: wrapper vẫn ghi `/tmp/gri-daily-YYYYMMDD.log`; trạng thái service xem bằng
+  `journalctl --user -u si-gri-daily.service`.
+- `Linger=no` (mặc định) → timer chỉ chạy khi user đang đăng nhập; muốn chạy cả khi logout:
+  `sudo loginctl enable-linger $USER`.
