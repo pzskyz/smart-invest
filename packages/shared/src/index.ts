@@ -723,6 +723,8 @@ export const StockScreenResponseSchema = z.object({
   counts: z.record(z.string(), z.number()),
   mySectorShares: z.array(z.object({ sector: z.string(), share: z.number() })),
   summaryNote: z.string().nullable(),
+  guide: z.string(),
+  defaultView: z.enum(["table", "collapsed"]),
   disclaimer: z.string(),
 });
 export type StockScreenResponse = z.infer<typeof StockScreenResponseSchema>;

@@ -41,6 +41,8 @@ const RESP: StockScreenResponse = {
   counts: { trong_nguong: 1, vuot_nguong: 1, chua_du_du_lieu: 1, loai_theo_rang_buoc: 0 },
   mySectorShares: [{ sector: "Ngân hàng", share: 1 }],
   summaryNote: null,
+  guide: "Khẩu vị Tăng trưởng: so từng mã với ngưỡng sụt giảm 35%, beta và thanh khoản của bậc.",
+  defaultView: "table",
   disclaimer: "Bộ lọc so đặc tính QUÁ KHỨ của từng mã với ngưỡng hồ sơ của bạn — không xếp hạng, không phải tư vấn đầu tư, không dự báo giá. Kết quả quá khứ không đảm bảo tương lai.",
 };
 const serve = (r: { body?: unknown; status?: number }) => mockApi((_m, p) => (p === "/api/stock-screen" ? r : undefined));
@@ -90,6 +92,17 @@ describe("StockScreenPage", () => {
     const s = await screen.findByTestId("screen-summary");
     expect(s.querySelector("a")!.getAttribute("href")).toBe("#/channels");
     expect(screen.getByTestId("screen-data").textContent).toContain("dữ liệu đã cũ");
+  });
+
+  it("khẩu vị thấp (defaultView collapsed): câu dẫn + bảng thu gọn, bấm mới mở", async () => {
+    seedAuth();
+    serve({ body: { ...RESP, profile: { ...RESP.profile, band: { id: "bao_thu", label: "Bảo thủ" } }, defaultView: "collapsed", guide: "Khẩu vị Bảo thủ ưu tiên giữ vốn. Xem #/channels." } });
+    render(<StockScreenPage />);
+    const g = await screen.findByTestId("screen-guide");
+    expect(g.querySelector("a")!.getAttribute("href")).toBe("#/channels");
+    expect(screen.queryByTestId("screen-table")).toBeNull();
+    fireEvent.click(screen.getByTestId("screen-expand"));
+    expect(rows()).toEqual(["AAA", "BBB", "CCC"]);
   });
 
   it("404 → CTA làm bảng hỏi; 503 → báo lỗi", async () => {
