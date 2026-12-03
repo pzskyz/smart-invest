@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # apps/api/src/db/repo.test.ts kết nối cứng 127.0.0.1:5533 (user si / si_local_dev),
+      # tự tạo + xóa DB si_test. Mật khẩu là giá trị dev cục bộ đã có trong mã nguồn, không phải secret.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: si
+          POSTGRES_PASSWORD: si_local_dev
+          POSTGRES_DB: si_dev
+        ports:
+          - 5533:5432
+        options: >-
+          --health-cmd "pg_isready -U si -d si_dev"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://si:si_local_dev@127.0.0.1:5533/si_dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Migrate DB dev
+        run: npx drizzle-kit migrate
+        working-directory: apps/api
+      - run: npm test
+      - run: npm run build
