@@ -311,10 +311,20 @@ export function registerInvestorProfileRoutes(
         }))
       : [];
 
+    const cap = (() => {
+      try {
+        return scoreProfile(row.answers).horizonCap;
+      } catch {
+        return undefined;
+      }
+    })();
     const why: Array<{ subject: string; text: string }> = [
       {
         subject: "Bậc hồ sơ",
-        text: `Tổng điểm tự đánh giá ${row.score} nằm trong dải [${band.min}, ${band.max}] của bậc ${band.label} (bảng hỏi J1, mỗi câu 1–5 điểm minh bạch).`,
+        text:
+          cap && cap.to === row.bandId
+            ? `Tổng điểm tự đánh giá ${row.score}. ${cap.reason}`
+            : `Tổng điểm tự đánh giá ${row.score} nằm trong dải [${band.min}, ${band.max}] của bậc ${band.label} (bảng hỏi J1, mỗi câu 1–5 điểm minh bạch).`,
       },
       ...tpl.ranges.map((r) => ({
         subject: `Dải ${r.label}`,

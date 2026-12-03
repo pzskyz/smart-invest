@@ -227,3 +227,17 @@ function atTotal(target: number): Record<string, string> {
   }
   return answersWithScores(scores);
 }
+
+describe("trần bậc theo thời hạn (03/12)", () => {
+  const all = (i: number) => Object.fromEntries(INVESTOR_QUESTIONS.map((q) => [q.id, q.options[Math.min(i, q.options.length - 1)]!.id]));
+  it("điểm Chủ động + thời hạn dưới 1 năm → Thận trọng; 1–2 năm → Cân bằng; ≥ 3 năm không đổi", () => {
+    const a = { ...all(4), thoi_han: "duoi_1_nam" };
+    const r = scoreProfile(a);
+    expect(r.band.id).toBe("than_trong");
+    expect(r.horizonCap?.from).toBe(r.scoredBand.id);
+    expect(r.reasons.join(" ")).toContain("Thời hạn dưới 1 năm");
+    expect(scoreProfile({ ...all(4), thoi_han: "1_2_nam" }).band.id).toBe("can_bang");
+    expect(scoreProfile(all(4)).horizonCap).toBeUndefined();
+    expect(scoreProfile(a, "chu_dong").band.id).toBe("chu_dong"); // tự chọn bậc → tôn trọng lựa chọn
+  });
+});

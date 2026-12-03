@@ -204,6 +204,8 @@ export interface InvestorProfileResult {
   band: InvestorBand;
   /** "vì sao bạn là X" — 1 dòng mỗi câu trả lời */
   reasons: string[];
+  /** Thời hạn ngắn giới hạn bậc (nghiên cứu 03/12) — có khi bậc theo điểm bị hạ */
+  horizonCap?: { from: InvestorBandId; to: InvestorBandId; reason: string };
   /** Người dùng tự chọn bậc khác điểm tự đánh giá → ghi nhận LỆCH */
   override?: { chosen: InvestorBandId; scoredBand: InvestorBandId };
   /** Ràng buộc ghi nhận cho J2 (vd "không crypto") */
@@ -224,6 +226,20 @@ function bandById(id: InvestorBandId): InvestorBand {
   if (!b) throw new Error(`Bậc không tồn tại: ${id}`);
   return b;
 }
+
+/** Trần bậc theo câu thoi_han */
+export const HORIZON_BAND_CAP: Record<string, { max: InvestorBandId; reason: (from: string, to: string) => string }> = {
+  duoi_1_nam: {
+    max: "than_trong",
+    reason: (from, to) =>
+      `Thời hạn dưới 1 năm: bậc theo điểm là ${from} nhưng được giới hạn ở ${to} — giai đoạn 2020–2026, 12 tháng tệ nhất của bậc Thận trọng là −2,8%, của bậc Cân bằng là −8,8%.`,
+  },
+  "1_2_nam": {
+    max: "can_bang",
+    reason: (from, to) =>
+      `Thời hạn 1–2 năm: bậc theo điểm là ${from} nhưng được giới hạn ở ${to} — giai đoạn 2020–2026, mọi cửa sổ 2 năm của bậc Cân bằng đều dương, bậc cao hơn thì không.`,
+  },
+};
 
 /**
  * scoreProfile — chấm bảng hỏi → hồ sơ 5 bậc. PURE + deterministic.
@@ -264,12 +280,28 @@ export function scoreProfile(
     // biên an toàn (tổng hợp lệ luôn rơi vào 1 bậc)
     INVESTOR_PROFILE_BANDS[0]!;
 
+  // Trần bậc theo thời hạn: < 1 năm → tối đa Thận trọng; 1–2 năm → tối đa Cân bằng.
+  // Nghiên cứu 03/12 (2020–2026): 1 năm tệ nhất Thận trọng −2,8% / Cân bằng −8,8% / Tăng trưởng −17%;
+  // mọi cửa sổ 2 năm dương tới bậc Cân bằng.
+  let finalBand = scored;
+  let horizonCap: InvestorProfileResult["horizonCap"];
+  const cap = HORIZON_BAND_CAP[answers["thoi_han"] ?? ""];
+  if (cap) {
+    const order = INVESTOR_PROFILE_BANDS.map((b) => b.id);
+    if (order.indexOf(scored.id) > order.indexOf(cap.max)) {
+      finalBand = bandById(cap.max);
+      horizonCap = { from: scored.id, to: cap.max, reason: cap.reason(scored.label, finalBand.label) };
+      reasons.push(horizonCap.reason);
+    }
+  }
+
   const result: InvestorProfileResult = {
     answers: { ...answers },
     perQuestion,
     totalScore: total,
     scoredBand: scored,
-    band: scored,
+    band: finalBand,
+    ...(horizonCap ? { horizonCap } : {}),
     reasons,
     constraints,
     disclaimer: INVESTOR_PROFILE_DISCLAIMER,
