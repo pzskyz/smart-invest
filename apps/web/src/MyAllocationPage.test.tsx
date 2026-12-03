@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 // Test J5b — trang #/my-allocation: render từ response mock (template J2 + nghiêng J3), Sharpe null → "—"
 // + tooltip, nghiêng bật/tắt/không áp, lớp bị loại, "Vì sao" mở rộng, 404 → CTA, disclaimer, deny-list.
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { MyAllocationResponse } from "@smart-invest/shared";
+import type { MyAllocationGapResponse, MyAllocationResponse } from "@smart-invest/shared";
 import MyAllocationPage from "./MyAllocationPage";
 import InvestorProfileCard from "./InvestorProfileCard";
-import { ALLOCATION, ALLOCATION_TILTED, PROFILE } from "./investor.fixtures";
+import { ALLOCATION, ALLOCATION_TILTED, GAP_EMPTY, GAP_OK, GAP_ONLY_OUTSIDE, PROFILE } from "./investor.fixtures";
 import { expectNoDenied, mockApi, seedAuth } from "./investor.testutil";
 
 afterEach(() => {
@@ -184,5 +184,122 @@ describe("InvestorProfileCard (Dashboard)", () => {
     render(<InvestorProfileCard />);
     await new Promise((r) => setTimeout(r, 30));
     expect(screen.queryByTestId("investor-profile-card")).toBeNull();
+  });
+});
+
+describe("J4 — mục 'So với tài sản hiện có'", () => {
+  const serveGap = (gap: MyAllocationGapResponse | "404" | "500") =>
+    mockApi((m, p) => {
+      if (p === "/api/my-allocation") return { body: ALLOCATION };
+      if (p === "/api/my-allocation/gap") {
+        if (gap === "404") return { status: 404, body: { error: "chưa có hồ sơ" } };
+        if (gap === "500") return { status: 500, body: { error: "gap hỏng" } };
+        return { body: gap };
+      }
+      return undefined;
+    });
+
+  it("render bảng 5 lớp: số tiền, % hiện tại, dải, trạng thái bằng CHỮ, cờ lệch > 5 điểm %", async () => {
+    seedAuth();
+    serveGap(GAP_OK);
+    render(<MyAllocationPage />);
+    const tbl = await screen.findByTestId("gap-table");
+    const td = within(tbl).getByTestId("gap-row-tien_gui");
+    expect(td.textContent).toContain("700.000.000 VND");
+    expect(td.textContent).toContain("70.0%");
+    expect(td.textContent).toContain("40–55%");
+    expect(td.textContent).toContain("Trên dải");
+    expect(td.textContent).toContain("+15.0 điểm %");
+    expect(within(td).getByTestId("gap-flag-tien_gui").textContent).toContain("lệch > 5 điểm %");
+    // trong dải: không cờ, chữ "Trong dải"
+    const vang = within(tbl).getByTestId("gap-row-vang");
+    expect(vang.textContent).toContain("Trong dải");
+    expect(within(vang).queryByTestId("gap-flag-vang")).toBeNull();
+    // dưới dải
+    const my = within(tbl).getByTestId("gap-row-co_phieu_my");
+    expect(my.textContent).toContain("Dưới dải");
+    expect(my.textContent).toContain("-10.0 điểm %");
+    // thanh có aria-label đọc được
+    expect(within(td).getByRole("img").getAttribute("aria-label")).toContain("Trên dải");
+    expect(screen.getByTestId("gap-summary").textContent).toContain("1.000.000.000 VND");
+    expect(screen.getByTestId("gap-summary").textContent).toContain("2 loại lệch > 5 điểm %");
+  });
+
+  it("câu mô tả chỉ cho loại bị cờ, đúng wording 'lệch so với phân bổ BẠN chọn' + 'cần bớt khoảng X VND ở loại Y'", async () => {
+    seedAuth();
+    serveGap(GAP_OK);
+    render(<MyAllocationPage />);
+    const msgs = await screen.findByTestId("gap-messages");
+    expect(msgs.querySelectorAll("li")).toHaveLength(2);
+    expect(msgs.textContent).toContain("lệch so với phân bổ BẠN chọn");
+    expect(msgs.textContent).toContain("cần bớt khoảng 250.000.000 VND ở loại này");
+    expect(msgs.textContent).toContain("cần thêm khoảng");
+  });
+
+  it("nhóm ngoài phạm vi, nợ phải trả (không trừ mẫu số) và unpriced hiển thị riêng", async () => {
+    seedAuth();
+    serveGap(GAP_OK);
+    render(<MyAllocationPage />);
+    const out = await screen.findByTestId("gap-outside");
+    expect(out.textContent).toContain("bất động sản: 3.000.000.000 VND");
+    expect(screen.getByTestId("gap-liabilities").textContent).toContain("30.000.000 VND");
+    expect(screen.getByTestId("gap-liabilities").textContent).toContain("KHÔNG trừ vào mẫu số");
+    expect(screen.getByTestId("gap-unpriced").textContent).toContain("2 tài sản chưa định giá được");
+    expect(screen.getByTestId("gap-unpriced").textContent).toContain("không tính vào mẫu số");
+  });
+
+  it("'Vì sao' + bảng quy loại + disclaimer; toàn mục không có từ cấm", async () => {
+    seedAuth();
+    serveGap(GAP_OK);
+    render(<MyAllocationPage />);
+    const why = await screen.findByTestId("gap-why");
+    expect(why.textContent).toContain("GIẢ ĐỊNH theo tiền tệ");
+    expect(screen.getByTestId("gap-mapping").textContent).toContain("real_estate");
+    expect(screen.getByTestId("gap-disclaimer").textContent).toContain("KHÔNG phải tư vấn đầu tư");
+    expectNoDenied(screen.getByTestId("gap-section").textContent ?? "");
+  });
+
+  it("chưa có tài sản → trạng thái rỗng + hướng dẫn + link #/import (không bảng)", async () => {
+    seedAuth();
+    serveGap(GAP_EMPTY);
+    render(<MyAllocationPage />);
+    const empty = await screen.findByTestId("gap-empty");
+    expect(empty.textContent).toContain("#/import");
+    expect(within(empty).getByRole("link", { name: /Nhập tài sản/ }).getAttribute("href")).toBe("#/import");
+    expect(screen.queryByTestId("gap-table")).toBeNull();
+  });
+
+  it("chỉ có tài sản ngoài phạm vi (mẫu số 0) → thông báo + nhóm ngoài phạm vi, không bảng, không NaN", async () => {
+    seedAuth();
+    serveGap(GAP_ONLY_OUTSIDE);
+    render(<MyAllocationPage />);
+    expect((await screen.findByTestId("gap-no-scope")).textContent).toContain("chưa so sánh được");
+    expect(screen.getByTestId("gap-outside").textContent).toContain("bất động sản");
+    expect(screen.queryByTestId("gap-table")).toBeNull();
+    expect(screen.getByTestId("gap-section").textContent).not.toMatch(/NaN|Infinity/);
+  });
+
+  it("gap 404 → mục không hiện nội dung (các phần khác của trang vẫn render); gap 500 → báo lỗi trong mục", async () => {
+    seedAuth();
+    serveGap("404");
+    const { unmount } = render(<MyAllocationPage />);
+    await screen.findByTestId("allocation-profile");
+    await waitFor(() => expect(screen.queryByText("Đang tải…")).toBeNull());
+    expect(screen.queryByTestId("gap-table")).toBeNull();
+    expect(screen.queryByTestId("gap-empty")).toBeNull();
+    unmount();
+    cleanup();
+    serveGap("500");
+    render(<MyAllocationPage />);
+    const alerts = await screen.findAllByRole("alert");
+    expect(alerts.some((a) => a.textContent?.includes("gap hỏng"))).toBe(true);
+    expect(screen.getByTestId("allocation-profile")).toBeTruthy();
+  });
+
+  it("nghiêng bật → ghi chú dải đã dịch", async () => {
+    seedAuth();
+    serveGap({ ...GAP_OK, tiltApplied: true });
+    render(<MyAllocationPage />);
+    expect((await screen.findByTestId("gap-tilt-note")).textContent).toContain("nghiêng GRI");
   });
 });

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { MyAllocationResponse } from "@smart-invest/shared";
 import { investorApi } from "./investorProfileApi.js";
+import AllocationGapSection from "./AllocationGapSection.js";
 
 // ── J5b — Trang #/my-allocation: "Phân bổ của TÔI" theo hồ sơ nhà đầu tư ──
 // Mọi con số/nhãn RENDER TỪ GET /api/my-allocation (J2 template + J3 nghiêng GRI).
@@ -296,6 +297,9 @@ function Allocation({ d, openAll, onToggleAll }: { d: MyAllocationResponse; open
           </>
         )}
       </div>
+
+      {/* J4 — so với tài sản hiện có */}
+      <AllocationGapSection />
 
       {/* Vì sao */}
       <div className="rounded-lg bg-slate-900 text-slate-100 p-4" data-testid="allocation-why">

@@ -1,5 +1,5 @@
 // Dữ liệu mẫu cho test J5b (trung tính, không tên sản phẩm).
-import type { InvestorProfileResponse, MyAllocationResponse } from "@smart-invest/shared";
+import type { InvestorProfileResponse, MyAllocationGapResponse, MyAllocationResponse } from "@smart-invest/shared";
 import type { QuestionsResponse } from "./investorProfileApi.js";
 
 export const QUESTIONS: QuestionsResponse = {
@@ -139,4 +139,77 @@ export const ALLOCATION_TILTED: MyAllocationResponse = {
     reasons: ["quy tắc đã áp"],
     backtestWith: { cagr: 0.12, volatility: 0.05, maxDrawdown: 0.1, sharpe: 1.1 },
   },
+};
+
+const GAP_WHY = [
+  { subject: "Mẫu số", text: "Mẫu số là tổng giá trị 5 lớp trong phạm vi." },
+  { subject: "Chứng khoán VND / USD", text: "GIẢ ĐỊNH theo tiền tệ: chứng khoán VND tính vào lớp cổ phiếu VN, chứng khoán USD tính vào lớp cổ phiếu Mỹ." },
+];
+const GAP_MAPPING = [
+  { assetClassCode: "cash", currency: "*", to: "tien_gui", note: "Tiền mặt / tiết kiệm tính vào lớp tiền gửi." },
+  { assetClassCode: "real_estate", currency: "*", to: "ngoài phạm vi: bất động sản", note: "Bất động sản nằm ngoài phạm vi phân bổ." },
+];
+const GAP_BASE = {
+  threshold: 5,
+  tiltApplied: false,
+  mapping: GAP_MAPPING,
+  why: GAP_WHY,
+  disclaimer: "So sánh tham khảo dựa trên số liệu bạn nhập — KHÔNG phải tư vấn đầu tư.",
+  profile: { band: { id: "can_bang", label: "Cân bằng" }, griTiltEnabled: true },
+  gri: { value: 20, date: "2026-12-02", stale: false, bandId: "binh_thuong", bandLabel: "Bình thường" },
+  unpriced: null,
+  importHint: null,
+} as const;
+
+const L = (assetClass: string, label: string, amountVND: number, currentPct: number, min: number, max: number) => {
+  const status = currentPct > max ? "above" : currentPct < min ? "below" : "in_band";
+  const gapPoints = status === "above" ? currentPct - max : status === "below" ? currentPct - min : 0;
+  return {
+    assetClass, label, amountVND, currentPct, range: { min, max }, targetPct: (min + max) / 2, excluded: false,
+    status, gapPoints, adjustVND: 0, flagged: Math.abs(gapPoints) > 5,
+    message: Math.abs(gapPoints) > 5
+      ? "Loại " + label + ": " + currentPct.toFixed(1) + "% — " + (status === "above" ? "trên" : "dưới") + " dải " + min + "–" + max + "% (lệch so với phân bổ BẠN chọn: " + Math.abs(gapPoints).toFixed(1) + " điểm %). Để về trong dải cần " + (status === "above" ? "bớt" : "thêm") + " khoảng 250.000.000 VND ở loại này."
+      : "Loại " + label + ": trong dải.",
+  } as const;
+};
+
+/** Có tài sản: tiền gửi 70% (trên dải 40–55), vàng 12% (trong dải), VN 18% (trong dải 15–30), Mỹ 0 (dưới dải 10–20), crypto 0. */
+export const GAP_OK: MyAllocationGapResponse = {
+  ...GAP_BASE,
+  state: "ok",
+  denominatorVND: 1_000_000_000,
+  totalVND: 4_030_000_000,
+  flaggedCount: 2,
+  layers: [
+    L("tien_gui", "tiền gửi", 700_000_000, 70, 40, 55),
+    L("vang", "vàng", 120_000_000, 12, 10, 20),
+    L("co_phieu_vn", "cổ phiếu VN", 180_000_000, 18, 15, 30),
+    L("co_phieu_my", "cổ phiếu Mỹ", 0, 0, 10, 20),
+    L("crypto", "crypto", 0, 0, 0, 5),
+  ].map((l) => ({ ...l })),
+  outside: [{ group: "bat_dong_san", label: "bất động sản", amountVND: 3_000_000_000 }],
+  liabilities: { amountVND: 30_000_000 },
+  unpriced: { count: 2, reason: "chưa có tỷ giá / tiền tệ chưa hỗ trợ quy đổi VND" },
+};
+
+export const GAP_EMPTY: MyAllocationGapResponse = {
+  ...GAP_BASE,
+  state: "empty",
+  denominatorVND: 0,
+  totalVND: 0,
+  flaggedCount: 0,
+  layers: [L("tien_gui", "tiền gửi", 0, 0, 40, 55)].map((l) => ({ ...l })),
+  outside: [],
+  liabilities: { amountVND: 0 },
+  importHint: "Chưa có tài sản — nhập tài sản hoặc giao dịch tại #/import để so sánh.",
+};
+
+export const GAP_ONLY_OUTSIDE: MyAllocationGapResponse = {
+  ...GAP_OK,
+  state: "no_in_scope",
+  denominatorVND: 0,
+  flaggedCount: 0,
+  layers: GAP_EMPTY.layers,
+  liabilities: { amountVND: 0 },
+  unpriced: null,
 };

@@ -86,6 +86,24 @@ export {
   type GriTiltResult,
 } from "./gri-tilt.js";
 export {
+  J4_ASSET_CLASS_MAPPING,
+  OUTSIDE_GROUP_LABELS,
+  GAP_FLAG_THRESHOLD,
+  GAP_DISCLAIMER,
+  mapHolding,
+  computeAllocationGap,
+  type GapMappingRule,
+  type GapMappingTarget,
+  type GapOutsideGroup,
+  type GapHolding,
+  type GapInput,
+  type GapLayer,
+  type GapResult,
+  type GapState,
+  type GapStatus,
+  type GapOutsideItem,
+} from "./allocation-gap.js";
+export {
   ALLOCATION_TEMPLATES,
   TIEN_GUI_LAI_CO_DINH,
   J2_BACKTEST_PERIOD,

@@ -1,5 +1,9 @@
 // Client API hồ sơ nhà đầu tư (J5a) — dùng chung cho trang Hồ sơ, trang Phân bổ và thẻ Dashboard.
-import type { InvestorProfileResponse, MyAllocationResponse } from "@smart-invest/shared";
+import type {
+  InvestorProfileResponse,
+  MyAllocationGapResponse,
+  MyAllocationResponse,
+} from "@smart-invest/shared";
 import { API_BASE_URL, HttpError, http } from "./api.js";
 
 export interface InvestorQuestion {
@@ -34,6 +38,15 @@ export const investorApi = {
     }),
   deleteProfile: () =>
     http<{ deleted: boolean } | undefined>(`${API_BASE_URL}/api/investor-profile`, { method: "DELETE" }),
+  /** J4 — so gia sản thật với phân bổ đã chọn. null khi chưa có hồ sơ (404). */
+  myAllocationGap: async (): Promise<MyAllocationGapResponse | null> => {
+    try {
+      return await http<MyAllocationGapResponse>(`${API_BASE_URL}/api/my-allocation/gap`);
+    } catch (e) {
+      if (e instanceof HttpError && e.status === 404) return null;
+      throw e;
+    }
+  },
   /** null khi chưa có hồ sơ (404). */
   myAllocation: async (): Promise<MyAllocationResponse | null> => {
     try {

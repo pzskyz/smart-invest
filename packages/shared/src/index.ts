@@ -543,3 +543,53 @@ export const MyAllocationResponseSchema = z.object({
   disclaimer: z.string(),
 });
 export type MyAllocationResponse = z.infer<typeof MyAllocationResponseSchema>;
+
+/** J4 — GET /api/my-allocation/gap: gia sản thật vs phân bổ đã chọn (chỉ nói về LOẠI tài sản). */
+export const MyAllocationGapResponseSchema = z.object({
+  state: z.enum(["ok", "empty", "no_in_scope"]),
+  /** Mẫu số = tổng 5 lớp trong phạm vi (VND) */
+  denominatorVND: z.number(),
+  layers: z.array(
+    z.object({
+      assetClass: z.string(),
+      label: z.string(),
+      amountVND: z.number(),
+      currentPct: z.number(),
+      range: z.object({ min: z.number(), max: z.number() }),
+      targetPct: z.number(),
+      excluded: z.boolean(),
+      status: z.enum(["in_band", "below", "above"]),
+      /** điểm % so với mép gần nhất của dải (trong dải = 0; âm = dưới dải) */
+      gapPoints: z.number(),
+      /** VND để về mép gần nhất (dương = thêm, âm = bớt) */
+      adjustVND: z.number(),
+      flagged: z.boolean(),
+      message: z.string(),
+    }),
+  ),
+  outside: z.array(z.object({ group: z.string(), label: z.string(), amountVND: z.number() })),
+  liabilities: z.object({ amountVND: z.number() }),
+  unpriced: z.object({ count: z.number().int(), reason: z.string() }).nullable(),
+  tiltApplied: z.boolean(),
+  threshold: z.number(),
+  flaggedCount: z.number().int(),
+  mapping: z.array(
+    z.object({ assetClassCode: z.string(), currency: z.string(), to: z.string(), note: z.string() }),
+  ),
+  why: z.array(z.object({ subject: z.string(), text: z.string() })),
+  disclaimer: z.string(),
+  profile: z.object({
+    band: z.object({ id: z.string(), label: z.string() }),
+    griTiltEnabled: z.boolean(),
+  }),
+  gri: z.object({
+    value: z.number().nullable(),
+    date: z.string().nullable(),
+    stale: z.boolean(),
+    bandId: z.string().nullable(),
+    bandLabel: z.string().nullable(),
+  }),
+  totalVND: z.number(),
+  importHint: z.string().nullable(),
+});
+export type MyAllocationGapResponse = z.infer<typeof MyAllocationGapResponseSchema>;
