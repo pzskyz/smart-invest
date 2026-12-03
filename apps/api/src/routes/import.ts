@@ -153,6 +153,7 @@ export function registerImportRoutes(app: FastifyInstance, db: Db): void {
         return reply.send({
           imported,
           skipped: result.errors.length,
+          errorLines: result.meta.errorLines, // web hiển thị "Lỗi dòng" — trước đây thiếu → ô trống
           errors: result.errors.slice(0, 50),
           meta: result.meta,
           disclaimer: IMPORT_DISCLAIMER,

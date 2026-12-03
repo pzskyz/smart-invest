@@ -157,9 +157,10 @@ describe("POST /api/import/commit (B3-N30)", () => {
       headers: auth(),
     });
     expect(res.statusCode).toBe(200);
-    const body = res.json() as { imported: number; skipped: number };
+    const body = res.json() as { imported: number; skipped: number; errorLines: number };
     expect(body.imported).toBe(3);
     expect(body.skipped).toBe(0);
+    expect(body.errorLines).toBe(0); // web hiển thị "Lỗi dòng" — trường phải có
 
     // Item VCB được tạo trong group
     const itemCheck = await pool.query(

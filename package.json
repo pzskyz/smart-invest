@@ -14,9 +14,11 @@
     "build": "tsc -b && npm run build -w apps/web",
     "typecheck": "tsc -b",
     "test": "npm test --workspaces --if-present",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "e2e": "node e2e/prepare.mjs && playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "concurrently": "^9.1.2",
     "eslint": "^9.28.0",
     "typescript": "^5.8.3",

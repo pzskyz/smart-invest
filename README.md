@@ -20,6 +20,7 @@ npm run typecheck  # tsc -b toàn monorepo
 npm run lint       # eslint (cấu hình chung tại eslint.config.mjs)
 npm test           # vitest chạy test mọi workspace
 npm run build      # tsc -b (shared + api + web) rồi vite build web
+npm run e2e        # Playwright luồng chính: DB riêng si_e2e (tạo mới), API :3101 + web :5174; local dùng Chrome cài sẵn
 ```
 
 ## Cơ sở dữ liệu (dev)
