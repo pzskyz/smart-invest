@@ -90,6 +90,7 @@ export {
 export {
   GRI_TILT_RULES,
   applyGriTilt,
+  clampToRanges,
   runGriTilt,
   type GriTiltRule,
   type GriTiltInput,

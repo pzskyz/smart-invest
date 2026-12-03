@@ -160,9 +160,8 @@ describe("CRUD + history + scope", () => {
     const body = InvestorProfileResponseSchema.parse(res.json());
     expect(body.score).toBe(30);
     expect(body.band.id).toBe("can_bang");
-    expect(body.griTiltEnabled).toBe(true);
+    expect(body.griTiltEnabled).toBe(false); // hồ sơ mới: mặc định TẮT nghiêng GRI (03/12)
     expect(body.scoreRange).toEqual({ min: 27, max: 34 });
-
     const got = await get(userA, "/api/investor-profile");
     expect(got.statusCode).toBe(200);
     expect(InvestorProfileResponseSchema.parse(got.json()).band.id).toBe("can_bang");
@@ -219,6 +218,12 @@ describe("CRUD + history + scope", () => {
 
     const again = await app.inject({ method: "DELETE", url: "/api/investor-profile", headers: auth(userB) });
     expect(again.statusCode).toBe(404);
+  });
+
+  it("griTiltEnabled: hồ sơ mới mặc định TẮT; PUT không gửi cờ → giữ lựa chọn đã lưu", async () => {
+    expect((await put(userA, { answers: answersAt(2) })).json().griTiltEnabled).toBe(false);
+    expect((await put(userA, { answers: answersAt(2), griTiltEnabled: true })).json().griTiltEnabled).toBe(true);
+    expect((await put(userA, { answers: answersAt(2) })).json().griTiltEnabled).toBe(true);
   });
 });
 

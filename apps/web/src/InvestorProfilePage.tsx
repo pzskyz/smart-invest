@@ -18,7 +18,7 @@ export default function InvestorProfilePage() {
   // wizard
   const [step, setStep] = useState(0); // 0..n-1 = câu hỏi, n = xem lại
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [tilt, setTilt] = useState(true);
+  const [tilt, setTilt] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // xoá 2 bước
@@ -49,7 +49,7 @@ export default function InvestorProfilePage() {
 
   function startEdit() {
     setAnswers(profile ? { ...profile.answers } : {});
-    setTilt(profile?.griTiltEnabled ?? true);
+    setTilt(profile?.griTiltEnabled ?? false);
     setStep(0);
     setNotice(null);
     setMode("wizard");
