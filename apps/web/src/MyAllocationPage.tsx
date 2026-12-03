@@ -104,6 +104,9 @@ function Allocation({ d, openAll, onToggleAll }: { d: MyAllocationResponse; open
         <a className="mt-2 inline-block text-sm text-emerald-400 underline" href="#/profile">
           Xem / sửa hồ sơ
         </a>
+        <a className="mt-2 ml-4 inline-block text-sm text-emerald-400 underline" href="#/channels" data-testid="allocation-channels-link">
+          Xem đặc tính từng loại kênh
+        </a>
       </div>
 
       {/* Template J2 */}

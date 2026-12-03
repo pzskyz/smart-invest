@@ -9,10 +9,11 @@ import TaxPage from "./TaxPage";
 import ImportWizard from "./ImportWizard";
 import InvestorProfilePage from "./InvestorProfilePage";
 import MyAllocationPage from "./MyAllocationPage";
+import ChannelsPage from "./ChannelsPage";
 import LoginPage from "./LoginPage";
 import { clearAuth, getStoredUser, getToken, type StoredUser } from "./api.js";
 
-type Route = "dashboard" | "assets" | "model-lab" | "goal-planner" | "gri" | "tax" | "xray" | "import" | "profile" | "my-allocation";
+type Route = "dashboard" | "assets" | "model-lab" | "goal-planner" | "gri" | "tax" | "xray" | "import" | "profile" | "my-allocation" | "channels";
 
 function parseRoute(): Route {
   // Nhận cả #gri lẫn #/gri (hash-router chuẩn có slash — đặc tả B3-N13 ghi #/gri)
@@ -26,6 +27,7 @@ function parseRoute(): Route {
   if (h === "import") return "import";
   if (h === "profile") return "profile";
   if (h === "my-allocation") return "my-allocation";
+  if (h === "channels") return "channels";
   return "dashboard";
 }
 
@@ -126,6 +128,12 @@ export default function App() {
         >
           Phân bổ
         </button>
+        <button
+          className={route === "channels" ? "font-semibold text-emerald-400" : "text-slate-300 hover:text-slate-100"}
+          onClick={() => go("channels")}
+        >
+          Kênh
+        </button>
         <span className="ml-auto text-xs text-slate-500">
           Xin chào,
           <span className="ml-1 font-medium text-slate-300" aria-label="username">
@@ -159,6 +167,8 @@ export default function App() {
         <InvestorProfilePage />
       ) : route === "my-allocation" ? (
         <MyAllocationPage />
+      ) : route === "channels" ? (
+        <ChannelsPage />
       ) : (
         <ModelLab />
       )}

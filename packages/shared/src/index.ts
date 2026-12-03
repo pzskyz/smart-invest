@@ -544,6 +544,59 @@ export const MyAllocationResponseSchema = z.object({
 });
 export type MyAllocationResponse = z.infer<typeof MyAllocationResponseSchema>;
 
+/** K1b — GET /api/channel-fit: 6 loại kênh × hồ sơ J1 × ngữ cảnh GRI (chỉ nói về LOẠI kênh). */
+export const ChannelFitLabelSchema = z.enum(["khop", "can_nhac", "lech", "loai_theo_rang_buoc"]);
+export const ChannelFitResponseSchema = z.object({
+  profile: z.object({
+    band: z.object({ id: z.string(), label: z.string() }),
+    /** số % biến động/năm người dùng chọn (null = không có số) */
+    volTolerance: z.number().nullable(),
+    constraints: z.array(z.string()),
+    griTiltEnabled: z.boolean(),
+  }),
+  limits: z.object({ drawdownLimit: z.number(), volLimit: z.number().nullable() }),
+  gri: z.object({
+    value: z.number().nullable(),
+    date: z.string().nullable(),
+    bandId: z.string().nullable(),
+    bandLabel: z.string().nullable(),
+    stale: z.boolean(),
+    /** có thêm ngữ cảnh GRI vào thẻ hay không */
+    contextApplied: z.boolean(),
+    /** lý do không thêm (stale / thiếu / tắt) — null khi có thêm */
+    note: z.string().nullable(),
+  }),
+  items: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      fit: ChannelFitLabelSchema,
+      fitLabel: z.string(),
+      reasons: z.array(z.string()),
+      context: z.array(z.string()),
+      measure: z.object({
+        measured: z.boolean(),
+        volAnn: z.number().nullable(),
+        maxDrawdown: z.number().nullable(),
+        worstYear: z.object({ year: z.number().int(), ret: z.number() }).nullable(),
+        cagr: z.number().nullable(),
+        period: z.object({ startDate: z.string(), endDate: z.string() }).nullable(),
+        measureSource: z.string(),
+        notes: z.array(z.string()),
+        liquidity: z.string(),
+        typicalCost: z.string(),
+        staticSource: z.string(),
+        lockedTerm: z.boolean(),
+        pastLabel: z.string(),
+      }),
+    }),
+  ),
+  staticUpdatedAt: z.string(),
+  pastLabel: z.string(),
+  disclaimer: z.string(),
+});
+export type ChannelFitResponse = z.infer<typeof ChannelFitResponseSchema>;
+
 /** J4 — GET /api/my-allocation/gap: gia sản thật vs phân bổ đã chọn (chỉ nói về LOẠI tài sản). */
 export const MyAllocationGapResponseSchema = z.object({
   state: z.enum(["ok", "empty", "no_in_scope"]),

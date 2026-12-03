@@ -106,7 +106,7 @@ export const CHANNELS: ChannelStatic[] = [
     id: "quy_co_phieu",
     label: "Quỹ cổ phiếu / ETF",
     lockedTerm: false,
-    liquidity: "ETF: khớp trong phiên (T+2); quỹ mở: thường T+2 đến T+4",
+    liquidity: "Quỹ niêm yết: khớp trong phiên (T+2); quỹ chứng chỉ không niêm yết: thường T+2 đến T+4",
     typicalCost: "Phí quản lý khoảng 0,5–2,0%/năm, cộng phí giao dịch/rút",
     staticSource: STATIC_SOURCE,
     measureSource: "Chỉ số VN30 (quỹ bám chỉ số) — chưa trừ phí quản lý và sai lệch bám chỉ số",

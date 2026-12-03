@@ -17,6 +17,11 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import {
   ALLOCATION_TEMPLATES,
+  CHANNELS_STATIC_UPDATED_AT,
+  K1_PRICE_FILES,
+  fitChannels,
+  fitProfileFromJ1,
+  measureChannels,
   computeAllocationGap,
   GRI_TILT_RULES,
   INVESTOR_PROFILE_BANDS,
@@ -29,6 +34,7 @@ import {
   runGriTilt,
   runTemplateBacktests,
   scoreProfile,
+  type ChannelMeasure,
   type InvestorBandId,
   type J2AssetClass,
   type TemplateBacktestResult,
@@ -36,6 +42,7 @@ import {
 import {
   InvestorProfileUpsertSchema,
   griBand,
+  type ChannelFitResponse,
   type InvestorProfileResponse,
   type MyAllocationResponse,
   type PriceSeries,
@@ -62,6 +69,8 @@ const NO_PROFILE_BODY = {
 export interface InvestorProfileDeps {
   griSnapshot?: () => Promise<GriSnapshot>;
   priceData?: () => Promise<Map<string, PriceSeries>>;
+  /** K1b: dữ liệu giá cho đo 6 kênh (mặc định đọc K1_PRICE_FILES từ dataDir). */
+  channelData?: () => Promise<Map<string, PriceSeries>>;
   /** Thư mục dữ liệu nghiên cứu (mặc định research/data thật) — chỉ ĐỌC. */
   dataDir?: string;
 }
@@ -77,6 +86,28 @@ async function defaultPriceData(dataDir?: string): Promise<Map<string, PriceSeri
   const loaded = await loadCsvDir(dir, J2_PRICE_FILES);
   if (!dataDir) priceDataCache = loaded;
   return loaded;
+}
+
+// K1b: measureChannels cache theo nguồn dữ liệu (dataDir; mặc định thư mục thật) — chạy 4 backtest đơn lớp.
+const channelDataCache = new Map<string, Map<string, PriceSeries>>();
+const channelMeasureCache = new WeakMap<Map<string, PriceSeries>, ChannelMeasure[]>();
+async function defaultChannelData(dataDir?: string): Promise<Map<string, PriceSeries>> {
+  const dir = dataDir ?? (await findResearchDataDir(fileURLToPath(import.meta.url)));
+  let hit = channelDataCache.get(dir);
+  if (!hit) {
+    // Danh sách file TƯỜNG MINH (không quét cả thư mục: crypto_btc.csv trùng ticker BTC).
+    hit = await loadCsvDir(dir, K1_PRICE_FILES);
+    channelDataCache.set(dir, hit);
+  }
+  return hit;
+}
+function channelsFor(priceData: Map<string, PriceSeries>): ChannelMeasure[] {
+  let hit = channelMeasureCache.get(priceData);
+  if (!hit) {
+    hit = measureChannels(priceData);
+    channelMeasureCache.set(priceData, hit);
+  }
+  return hit;
 }
 
 // runTemplateBacktests chạy 10 backtest — cache theo (nguồn dữ liệu, ràng buộc).
@@ -138,6 +169,7 @@ export function registerInvestorProfileRoutes(
 ): void {
   const getPriceData = deps.priceData ?? (() => defaultPriceData(deps.dataDir));
   const getGri = deps.griSnapshot ?? (() => readGriSnapshot(deps.dataDir));
+  const getChannelData = deps.channelData ?? (() => defaultChannelData(deps.dataDir));
 
   app.get("/api/investor-profile/questions", async () => ({
     questions: INVESTOR_QUESTIONS,
@@ -359,6 +391,93 @@ export function registerInvestorProfileRoutes(
       const msg = err instanceof Error ? err.message : String(err);
       request.log.error({ err: msg }, "my-allocation failed");
       return reply.status(500).send({ error: "Không tính được phân bổ" });
+    }
+  });
+
+  /** K1b — 6 loại kênh × hồ sơ đã lưu. 404 + hướng dẫn khi chưa có hồ sơ. */
+  app.get("/api/channel-fit", async (request, reply) => {
+    const userId = authUserId(request);
+    if (!userId) return reply.status(401).send({ error: "Cần đăng nhập (Bearer token)" });
+    const row = await getInvestorProfile(db, userId);
+    if (!row) {
+      return reply.status(404).send({
+        error: "Chưa có hồ sơ nhà đầu tư nên chưa so được đặc tính từng loại kênh",
+        hint: "Làm bảng hỏi tại #/profile (GET /api/investor-profile/questions rồi PUT /api/investor-profile)",
+      });
+    }
+    const band = bandRange(row.bandId);
+    if (!band) return reply.status(500).send({ error: "Hồ sơ lưu bậc không hợp lệ" });
+    try {
+      const bandId = row.bandId as InvestorBandId;
+      // Đọc đúng câu trả lời đã lưu; bậc cuối = bậc lưu (kể cả người dùng tự chọn bậc khác).
+      const fp = { ...fitProfileFromJ1(scoreProfile(row.answers, bandId)), constraints: [...row.constraints] };
+      const measured = channelsFor(await getChannelData());
+
+      // GRI chỉ là NGỮ CẢNH: thiếu/stale/tắt cờ → không thêm, ghi lý do.
+      const snap = await getGri();
+      const griKnown = snap.gri !== null && snap.gri !== undefined;
+      const info = griKnown ? griBand(snap.gri as number) : null;
+      const stale = !griKnown || snap.stale === true;
+      let note: string | null = null;
+      if (!row.griTiltEnabled) note = "Bạn đã tắt điều chỉnh theo GRI trong hồ sơ — không thêm ngữ cảnh GRI.";
+      else if (!griKnown) note = "Chưa có dữ liệu GRI — không thêm ngữ cảnh GRI.";
+      else if (stale) note = "Dữ liệu GRI đã cũ — không thêm ngữ cảnh GRI.";
+      const useGri = note === null && info !== null;
+      const res = fitChannels({
+        profile: fp,
+        channels: measured,
+        griBand: useGri ? { id: info!.id, label: info!.label } : null,
+        griTiltEnabled: useGri,
+      });
+      const body: ChannelFitResponse = {
+        profile: {
+          band: { id: row.bandId, label: band.label },
+          volTolerance: fp.volTolerance,
+          constraints: row.constraints,
+          griTiltEnabled: row.griTiltEnabled,
+        },
+        limits: { drawdownLimit: res.drawdownLimit, volLimit: res.volLimit },
+        gri: {
+          value: griKnown ? (snap.gri as number) : null,
+          date: snap.date ?? null,
+          bandId: info?.id ?? null,
+          bandLabel: info?.label ?? null,
+          stale,
+          contextApplied: useGri,
+          note,
+        },
+        items: res.items.map((i) => ({
+          id: i.id,
+          label: i.label,
+          fit: i.fit,
+          fitLabel: i.fitLabel,
+          reasons: i.reasons,
+          context: i.context,
+          measure: {
+            measured: i.measure.measured,
+            volAnn: i.measure.volAnn,
+            maxDrawdown: i.measure.maxDrawdown,
+            worstYear: i.measure.worstYear,
+            cagr: i.measure.cagr,
+            period: i.measure.period,
+            measureSource: i.measure.measureSource,
+            notes: i.measure.notes,
+            liquidity: i.measure.liquidity,
+            typicalCost: i.measure.typicalCost,
+            staticSource: i.measure.staticSource,
+            lockedTerm: i.measure.lockedTerm,
+            pastLabel: i.measure.pastLabel,
+          },
+        })),
+        staticUpdatedAt: CHANNELS_STATIC_UPDATED_AT,
+        pastLabel: res.pastLabel,
+        disclaimer: res.disclaimer,
+      };
+      return body;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      request.log.error({ err: msg }, "channel-fit failed");
+      return reply.status(500).send({ error: "Không tính được đặc tính các loại kênh" });
     }
   });
 

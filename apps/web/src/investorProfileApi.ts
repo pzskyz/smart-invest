@@ -1,6 +1,7 @@
 // Client API hồ sơ nhà đầu tư (J5a) — dùng chung cho trang Hồ sơ, trang Phân bổ và thẻ Dashboard.
 import type {
   InvestorProfileResponse,
+  ChannelFitResponse,
   MyAllocationGapResponse,
   MyAllocationResponse,
 } from "@smart-invest/shared";
@@ -42,6 +43,15 @@ export const investorApi = {
   myAllocationGap: async (): Promise<MyAllocationGapResponse | null> => {
     try {
       return await http<MyAllocationGapResponse>(`${API_BASE_URL}/api/my-allocation/gap`);
+    } catch (e) {
+      if (e instanceof HttpError && e.status === 404) return null;
+      throw e;
+    }
+  },
+  /** K1b — đặc tính 6 loại kênh × hồ sơ. null khi chưa có hồ sơ (404). */
+  channelFit: async (): Promise<ChannelFitResponse | null> => {
+    try {
+      return await http<ChannelFitResponse>(`${API_BASE_URL}/api/channel-fit`);
     } catch (e) {
       if (e instanceof HttpError && e.status === 404) return null;
       throw e;
