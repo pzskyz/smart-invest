@@ -88,6 +88,17 @@ describe("ChannelsPage", () => {
     expect(screen.getByTestId("channel-source-tien_gui").textContent).toContain("tại 2026-11-14");
   });
 
+  it("tiền gửi: năm lịch tệ nhất = '—' kèm chú thích không áp dụng (không '2026: 0,0%')", async () => {
+    seedAuth();
+    serve(RESP);
+    render(<ChannelsPage />);
+    const w = (await screen.findByTestId("channel-worst-tien_gui")).textContent ?? "";
+    expect(w).toContain("—");
+    expect(w).toContain("không áp dụng");
+    expect(w).not.toContain("2026");
+    expect(screen.getByTestId("channel-worst-vang").textContent).toBe("2021: −4,9%");
+  });
+
   it("kênh chưa đo ghi rõ 'Chưa đo — giả định', KHÔNG hiện số đo", async () => {
     seedAuth();
     serve(RESP);

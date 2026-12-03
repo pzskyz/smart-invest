@@ -232,7 +232,8 @@ function tienGuiMeasure(): ReturnType<typeof measureSeries> {
   return {
     volAnn: 0,
     maxDrawdown: 0,
-    worstYear: { year: Number(SAVINGS_RATES_UPDATED_AT.slice(0, 4)), ret: 0 },
+    // Lãi suất tham chiếu một thời điểm, không phải chuỗi lịch sử → không có "năm lịch tệ nhất"
+    worstYear: null,
     cagr: avg12m,
     measured: true,
     period: { startDate: SAVINGS_RATES_UPDATED_AT, endDate: SAVINGS_RATES_UPDATED_AT },

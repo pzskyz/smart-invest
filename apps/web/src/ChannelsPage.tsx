@@ -143,7 +143,13 @@ function ChannelCard({ item, staticUpdatedAt }: { item: Item; staticUpdatedAt: s
           </div>
           <div>
             <dt className="text-xs text-slate-400">Năm lịch tệ nhất</dt>
-            <dd className="tabular-nums">{m.worstYear ? `${m.worstYear.year}: ${signed(m.worstYear.ret)}` : "—"}</dd>
+            <dd className="tabular-nums" data-testid={`channel-worst-${item.id}`}>
+              {m.worstYear
+                ? `${m.worstYear.year}: ${signed(m.worstYear.ret)}`
+                : m.period && m.period.startDate === m.period.endDate
+                  ? "— (không áp dụng: lãi suất tham chiếu)"
+                  : "—"}
+            </dd>
           </div>
           <div>
             <dt className="text-xs text-slate-400">CAGR (quá khứ)</dt>

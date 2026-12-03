@@ -306,6 +306,11 @@ describe("K1a — đo trên dữ liệu thật", () => {
     expect(measureChannels(new Map()).filter((m) => m.measured).map((m) => m.id)).toEqual(["tien_gui"]);
   });
 
+  it("tiền gửi: worstYear = null (bảng lãi suất, không phải chuỗi lịch sử)", () => {
+    expect(get("tien_gui").worstYear).toBeNull();
+    expect(get("tien_gui").measured).toBe(true);
+  });
+
   it("tiền gửi dùng trung bình lãi 12 tháng của bảng tham chiếu", () => {
     const avg = SAVINGS_RATES.reduce((s, r) => s + r.term12m, 0) / SAVINGS_RATES.length / 100;
     expect(get("tien_gui").cagr).toBeCloseTo(avg, 10);
