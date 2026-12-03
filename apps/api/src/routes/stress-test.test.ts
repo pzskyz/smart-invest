@@ -9,10 +9,11 @@ import { hashPassword } from "../auth.js";
 import { createDb } from "../db/repo.js";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { uniqueTestDbName } from "../test-db.js";
 
 const HOST = "127.0.0.1:5533";
 const CREDENTIALS = "si:si_local_dev";
-const TEST_DB = "si_test";
+const TEST_DB = uniqueTestDbName();
 const ADMIN_URL = `postgresql://${CREDENTIALS}@${HOST}/postgres`;
 const TEST_URL = `postgresql://${CREDENTIALS}@${HOST}/${TEST_DB}`;
 const SECRET = "test-secret-for-b3n27-stress-1234";

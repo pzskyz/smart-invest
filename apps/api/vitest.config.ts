@@ -5,8 +5,9 @@ export default defineConfig({
     exclude: ["**/node_modules/**", "**/dist/**"],
     testTimeout: 30_000,
     hookTimeout: 30_000,
-    // Test DB dùng chung DB test `si_test` (tạo→migrate→test→DROP). Chạy tuần tự
-    // để hai file test không tranh chấp tạo/xóa DB cùng lúc.
+    // Mỗi file test tạo DB riêng `si_test_<pid>_<hex6>` (src/test-db.ts) → migrate → test →
+    // DROP, nên hai lượt chạy song song không đè nhau. Vẫn chạy tuần tự giữa các file để
+    // giảm tải kết nối/CPU lên một container Postgres.
     fileParallelism: false,
   },
 });

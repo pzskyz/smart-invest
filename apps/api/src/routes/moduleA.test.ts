@@ -4,12 +4,13 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { buildApp } from "../index.js";
 import { resetCafeFBoardCache } from "./moduleA.js";
 import { createDb } from "../db/repo.js";
+import { uniqueTestDbName } from "../test-db.js";
 
 // Test tích hợp 12 endpoint Module A — chạy trên DB test riêng `si_test`:
 // tạo từ container si-postgres, migrate, test, rồi XÓA DB (luật 0.10).
 const HOST = "127.0.0.1:5533";
 const CREDENTIALS = "si:si_local_dev";
-const TEST_DB = "si_test";
+const TEST_DB = uniqueTestDbName();
 const ADMIN_URL = `postgresql://${CREDENTIALS}@${HOST}/postgres`;
 const TEST_URL = `postgresql://${CREDENTIALS}@${HOST}/${TEST_DB}`;
 

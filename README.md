@@ -34,7 +34,7 @@ docker run -d --name si-postgres \
 ```
 
 - Migrations (drizzle-kit, thư mục `apps/api/drizzle`): `npm run db:generate -w apps/api` sinh từ `src/db/schema.ts`; `npm run db:migrate -w apps/api` áp vào DB.
-- Test DB: `npm run test:db -w apps/api` tự tạo DB `si_test` từ container, migrate, chạy test rồi **xóa DB** (luật 0.10).
+- Test DB: `npm run test:db -w apps/api` tự tạo DB `si_test_<pid>_<hex6>` (tên duy nhất mỗi lượt/mỗi file, nên chạy song song được) từ container, migrate, chạy test rồi **xóa DB** (luật 0.10).
 - `price_snapshot` là bảng **partition theo tháng** (`PARTITION BY RANGE (ts)`) kèm partition default; drizzle-kit chưa hỗ trợ khai báo partition nên phần này chỉnh trực tiếp trong SQL migration (migration đã commit thì bất biến — job định giá sau này sẽ tạo partition từng tháng khi cần).
 
 ## Cấu trúc

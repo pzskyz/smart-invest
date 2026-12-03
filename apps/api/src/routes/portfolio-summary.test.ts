@@ -6,10 +6,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../index.js";
 import { hashPassword } from "../auth.js";
 import { createDb } from "../db/repo.js";
+import { uniqueTestDbName } from "../test-db.js";
 
 const HOST = "127.0.0.1:5533";
 const CREDENTIALS = "si:si_local_dev";
-const TEST_DB = "si_test";
+const TEST_DB = uniqueTestDbName();
 const ADMIN_URL = `postgresql://${CREDENTIALS}@${HOST}/postgres`;
 const TEST_URL = `postgresql://${CREDENTIALS}@${HOST}/${TEST_DB}`;
 const SECRET = "test-secret-for-b3n32-summary-123";

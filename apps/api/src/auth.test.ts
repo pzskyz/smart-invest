@@ -5,12 +5,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { buildApp } from "./index.js";
 import { hashPassword, verifyPassword, verifyToken, signToken } from "./auth.js";
 import { createDb } from "./db/repo.js";
+import { uniqueTestDbName } from "./test-db.js";
 
 // Test tích hợp Auth/User MVP (B3-N16) — chạy trên DB test riêng `si_test`:
 // tạo từ container si-postgres, migrate 0000→0003, test, rồi XÓA DB (luật 0.10).
 const HOST = "127.0.0.1:5533";
 const CREDENTIALS = "si:si_local_dev";
-const TEST_DB = "si_test";
+const TEST_DB = uniqueTestDbName();
 const ADMIN_URL = `postgresql://${CREDENTIALS}@${HOST}/postgres`;
 const TEST_URL = `postgresql://${CREDENTIALS}@${HOST}/${TEST_DB}`;
 const SECRET = "test-secret-for-b3n16-12345678";

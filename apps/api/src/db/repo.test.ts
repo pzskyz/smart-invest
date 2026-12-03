@@ -17,12 +17,13 @@ import {
   listTransactions,
   updateAssetItem,
 } from "./repo.js";
+import { uniqueTestDbName } from "../test-db.js";
 
-// Test chạy trên DB test riêng `si_test`: tạo từ container si-postgres, migrate,
+// Test chạy trên DB test riêng `si_test_<pid>_<hex6>` (duy nhất mỗi lượt): tạo từ container si-postgres, migrate,
 // chạy test, rồi XÓA DB sau khi xong (luật 0.10 — không để rác DB test).
 const HOST = "127.0.0.1:5533";
 const CREDENTIALS = "si:si_local_dev";
-const TEST_DB = "si_test";
+const TEST_DB = uniqueTestDbName();
 const ADMIN_URL = `postgresql://${CREDENTIALS}@${HOST}/postgres`;
 const TEST_URL = `postgresql://${CREDENTIALS}@${HOST}/${TEST_DB}`;
 
