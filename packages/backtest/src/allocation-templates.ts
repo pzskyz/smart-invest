@@ -147,6 +147,11 @@ export function classesExcludedByConstraints(constraints: string[]): J2AssetClas
   return out;
 }
 
+/** Quy chuỗi giá USD sang VND: nhân close với tỷ giá USD/VND gần nhất (≤ ngày). K1 dùng lại cho vàng + crypto. */
+export function seriesInVnd(series: PriceSeries, usdvnd?: PriceSeries): PriceSeries {
+  return goldInVnd(series, usdvnd);
+}
+
 /** Giá vàng GC=F quy VND: nhân close với tỷ giá USD/VND gần nhất (≤ ngày) */
 function goldInVnd(gold: PriceSeries, usdvnd?: PriceSeries): PriceSeries {
   if (!usdvnd) return gold;

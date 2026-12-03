@@ -130,6 +130,29 @@ export {
   type J2PerClass,
 } from "./allocation-templates.js";
 export {
+  CHANNELS,
+  CHANNELS_STATIC_UPDATED_AT,
+  CHANNEL_FIT_DISCLAIMER,
+  DRAWDOWN_LIMITS,
+  CAN_NHAC_MULTIPLIER,
+  SHORT_HORIZON_WORST_YEAR,
+  GRI_CONTEXT_VOL,
+  FIT_LABEL_TEXT,
+  K1_PRICE_FILES,
+  measureChannels,
+  fitChannels,
+  fitProfileFromJ1,
+  type ChannelId,
+  type ChannelFitLabel,
+  type ChannelStatic,
+  type ChannelMeasure,
+  type ChannelFit,
+  type ChannelFitResult,
+  type FitProfile,
+  type FitInput,
+} from "./channel-fit.js";
+export { seriesInVnd } from "./allocation-templates.js";
+export {
   INVESTOR_QUESTIONS,
   INVESTOR_PROFILE_BANDS,
   INVESTOR_PROFILE_DISCLAIMER,

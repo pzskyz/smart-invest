@@ -11,6 +11,16 @@ describe("barrel exports dùng bởi scripts (B3-N43b)", () => {
     expect(barrel.YAHOO_REFRESH_TARGETS.length).toBeGreaterThan(0);
   });
 
+  it("K1a: channel-fit export qua barrel (measureChannels/fitChannels/CHANNELS...)", () => {
+    expect(typeof barrel.measureChannels).toBe("function");
+    expect(typeof barrel.fitChannels).toBe("function");
+    expect(typeof barrel.fitProfileFromJ1).toBe("function");
+    expect(Array.isArray(barrel.CHANNELS)).toBe(true);
+    expect(barrel.CHANNELS).toHaveLength(6);
+    expect(barrel.DRAWDOWN_LIMITS.can_bang).toBe(0.2);
+    expect(Array.isArray(barrel.K1_PRICE_FILES)).toBe(true);
+  });
+
   it("refreshProgressWarning là hàm", () => {
     expect(typeof barrel.refreshProgressWarning).toBe("function");
   });
