@@ -35,6 +35,22 @@ export const SECTOR_OVERLAP_SHARE = 0.4;
 export const STOCK_SCREEN_DISCLAIMER =
   "Bộ lọc so đặc tính QUÁ KHỨ của từng mã với ngưỡng hồ sơ của bạn — không xếp hạng, không phải tư vấn đầu tư, không dự báo giá. Kết quả quá khứ không đảm bảo tương lai.";
 
+/** Câu dẫn theo khẩu vị (trung tính — không khuyến nghị) */
+export const BAND_SCREEN_GUIDE: Record<InvestorBandId, string> = {
+  bao_thu:
+    "Khẩu vị Bảo thủ ưu tiên giữ vốn: biến động của cổ phiếu đơn lẻ thường vượt xa ngưỡng sụt giảm 5% của bậc này. Bảng dưới chỉ để tham khảo đặc tính.",
+  than_trong:
+    "Khẩu vị Thận trọng chấp nhận sụt giảm tối đa khoảng 10%: cổ phiếu đơn lẻ thường dao động mạnh hơn mức này. Bảng dưới chỉ để tham khảo đặc tính.",
+  can_bang:
+    "Khẩu vị Cân bằng chấp nhận sụt giảm tối đa khoảng 20%: nhiều mã đơn lẻ vượt ngưỡng; các LOẠI kênh đa dạng hoá (xem #/channels) thường gần ngưỡng hơn.",
+  tang_truong:
+    "Khẩu vị Tăng trưởng: so từng mã với ngưỡng sụt giảm 35%, beta và thanh khoản của bậc; lưu ý mức tập trung ngành với phần cổ phiếu bạn đang có.",
+  chu_dong:
+    "Khẩu vị Chủ động có ngưỡng rộng, vì vậy phần lớn mã nằm trong ngưỡng — nhãn chỉ so đặc tính quá khứ, không đánh giá chất lượng doanh nghiệp.",
+};
+/** Bậc hiển thị bảng thu gọn mặc định (cổ phiếu đơn lẻ ngoài khẩu vị chính) */
+export const SCREEN_COLLAPSED_BANDS: ReadonlySet<InvestorBandId> = new Set(["bao_thu", "than_trong"]);
+
 export type ScreenLabel = "trong_nguong" | "vuot_nguong" | "chua_du_du_lieu" | "loai_theo_rang_buoc";
 export const SCREEN_LABEL_TEXT: Record<ScreenLabel, string> = {
   trong_nguong: "Trong ngưỡng hồ sơ",
@@ -99,6 +115,10 @@ export interface ScreenResult {
   mySectorShares: Array<{ sector: string; share: number }>;
   /** Câu tóm tắt trung tính (vd không mã nào trong ngưỡng) — null khi không cần */
   summaryNote: string | null;
+  /** Câu dẫn theo khẩu vị */
+  guide: string;
+  /** "collapsed": bảng thu gọn mặc định (bậc thấp / không mã nào trong ngưỡng / ràng buộc loại) */
+  defaultView: "table" | "collapsed";
   disclaimer: string;
 }
 
@@ -300,6 +320,8 @@ export function screenStocks(input: ScreenInput): ScreenResult {
     counts,
     mySectorShares,
     summaryNote,
+    guide: BAND_SCREEN_GUIDE[profile.bandId],
+    defaultView: excluded || SCREEN_COLLAPSED_BANDS.has(profile.bandId) || counts.trong_nguong === 0 ? "collapsed" : "table",
     disclaimer: STOCK_SCREEN_DISCLAIMER,
   };
 }

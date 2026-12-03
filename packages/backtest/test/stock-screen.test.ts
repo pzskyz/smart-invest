@@ -185,6 +185,25 @@ describe("screenStocks", () => {
   });
 });
 
+describe("theo khẩu vị", () => {
+  const ds = days(400);
+  const idx = indexSeries(ds, 0.01);
+  const universe = [{ symbol: "AAA", exchange: "HOSE", sector: "Ngân hàng" }];
+  const prices = new Map([["AAA", stockFromIndex(ds, idx, 0.5)]]);
+  it("mỗi bậc có câu dẫn riêng; Bảo thủ/Thận trọng hoặc 0 mã trong ngưỡng → thu gọn; còn lại → bảng", () => {
+    const view = (bandId: FitProfile["bandId"], o: Partial<FitProfile> = {}) =>
+      screenStocks({ profile: profile({ bandId, ...o }), universe, prices, index: idx });
+    const guides = new Set((["bao_thu", "than_trong", "can_bang", "tang_truong", "chu_dong"] as const).map((b) => view(b).guide));
+    expect(guides.size).toBe(5);
+    expect(view("bao_thu").defaultView).toBe("collapsed");
+    expect(view("than_trong").defaultView).toBe("collapsed");
+    expect(view("chu_dong").defaultView).toBe("table");
+    expect(view("chu_dong", { volTolerance: 0.01 }).defaultView).toBe("collapsed"); // 0 mã trong ngưỡng
+    expect(view("chu_dong", { constraints: ["không cổ phiếu đơn lẻ"] }).defaultView).toBe("collapsed");
+    for (const g of guides) expect(g).not.toMatch(/(?<![\p{L}])(mua|bán|nên|khuyến nghị)(?![\p{L}])/iu);
+  });
+});
+
 describe("parse CSV", () => {
   it("universe + stocks + index", () => {
     const u = parseUniverseCsv("symbol,exchange,icb_code,sector,list_source,fetched_at\nfpt,HOSE,9537,Công nghệ,ssi-iboard,2026-12-03T14:00:00Z\n");

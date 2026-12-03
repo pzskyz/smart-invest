@@ -79,10 +79,24 @@ export default function StockScreenPage() {
   );
 }
 
+/** Tách chuỗi có "#/channels" thành text + link */
+function WithChannelsLink({ text }: { text: string }) {
+  const [a, b] = text.split("#/channels");
+  if (b === undefined) return <>{text}</>;
+  return (
+    <>
+      {a}
+      <a className="text-sky-300 underline" href="#/channels">
+        #/channels
+      </a>
+      {b}
+    </>
+  );
+}
+
 function Screen({ d }: { d: StockScreenResponse }) {
   const [filter, setFilter] = useState<Filter>("all");
-  const [open, setOpen] = useState<string | null>(null);
-  const shown = useMemo(() => d.items.filter((i) => filter === "all" || i.label === filter), [d.items, filter]);
+  const [expanded, setExpanded] = useState(d.defaultView === "table");
   const t = d.thresholds;
   return (
     <>
@@ -111,20 +125,36 @@ function Screen({ d }: { d: StockScreenResponse }) {
         </a>
       </div>
 
+      <p className="rounded bg-slate-800 p-3 text-sm text-slate-200" data-testid="screen-guide">
+        <WithChannelsLink text={d.guide} />
+      </p>
       {d.summaryNote && (
         <p className="rounded bg-slate-800 p-3 text-sm text-slate-200" data-testid="screen-summary">
-          {d.summaryNote.split("#/channels")[0]}
-          {d.summaryNote.includes("#/channels") && (
-            <>
-              <a className="text-sky-300 underline" href="#/channels">
-                #/channels
-              </a>
-              {d.summaryNote.split("#/channels")[1]}
-            </>
-          )}
+          <WithChannelsLink text={d.summaryNote} />
         </p>
       )}
 
+      {!expanded ? (
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="rounded border border-slate-600 bg-slate-900 px-4 py-2 text-sm text-slate-200"
+          data-testid="screen-expand"
+        >
+          Xem đặc tính {d.items.length} mã (tham khảo)
+        </button>
+      ) : (
+        <ScreenTable d={d} filter={filter} setFilter={setFilter} />
+      )}
+    </>
+  );
+}
+
+function ScreenTable({ d, filter, setFilter }: { d: StockScreenResponse; filter: Filter; setFilter: (f: Filter) => void }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const shown = useMemo(() => d.items.filter((i) => filter === "all" || i.label === filter), [d.items, filter]);
+  return (
+    <>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc theo nhãn">
         {FILTERS.map((f) => (
           <button

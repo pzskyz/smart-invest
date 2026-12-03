@@ -200,7 +200,7 @@ export function registerInvestorProfileRoutes(
     if (!parsed.success) {
       return reply.status(400).send({ error: "Body không hợp lệ", issues: parsed.error.issues });
     }
-    const { answers, constraints: extra = [], griTiltEnabled = true } = parsed.data;
+    const { answers, constraints: extra = [] } = parsed.data;
 
     // Đáp án phải đúng bộ câu hỏi: đủ câu, không câu lạ, option có thật.
     const problems: string[] = [];
@@ -224,6 +224,9 @@ export function registerInvestorProfileRoutes(
 
     const scored = scoreProfile(answers);
     const constraints = [...new Set([...scored.constraints, ...extra])];
+    // Không gửi griTiltEnabled → giữ lựa chọn đã lưu; hồ sơ MỚI mặc định TẮT nghiêng tự động
+    // (nghiên cứu 03/12: nghiêng GRI hằng tháng nhiễu, turnover ~4×, ngoài mẫu kém hơn).
+    const griTiltEnabled = parsed.data.griTiltEnabled ?? (await getInvestorProfile(db, userId))?.griTiltEnabled ?? false;
     const row = await upsertInvestorProfile(db, {
       userId,
       answers,

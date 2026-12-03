@@ -5,9 +5,11 @@ import { describe, expect, it } from "vitest";
 import {
   GRI_TILT_RULES,
   applyGriTilt,
+  clampToRanges,
   runGriTilt,
 } from "../src/gri-tilt.js";
 import { loadCsvDir } from "../src/csv-loader.js";
+import { ALLOCATION_TEMPLATES } from "../src/allocation-templates.js";
 
 const DATA_DIR = join(process.cwd(), "..", "..", "research", "data");
 const PRICE_FILES = ["vnindex.csv", "sp500.csv", "gold_gc.csv", "usdvnd.csv", "btc_usd.csv"];
@@ -122,7 +124,7 @@ describe("runGriTilt — guard + backtest có/không (dataset thật)", () => {
     expect(r.disclaimer).toContain("KHÔNG phải tư vấn đầu tư");
   });
 
-  it("AC4: Khủng hoảng phòng thủ mạnh hơn — tổng cổ phiếu giảm 20 điểm % + tiền gửi/vàng tăng", () => {
+  it("AC4: Khủng hoảng phòng thủ mạnh hơn — tổng cổ phiếu giảm (tối đa 20 điểm %, kẹp theo dải bậc) + tiền gửi/vàng tăng", () => {
     const r = runGriTilt({
       bandId: "tang_truong",
       griBandId: "khung_hoang",
@@ -131,10 +133,9 @@ describe("runGriTilt — guard + backtest có/không (dataset thật)", () => {
     expect(r.applied).toBe(true);
     const get = (ac: string) => r.adjustedWeights.find((w) => w.assetClass === ac)!.weight;
     const orig = (ac: string) => r.originalWeights.find((w) => w.assetClass === ac)!.weight;
-    expect(get("co_phieu_vn") + get("co_phieu_my")).toBeCloseTo(
-      orig("co_phieu_vn") + orig("co_phieu_my") - 20,
-      2,
-    );
+    const drop = orig("co_phieu_vn") + orig("co_phieu_my") - (get("co_phieu_vn") + get("co_phieu_my"));
+    expect(drop).toBeGreaterThan(5);
+    expect(drop).toBeLessThanOrEqual(20 + 1e-6);
     expect(get("tien_gui")).toBeGreaterThan(orig("tien_gui"));
     expect(get("vang")).toBeGreaterThan(orig("vang"));
     expect(Number.isFinite(r.backtestWith.cagr)).toBe(true);
@@ -168,5 +169,47 @@ describe("runGriTilt — guard + backtest có/không (dataset thật)", () => {
     ]) {
       expect(all).not.toContain(w);
     }
+  });
+});
+
+describe("J3 kẹp dải bậc (sửa 03/12 — trước đó 13/20 tổ hợp ra ngoài dải)", () => {
+  it("clampToRanges giữ tổng 100 và mọi lớp trong [min, max]", () => {
+    const ranges = [
+      { assetClass: "tien_gui" as const, min: 50, max: 70 },
+      { assetClass: "vang" as const, min: 10, max: 20 },
+      { assetClass: "co_phieu_vn" as const, min: 10, max: 30 },
+    ];
+    const out = clampToRanges(
+      [
+        { assetClass: "tien_gui", weight: 80 },
+        { assetClass: "vang", weight: 20 },
+        { assetClass: "co_phieu_vn", weight: 0 },
+      ],
+      ranges,
+    );
+    expect(out.reduce((s, x) => s + x.weight, 0)).toBeCloseTo(100, 6);
+    expect(out.find((x) => x.assetClass === "tien_gui")!.weight).toBe(70);
+    expect(out.find((x) => x.assetClass === "co_phieu_vn")!.weight).toBeGreaterThanOrEqual(10);
+  });
+
+  it("runGriTilt: mọi bậc × Nguy cơ cao/Khủng hoảng × có/không crypto → trong dải + tổng 100", () => {
+    for (const t of ALLOCATION_TEMPLATES)
+      for (const g of ["nguy_co_cao", "khung_hoang"] as const)
+        for (const constraints of [[], ["không crypto"]]) {
+          const r = runGriTilt({ bandId: t.bandId, griBandId: g, constraints, priceData: serieses });
+          expect(r.adjustedWeights.reduce((s, x) => s + x.weight, 0)).toBeCloseTo(100, 2);
+          for (const w of r.adjustedWeights) {
+            const range = t.ranges.find((x) => x.assetClass === w.assetClass)!;
+            expect(w.weight).toBeGreaterThanOrEqual(range.min - 1e-3);
+            expect(w.weight).toBeLessThanOrEqual(range.max + 1e-3);
+          }
+        }
+  });
+
+  it("khi phải kẹp → thêm 1 lý do có số + dải", () => {
+    const r = runGriTilt({ bandId: "chu_dong", griBandId: "khung_hoang", priceData: serieses });
+    const last = r.reasons[r.reasons.length - 1]!;
+    expect(last).toContain("Kẹp vào dải của bậc hồ sơ");
+    expect(last).toMatch(/dải \d+–\d+%/);
   });
 });

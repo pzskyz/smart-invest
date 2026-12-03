@@ -181,7 +181,34 @@ export function applyGriTilt(
 }
 
 /**
- * runGriTilt — đầy đủ: guard stale/công tắc → apply → backtest có/không.
+ * Kẹp weights (tổng 100) vào dải [min, max] của từng lớp, GIỮ tổng 100: kẹp → phần thừa/thiếu
+ * chia cho các lớp còn chỗ theo tỷ lệ khoảng trống, lặp tới khi ổn định. Lớp không có dải → [0, 100].
+ * Dải không khả thi (Σmin > 100 hoặc Σmax < 100) → kẹp hết mức có thể rồi chuẩn hoá. PURE.
+ */
+export function clampToRanges(
+  weights: Array<{ assetClass: J2AssetClass; weight: number }>,
+  ranges: Array<{ assetClass: J2AssetClass; min: number; max: number }>,
+): Array<{ assetClass: J2AssetClass; weight: number }> {
+  const lim = (c: J2AssetClass) => ranges.find((r) => r.assetClass === c) ?? { min: 0, max: 100 };
+  let w = weights.map((x) => ({ ...x }));
+  for (let iter = 0; iter < 50; iter++) {
+    w = w.map((x) => ({ ...x, weight: Math.min(lim(x.assetClass).max, Math.max(lim(x.assetClass).min, x.weight)) }));
+    const diff = 100 - w.reduce((s, x) => s + x.weight, 0);
+    if (Math.abs(diff) < 1e-9) break;
+    const slack = w.map((x) => (diff > 0 ? lim(x.assetClass).max - x.weight : x.weight - lim(x.assetClass).min));
+    const total = slack.reduce((s, v) => s + Math.max(0, v), 0);
+    if (total <= 1e-12) {
+      const sum = w.reduce((s, x) => s + x.weight, 0);
+      w = w.map((x) => ({ ...x, weight: sum > 0 ? (x.weight / sum) * 100 : 0 }));
+      break;
+    }
+    w = w.map((x, i) => ({ ...x, weight: x.weight + (diff * Math.max(0, slack[i]!)) / total }));
+  }
+  return w.map((x) => ({ ...x, weight: Number(x.weight.toFixed(4)) }));
+}
+
+/**
+ * runGriTilt — đầy đủ: guard stale/công tắc → apply → KẸP vào dải bậc → backtest có/không.
  */
 export function runGriTilt(input: GriTiltInput): GriTiltResult {
   const { bandId, griBandId, stale = false, enabled = true, constraints = [], priceData } = input;
@@ -204,8 +231,20 @@ export function runGriTilt(input: GriTiltInput): GriTiltResult {
       );
     } else {
       applied = true;
-      adjustedWeights = weights;
+      const ranges = ALLOCATION_TEMPLATES.find((x) => x.bandId === bandId)!.ranges;
+      adjustedWeights = clampToRanges(weights, ranges);
       reasons.push(...rules.map((r) => r.reason));
+      const clipped = adjustedWeights.filter((a) => Math.abs(a.weight - (weights.find((x) => x.assetClass === a.assetClass)?.weight ?? a.weight)) > 0.05);
+      if (clipped.length > 0) {
+        reasons.push(
+          `Kẹp vào dải của bậc hồ sơ: ${clipped
+            .map((a) => {
+              const r = ranges.find((x) => x.assetClass === a.assetClass);
+              return `${r?.label ?? a.assetClass} ${a.weight.toFixed(1).replace(".", ",")}% (dải ${r?.min ?? 0}–${r?.max ?? 100}%)`;
+            })
+            .join("; ")} — nghiêng theo GRI không đưa tỷ trọng ra ngoài dải bạn đã chọn.`,
+        );
+      }
     }
   }
 

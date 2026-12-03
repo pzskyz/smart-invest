@@ -74,7 +74,7 @@ describe("InvestorProfilePage — wizard (chưa có hồ sơ)", () => {
     const put = calls.find((c) => c.method === "PUT")!;
     expect(put.body).toEqual({
       answers: { q_muc_tieu: "tang_deu", q_thoi_han: "dai", q_rang_buoc: "khong_crypto" },
-      griTiltEnabled: true,
+      griTiltEnabled: false, // hồ sơ mới mặc định TẮT nghiêng GRI
     });
     expect(screen.getByTestId("profile-band").textContent).toBe("Cân bằng");
   });

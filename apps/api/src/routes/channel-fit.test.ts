@@ -153,7 +153,7 @@ describe("GET /api/channel-fit — 200", () => {
   });
 
   it("hai hồ sơ khác band (Bảo thủ vs Chủ động) → nhãn khác nhau, có lý do", async () => {
-    expect((await put(userB, { answers: answersAt(4) })).statusCode).toBe(200); // Chủ động, ">30%" → không có số vol
+    expect((await put(userB, { answers: answersAt(4), griTiltEnabled: true })).statusCode).toBe(200); // Chủ động, ">30%" → không có số vol; bật GRI (mặc định tắt)
     const a = await fit(userA);
     const b = await fit(userB);
     expect(b.profile.band.id).toBe("chu_dong");

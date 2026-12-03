@@ -118,6 +118,8 @@ export function registerStockScreenRoutes(app: FastifyInstance, db: Db, deps: St
         counts: res.counts,
         mySectorShares: res.mySectorShares,
         summaryNote: res.summaryNote,
+        guide: res.guide,
+        defaultView: res.defaultView,
         disclaimer: res.disclaimer,
       };
       return body;
