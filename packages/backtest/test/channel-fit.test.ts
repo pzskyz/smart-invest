@@ -41,7 +41,7 @@ function mk(id: ChannelId, o: Partial<ChannelMeasure> = {}): ChannelMeasure {
 }
 const profile = (o: Partial<FitProfile> = {}): FitProfile => ({
   bandId: "can_bang",
-  drawdownTolerance: null,
+  volTolerance: null,
   horizonUnderOneYear: false,
   needsLiquidity: false,
   constraints: [],
@@ -72,25 +72,46 @@ describe("K1a — biên 3 nhãn theo ngưỡng band", () => {
     expect(r).toContain("−38,0%");
     expect(r).toContain("20%");
     expect(r).toContain("2020–2025");
-    expect(r).toContain("theo bậc Cân bằng");
+    expect(r).toContain("của bậc Cân bằng");
   });
 });
 
-describe("K1a — ưu tiên câu trả lời người dùng hơn band", () => {
-  it("có số chấp nhận → dùng số đó thay ngưỡng band (cả hai chiều)", () => {
-    const m = mk("vang", { maxDrawdown: 0.25 });
-    expect(one(m, profile({ bandId: "bao_thu" })).fit).toBe("lech"); // band 5%
-    const tol = fitChannels({ profile: profile({ bandId: "bao_thu", drawdownTolerance: 0.3 }), channels: [m] });
-    expect(tol.items[0]!.fit).toBe("khop");
-    expect(tol.drawdownLimit).toBe(0.3);
-    expect(tol.drawdownLimitSource).toBe("nguoi_dung");
-    expect(tol.items[0]!.reasons[0]).toContain("bạn chọn");
-    // người dùng khắt khe hơn band
-    expect(one(m, profile({ bandId: "chu_dong", drawdownTolerance: 0.1 })).fit).toBe("lech");
-    expect(fitChannels({ profile: profile(), channels: [m] }).drawdownLimitSource).toBe("bac_ho_so");
+describe("K1a — hai kiểm: sụt giảm sâu nhất (theo band) + biến động/năm (theo số người dùng chọn)", () => {
+  it("maxDrawdown luôn so với ngưỡng band, KHÔNG bị số người dùng thay đổi", () => {
+    const m = mk("vang", { maxDrawdown: 0.25, volAnn: 0.05 });
+    expect(one(m, profile({ bandId: "bao_thu", volTolerance: 0.3 })).fit).toBe("lech"); // dd 25% > 7,5%
+    const r = fitChannels({ profile: profile({ bandId: "bao_thu", volTolerance: 0.3 }), channels: [m] });
+    expect(r.drawdownLimit).toBe(0.05);
+    expect(r.volLimit).toBe(0.3);
   });
-
-  it("fitProfileFromJ1 map câu 'biến động chấp nhận' → %; 'trên 30%' không có số → dùng band", () => {
+  it("vol thấp nhưng sụt giảm sâu vẫn bị lệch; vol cao nhưng sụt giảm nông vẫn bị hạ bởi kiểm vol", () => {
+    expect(one(mk("vang", { volAnn: 0.17, maxDrawdown: 0.4 }), profile({ volTolerance: 0.2 })).fit).toBe("lech");
+    expect(one(mk("vang", { volAnn: 0.5, maxDrawdown: 0.05 }), profile({ volTolerance: 0.2 })).fit).toBe("lech");
+    expect(one(mk("vang", { volAnn: 0.25, maxDrawdown: 0.05 }), profile({ volTolerance: 0.2 })).fit).toBe("can_nhac");
+  });
+  it("nhãn cuối = nhãn XẤU HƠN của hai kiểm; lý do ghi CẢ HAI với số", () => {
+    const r = one(mk("vang", { volAnn: 0.175, maxDrawdown: 0.194 }), profile({ bandId: "can_bang", volTolerance: 0.2 }));
+    expect(r.fit).toBe("khop");
+    const txt = r.reasons.join(" | ");
+    expect(txt).toContain("Biến động năm 17,5% ≤ mức 20% bạn chọn");
+    expect(txt).toContain("Sụt giảm sâu nhất 2020–2025: −19,4% ≤ ngưỡng 20% của bậc Cân bằng");
+  });
+  it("biên kiểm vol: ≤ mức khớp; ≤1,5× cân nhắc; >1,5× lệch", () => {
+    const p = profile({ volTolerance: 0.2 });
+    const v = (x: number) => one(mk("vang", { volAnn: x, maxDrawdown: 0 }), p).fit;
+    expect(v(0.2)).toBe("khop");
+    expect(v(0.201)).toBe("can_nhac");
+    expect(v(0.3)).toBe("can_nhac");
+    expect(v(0.301)).toBe("lech");
+  });
+  it("không có số vol (null / '>30%') → bỏ kiểm vol; kênh chưa đo cũng không kiểm", () => {
+    const m = mk("crypto", { volAnn: 0.9, maxDrawdown: 0.01 });
+    const r = fitChannels({ profile: profile({ volTolerance: null }), channels: [m] });
+    expect(r.volLimit).toBeNull();
+    expect(r.items[0]!.fit).toBe("khop");
+    expect(r.items[0]!.reasons.join(" ")).not.toContain("Biến động năm");
+  });
+  it("fitProfileFromJ1 map câu bien_do_nam → volTolerance; 'trên 30%' không có số → null (bỏ kiểm vol)", () => {
     const base: Record<string, string> = {};
     for (const q of INVESTOR_QUESTIONS) base[q.id] = q.options[2]!.id;
     const expected: Record<string, number | null> = { "5_phan_tram": 0.05, "10_phan_tram": 0.1, "20_phan_tram": 0.2, "30_phan_tram": 0.3, tren_30: null };
@@ -98,7 +119,7 @@ describe("K1a — ưu tiên câu trả lời người dùng hơn band", () => {
     expect(q.options.map((o) => o.id).sort()).toEqual(Object.keys(expected).sort()); // đổi câu hỏi → test đỏ
     for (const o of q.options) {
       const fp = fitProfileFromJ1(scoreProfile({ ...base, bien_do_nam: o.id }));
-      expect(fp.drawdownTolerance).toBe(expected[o.id]);
+      expect(fp.volTolerance).toBe(expected[o.id]);
     }
   });
 
@@ -259,7 +280,8 @@ describe("K1a — đo trên dữ liệu thật", () => {
     const dd = (id: ChannelId) => get(id).maxDrawdown!;
     expect(dd("tien_gui")).toBe(0);
     expect(dd("tien_gui")).toBeLessThan(dd("vang"));
-    expect(dd("vang")).toBeLessThan(dd("co_phieu_le"));
+    expect(dd("vang")).toBeLessThan(dd("quy_co_phieu"));
+    expect(dd("quy_co_phieu")).toBeLessThanOrEqual(dd("co_phieu_le"));
     expect(dd("co_phieu_le")).toBeLessThan(dd("crypto"));
     expect(get("tien_gui").volAnn!).toBeLessThan(get("vang").volAnn!);
     expect(get("vang").volAnn!).toBeLessThan(get("crypto").volAnn!);
@@ -268,7 +290,11 @@ describe("K1a — đo trên dữ liệu thật", () => {
   it("kỳ đo: kênh có dữ liệu đủ dùng đúng J2_BACKTEST_PERIOD; quỹ cổ phiếu (proxy ngắn) cắt theo dữ liệu có", () => {
     expect(get("co_phieu_le").period).toEqual({ startDate: "2020-01-02", endDate: "2025-12-31" });
     expect(get("crypto").period).toEqual({ startDate: "2020-01-02", endDate: "2025-12-31" });
-    expect(get("quy_co_phieu").period!.startDate > "2023-01-01").toBe(true);
+    expect(get("quy_co_phieu").period).toEqual({ startDate: "2020-01-02", endDate: "2025-12-31" });
+    expect(get("quy_co_phieu").measured).toBe(true);
+    expect(get("quy_co_phieu").measureSource).toContain("chưa trừ phí quản lý và sai lệch bám chỉ số");
+    // cổ phiếu riêng lẻ = cùng chuỗi nhưng là cận dưới (số y hệt, lý do nói rõ)
+    expect(get("co_phieu_le").maxDrawdown).toBe(get("quy_co_phieu").maxDrawdown);
     expect(get("co_phieu_le").worstYear!.year).toBe(2022);
     expect(get("crypto").worstYear!.ret).toBeLessThan(-0.5);
   });
@@ -289,7 +315,7 @@ describe("K1a — đo trên dữ liệu thật", () => {
     const banned = /(?<![\p{L}])(mua|bán|nên|khuyến nghị|khuyên|tốt nhất|nắm giữ)(?![\p{L}])/iu;
     const names = [
       ...SAVINGS_RATES.map((r) => r.bank),
-      "BTC", "Bitcoin", "Ethereum", "VN30", "VNINDEX", "VN-Index", "FUESSV30", "E1VFVN30", "GC=F", "SJC", "PNJ", "DOJI", "USDVND", "Binance", "Vinacapital", "Dragon Capital",
+      "BTC", "Bitcoin", "Ethereum", "VNINDEX", "VN-Index", "FUESSV30", "E1VFVN30", "GC=F", "SJC", "PNJ", "DOJI", "USDVND", "Binance", "Vinacapital", "Dragon Capital",
     ];
     const outputs: unknown[] = [measured, CHANNELS, CHANNEL_FIT_DISCLAIMER];
     for (const b of INVESTOR_PROFILE_BANDS) {

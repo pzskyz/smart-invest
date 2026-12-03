@@ -109,8 +109,8 @@ export const CHANNELS: ChannelStatic[] = [
     liquidity: "ETF: khớp trong phiên (T+2); quỹ mở: thường T+2 đến T+4",
     typicalCost: "Phí quản lý khoảng 0,5–2,0%/năm, cộng phí giao dịch/rút",
     staticSource: STATIC_SOURCE,
-    measureSource: "Chuỗi giá một quỹ hoán đổi theo rổ cổ phiếu vốn hoá lớn (proxy, kỳ đo ngắn hơn các kênh khác)",
-    notes: ["Số đo dùng một chuỗi proxy, không đại diện cho mọi quỹ; kỳ dữ liệu ngắn hơn, vì vậy số sụt giảm có thể chưa gồm giai đoạn xấu hơn."],
+    measureSource: "Chỉ số VN30 (quỹ bám chỉ số) — chưa trừ phí quản lý và sai lệch bám chỉ số",
+    notes: ["Đo trên chỉ số mà quỹ bám theo, không phải giá trị quỹ thật: chưa trừ phí quản lý và sai lệch bám chỉ số; quỹ chủ động có thể khác."],
   },
   {
     id: "co_phieu_le",
@@ -150,7 +150,6 @@ export const K1_PRICE_FILES = [
   "gold_gc.csv",
   "usdvnd.csv",
   "vn30.csv",
-  "vn30-etf-proxy.csv",
 ];
 
 export interface ChannelMeasure extends ChannelStatic {
@@ -246,7 +245,7 @@ function pick(priceData: Map<string, PriceSeries>, ticker: string): PriceSeries 
 
 /**
  * measureChannels — đo 6 loại kênh trên priceData (PURE; KHÔNG fetch).
- * Cần các ticker: BTC, GC=F, USDVND, VN30, FUESSV30 (xem K1_PRICE_FILES). Thiếu chuỗi → kênh đó measured=false.
+ * Cần các ticker: BTC, GC=F, USDVND, VN30 (xem K1_PRICE_FILES). Thiếu chuỗi → kênh đó measured=false.
  */
 export function measureChannels(priceData: Map<string, PriceSeries>): ChannelMeasure[] {
   const usd = pick(priceData, "USDVND");
@@ -255,7 +254,7 @@ export function measureChannels(priceData: Map<string, PriceSeries>): ChannelMea
   const by: Record<ChannelId, ReturnType<typeof measureSeries>> = {
     tien_gui: tienGuiMeasure(),
     quy_trai_phieu: measureSeries(undefined),
-    quy_co_phieu: measureSeries(pick(priceData, "FUESSV30")),
+    quy_co_phieu: measureSeries(pick(priceData, "VN30")),
     co_phieu_le: measureSeries(pick(priceData, "VN30")),
     vang: measureSeries(toVnd(pick(priceData, "GC=F"))),
     crypto: measureSeries(toVnd(pick(priceData, "BTC"))),
@@ -267,8 +266,8 @@ export function measureChannels(priceData: Map<string, PriceSeries>): ChannelMea
 
 export interface FitProfile {
   bandId: InvestorBandId;
-  /** Mức sụt giảm tối đa người dùng chấp nhận (tỷ lệ) nếu trả lời có số; null → dùng ngưỡng theo bậc */
-  drawdownTolerance: number | null;
+  /** Mức BIẾN ĐỘNG/NĂM người dùng chấp nhận (tỷ lệ) nếu trả lời có số; null → bỏ kiểm biến động */
+  volTolerance: number | null;
   /** Thời hạn giữ dưới 1 năm */
   horizonUnderOneYear: boolean;
   /** Có thể cần rút tiền sớm/thường xuyên */
@@ -277,7 +276,7 @@ export interface FitProfile {
   constraints: string[];
 }
 
-/** option "biên độ chấp nhận" (câu bien_do_nam) → tỷ lệ; "trên 30%" không có số cụ thể → null */
+/** option câu bien_do_nam (biến động/năm chấp nhận) → tỷ lệ; "trên 30%" không có số cụ thể → null */
 const TOLERANCE_BY_OPTION: Record<string, number | null> = {
   "5_phan_tram": 0.05,
   "10_phan_tram": 0.1,
@@ -292,7 +291,7 @@ export function fitProfileFromJ1(result: InvestorProfileResult): FitProfile {
   const tolOpt = a["bien_do_nam"];
   return {
     bandId: result.band.id,
-    drawdownTolerance: tolOpt !== undefined ? (TOLERANCE_BY_OPTION[tolOpt] ?? null) : null,
+    volTolerance: tolOpt !== undefined ? (TOLERANCE_BY_OPTION[tolOpt] ?? null) : null,
     horizonUnderOneYear: a["thoi_han"] === "duoi_1_nam",
     needsLiquidity: a["thanh_khoan"] === "thuong_xuyen" || a["thanh_khoan"] === "nhieu_lan",
     constraints: [...result.constraints],
@@ -314,9 +313,10 @@ export interface ChannelFit {
 export interface ChannelFitResult {
   bandId: InvestorBandId;
   bandLabel: string;
-  /** Ngưỡng sụt giảm dùng + nguồn của ngưỡng */
+  /** Ngưỡng sụt giảm sâu nhất theo bậc */
   drawdownLimit: number;
-  drawdownLimitSource: "nguoi_dung" | "bac_ho_so";
+  /** Mức biến động/năm người dùng chọn (null = không kiểm) */
+  volLimit: number | null;
   items: ChannelFit[];
   disclaimer: string;
   pastLabel: string;
@@ -358,9 +358,9 @@ export function fitChannels(input: FitInput): ChannelFitResult {
   const { profile, channels } = input;
   const band = INVESTOR_PROFILE_BANDS.find((b) => b.id === profile.bandId);
   if (!band) throw new Error(`Bậc không tồn tại: ${profile.bandId}`);
-  const fromUser = profile.drawdownTolerance !== null && profile.drawdownTolerance !== undefined;
-  const limit = fromUser ? profile.drawdownTolerance! : DRAWDOWN_LIMITS[profile.bandId];
-  const limitSrc = fromUser ? "bạn chọn ở câu biến động chấp nhận" : `theo bậc ${band.label}`;
+  const limit = DRAWDOWN_LIMITS[profile.bandId];
+  const limitSrc = `bậc ${band.label}`;
+  const volLimit = profile.volTolerance ?? null;
   const excluded = excludedChannels(profile.constraints);
 
   const items: ChannelFit[] = channels.map((m) => {
@@ -384,19 +384,37 @@ export function fitChannels(input: FitInput): ChannelFitResult {
       reasons.push("Chưa đo được: bộ dữ liệu chưa có chuỗi cho loại này; đặc tính là giả định có nhãn, do đó nhãn tối đa là Cân nhắc.");
     } else {
       const dd = m.maxDrawdown;
+      let ddFit: ChannelFitLabel;
       if (dd <= limit + EPS) {
-        fit = "khop";
-        reasons.push(`Sụt giảm sâu nhất ${per}: ${neg(dd)} ≤ ngưỡng ${pct(limit)} (${limitSrc}).`);
+        ddFit = "khop";
+        reasons.push(`Sụt giảm sâu nhất ${per}: ${neg(dd)} ≤ ngưỡng ${pct(limit)} của ${limitSrc}.`);
       } else if (dd <= limit * CAN_NHAC_MULTIPLIER + EPS) {
-        fit = "can_nhac";
+        ddFit = "can_nhac";
         reasons.push(
-          `Sụt giảm sâu nhất ${per}: ${neg(dd)} vượt ngưỡng ${pct(limit)} (${limitSrc}) nhưng trong 1,5× ngưỡng (${pct(limit * CAN_NHAC_MULTIPLIER, 1)}).`,
+          `Sụt giảm sâu nhất ${per}: ${neg(dd)} vượt ngưỡng ${pct(limit)} của ${limitSrc} nhưng trong 1,5× ngưỡng (${pct(limit * CAN_NHAC_MULTIPLIER, 1)}).`,
         );
       } else {
-        fit = "lech";
+        ddFit = "lech";
         reasons.push(
-          `Sụt giảm sâu nhất ${per}: ${neg(dd)} > 1,5× ngưỡng (${pct(limit * CAN_NHAC_MULTIPLIER, 1)}; ngưỡng ${pct(limit)} ${limitSrc}).`,
+          `Sụt giảm sâu nhất ${per}: ${neg(dd)} > 1,5× ngưỡng (${pct(limit * CAN_NHAC_MULTIPLIER, 1)}; ngưỡng ${pct(limit)} của ${limitSrc}).`,
         );
+      }
+      fit = ddFit;
+      if (volLimit !== null && m.volAnn !== null) {
+        const v = m.volAnn;
+        let vFit: ChannelFitLabel;
+        if (v <= volLimit + EPS) {
+          vFit = "khop";
+          reasons.push(`Biến động năm ${pct(v, 1)} ≤ mức ${pct(volLimit)} bạn chọn.`);
+        } else if (v <= volLimit * CAN_NHAC_MULTIPLIER + EPS) {
+          vFit = "can_nhac";
+          reasons.push(`Biến động năm ${pct(v, 1)} vượt mức ${pct(volLimit)} bạn chọn nhưng trong 1,5× (${pct(volLimit * CAN_NHAC_MULTIPLIER, 1)}).`);
+        } else {
+          vFit = "lech";
+          reasons.push(`Biến động năm ${pct(v, 1)} > 1,5× mức ${pct(volLimit)} bạn chọn (${pct(volLimit * CAN_NHAC_MULTIPLIER, 1)}).`);
+        }
+        // nhãn cuối = nhãn XẤU HƠN của hai kiểm
+        if (ORDER.indexOf(vFit) < ORDER.indexOf(fit)) fit = vFit;
       }
     }
 
@@ -436,7 +454,7 @@ export function fitChannels(input: FitInput): ChannelFitResult {
     bandId: profile.bandId,
     bandLabel: band.label,
     drawdownLimit: limit,
-    drawdownLimitSource: fromUser ? "nguoi_dung" : "bac_ho_so",
+    volLimit,
     items,
     disclaimer: CHANNEL_FIT_DISCLAIMER,
     pastLabel: J2_PAST_LABEL,
