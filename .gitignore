@@ -9,3 +9,6 @@ dist/
 
 # B3-N33 — DB dumps (backup-db.sh); file nhị phân lớn, KHÔNG commit
 backups/
+
+# Bản zip sao lưu dữ liệu tạm (BA tạo 03/12) — file nhị phân trùng research/data, KHÔNG commit
+research/*.zip
