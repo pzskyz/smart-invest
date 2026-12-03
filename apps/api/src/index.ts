@@ -17,6 +17,7 @@ import { registerLifeStageRoutes } from "./routes/life-stage.js";
 import { registerWeeklyDigestRoutes } from "./routes/weekly-digest.js";
 import { registerInvestorProfileRoutes, type InvestorProfileDeps } from "./routes/investor-profile.js";
 import { registerAuth } from "./auth.js";
+import type { QuoteFetcher } from "./quotes.js";
 import { registerAudit } from "./audit.js";
 import { registerMeRoutes } from "./routes/me.js";
 import { createDb, type Db } from "./db/repo.js";
@@ -32,6 +33,8 @@ export function buildApp(
     /** Thư mục dữ liệu nghiên cứu cho các route ĐỌC research/data (gri, stress-test, portfolio…).
      * Mặc định research/data thật; test PHẢI truyền thư mục tạm (mkdtemp). */
     dataDir?: string;
+    /** Nguồn giá cho làm mới định giá thị trường — test truyền hàm giả (không gọi mạng). */
+    fetchQuote?: QuoteFetcher;
   } = {},
 ): FastifyInstance {
   const app = Fastify({ logger: true });
@@ -119,7 +122,7 @@ export function buildApp(
     registerRiskXrayRoutes(instance, db, { dataDir: deps.dataDir });
 
     // B3-N32: P0 multi-currency — GET /api/portfolio/summary (quy đổi VND)
-    registerPortfolioSummaryRoutes(instance, db, { dataDir: deps.dataDir });
+    registerPortfolioSummaryRoutes(instance, db, { dataDir: deps.dataDir, fetchQuote: deps.fetchQuote });
   });
 
   return app;

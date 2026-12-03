@@ -26,6 +26,7 @@ export const AUDITED_ROUTES: Record<string, string> = {
   "PATCH /api/transactions/:id": "transaction",
   "DELETE /api/transactions/:id": "transaction",
   "POST /api/price-snapshots": "price_snapshot",
+  "POST /api/portfolio/refresh-prices": "price_snapshot",
   "POST /api/import/commit": "import",
   "PUT /api/investor-profile": "investor_profile",
   "DELETE /api/investor-profile": "investor_profile",

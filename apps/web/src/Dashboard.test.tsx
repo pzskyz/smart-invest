@@ -500,3 +500,59 @@ describe("Dashboard — card GRI (B2-N14)", () => {
 });
 
 
+
+// si-market-valuation: thẻ tổng hiển thị giá trị ước tính + vốn + căn cứ; làm mới giá cập nhật số.
+describe("Dashboard — định giá thị trường (si-market-valuation)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const market = (total: number, staleCount: number) => ({
+    totalVND: total,
+    netInvestedVND: 100_000_000,
+    diffVND: total - 100_000_000,
+    staleCount,
+    byBasis: {
+      price_snapshot: { count: 1, valueVND: total - 50_000_000 },
+      revaluation: { count: 0, valueVND: 0 },
+      net_invested: { count: 1, valueVND: 50_000_000 },
+    },
+    label: "Giá trị ước tính … — tham khảo, không phải tư vấn đầu tư.",
+  });
+
+  it("hiện giá trị ước tính, vốn đã bỏ vào, chênh lệch, căn cứ, cảnh báo cũ; bấm làm mới → POST + cập nhật", async () => {
+    const fn = mockFetch((url, init) => {
+      if (url.endsWith("/api/asset-classes")) return CLASSES;
+      if (url.includes("/api/asset-groups")) return GROUPS;
+      if (url.includes("/api/asset-items/1/transactions")) return [tx(1, "buy", "1", "50000000")];
+      if (url.includes("/api/asset-items/2/transactions")) return [tx(2, "buy", "1", "50000000")];
+      if (url.includes("/api/asset-items")) return ITEMS;
+      if (url.includes("/api/portfolio/refresh-prices") && init?.method === "POST")
+        return { refreshed: [{ symbol: "AAA" }], failed: [{ symbol: "ZZZ", error: "x" }], market: market(140_000_000, 0) };
+      if (url.includes("/api/portfolio/summary"))
+        return {
+          totalVND: 100_000_000,
+          byCurrency: [{ currency: "VND", amount: 100_000_000, amountVND: 100_000_000 }],
+          unpriced: [],
+          market: market(120_000_000, 1),
+          meta: { valuationBasis: "net_invested", valuationBasisLabel: "Theo vốn đã bỏ vào, chưa theo giá thị trường." },
+          disclaimer: "",
+        };
+      return [];
+    });
+    render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
+    const box = await screen.findByTestId("market-valuation");
+    expect(screen.getByTestId("total-value").textContent).toMatch(/120[.,]000[.,]000/);
+    expect(box.textContent).toMatch(/Vốn đã bỏ vào: 100[.,]000[.,]000/);
+    expect(screen.getByTestId("market-diff").textContent).toMatch(/^\+20[.,]000[.,]000/);
+    expect(screen.getByTestId("market-basis").textContent).toContain("1 khoản theo giá thị trường");
+    expect(screen.getByTestId("market-stale").textContent).toContain("1 khoản");
+    expect(box.textContent).toContain("không phải tư vấn đầu tư");
+    expect(box.textContent).not.toMatch(/\b(mua|bán|nên|khuyến nghị)\b/i);
+
+    fireEvent.click(screen.getByTestId("refresh-prices"));
+    await waitFor(() => expect(screen.getByTestId("total-value").textContent).toMatch(/140[.,]000[.,]000/));
+    expect(screen.queryByTestId("market-stale")).toBeNull();
+    expect(screen.getByTestId("refresh-note").textContent).toContain("ZZZ");
+    const post = fn.mock.calls.find((c) => String(c[0]).includes("refresh-prices"));
+    expect(post?.[1]?.method).toBe("POST");
+  });
+});

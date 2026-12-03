@@ -27,6 +27,7 @@ import {
   updateTransaction,
   type Db,
 } from "../db/repo.js";
+import { fetchQuoteMultiSource, resetCafeFBoardCache } from "../quotes.js";
 import { canAccessGroup, canAccessItem, canAccessTransaction, resolveUser } from "../ownership.js";
 
 function error400(reply: FastifyReply, message: string) {
@@ -63,134 +64,8 @@ const ListItemsQuerySchema = z
   });
 const ListSnapshotsQuerySchema = z.object({ symbol: z.string().min(1) });
 
-// Fetch giá hiện tại từ FireAnt API (lấy phiên gần nhất)
-// Token đọc từ process.env.FIREANT_TOKEN — KHÔNG hardcode.
-async function fetchFireAntQuote(symbol: string): Promise<{ price: string; source: string } | null> {
-  const token = process.env.FIREANT_TOKEN;
-  if (!token) {
-    throw new Error("FIREANT_TOKEN chưa set — cần token để lấy giá thật");
-  }
-  // restv2.fireant.vn/symbols/{SYMBOL}/historical-quotes?limit=1
-  // → mảng JSON, phần tử cuối = phiên gần nhất, field priceClose
-  const url = `https://restv2.fireant.vn/symbols/${encodeURIComponent(symbol)}/historical-quotes?limit=1`;
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!res.ok) {
-    throw new Error(`FireAnt API lỗi: HTTP ${res.status}`);
-  }
-  const rows = (await res.json()) as Array<{ priceClose: string }>;
-  if (!Array.isArray(rows) || rows.length === 0) return null;
-  return { price: rows[rows.length - 1].priceClose, source: "fireant" };
-}
-
-// Fallback: Fetch giá hiện tại từ CafeF bangGia JSON (không cần auth)
-// API: https://banggia.cafef.vn/stockhandler.ashx?center={1|2}&index=false
-//   center=1 = HOSE, center=2 = HNX, field "a" = ticker, field "l" = giá khớp (đơn vị: nghìn VND)
-//   → nhân 1000 để ra giá VND nguyên (khớp price_snapshot.price vẫn lưu VND nguyên)
-//
-// B2-N12: load TOÀN BỘ board (HOSE 400 + HNX ~307 ticker) 1 lần rồi tra cứu
-// in-memory, cache TTL 60s — nhiều user liên tiếp vẫn chỉ ≤2 request/phút tới
-// CafeF, và mọi ticker VN (kể cả ticker lạ) đều quote được.
-
-const CAFE_F_BOARD_TTL_MS = 60_000;
-
-let cafeFBoard: { rows: Array<{ a?: string; l?: number }>; fetchedAt: number } | null = null;
-
-async function fetchCafeFBoard(): Promise<Array<{ a?: string; l?: number }>> {
-  if (cafeFBoard && Date.now() - cafeFBoard.fetchedAt < CAFE_F_BOARD_TTL_MS) {
-    return cafeFBoard.rows;
-  }
-  const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const rows: Array<{ a?: string; l?: number }> = [];
-  for (const center of ["1", "2"]) {
-    try {
-      const url = `https://banggia.cafef.vn/stockhandler.ashx?center=${center}&index=false&curTime=${dateStr}`;
-      const res = await fetch(url, {
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36",
-          "Accept": "application/json, text/plain, */*",
-        },
-      });
-      if (!res.ok) continue;
-      const arr = (await res.json()) as Array<{ a?: string; l?: number }>;
-      if (Array.isArray(arr)) rows.push(...arr);
-    } catch {
-      // thử center kế tiếp
-    }
-  }
-  // Chỉ cache khi lấy được ít nhất 1 center — tránh cache rỗng 60s khi CafeF lỗi nhất thời.
-  if (rows.length > 0) {
-    cafeFBoard = { rows, fetchedAt: Date.now() };
-  }
-  return rows;
-}
-
-async function fetchVietStockQuote(symbol: string): Promise<{ price: string; source: string } | null> {
-  const sym = symbol.toUpperCase();
-  const rows = await fetchCafeFBoard();
-  const row = rows.find((d) => d?.a === sym);
-  if (row && typeof row.l === "number" && row.l > 0) {
-    // "l" = nghìn VND → VND nguyên (vd 12.9 -> 12,900)
-    return { price: String(Math.round(row.l * 1000)), source: "cafef" };
-  }
-  return null;
-}
-
-/** Test helper: xóa cache board CafeF (vitest cần cache sạch giữa các test). */
-export function resetCafeFBoardCache(): void {
-  cafeFBoard = null;
-}
-
-// CoinGecko free API (không key): ticker crypto → CoinGecko id.
-// Giữ map nhỏ 5-10 coin phổ biến; mã lạ → null (route trả 404).
-const COINGECKO_IDS: Record<string, string> = {
-  BTC: "bitcoin",
-  ETH: "ethereum",
-  USDT: "tether",
-  BNB: "binancecoin",
-  SOL: "solana",
-  XRP: "ripple",
-  ADA: "cardano",
-  DOGE: "dogecoin",
-};
-
-// Giá crypto theo USD (item crypto có qty theo coin, price theo USD theo
-// CLASS_DEFAULTS — KHÔNG tự quy VND). Endpoint free:
-// GET /api/v3/simple/price?ids={id}&vs_currencies=usd
-async function fetchCoinGeckoQuote(symbol: string): Promise<{ price: string; source: string } | null> {
-  const id = COINGECKO_IDS[symbol.toUpperCase()];
-  if (!id) return null;
-  const url = `https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(id)}&vs_currencies=usd`;
-  const res = await fetch(url, {
-    headers: {
-      "User-Agent": "Mozilla/5.0",
-      "Accept": "application/json",
-    },
-  });
-  if (!res.ok) return null;
-  const body = (await res.json()) as Record<string, { usd?: number }>;
-  const usd = body[id]?.usd;
-  if (typeof usd !== "number" || usd <= 0) return null;
-  return { price: String(usd), source: "coingecko" };
-}
-
-// Cố gắng lấy giá từ nhiều nguồn: FireAnt (nếu có token) → CafeF → CoinGecko
-async function fetchQuoteMultiSource(symbol: string): Promise<{ price: string; source: string } | null> {
-  // Thử FireAnt trước nếu có token
-  if (process.env.FIREANT_TOKEN) {
-    try {
-      return await fetchFireAntQuote(symbol);
-    } catch (e) {
-      console.warn(`FireAnt failed for ${symbol}:`, e instanceof Error ? e.message : e);
-    }
-  }
-  // Fallback 1: CafeF (cổ phiếu VN — sẽ miss với crypto)
-  const cafef = await fetchVietStockQuote(symbol);
-  if (cafef) return cafef;
-  // Fallback 2: CoinGecko (crypto free, không key)
-  return fetchCoinGeckoQuote(symbol);
-}
+/** Giữ export cũ cho test. */
+export { resetCafeFBoardCache };
 
 export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
   // 1. GET /api/asset-classes

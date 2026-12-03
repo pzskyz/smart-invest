@@ -1,0 +1,163 @@
+// si-market-valuation — định giá thị trường: 3 căn cứ (snapshot / định giá lại / vốn đã bỏ vào),
+// cờ cũ, quy đổi USD, làm mới giá (nguồn giá giả — không gọi mạng).
+import { promises as fs } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { Pool } from "pg";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildApp } from "../index.js";
+import { hashPassword } from "../auth.js";
+import { createDb } from "../db/repo.js";
+import { uniqueTestDbName } from "../test-db.js";
+import type { QuoteFetcher } from "../quotes.js";
+
+const HOST = "127.0.0.1:5533";
+const CREDENTIALS = "si:si_local_dev";
+const TEST_DB = uniqueTestDbName();
+const ADMIN_URL = `postgresql://${CREDENTIALS}@${HOST}/postgres`;
+const TEST_URL = `postgresql://${CREDENTIALS}@${HOST}/${TEST_DB}`;
+const RATE = 25_000;
+
+let adminPool: Pool;
+let pool: Pool;
+let app: ReturnType<typeof buildApp>;
+let tmpData = "";
+let token = "";
+const ids: Record<string, number> = {};
+const quoteCalls: string[] = [];
+
+const fakeQuote: QuoteFetcher = async (symbol) => {
+  quoteCalls.push(symbol);
+  if (symbol === "AAA") return { price: "20000", source: "gia-test" };
+  if (symbol === "ZZZ") throw new Error("nguồn giá lỗi");
+  return null; // BTC: không có giá
+};
+
+type Market = {
+  totalVND: number;
+  netInvestedVND: number;
+  diffVND: number;
+  staleCount: number;
+  byBasis: Record<string, { count: number; valueVND: number }>;
+  items: Array<{ itemId: number; basis: string; qtyHeld: number; price: number | null; stale: boolean; valueNative: number; valueVND: number | null; netInvestedVND: number | null; asOf: string | null }>;
+  label: string;
+};
+
+beforeAll(async () => {
+  process.env.APP_TOKEN_SECRET = "test-secret-market-valuation-1";
+  adminPool = new Pool({ connectionString: ADMIN_URL });
+  await adminPool.query(`DROP DATABASE IF EXISTS ${TEST_DB}`);
+  await adminPool.query(`CREATE DATABASE ${TEST_DB}`);
+  const created = createDb(TEST_URL);
+  pool = created.pool;
+  await migrate(created.db, { migrationsFolder: "./drizzle" });
+  tmpData = await fs.mkdtemp(join(tmpdir(), "si-mv-"));
+  await fs.writeFile(join(tmpData, "usdvnd.csv"), `date,ticker,close\n2026-11-30,USDVND,${RATE}\n`);
+
+  const uid = ((await pool.query("INSERT INTO app_user (username, password_hash) VALUES ('mvuser', $1) RETURNING id", [hashPassword("mv-pass-123")])).rows[0] as { id: string }).id;
+  const gid = ((await pool.query("INSERT INTO asset_group (user_id, name) VALUES ($1, 'MV') RETURNING id", [uid])).rows[0] as { id: number }).id;
+  const item = async (key: string, cls: string, cur: string, mode: string, symbol?: string) => {
+    ids[key] = ((await pool.query(
+      "INSERT INTO asset_item (class_id, group_id, name, currency, valuation_mode, meta) VALUES ((SELECT id FROM asset_class WHERE code = $1), $2, $3, $4, $5, $6) RETURNING id",
+      [cls, gid, key, cur, mode, symbol ? JSON.stringify({ symbol }) : null],
+    )).rows[0] as { id: number }).id;
+  };
+  const tx = (key: string, type: string, qty: number, price: number, date: string) =>
+    pool.query('INSERT INTO "transaction" (item_id, type, qty, price, fee, date) VALUES ($1, $2, $3, $4, \'0\', $5)', [ids[key], type, String(qty), String(price), date]);
+
+  // 1. CK có mã + snapshot mới: mua 100 @10.000, bán 20 @12.000 → giữ 80; giá 15.000 → 1.200.000
+  await item("ck", "securities", "VND", "auto", "AAA");
+  await tx("ck", "buy", 100, 10_000, "2025-01-10");
+  await tx("ck", "sell", 20, 12_000, "2025-03-10");
+  // 2. Crypto USD có mã + snapshot CŨ (10 ngày): 0,5 @ 60.000 USD; giá 80.000 → 40.000 USD
+  await item("btc", "crypto", "USD", "auto", "BTC");
+  await tx("btc", "buy", 0.5, 60_000, "2025-01-10");
+  // 3. BĐS định giá tay: mua 2 tỷ, định giá lại 2,5 tỷ (cũ > 180 ngày), sau đó mua thêm 100tr
+  await item("bds", "real_estate", "VND", "manual");
+  await tx("bds", "buy", 1, 2_000_000_000, "2025-01-10");
+  await tx("bds", "revaluation", 1, 2_500_000_000, "2025-06-01");
+  await tx("bds", "buy", 1, 100_000_000, "2025-07-01");
+  // 4. Tiền gửi không mã → vốn đã bỏ vào
+  await item("cash", "cash", "VND", "manual");
+  await tx("cash", "deposit", 1, 50_000_000, "2025-01-10");
+  // 5. Có mã nhưng CHƯA có snapshot → vốn đã bỏ vào
+  await item("zzz", "securities", "VND", "auto", "ZZZ");
+  await tx("zzz", "buy", 10, 1_000, "2025-01-10");
+
+  await pool.query("INSERT INTO price_snapshot (symbol, ts, price, source) VALUES ('AAA', now() - interval '1 day', '15000', 't'), ('AAA', now() - interval '30 day', '9000', 't'), ('BTC', now() - interval '10 day', '80000', 't')");
+
+  app = buildApp(created.db, { dataDir: tmpData, fetchQuote: fakeQuote });
+  const login = await app.inject({ method: "POST", url: "/api/auth/login", payload: { username: "mvuser", password: "mv-pass-123" } });
+  token = (login.json() as { token: string }).token;
+}, 60_000);
+
+afterAll(async () => {
+  await app.close();
+  await pool.end();
+  await adminPool.query(`DROP DATABASE IF EXISTS ${TEST_DB}`);
+  await adminPool.end();
+  await fs.rm(tmpData, { recursive: true, force: true });
+  delete process.env.APP_TOKEN_SECRET;
+}, 30_000);
+
+const byId = (m: Market, key: string) => m.items.find((i) => i.itemId === ids[key])!;
+
+describe("si-market-valuation — GET /api/portfolio/summary → market", () => {
+  it("định giá từng khoản đúng căn cứ + số", async () => {
+    const res = await app.inject({ method: "GET", url: "/api/portfolio/summary", headers: { authorization: `Bearer ${token}` } });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as { totalVND: number; market: Market; meta: { valuationBasis: string } };
+    const m = body.market;
+
+    const ck = byId(m, "ck");
+    expect(ck).toMatchObject({ basis: "price_snapshot", qtyHeld: 80, price: 15_000, stale: false, valueVND: 1_200_000, netInvestedVND: 760_000 });
+
+    const btc = byId(m, "btc");
+    expect(btc).toMatchObject({ basis: "price_snapshot", price: 80_000, stale: true, valueNative: 40_000, valueVND: 40_000 * RATE, netInvestedVND: 30_000 * RATE });
+
+    const bds = byId(m, "bds");
+    expect(bds).toMatchObject({ basis: "revaluation", asOf: "2025-06-01", stale: true, valueVND: 2_600_000_000, netInvestedVND: 2_100_000_000 });
+
+    expect(byId(m, "cash")).toMatchObject({ basis: "net_invested", asOf: null, stale: false, valueVND: 50_000_000 });
+    expect(byId(m, "zzz")).toMatchObject({ basis: "net_invested", price: null, valueVND: 10_000 });
+
+    const total = 1_200_000 + 40_000 * RATE + 2_600_000_000 + 50_000_000 + 10_000;
+    const invested = 760_000 + 30_000 * RATE + 2_100_000_000 + 50_000_000 + 10_000;
+    expect(m.totalVND).toBe(total);
+    expect(m.netInvestedVND).toBe(invested);
+    expect(m.diffVND).toBe(total - invested);
+    // tổng "vốn đã bỏ vào" cũ không đổi và khớp lớp market
+    expect(body.totalVND).toBe(invested);
+    expect(body.meta.valuationBasis).toBe("net_invested");
+    expect(m.byBasis.price_snapshot).toEqual({ count: 2, valueVND: 1_200_000 + 40_000 * RATE });
+    expect(m.byBasis.revaluation).toEqual({ count: 1, valueVND: 2_600_000_000 });
+    expect(m.byBasis.net_invested).toEqual({ count: 2, valueVND: 50_010_000 });
+    expect(m.staleCount).toBe(2);
+    expect(m.label).toContain("không phải tư vấn đầu tư");
+  });
+});
+
+describe("si-market-valuation — POST /api/portfolio/refresh-prices", () => {
+  it("không token → 401", async () => {
+    const res = await app.inject({ method: "POST", url: "/api/portfolio/refresh-prices", payload: {} });
+    expect(res.statusCode).toBe(401);
+  });
+
+  it("lấy giá các mã CỦA user, lưu snapshot, trả định giá mới; mã lỗi/không giá vào failed", async () => {
+    const res = await app.inject({ method: "POST", url: "/api/portfolio/refresh-prices", headers: { authorization: `Bearer ${token}` }, payload: {} });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as { refreshed: Array<{ symbol: string; price: number }>; failed: Array<{ symbol: string; error: string }>; market: Market };
+    expect([...quoteCalls].sort()).toEqual(["AAA", "BTC", "ZZZ"]);
+    expect(body.refreshed).toEqual([{ symbol: "AAA", price: 20_000, source: "gia-test" }]);
+    expect(body.failed.map((f) => f.symbol).sort()).toEqual(["BTC", "ZZZ"]);
+    expect(body.failed.find((f) => f.symbol === "ZZZ")?.error).toContain("nguồn giá lỗi");
+    const ck = byId(body.market, "ck");
+    expect(ck).toMatchObject({ basis: "price_snapshot", price: 20_000, stale: false, valueVND: 1_600_000 });
+    const snaps = await pool.query("SELECT count(*)::int n FROM price_snapshot WHERE symbol = 'AAA'");
+    expect((snaps.rows[0] as { n: number }).n).toBe(3);
+    // A7: thao tác làm mới giá vào nhật ký đúng 1 dòng
+    const audit = await pool.query("SELECT entity FROM audit_log WHERE action = 'POST /api/portfolio/refresh-prices'");
+    expect(audit.rows).toEqual([{ entity: "price_snapshot" }]);
+  });
+});
