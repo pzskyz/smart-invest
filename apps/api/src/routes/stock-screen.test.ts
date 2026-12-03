@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
-import { StockScreenResponseSchema, type StockScreenResponse } from "@smart-invest/shared";
+import { StockDetailResponseSchema, StockScreenResponseSchema, WatchlistResponseSchema, type StockScreenResponse } from "@smart-invest/shared";
 import { INVESTOR_QUESTIONS } from "@smart-invest/backtest";
 import { buildApp } from "../index.js";
 import { hashPassword } from "../auth.js";
@@ -19,6 +19,7 @@ const TEST_DB = uniqueTestDbName();
 const ADMIN_URL = `postgresql://${CREDENTIALS}@${HOST}/postgres`;
 const TEST_URL = `postgresql://${CREDENTIALS}@${HOST}/${TEST_DB}`;
 const SECRET = "test-secret-for-k3-stock-screen";
+const TODAY = new Date().toISOString().slice(0, 10);
 
 let adminPool: Pool;
 let pool: Pool;
@@ -53,6 +54,15 @@ function writeSynthetic(dir: string): void {
     "symbol,exchange,icb_code,sector,list_source,fetched_at\nBBB,HOSE,9537,Công nghệ,test,2026-12-02T10:00:00Z\nAAA,HOSE,8355,Ngân hàng,test,2026-12-02T10:00:00Z\n",
   );
   writeFileSync(join(dir, "usdvnd.csv"), "date,ticker,close\n2026-12-01,USDVND,25000\n");
+  writeFileSync(
+    join(dir, "vn30_fundamentals.csv"),
+    "symbol,as_of,pe,eps,market_cap,dividend_yield,shares_outstanding,foreign_ownership,sales_ttm,net_profit_ttm,source\nAAA,2026-12-02,8.5,3000,1e14,0.04,1e9,0.2,5e13,1e13,fireant\n",
+  );
+  writeFileSync(
+    join(dir, "sentiment_headlines.csv"),
+    // tin "mới" = hôm nay (sự kiện K4 lấy tin trong 3 ngày theo đồng hồ thật), tin cũ = đầu năm
+    `date,channel,source,headline,link\n${TODAY},tai-chinh,vnexpress,"AAA công bố kết quả, lãi tăng",https://example.com/a1\n${TODAY},tai-chinh,vnexpress,"AAAB không liên quan",https://example.com/x\n2026-01-01,tai-chinh,vnexpress,"AAA tin cũ",https://example.com/a0\n`,
+  );
 }
 
 interface TestUser { id: string; token: string }
@@ -166,5 +176,48 @@ describe("GET /api/stock-screen", () => {
     expect(b.profile.band.id).toBe("bao_thu");
     expect(b.counts.trong_nguong).toBe(0);
     expect(b.summaryNote).toContain("#/channels");
+  });
+});
+
+describe("K2 — GET /api/stock/:symbol", () => {
+  it("401 / 400 / 404 / 200: dữ kiện có nguồn, vị thế của CHÍNH user, so hồ sơ, tin khớp từ nguyên", async () => {
+    expect((await app.inject({ method: "GET", url: "/api/stock/AAA" })).statusCode).toBe(401);
+    expect((await app.inject({ method: "GET", url: "/api/stock/a%20b", headers: auth(userA) })).statusCode).toBe(400);
+    expect((await app.inject({ method: "GET", url: "/api/stock/ZZZ", headers: auth(userA) })).statusCode).toBe(404);
+    const res = await app.inject({ method: "GET", url: "/api/stock/aaa", headers: auth(userA) });
+    expect(res.statusCode).toBe(200);
+    const d = StockDetailResponseSchema.parse(res.json());
+    expect(d.symbol).toBe("AAA");
+    expect(d.facts.fundamentals).toMatchObject({ pe: 8.5, asOf: "2026-12-02" });
+    expect(d.facts.price.date).toBe("2026-12-02");
+    expect(d.position.held).toBe(true);
+    expect(d.position.qty).toBe(100);
+    expect(d.profileFit?.label).toBe("trong_nguong");
+    expect(d.news.map((n) => n.link)).toEqual(["https://example.com/a1", "https://example.com/a0"]); // "AAAB" không khớp
+    expect(d.disclaimer).toContain("Không giá mục tiêu");
+    const b = StockDetailResponseSchema.parse((await app.inject({ method: "GET", url: "/api/stock/AAA", headers: auth(userB) })).json());
+    expect(b.position.held).toBe(false); // không thấy vị thế của A
+  });
+});
+
+describe("K4 — /api/watchlist", () => {
+  it("thêm / sửa giữ ghi chú / 404 ngoài VN30 / sự kiện tin + giá / tách user / xoá", async () => {
+    expect((await app.inject({ method: "GET", url: "/api/watchlist" })).statusCode).toBe(401);
+    const put = (u: TestUser, s: string, payload: object) => app.inject({ method: "PUT", url: `/api/watchlist/${s}`, headers: auth(u), payload });
+    expect((await put(userA, "aaa", { note: "lý do của tôi", alertPct: 1 })).statusCode).toBe(200);
+    expect((await put(userA, "AAA", { alertPct: 1.5 })).json()).toMatchObject({ note: "lý do của tôi", alertPct: 1.5 });
+    expect((await put(userA, "ZZZ", {})).statusCode).toBe(404);
+    expect((await put(userA, "AAA", { alertPct: 99 })).statusCode).toBe(400);
+    const w = WatchlistResponseSchema.parse((await app.inject({ method: "GET", url: "/api/watchlist", headers: auth(userA) })).json());
+    expect(w.items.map((i) => i.symbol)).toEqual(["AAA"]);
+    // phiên cuối dữ liệu tổng hợp: AAA = β 0,5 × ±1% → |Δ| 0,5% < 1,5% → không có sự kiện giá; tin trong 3 ngày → có
+    expect(w.events.filter((e) => e.kind === "gia")).toHaveLength(0);
+    expect(w.events.filter((e) => e.kind === "tin").map((e) => e.link)).toEqual(["https://example.com/a1"]);
+    expect((await put(userA, "AAA", { alertPct: 1 })).statusCode).toBe(200); // vẫn 0,5% < 1%
+    const b = WatchlistResponseSchema.parse((await app.inject({ method: "GET", url: "/api/watchlist", headers: auth(userB) })).json());
+    expect(b.items).toEqual([]);
+    expect((await app.inject({ method: "DELETE", url: "/api/watchlist/AAA", headers: auth(userB) })).statusCode).toBe(404);
+    expect((await app.inject({ method: "DELETE", url: "/api/watchlist/AAA", headers: auth(userA) })).statusCode).toBe(204);
+    expect((await app.inject({ method: "DELETE", url: "/api/watchlist/AAA", headers: auth(userA) })).statusCode).toBe(404);
   });
 });

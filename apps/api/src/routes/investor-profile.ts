@@ -411,7 +411,17 @@ export function registerInvestorProfileRoutes(
           const preview = applyContextTilts(tilt.adjustedWeights, indicators, template.ranges);
           const activeCount = indicators.filter((i) => i.active).length;
           return {
-            indicators: indicators.map(({ deltas: _d, ...i }) => i),
+            indicators: indicators.map(({ id, label, value, threshold, asOf, active, stale, text, evidence }) => ({
+              id,
+              label,
+              value,
+              threshold,
+              asOf,
+              active,
+              stale,
+              text,
+              evidence,
+            })),
             previewWeights: withLabel(preview),
             activeCount,
             enabled: row.contextTiltEnabled,

@@ -224,6 +224,10 @@ describe("CRUD + history + scope", () => {
     expect((await put(userA, { answers: answersAt(2) })).json().griTiltEnabled).toBe(false);
     expect((await put(userA, { answers: answersAt(2), griTiltEnabled: true })).json().griTiltEnabled).toBe(true);
     expect((await put(userA, { answers: answersAt(2) })).json().griTiltEnabled).toBe(true);
+    // cờ chỉ báo bối cảnh: mặc định tắt, bật rồi PUT không gửi → giữ; PUT cờ GRI không reset cờ này
+    expect((await put(userA, { answers: answersAt(2) })).json().contextTiltEnabled).toBe(false);
+    expect((await put(userA, { answers: answersAt(2), contextTiltEnabled: true })).json().contextTiltEnabled).toBe(true);
+    expect((await put(userA, { answers: answersAt(2), griTiltEnabled: false })).json().contextTiltEnabled).toBe(true);
   });
 });
 

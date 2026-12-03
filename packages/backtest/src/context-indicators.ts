@@ -116,7 +116,7 @@ export function computeContextIndicators(priceData: Map<string, PriceSeries>, no
     const stale = ageDays(asOf, now) > CONTEXT_STALE_DAYS;
     let chg: number | null = null;
     if (usd.length > USD_LOOKBACK) chg = last!.close / usd[usd.length - 1 - USD_LOOKBACK]!.close - 1;
-    const active = chg !== null && !stale && chg > USD_THRESHOLD;
+    const active = chg !== null && !stale && chg > USD_THRESHOLD + 1e-9; // +1e-9: đúng 2% không tính là vượt (sai số dấu phẩy động)
     out.push({
       id: "usd_tang",
       label: "Tỷ giá USD/VND 6 tháng",
@@ -132,7 +132,7 @@ export function computeContextIndicators(priceData: Map<string, PriceSeries>, no
       text:
         chg === null
           ? "Chưa đủ dữ liệu tỷ giá 6 tháng."
-          : `USD/VND ${chg >= 0 ? "+" : "−"}${num(Math.abs(chg) * 100)}% trong ~6 tháng (đến ${asOf}) ${chg > USD_THRESHOLD ? ">" : "≤"} ngưỡng +${num(USD_THRESHOLD * 100, 0)}%${active ? ": vàng +5 điểm %, tiền gửi −5." : "."}`,
+          : `USD/VND ${chg >= 0 ? "+" : "−"}${num(Math.abs(chg) * 100)}% trong ~6 tháng (đến ${asOf}) ${active ? ">" : "≤"} ngưỡng +${num(USD_THRESHOLD * 100, 0)}%${active ? ": vàng +5 điểm %, tiền gửi −5." : "."}`,
       evidence: "2020–2025: Sharpe +0,04 trong mẫu, +0,01 ngoài mẫu, +0,16 năm 2026 — hiệu quả nhỏ.",
     });
   }

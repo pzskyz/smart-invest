@@ -97,10 +97,10 @@ export function registerStockScreenRoutes(app: FastifyInstance, db: Db, deps: St
   const now = deps.now ?? (() => new Date());
 
   /** K2 — "Mã này trong tài sản của TÔI" */
-  app.get<{ Params: { symbol: string } }>("/api/stock/:symbol", async (request, reply) => {
+  app.get("/api/stock/:symbol", async (request, reply) => {
     const userId = authUserIdOf(request);
     if (!userId) return reply.status(401).send({ error: "Cần đăng nhập (Bearer token)" });
-    const symbol = String(request.params.symbol ?? "").toUpperCase();
+    const symbol = String((request.params as { symbol?: string }).symbol ?? "").toUpperCase();
     if (!/^[A-Z0-9]{2,10}$/.test(symbol)) return reply.status(400).send({ error: "Mã không hợp lệ" });
     const dir = deps.dataDir ?? (await findResearchDataDir(fileURLToPath(import.meta.url)));
     const data = await loadStockData(dir);
@@ -253,10 +253,10 @@ export function registerStockScreenRoutes(app: FastifyInstance, db: Db, deps: St
     return body;
   });
 
-  app.put<{ Params: { symbol: string } }>("/api/watchlist/:symbol", async (request, reply) => {
+  app.put("/api/watchlist/:symbol", async (request, reply) => {
     const userId = authUserIdOf(request);
     if (!userId) return reply.status(401).send({ error: "Cần đăng nhập (Bearer token)" });
-    const symbol = String(request.params.symbol ?? "").toUpperCase();
+    const symbol = String((request.params as { symbol?: string }).symbol ?? "").toUpperCase();
     const parsed = WatchlistUpsertSchema.safeParse(request.body ?? {});
     if (!parsed.success) return reply.status(400).send({ error: "Body không hợp lệ", issues: parsed.error.issues });
     const dir = deps.dataDir ?? (await findResearchDataDir(fileURLToPath(import.meta.url)));
@@ -286,10 +286,10 @@ export function registerStockScreenRoutes(app: FastifyInstance, db: Db, deps: St
     return { symbol: row!.symbol, note: row!.note, alertPct: row!.alertPct };
   });
 
-  app.delete<{ Params: { symbol: string } }>("/api/watchlist/:symbol", async (request, reply) => {
+  app.delete("/api/watchlist/:symbol", async (request, reply) => {
     const userId = authUserIdOf(request);
     if (!userId) return reply.status(401).send({ error: "Cần đăng nhập (Bearer token)" });
-    const symbol = String(request.params.symbol ?? "").toUpperCase();
+    const symbol = String((request.params as { symbol?: string }).symbol ?? "").toUpperCase();
     const del = await db
       .delete(watchlistItem)
       .where(and(eq(watchlistItem.userId, userId), eq(watchlistItem.symbol, symbol)))
