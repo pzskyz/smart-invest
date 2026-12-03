@@ -1,0 +1,11 @@
+[Unit]
+Description=smart-invest — lịch GRI hằng ngày 16:30 (sau đóng cửa HOSE)
+
+[Timer]
+OnCalendar=*-*-* 16:30:00
+# Máy tắt lúc 16:30 → chạy bù khi bật lại (gri-daily idempotent, chạy lại không nhân dòng)
+Persistent=true
+RandomizedDelaySec=2min
+
+[Install]
+WantedBy=timers.target

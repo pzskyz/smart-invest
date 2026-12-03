@@ -1,0 +1,11 @@
+# si-P0-cron — backup DB dev si_dev hằng ngày (scripts/backup-db.sh, retention 7 ngày).
+[Unit]
+Description=smart-invest — backup Postgres si_dev (pg_dump -Fc)
+
+[Service]
+Type=oneshot
+WorkingDirectory=@REPO@
+EnvironmentFile=-%h/.config/smart-invest/env
+ExecStart=/bin/bash @REPO@/scripts/backup-db.sh
+TimeoutStartSec=10min
+Nice=10
