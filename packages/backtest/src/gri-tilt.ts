@@ -124,9 +124,9 @@ export interface GriTiltResult {
   /** Mỗi quy tắc đã áp 1 lý do; không áp → lý do guard */
   reasons: string[];
   /** Backtest KHÔNG nghiêng (template gốc) */
-  backtestWithout: { cagr: number; volatility: number; maxDrawdown: number; sharpe: number };
+  backtestWithout: { cagr: number; volatility: number; maxDrawdown: number; sharpe: number | null };
   /** Backtest CÓ nghiêng (= without khi không áp) */
-  backtestWith: { cagr: number; volatility: number; maxDrawdown: number; sharpe: number };
+  backtestWith: { cagr: number; volatility: number; maxDrawdown: number; sharpe: number | null };
   /** Lớp bị loại do constraints J1 (truyền tiếp cho truy vấn per-class) */
   excludedClasses: J2AssetClass[];
   pastLabel: string;
@@ -212,7 +212,7 @@ export function runGriTilt(input: GriTiltInput): GriTiltResult {
   const prepared = prepareJ2Data(priceData);
   const btWithout = runJ2Weights(prepared, originalWeights);
   const btWith = runJ2Weights(prepared, adjustedWeights);
-  const strip = (r: { cagr: number; volatility: number; maxDrawdown: number; sharpe: number }) => ({
+  const strip = (r: { cagr: number; volatility: number; maxDrawdown: number; sharpe: number | null }) => ({
     cagr: r.cagr,
     volatility: r.volatility,
     maxDrawdown: r.maxDrawdown,

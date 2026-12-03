@@ -335,7 +335,12 @@ export default function ModelLab() {
                     <td className="py-2 text-right tabular-nums">{formatPct(m.cagr)}</td>
                     <td className="py-2 text-right tabular-nums">{formatPct(m.volatility)}</td>
                     <td className="py-2 text-right tabular-nums text-red-600">{formatPct(m.maxDrawdown)}</td>
-                    <td className="py-2 text-right tabular-nums">{m.sharpe.toFixed(2)}</td>
+                    <td
+                      className="py-2 text-right tabular-nums"
+                      title={m.sharpe === null ? "không biến động — Sharpe không áp dụng" : undefined}
+                    >
+                      {m.sharpe === null ? "—" : m.sharpe.toFixed(2)}
+                    </td>
                     <td className="py-2 text-right tabular-nums">{m.rebalanceEvents}</td>
                   </tr>
                 ))}

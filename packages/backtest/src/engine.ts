@@ -10,6 +10,8 @@ import type {
 // ── Helpers ────────────────────────────────────────────────
 
 const TRADING_DAYS_PER_YEAR = 252;
+/** Biến động năm hoá dưới ngưỡng này → Sharpe không áp dụng (null). */
+export const SHARPE_MIN_VOLATILITY = 1e-9;
 const RISK_FREE_RATE = 0.03; // 3%/năm — lãi suất phi rủi ro VN (SBV ~3% apt + tiết kiệm)
 
 interface AssetData {
@@ -268,9 +270,12 @@ function computeMetrics(
     ? excessReturns.reduce((acc, r) => acc + (r - meanExcess) ** 2, 0) / (excessReturns.length - 1)
     : 0;
   const excessStdDev = Math.sqrt(excessVariance);
-  const sharpe = excessStdDev > 0
-    ? (meanExcess / excessStdDev) * Math.sqrt(TRADING_DAYS_PER_YEAR)
-    : 0;
+  // Biến động ≈ 0 (vd chuỗi tiền gửi lãi cố định): chia cho std ~1e-15 cho ra Sharpe
+  // khổng lồ vô nghĩa → null (không áp dụng), KHÔNG phải 0 hay số lớn.
+  const sharpe =
+    volatility >= SHARPE_MIN_VOLATILITY && excessStdDev > 0
+      ? (meanExcess / excessStdDev) * Math.sqrt(TRADING_DAYS_PER_YEAR)
+      : null;
 
   return {
     cagr,

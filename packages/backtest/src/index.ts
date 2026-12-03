@@ -1,5 +1,6 @@
 export { loadCsv, loadCsvDir, findResearchDataDir } from "./csv-loader.js";
 export {
+  SHARPE_MIN_VOLATILITY,
   runBacktest,
   runBenchmark,
   runWalkForward,

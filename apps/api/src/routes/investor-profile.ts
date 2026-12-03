@@ -270,7 +270,7 @@ export function registerInvestorProfileRoutes(
         },
         {
           subject: "CAGR / biến động / sụt giảm tối đa / Sharpe",
-          text: `Backtest thật ${J2_BACKTEST_PERIOD.startDate} → ${J2_BACKTEST_PERIOD.endDate} trên dữ liệu hiện có, cân bằng lại hằng năm, phí 0,15%: CAGR ${pct(tpl.metrics.cagr)}, biến động ${pct(tpl.metrics.volatility)}, sụt giảm tối đa ${pct(tpl.metrics.maxDrawdown)}, Sharpe ${tpl.metrics.sharpe.toFixed(2)}. ${tpl.pastLabel}`,
+          text: `Backtest thật ${J2_BACKTEST_PERIOD.startDate} → ${J2_BACKTEST_PERIOD.endDate} trên dữ liệu hiện có, cân bằng lại hằng năm, phí 0,15%: CAGR ${pct(tpl.metrics.cagr)}, biến động ${pct(tpl.metrics.volatility)}, sụt giảm tối đa ${pct(tpl.metrics.maxDrawdown)}, Sharpe ${tpl.metrics.sharpe === null ? "không áp dụng (không biến động)" : tpl.metrics.sharpe.toFixed(2)}. ${tpl.pastLabel}`,
         },
         {
           subject: "Số phiên hồi phục",

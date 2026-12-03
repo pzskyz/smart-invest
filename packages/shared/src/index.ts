@@ -146,7 +146,8 @@ export interface BacktestReport {
   cagr: number;
   volatility: number;
   maxDrawdown: number;
-  sharpe: number;
+  /** null khi biến động ≈ 0 (Sharpe không áp dụng) */
+  sharpe: number | null;
   equityCurve: EquityPoint[];
   benchmarkEquity?: EquityPoint[];
   benchmarkReport?: Omit<BacktestReport, "equityCurve" | "benchmarkEquity" | "benchmarkReport">;
@@ -241,7 +242,7 @@ export interface BacktestModelResult {
   cagr: number;
   volatility: number;
   maxDrawdown: number;
-  sharpe: number;
+  sharpe: number | null;
   initialCapital: number;
   rebalanceEvents: number;
   equityCurve: EquityPoint[];
@@ -484,7 +485,8 @@ const BacktestMetricsSchema = z.object({
   cagr: z.number(),
   volatility: z.number(),
   maxDrawdown: z.number(),
-  sharpe: z.number(),
+  /** null khi biến động ≈ 0 — Sharpe không áp dụng */
+  sharpe: z.number().nullable(),
 });
 
 export const MyAllocationResponseSchema = z.object({

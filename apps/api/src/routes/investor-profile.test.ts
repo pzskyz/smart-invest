@@ -254,6 +254,8 @@ describe("GET /api/my-allocation", () => {
     expect(body.template.assumptions.length).toBeGreaterThan(0);
     expect(body.template.limitations.length).toBeGreaterThan(0);
     expect(body.template.perClass.length).toBe(body.template.weights.length);
+    // lớp tiền gửi lãi cố định không biến động → Sharpe null (không phải số khổng lồ)
+    expect(body.template.perClass.find((c) => c.assetClass === "tien_gui")?.metrics.sharpe).toBeNull();
     expect(body.why.length).toBeGreaterThanOrEqual(8);
     expect(body.disclaimer).toContain("KHÔNG phải tư vấn đầu tư");
   });

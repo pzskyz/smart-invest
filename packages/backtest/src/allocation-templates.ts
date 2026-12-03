@@ -279,7 +279,7 @@ function metricsOf(report: BacktestReport): {
   cagr: number;
   volatility: number;
   maxDrawdown: number;
-  sharpe: number;
+  sharpe: number | null;
   recoveryDays: number | null;
 } {
   return {
