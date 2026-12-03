@@ -84,6 +84,16 @@ export type Transaction = {
   note: string | null;
 };
 
+/** Lỗi HTTP có mã trạng thái — để trang phân biệt 404 (chưa có hồ sơ) với lỗi khác. */
+export class HttpError extends Error {
+  readonly status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "HttpError";
+    this.status = status;
+  }
+}
+
 export async function http<T>(url: string, init?: RequestInit): Promise<T> {
   // Chỉ gửi Content-Type: application/json khi có body (POST/PATCH).
   // DELETE không có body → KHÔNG gửi header, tránh Fastify reject "body cannot be empty".
@@ -98,7 +108,7 @@ export async function http<T>(url: string, init?: RequestInit): Promise<T> {
     // 401 → token hết hạn/không hợp lệ → xoá để App guard quay về login
     if (res.status === 401) clearAuth();
     const err = body as { error?: string };
-    throw new Error(err.error ?? `HTTP ${res.status}`);
+    throw new HttpError(err.error ?? `HTTP ${res.status}`, res.status);
   }
   return body;
 }

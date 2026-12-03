@@ -7,10 +7,12 @@ import GriPage from "./GriPage";
 import XrayPage from "./XrayPage";
 import TaxPage from "./TaxPage";
 import ImportWizard from "./ImportWizard";
+import InvestorProfilePage from "./InvestorProfilePage";
+import MyAllocationPage from "./MyAllocationPage";
 import LoginPage from "./LoginPage";
 import { clearAuth, getStoredUser, getToken, type StoredUser } from "./api.js";
 
-type Route = "dashboard" | "assets" | "model-lab" | "goal-planner" | "gri" | "tax" | "xray" | "import";
+type Route = "dashboard" | "assets" | "model-lab" | "goal-planner" | "gri" | "tax" | "xray" | "import" | "profile" | "my-allocation";
 
 function parseRoute(): Route {
   // Nhận cả #gri lẫn #/gri (hash-router chuẩn có slash — đặc tả B3-N13 ghi #/gri)
@@ -22,6 +24,8 @@ function parseRoute(): Route {
   if (h === "xray") return "xray";
   if (h === "tax") return "tax";
   if (h === "import") return "import";
+  if (h === "profile") return "profile";
+  if (h === "my-allocation") return "my-allocation";
   return "dashboard";
 }
 
@@ -110,6 +114,18 @@ export default function App() {
         >
           Nhập CSV
         </button>
+        <button
+          className={route === "profile" ? "font-semibold text-emerald-400" : "text-slate-300 hover:text-slate-100"}
+          onClick={() => go("profile")}
+        >
+          Hồ sơ
+        </button>
+        <button
+          className={route === "my-allocation" ? "font-semibold text-emerald-400" : "text-slate-300 hover:text-slate-100"}
+          onClick={() => go("my-allocation")}
+        >
+          Phân bổ
+        </button>
         <span className="ml-auto text-xs text-slate-500">
           Xin chào,
           <span className="ml-1 font-medium text-slate-300" aria-label="username">
@@ -139,6 +155,10 @@ export default function App() {
         <XrayPage />
       ) : route === "import" ? (
         <ImportWizard />
+      ) : route === "profile" ? (
+        <InvestorProfilePage />
+      ) : route === "my-allocation" ? (
+        <MyAllocationPage />
       ) : (
         <ModelLab />
       )}

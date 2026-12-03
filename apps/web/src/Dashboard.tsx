@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import WeeklyDigestCard from "./WeeklyDigestCard";
 import SavingsCompareCard from "./SavingsCompareCard";
 import NotificationCenter from "./NotificationCenter";
+import InvestorProfileCard from "./InvestorProfileCard";
 import { griBand } from "@smart-invest/shared";
 import {
   api,
@@ -587,6 +588,9 @@ export default function Dashboard({
             </p>
           )}
         </div>
+
+        {/* J5b: hồ sơ nhà đầu tư — bậc hiện tại hoặc CTA làm bảng hỏi */}
+        <InvestorProfileCard />
 
         {/* B3-N37: Lãi suất sổ tiết kiệm — card riêng SavingsCompareCard */}
         {savings && <SavingsCompareCard savings={savings} />}
