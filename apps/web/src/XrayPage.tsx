@@ -31,6 +31,7 @@ interface StressResponse {
   scenarios: StressScenario[];
   pillarScores: { market: number; macro: number; sentiment: number };
   disclaimer: string;
+  valuationBasisLabel?: string;
 }
 
 interface XrayResponse {
@@ -39,6 +40,9 @@ interface XrayResponse {
   overlapWarnings: OverlapWarning[];
   diversificationScore: number;
   disclaimer: string;
+  /** Bản chất giá trị (vốn đã bỏ vào) + khoản có tiền tệ ngoài danh sách — render từ response */
+  valuationBasisLabel?: string;
+  warnings?: Array<{ itemId: number; itemName: string; storedCurrency: string | null; usedCurrency: string }>;
 }
 
 const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
@@ -76,7 +80,10 @@ export default function XrayPage() {
 
   useEffect(() => {
     let cancelled = false;
-    http<XrayResponse>(`${API_BASE_URL}/api/risk-xray`)
+    // Route bắt buộc userId (400 nếu thiếu) — trước đây trang gọi không kèm userId nên luôn lỗi.
+    const user = getStoredUser();
+    const xrayQuery = user ? `?userId=${encodeURIComponent(user.userId)}` : "";
+    http<XrayResponse>(`${API_BASE_URL}/api/risk-xray${xrayQuery}`)
       .then((d) => {
         if (!cancelled) setXray(d);
       })
@@ -86,7 +93,6 @@ export default function XrayPage() {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
-    const user = getStoredUser();
     if (!user) return; // chưa login — ẩn section stress
     http<StressResponse>(`${API_BASE_URL}/api/stress-test?userId=${encodeURIComponent(user.userId)}`)
       .then((d) => {
@@ -139,6 +145,17 @@ export default function XrayPage() {
             <p className="mt-2 text-xs text-slate-500">
               Tổng danh mục: {FORMAT_VND.format(xray.totalAmount)}
             </p>
+            {xray.valuationBasisLabel && (
+              <p className="mt-1 text-xs text-slate-500" data-testid="xray-basis">
+                {xray.valuationBasisLabel}
+              </p>
+            )}
+            {xray.warnings && xray.warnings.length > 0 && (
+              <p className="mt-1 text-xs text-amber-300" data-testid="xray-currency-warnings">
+                ⚠️ {xray.warnings.length} khoản có tiền tệ ngoài danh sách hỗ trợ (tạm suy theo loại tài sản):{" "}
+                {xray.warnings.map((w) => w.itemName).join(", ")}.
+              </p>
+            )}
           </div>
 
           {/* Bảng byFactor */}
@@ -204,6 +221,11 @@ export default function XrayPage() {
             Kịch bản: mỗi trụ lên 70 (mức RED sát ngưỡng) — danh mục dự kiến
             ảnh hưởng bao nhiêu (mô phỏng conservative).
           </p>
+          {stress.valuationBasisLabel && (
+            <p className="mt-1 text-xs text-slate-500" data-testid="stress-basis">
+              Tỷ trọng tính trên giá trị: {stress.valuationBasisLabel}
+            </p>
+          )}
           <table className="mt-3 w-full text-sm" data-testid="stress-table">
             <thead className="text-left text-slate-400">
               <tr>

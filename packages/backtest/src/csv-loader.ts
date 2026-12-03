@@ -18,28 +18,116 @@ export async function loadCsv(filePath: string): Promise<PriceSeries> {
   return { ticker, rows };
 }
 
+/** Hai (hoặc nhiều) file CSV cùng ticker — loader KHÔNG ghi đè thầm, luôn báo. */
+export interface CsvTickerCollision {
+  ticker: string;
+  /** Tất cả file có ticker này (theo tên) */
+  files: string[];
+  /** File được giữ (chỉ khi policy "longest") */
+  kept: string;
+  /** Các file bị bỏ */
+  dropped: string[];
+  rule: string;
+}
+
+export type CsvCollisionPolicy = "error" | "longest";
+
+export interface LoadCsvDirOptions {
+  /**
+   * Quy tắc khi 2 file cùng ticker:
+   *  - "error": ném lỗi nêu rõ ticker + các file;
+   *  - "longest": giữ chuỗi có NHIỀU DÒNG nhất (hòa → ngày cuối muộn hơn → tên file theo thứ tự chữ cái),
+   *    ghi vào báo cáo collisions + cảnh báo console.
+   * Mặc định: có danh sách file tường minh → "error" (gọi sai là lỗi); quét cả thư mục → "longest".
+   */
+  onCollision?: CsvCollisionPolicy;
+}
+
+export interface LoadCsvDirReport {
+  series: Map<string, PriceSeries>;
+  collisions: CsvTickerCollision[];
+}
+
+export const COLLISION_RULE_LONGEST =
+  "giữ chuỗi nhiều dòng nhất; hòa → ngày cuối muộn hơn; hòa → tên file theo chữ cái";
+
 /**
- * Đọc nhiều file CSV, trả về Map<ticker, PriceSeries>.
- *
- * @param dir — thư mục chứa CSV (thường là research/data/)
- * @param tickers — danh sách ticker cần load (tên file = <ticker lowercase>.csv
- *                  hoặc map tên file tự đoán)
+ * Như loadCsvDir nhưng trả thêm báo cáo ticker trùng giữa các file.
  */
-export async function loadCsvDir(
+export async function loadCsvDirWithReport(
   dir: string,
   fileNames?: string[],
-): Promise<Map<string, PriceSeries>> {
-  const result = new Map<string, PriceSeries>();
+  opts: LoadCsvDirOptions = {},
+): Promise<LoadCsvDirReport> {
+  const policy: CsvCollisionPolicy = opts.onCollision ?? (fileNames ? "error" : "longest");
   const actualNames = fileNames ?? (await listCsvs(dir));
+  const byTicker = new Map<string, Array<{ file: string; series: PriceSeries }>>();
   for (const name of actualNames) {
     const full = join(dir, name);
     // Skip file CSV không phải chuỗi giá (vd events_geopolitical.csv — dataset sự kiện R14
     // có header date,event,category... không có cột ticker/close) — không throw để dir chung vẫn load được.
     if (!(await hasPriceHeader(full))) continue;
     const series = await loadCsv(full);
-    result.set(series.ticker, series);
+    const list = byTicker.get(series.ticker) ?? [];
+    list.push({ file: name, series });
+    byTicker.set(series.ticker, list);
   }
-  return result;
+
+  const result = new Map<string, PriceSeries>();
+  const collisions: CsvTickerCollision[] = [];
+  for (const [ticker, list] of byTicker) {
+    if (list.length === 1) {
+      result.set(ticker, list[0].series);
+      continue;
+    }
+    const files = list.map((x) => x.file);
+    if (policy === "error") {
+      throw new Error(
+        `Ticker trùng giữa các file CSV: ${ticker} có trong ${files.join(", ")} — loader không ghi đè thầm. ` +
+          "Chỉ liệt kê 1 file cho ticker này hoặc dùng onCollision: 'longest'.",
+      );
+    }
+    const ranked = [...list].sort((x, y) => {
+      const dn = y.series.rows.length - x.series.rows.length;
+      if (dn !== 0) return dn;
+      const lx = x.series.rows[x.series.rows.length - 1]?.date ?? "";
+      const ly = y.series.rows[y.series.rows.length - 1]?.date ?? "";
+      if (lx !== ly) return lx < ly ? 1 : -1;
+      return x.file < y.file ? -1 : x.file > y.file ? 1 : 0;
+    });
+    const kept = ranked[0];
+    result.set(ticker, kept.series);
+    collisions.push({
+      ticker,
+      files,
+      kept: kept.file,
+      dropped: ranked.slice(1).map((x) => x.file),
+      rule: COLLISION_RULE_LONGEST,
+    });
+  }
+  return { series: result, collisions };
+}
+
+/**
+ * Đọc nhiều file CSV, trả về Map<ticker, PriceSeries>.
+ *
+ * @param dir — thư mục chứa CSV (thường là research/data/)
+ * @param fileNames — danh sách file cần load; bỏ trống = quét mọi *.csv chuỗi giá
+ * @param opts — quy tắc khi ticker trùng giữa 2 file (xem LoadCsvDirOptions). Trùng ticker KHÔNG
+ *   còn bị ghi đè thầm theo thứ tự tên file (lỗi cũ: crypto_btc.csv — 1 năm — đè btc_usd.csv — 6 năm).
+ */
+export async function loadCsvDir(
+  dir: string,
+  fileNames?: string[],
+  opts: LoadCsvDirOptions = {},
+): Promise<Map<string, PriceSeries>> {
+  const { series, collisions } = await loadCsvDirWithReport(dir, fileNames, opts);
+  for (const c of collisions) {
+    console.warn(
+      `[csv-loader] ticker ${c.ticker} trùng trong ${c.files.join(", ")} → giữ ${c.kept} (${c.rule}); bỏ ${c.dropped.join(", ")}`,
+    );
+  }
+  return series;
 }
 
 /** Kiểm tra file CSV có header chuẩn chuỗi giá (ticker + close) không */

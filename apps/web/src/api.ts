@@ -97,9 +97,12 @@ export class HttpError extends Error {
 export async function http<T>(url: string, init?: RequestInit): Promise<T> {
   // Chỉ gửi Content-Type: application/json khi có body (POST/PATCH).
   // DELETE không có body → KHÔNG gửi header, tránh Fastify reject "body cannot be empty".
-  const headers: Record<string, string> = { ...getAuthHeaders() }; // B2-N16: Bearer tự gắn
-  if (init?.body) headers["Content-Type"] = "application/json";
-  if (init?.headers) Object.assign(headers, init.headers);
+  // Dùng Headers (tên không phân biệt hoa/thường): caller truyền "content-type"/"authorization"
+  // viết thường sẽ GHI ĐÈ chứ không nhân đôi — trước đây fetch gộp thành "application/json,
+  // application/json" → Fastify 415 (lỗi POST /api/weekly-digest).
+  const headers = new Headers(getAuthHeaders()); // B2-N16: Bearer tự gắn
+  if (init?.body) headers.set("Content-Type", "application/json");
+  if (init?.headers) new Headers(init.headers).forEach((v, k) => headers.set(k, v));
 
   const res = await fetch(url, { ...init, headers });
   if (res.status === 204) return undefined as T;
@@ -265,7 +268,8 @@ export type GriCurrent = {
  */
 export async function fetchGriCurrent(): Promise<GriCurrent> {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/gri/current`);
+    // Route /api/gri/current cần Bearer (401 nếu thiếu) — trước đây gọi trần nên Dashboard luôn không có GRI.
+    const res = await fetch(`${API_BASE_URL}/api/gri/current`, { headers: getAuthHeaders() });
     if (!res.ok) return { value: null, ts: null };
     const body = (await res.json()) as Record<string, unknown>;
     const nested = body.current as Record<string, unknown> | undefined;

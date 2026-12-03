@@ -3,6 +3,7 @@
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { computeRiskXray } from "@smart-invest/backtest";
 import { buildApp } from "../index.js";
 import { hashPassword } from "../auth.js";
 import { createDb } from "../db/repo.js";
@@ -155,5 +156,60 @@ describe("GET /api/risk-xray (B3-N25 — G2 phần 1)", () => {
     expect(body.diversificationScore).toBeLessThanOrEqual(100);
     // disclaimer từ response
     expect(body.disclaimer).toContain("KHÔNG phải khuyến nghị mua/bán đầu tư");
+  });
+});
+
+// ── si-correctness-sweep: quy đổi tiền tệ theo asset_item.currency (không cộng thô USD như VND) ──
+describe("GET /api/risk-xray — quy đổi VND theo asset_item.currency", () => {
+  let u2 = "";
+  beforeAll(async () => {
+    const u = await pool.query("INSERT INTO app_user (username, password_hash) VALUES ('xrayfx', $1) RETURNING id", [hashPassword("xray-fx-pass-123")]);
+    u2 = (u.rows[0] as { id: string }).id;
+    const g = await pool.query("INSERT INTO asset_group (user_id, name) VALUES ($1, 'FX suite') RETURNING id", [u2]);
+    const gid = (g.rows[0] as { id: number }).id;
+    const add = async (cls: string, name: string, cur: string, qty: number, price: number) => {
+      const it = await pool.query(
+        "INSERT INTO asset_item (class_id, group_id, name, currency) VALUES ((SELECT id FROM asset_class WHERE code = $1), $2, $3, $4) RETURNING id",
+        [cls, gid, name, cur],
+      );
+      await pool.query('INSERT INTO "transaction" (item_id, type, qty, price, fee, date) VALUES ($1, \'buy\', $2, $3, \'0\', \'2025-01-10\')', [(it.rows[0] as { id: number }).id, String(qty), String(price)]);
+    };
+    await add("securities", "CK VND", "VND", 1000, 50_000); // 50.000.000 VND
+    await add("crypto", "Crypto USD", "USD", 1, 1000); // 1.000 USD
+  });
+
+  it("khoản USD được nhân tỷ giá: totalAmount = 50tr + 1.000×rate (KHÔNG phải 50.001.000 như cộng thô)", async () => {
+    const auth = { authorization: `Bearer ${token}` };
+    const sum = await app.inject({ method: "GET", url: `/api/portfolio/summary?userId=${u2}`, headers: auth });
+    const rate = (sum.json() as { meta: { usdRate: number } }).meta.usdRate;
+    expect(rate).toBeGreaterThan(20000);
+    const res = await app.inject({ method: "GET", url: `/api/risk-xray?userId=${u2}`, headers: auth });
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as { totalAmount: number; valuationBasis: string; valuationBasisLabel: string; warnings: unknown[]; unpriced: unknown[] };
+    expect(body.totalAmount).toBeCloseTo(50_000_000 + 1000 * rate, 3);
+    expect(body.totalAmount).not.toBe(50_001_000);
+    expect(body.valuationBasis).toBe("net_invested");
+    expect(body.valuationBasisLabel).toContain("vốn đã bỏ vào");
+    expect(body.warnings).toEqual([]);
+    expect(body.unpriced).toEqual([]);
+  });
+
+  it("tỷ trọng từng factor = engine chạy trên số ĐÃ quy đổi (crypto ≈ 34%, không phải ≈ 0,002%)", async () => {
+    const auth = { authorization: `Bearer ${token}` };
+    const sum = await app.inject({ method: "GET", url: `/api/portfolio/summary?userId=${u2}`, headers: auth });
+    const rate = (sum.json() as { meta: { usdRate: number } }).meta.usdRate;
+    const res = await app.inject({ method: "GET", url: `/api/risk-xray?userId=${u2}`, headers: auth });
+    const body = res.json() as { byFactor: unknown };
+    const expected = computeRiskXray([
+      { assetClass: "securities", amount: 50_000_000 },
+      { assetClass: "crypto", amount: 1000 * rate },
+    ]);
+    expect(body.byFactor).toEqual(expected.byFactor);
+    // đối chứng: cộng thô 50.001.000 cho kết quả KHÁC
+    const raw = computeRiskXray([
+      { assetClass: "securities", amount: 50_000_000 },
+      { assetClass: "crypto", amount: 1000 },
+    ]);
+    expect(body.byFactor).not.toEqual(raw.byFactor);
   });
 });

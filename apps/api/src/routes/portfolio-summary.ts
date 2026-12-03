@@ -78,6 +78,15 @@ export interface PortfolioSummary {
   warnings: PortfolioWarning[];
 }
 
+/** Gộp holdings (đã quy đổi VND) theo asset_class, chỉ giữ tổng > 0 — đầu vào X-Ray / Stress-test. */
+export function aggregateHoldingsByClass(
+  holdings: PortfolioHolding[],
+): Array<{ assetClass: string; amount: number }> {
+  const byClass = new Map<string, number>();
+  for (const h of holdings) byClass.set(h.assetClassCode, (byClass.get(h.assetClassCode) ?? 0) + h.amountVND);
+  return [...byClass.entries()].map(([assetClass, amount]) => ({ assetClass, amount })).filter((x) => x.amount > 0);
+}
+
 export interface PortfolioWarning {
   itemId: number;
   itemName: string;

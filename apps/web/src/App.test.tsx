@@ -73,8 +73,7 @@ describe("App — điều hướng Dashboard↔Assets", () => {
       String(u).endsWith("/api/asset-classes"),
     );
     const init = (authCall as unknown as [string, RequestInit])[1];
-    const headers = (init?.headers ?? {}) as Record<string, string>;
-    expect(headers.Authorization).toBe("Bearer test-token");
+    expect(new Headers(init?.headers).get("authorization")).toBe("Bearer test-token");
   });
 
   it("B2-N16: logout → xoá token + quay về LoginPage", async () => {

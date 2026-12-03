@@ -1,4 +1,14 @@
-export { loadCsv, loadCsvDir, findResearchDataDir } from "./csv-loader.js";
+export {
+  loadCsv,
+  loadCsvDir,
+  loadCsvDirWithReport,
+  findResearchDataDir,
+  COLLISION_RULE_LONGEST,
+  type CsvCollisionPolicy,
+  type CsvTickerCollision,
+  type LoadCsvDirOptions,
+  type LoadCsvDirReport,
+} from "./csv-loader.js";
 export {
   SHARPE_MIN_VOLATILITY,
   runBacktest,
