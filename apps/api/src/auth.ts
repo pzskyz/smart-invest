@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { timingSafeEqual, scryptSync, randomBytes, createHmac } from "node:crypto";
 import type { LoginRequest, LoginResponse } from "@smart-invest/shared";
 import type { Db } from "./db/repo.js";
+import { usernameFingerprint, writeAudit } from "./audit.js";
 
 // ── B3-N16 — Backend Auth/User MVP ───────────────────────────
 // Password hash: node:crypto scryptSync (KHÔNG bcrypt dep) — format
@@ -108,6 +109,15 @@ export function registerAuth(app: FastifyInstance, db: Db): void {
     if (!auth) {
       return reply.status(401).send({ error: "Chưa xác thực — cần Bearer token (POST /api/auth/login)" });
     }
+    // A7: tài khoản đã bị xoá → token cũ (HMAC còn hạn) bị từ chối
+    try {
+      const alive = await db.execute(sql`SELECT 1 FROM app_user WHERE id = ${auth.userId}`);
+      if (alive.rows.length === 0) {
+        return reply.status(401).send({ error: "Tài khoản không còn tồn tại — đăng nhập lại" });
+      }
+    } catch {
+      return reply.status(401).send({ error: "Token không hợp lệ" });
+    }
     // userId từ token — gắn vào request cho route dùng (Phase sau)
     (request as FastifyRequest & { authUserId?: string }).authUserId = auth.userId;
   });
@@ -126,7 +136,25 @@ export function registerAuth(app: FastifyInstance, db: Db): void {
       );
       const user = result.rows[0] as { id: string; username: string; password_hash: string } | undefined;
       if (!user || !verifyPassword(body.password, user.password_hash)) {
+        // A7: ghi nhật ký thất bại — KHÔNG lưu username/mật khẩu nguyên văn (chỉ HMAC rút gọn + độ dài)
+        try {
+          await writeAudit(db, {
+            userId: user?.id ?? null,
+            action: "POST /api/auth/login",
+            entity: "session",
+            summary: user
+              ? { result: "failure", reason: "bad_password" }
+              : { result: "failure", reason: "unknown_user", usernameLen: String(body.username).length, usernameHmac: usernameFingerprint(String(body.username)) },
+          });
+        } catch (e) {
+          request.log.warn({ err: e instanceof Error ? e.message : String(e) }, "audit login failure write failed");
+        }
         return reply.status(401).send({ error: "Sai username hoặc password" });
+      }
+      try {
+        await writeAudit(db, { userId: user.id, action: "POST /api/auth/login", entity: "session", summary: { result: "success" } });
+      } catch (e) {
+        request.log.warn({ err: e instanceof Error ? e.message : String(e) }, "audit login write failed");
       }
       const res: LoginResponse = { token: signToken(user.id), userId: user.id };
       return reply.send(res);

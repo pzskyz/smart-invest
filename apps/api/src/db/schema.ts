@@ -140,4 +140,18 @@ export const investorProfileHistory = pgTable("investor_profile_history", {
   action: text("action").notNull(),
 }, (t) => [check("investor_profile_history_action_ck", sql`${t.action} in ('upsert', 'delete')`)]);
 
+// A7 — Nhật ký thao tác (audit log). user_id NULL cho đăng nhập thất bại với username không tồn tại
+// (không lưu username nguyên văn — chỉ HMAC rút gọn + độ dài trong summary). summary KHÔNG chứa mật khẩu/
+// token/secret và KHÔNG chứa giá trị dữ liệu — chỉ tên trường đã đổi. Xoá tài khoản ⇒ cascade xoá nhật ký.
+export const auditLog = pgTable("audit_log", {
+  id: serial("id").primaryKey(),
+  userId: uuid("user_id").references(() => appUser.id, { onDelete: "cascade" }),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  action: text("action").notNull(),
+  entity: text("entity").notNull(),
+  entityId: text("entity_id"),
+  summary: jsonb("summary").$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+});
+
+export type AuditLogRow = typeof auditLog.$inferSelect;
 export type InvestorProfileRow = typeof investorProfile.$inferSelect;

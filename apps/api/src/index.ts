@@ -17,6 +17,8 @@ import { registerLifeStageRoutes } from "./routes/life-stage.js";
 import { registerWeeklyDigestRoutes } from "./routes/weekly-digest.js";
 import { registerInvestorProfileRoutes, type InvestorProfileDeps } from "./routes/investor-profile.js";
 import { registerAuth } from "./auth.js";
+import { registerAudit } from "./audit.js";
+import { registerMeRoutes } from "./routes/me.js";
 import { createDb, type Db } from "./db/repo.js";
 
 export function buildApp(
@@ -49,6 +51,8 @@ export function buildApp(
   app.register(cors, {
     origin: process.env.APP_ORIGIN ?? "http://127.0.0.1:5173",
     methods: ["GET", "HEAD", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+    // A7: trình duyệt chỉ đọc được header Content-Disposition (tên file export) từ origin khác khi được expose
+    exposedHeaders: ["Content-Disposition"],
   });
 
   // Tất cả route + middleware auth bọc trong 1 sub-plugin đăng ký SAU
@@ -61,6 +65,10 @@ export function buildApp(
     // B3-N16: Auth — login + middleware bảo vệ mọi /api (trừ health/login).
     // AUTH_DISABLED=1 → bỏ qua middleware (dev fallback; prod phải unset).
     registerAuth(instance, db);
+
+    // A7: nhật ký mọi thao tác ghi (hook onSend) + /api/me/{audit,export} + DELETE /api/me
+    registerAudit(instance, db);
+    registerMeRoutes(instance, db);
 
     registerModuleARoutes(instance, db);
 

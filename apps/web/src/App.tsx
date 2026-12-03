@@ -10,10 +10,11 @@ import ImportWizard from "./ImportWizard";
 import InvestorProfilePage from "./InvestorProfilePage";
 import MyAllocationPage from "./MyAllocationPage";
 import ChannelsPage from "./ChannelsPage";
+import PrivacyPage from "./PrivacyPage";
 import LoginPage from "./LoginPage";
 import { clearAuth, getStoredUser, getToken, type StoredUser } from "./api.js";
 
-type Route = "dashboard" | "assets" | "model-lab" | "goal-planner" | "gri" | "tax" | "xray" | "import" | "profile" | "my-allocation" | "channels";
+type Route = "dashboard" | "assets" | "model-lab" | "goal-planner" | "gri" | "tax" | "xray" | "import" | "profile" | "my-allocation" | "channels" | "privacy";
 
 function parseRoute(): Route {
   // Nhận cả #gri lẫn #/gri (hash-router chuẩn có slash — đặc tả B3-N13 ghi #/gri)
@@ -28,6 +29,7 @@ function parseRoute(): Route {
   if (h === "profile") return "profile";
   if (h === "my-allocation") return "my-allocation";
   if (h === "channels") return "channels";
+  if (h === "privacy") return "privacy";
   return "dashboard";
 }
 
@@ -134,6 +136,12 @@ export default function App() {
         >
           Kênh
         </button>
+        <button
+          className={route === "privacy" ? "font-semibold text-emerald-400" : "text-slate-300 hover:text-slate-100"}
+          onClick={() => go("privacy")}
+        >
+          Dữ liệu
+        </button>
         <span className="ml-auto text-xs text-slate-500">
           Xin chào,
           <span className="ml-1 font-medium text-slate-300" aria-label="username">
@@ -169,6 +177,8 @@ export default function App() {
         <MyAllocationPage />
       ) : route === "channels" ? (
         <ChannelsPage />
+      ) : route === "privacy" ? (
+        <PrivacyPage onDeleted={handleLogout} />
       ) : (
         <ModelLab />
       )}

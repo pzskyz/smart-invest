@@ -84,6 +84,28 @@ export type Transaction = {
   note: string | null;
 };
 
+/** A7 — Dữ liệu của TÔI: nhật ký, xuất JSON, xoá tài khoản. */
+export const privacyApi = {
+  auditLog: (cursor?: number | null) =>
+    http<import("@smart-invest/shared").AuditLogResponse>(
+      `${API_BASE_URL}/api/me/audit?limit=50${cursor ? `&cursor=${cursor}` : ""}`,
+    ),
+  /** Tải file JSON (Bearer) → Blob + tên file từ Content-Disposition. */
+  exportData: async (): Promise<{ blob: Blob; filename: string }> => {
+    const res = await fetch(`${API_BASE_URL}/api/me/export`, { headers: getAuthHeaders() });
+    if (!res.ok) {
+      if (res.status === 401) clearAuth();
+      throw new HttpError(`HTTP ${res.status}`, res.status);
+    }
+    const cd = res.headers.get("content-disposition") ?? "";
+    const m = /filename="([^"]+)"/.exec(cd);
+    return { blob: await res.blob(), filename: m?.[1] ?? "smart-invest-export.json" };
+  },
+  /** Xoá tài khoản + toàn bộ dữ liệu — phải gõ lại mật khẩu. */
+  deleteAccount: (password: string) =>
+    http<{ deleted: boolean }>(`${API_BASE_URL}/api/me`, { method: "DELETE", body: JSON.stringify({ password }) }),
+};
+
 /** Lỗi HTTP có mã trạng thái — để trang phân biệt 404 (chưa có hồ sơ) với lỗi khác. */
 export class HttpError extends Error {
   readonly status: number;

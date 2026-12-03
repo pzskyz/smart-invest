@@ -544,6 +544,22 @@ export const MyAllocationResponseSchema = z.object({
 });
 export type MyAllocationResponse = z.infer<typeof MyAllocationResponseSchema>;
 
+/** A7 — GET /api/me/audit: nhật ký thao tác của chính user (mới → cũ, phân trang theo id). */
+export const AuditLogResponseSchema = z.object({
+  items: z.array(
+    z.object({
+      id: z.number().int(),
+      at: z.string(),
+      action: z.string(),
+      entity: z.string(),
+      entityId: z.string().nullable(),
+      summary: z.record(z.string(), z.unknown()),
+    }),
+  ),
+  nextCursor: z.number().int().nullable(),
+});
+export type AuditLogResponse = z.infer<typeof AuditLogResponseSchema>;
+
 /** K1b — GET /api/channel-fit: 6 loại kênh × hồ sơ J1 × ngữ cảnh GRI (chỉ nói về LOẠI kênh). */
 export const ChannelFitLabelSchema = z.enum(["khop", "can_nhac", "lech", "loai_theo_rang_buoc"]);
 export const ChannelFitResponseSchema = z.object({
