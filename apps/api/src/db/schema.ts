@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   integer,
   jsonb,
@@ -110,3 +111,33 @@ export const appUser = pgTable("app_user", {
     .notNull()
     .defaultNow(),
 });
+
+// J5a — Hồ sơ nhà đầu tư (B3-J5a). 1 hồ sơ/user (PK = user_id). answers = map
+// questionId → optionId của bảng hỏi J1; band_id/score do scoreProfile tính lúc lưu.
+export const investorProfile = pgTable("investor_profile", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => appUser.id, { onDelete: "cascade" }),
+  answers: jsonb("answers").$type<Record<string, string>>().notNull(),
+  bandId: text("band_id").notNull(),
+  score: integer("score").notNull(),
+  constraints: text("constraints").array().notNull().default(sql`'{}'::text[]`),
+  griTiltEnabled: boolean("gri_tilt_enabled").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Lịch sử thay đổi hồ sơ. action 'delete' KHÔNG lưu answers (quyền xoá dữ liệu —
+// plan mục 8); history giữ lại sau khi xoá hồ sơ nên không FK cascade theo hồ sơ.
+export const investorProfileHistory = pgTable("investor_profile_history", {
+  id: serial("id").primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => appUser.id, { onDelete: "cascade" }),
+  answers: jsonb("answers").$type<Record<string, string>>(),
+  bandId: text("band_id"),
+  changedAt: timestamp("changed_at", { withTimezone: true }).notNull().defaultNow(),
+  action: text("action").notNull(),
+}, (t) => [check("investor_profile_history_action_ck", sql`${t.action} in ('upsert', 'delete')`)]);
+
+export type InvestorProfileRow = typeof investorProfile.$inferSelect;

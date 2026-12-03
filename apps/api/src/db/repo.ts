@@ -5,11 +5,14 @@ import {
   assetClass,
   assetGroup,
   assetItem,
+  investorProfile,
+  investorProfileHistory,
   priceSnapshot,
   transaction,
   type AssetGroup,
   type AssetItem,
   type AssetClass,
+  type InvestorProfileRow,
   type PriceSnapshot,
   type Transaction,
 } from "./schema.js";
@@ -271,4 +274,65 @@ export function listPriceSnapshots(db: Db, symbol: string): Promise<PriceSnapsho
     .from(priceSnapshot)
     .where(eq(priceSnapshot.symbol, symbol))
     .orderBy(desc(priceSnapshot.ts));
+}
+
+// ── J5a — hồ sơ nhà đầu tư (scope theo userId; history ghi cùng transaction) ──
+
+export async function getInvestorProfile(db: Db, userId: string): Promise<InvestorProfileRow | null> {
+  const [row] = await db.select().from(investorProfile).where(eq(investorProfile.userId, userId)).limit(1);
+  return row ?? null;
+}
+
+export async function upsertInvestorProfile(
+  db: Db,
+  input: {
+    userId: string;
+    answers: Record<string, string>;
+    bandId: string;
+    score: number;
+    constraints: string[];
+    griTiltEnabled: boolean;
+  },
+): Promise<InvestorProfileRow> {
+  return db.transaction(async (tx) => {
+    const now = new Date();
+    const [row] = await tx
+      .insert(investorProfile)
+      .values({ ...input, createdAt: now, updatedAt: now })
+      .onConflictDoUpdate({
+        target: investorProfile.userId,
+        set: {
+          answers: input.answers,
+          bandId: input.bandId,
+          score: input.score,
+          constraints: input.constraints,
+          griTiltEnabled: input.griTiltEnabled,
+          updatedAt: now,
+        },
+      })
+      .returning();
+    await tx.insert(investorProfileHistory).values({
+      userId: input.userId,
+      answers: input.answers,
+      bandId: input.bandId,
+      action: "upsert",
+      changedAt: now,
+    });
+    return row!;
+  });
+}
+
+/** Xoá THẬT hồ sơ; history 'delete' KHÔNG kèm answers. Trả false nếu không có hồ sơ. */
+export async function deleteInvestorProfile(db: Db, userId: string): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const deleted = await tx.delete(investorProfile).where(eq(investorProfile.userId, userId)).returning();
+    if (deleted.length === 0) return false;
+    await tx.insert(investorProfileHistory).values({
+      userId,
+      answers: null,
+      bandId: null,
+      action: "delete",
+    });
+    return true;
+  });
 }

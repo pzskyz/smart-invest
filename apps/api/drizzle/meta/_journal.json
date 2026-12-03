@@ -29,6 +29,13 @@
       "when": 1798233600001,
       "tag": "0003_auth_user",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798233600002,
+      "tag": "0004_investor_profile",
+      "breakpoints": true
     }
   ]
 }

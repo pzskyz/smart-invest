@@ -15,10 +15,14 @@ import { registerSavingsCompareRoutes } from "./routes/savings-compare.js";
 import { registerValuationReminderRoutes } from "./routes/valuation-reminders.js";
 import { registerLifeStageRoutes } from "./routes/life-stage.js";
 import { registerWeeklyDigestRoutes } from "./routes/weekly-digest.js";
+import { registerInvestorProfileRoutes, type InvestorProfileDeps } from "./routes/investor-profile.js";
 import { registerAuth } from "./auth.js";
 import { createDb, type Db } from "./db/repo.js";
 
-export function buildApp(db: Db = createDb().db): FastifyInstance {
+export function buildApp(
+  db: Db = createDb().db,
+  deps: { investorProfile?: InvestorProfileDeps } = {},
+): FastifyInstance {
   const app = Fastify({ logger: true });
 
   // B3-N34: AUTH_DISABLED=1 → cảnh báo lớn khi khởi động — dev fallback dễ
@@ -82,6 +86,9 @@ export function buildApp(db: Db = createDb().db): FastifyInstance {
     // B3-N41: N6/F3 weekly digest in-app — POST /api/weekly-digest (route mỏng,
     // KHÔNG query DB — Postgres chết do disk)
     registerWeeklyDigestRoutes(instance);
+
+    // J5a: hồ sơ nhà đầu tư + "Phân bổ của TÔI" — /api/investor-profile, /api/my-allocation
+    registerInvestorProfileRoutes(instance, db, deps.investorProfile);
 
     // B3-N27: G3 stress test theo trụ GRI — GET /api/stress-test (Bộ G cuối)
     registerStressTestRoutes(instance, db);

@@ -445,3 +445,99 @@ export function griEventAlerts(history: GriHistoryPoint[]): GriEventAlert[] {
   }
   return events;
 }
+
+// ── J5a — Hồ sơ nhà đầu tư + "Phân bổ của TÔI" (API schemas) ───────────────
+// Ngữ nghĩa (đáp án phải thuộc câu hỏi/option có thật) do API kiểm bằng
+// INVESTOR_QUESTIONS của @smart-invest/backtest; shared chỉ giữ hình dạng.
+
+export const InvestorProfileUpsertSchema = z
+  .object({
+    /** map questionId → optionId của bảng hỏi J1 (đủ 10 câu) */
+    answers: z.record(z.string().min(1).max(60), z.string().min(1).max(60)),
+    /** ràng buộc bổ sung ngoài ràng buộc suy ra từ đáp án (vd "không crypto") */
+    constraints: z.array(z.string().min(1).max(60)).max(10).optional(),
+    /** bật/tắt nghiêng theo GRI (J3) — mặc định bật */
+    griTiltEnabled: z.boolean().optional(),
+  })
+  .strict();
+export type InvestorProfileUpsert = z.infer<typeof InvestorProfileUpsertSchema>;
+
+export const InvestorProfileResponseSchema = z.object({
+  band: z.object({ id: z.string(), label: z.string() }),
+  score: z.number().int(),
+  scoreRange: z.object({ min: z.number().int(), max: z.number().int() }),
+  answers: z.record(z.string(), z.string()),
+  constraints: z.array(z.string()),
+  griTiltEnabled: z.boolean(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  disclaimer: z.string(),
+});
+export type InvestorProfileResponse = z.infer<typeof InvestorProfileResponseSchema>;
+
+const AllocationWeightSchema = z.object({
+  assetClass: z.string(),
+  label: z.string(),
+  weight: z.number(),
+});
+const BacktestMetricsSchema = z.object({
+  cagr: z.number(),
+  volatility: z.number(),
+  maxDrawdown: z.number(),
+  sharpe: z.number(),
+});
+
+export const MyAllocationResponseSchema = z.object({
+  profile: z.object({
+    band: z.object({ id: z.string(), label: z.string() }),
+    score: z.number().int(),
+    constraints: z.array(z.string()),
+    griTiltEnabled: z.boolean(),
+    updatedAt: z.string(),
+  }),
+  template: z.object({
+    name: z.string(),
+    ranges: z.array(
+      z.object({ assetClass: z.string(), label: z.string(), min: z.number(), max: z.number() }),
+    ),
+    /** trọng số midpoint đã chuẩn hoá (đã loại lớp bị ràng buộc) — trước nghiêng GRI */
+    weights: z.array(AllocationWeightSchema),
+    metrics: BacktestMetricsSchema.extend({ recoveryDays: z.number().nullable() }),
+    perClass: z.array(
+      z.object({
+        assetClass: z.string(),
+        label: z.string(),
+        metrics: BacktestMetricsSchema.extend({ recoveryDays: z.number().nullable() }),
+      }),
+    ),
+    period: z.object({ startDate: z.string(), endDate: z.string() }),
+    assumptions: z.array(z.string()),
+    limitations: z.array(z.string()),
+    pastLabel: z.string(),
+  }),
+  tilt: z.object({
+    enabled: z.boolean(),
+    applied: z.boolean(),
+    gri: z.object({
+      value: z.number().nullable(),
+      date: z.string().nullable(),
+      stale: z.boolean(),
+      bandId: z.string().nullable(),
+      bandLabel: z.string().nullable(),
+    }),
+    originalWeights: z.array(AllocationWeightSchema),
+    adjustedWeights: z.array(AllocationWeightSchema),
+    adjustments: z.array(
+      z.object({ assetClass: z.string(), label: z.string(), delta: z.number(), reason: z.string() }),
+    ),
+    reasons: z.array(z.string()),
+    backtestWithout: BacktestMetricsSchema,
+    backtestWith: BacktestMetricsSchema,
+  }),
+  excludedClasses: z.array(z.string()),
+  constraintNotes: z.array(z.string()),
+  /** "why" cho mọi con số: mỗi dòng gắn 1 chủ đề + lý do/nguồn */
+  why: z.array(z.object({ subject: z.string(), text: z.string() })),
+  disclaimer: z.string(),
+});
+export type MyAllocationResponse = z.infer<typeof MyAllocationResponseSchema>;

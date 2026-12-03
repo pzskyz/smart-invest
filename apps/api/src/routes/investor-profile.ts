@@ -1,0 +1,350 @@
+/**
+ * J5a — Hồ sơ nhà đầu tư + "Phân bổ của TÔI" (backend).
+ *
+ *   GET    /api/investor-profile/questions  bộ câu hỏi J1 + disclaimer
+ *   GET    /api/investor-profile            hồ sơ hiện tại | 404
+ *   PUT    /api/investor-profile            {answers, constraints?, griTiltEnabled?} → chấm + lưu + history
+ *   DELETE /api/investor-profile            xoá THẬT; history 'delete' không kèm answers
+ *   GET    /api/my-allocation               template J2 + nghiêng GRI J3 theo hồ sơ | 404
+ *
+ * Mọi route cần auth và scope theo user trong token (authUserId) — KHÔNG nhận
+ * userId từ query/body. Dùng lại engine @smart-invest/backtest (J1 scoreProfile,
+ * J2 runTemplateBacktests, J3 runGriTilt), KHÔNG viết lại logic.
+ * Chỉ nói về LOẠI tài sản; không tên mã/quỹ/sản phẩm, không lời khuyên giao dịch.
+ */
+
+import type { FastifyInstance, FastifyRequest } from "fastify";
+import {
+  ALLOCATION_TEMPLATES,
+  GRI_TILT_RULES,
+  INVESTOR_PROFILE_BANDS,
+  INVESTOR_PROFILE_DISCLAIMER,
+  INVESTOR_QUESTIONS,
+  J2_BACKTEST_PERIOD,
+  J2_DISCLAIMER,
+  findResearchDataDir,
+  loadCsvDir,
+  runGriTilt,
+  runTemplateBacktests,
+  scoreProfile,
+  type InvestorBandId,
+  type TemplateBacktestResult,
+} from "@smart-invest/backtest";
+import {
+  InvestorProfileUpsertSchema,
+  griBand,
+  type InvestorProfileResponse,
+  type MyAllocationResponse,
+  type PriceSeries,
+} from "@smart-invest/shared";
+import { fileURLToPath } from "node:url";
+import {
+  deleteInvestorProfile,
+  getInvestorProfile,
+  upsertInvestorProfile,
+  type Db,
+} from "../db/repo.js";
+import { readGriSnapshot, type GriSnapshot } from "./gri.js";
+import type { InvestorProfileRow } from "../db/schema.js";
+
+/** Nguồn dữ liệu có thể thay khi test (GRI cao/thấp, dataset nhỏ). */
+export interface InvestorProfileDeps {
+  griSnapshot?: () => Promise<GriSnapshot>;
+  priceData?: () => Promise<Map<string, PriceSeries>>;
+}
+
+const J2_PRICE_FILES = ["vnindex.csv", "sp500.csv", "gold_gc.csv", "usdvnd.csv", "btc_usd.csv"];
+
+let priceDataCache: Map<string, PriceSeries> | null = null;
+async function defaultPriceData(): Promise<Map<string, PriceSeries>> {
+  if (priceDataCache) return priceDataCache;
+  const dir = await findResearchDataDir(fileURLToPath(import.meta.url));
+  // CHỈ 5 file J2 cần. loadCsvDir cả thư mục sẽ để crypto_btc.csv (ticker BTC, chỉ vài
+  // phiên cuối) đè btc_usd.csv → backtest 2020 thiếu giá BTC.
+  priceDataCache = await loadCsvDir(dir, J2_PRICE_FILES);
+  return priceDataCache;
+}
+
+// runTemplateBacktests chạy 10 backtest — cache theo (nguồn dữ liệu, ràng buộc).
+const templateCache = new WeakMap<Map<string, PriceSeries>, Map<string, TemplateBacktestResult[]>>();
+function templatesFor(
+  priceData: Map<string, PriceSeries>,
+  constraints: string[],
+): TemplateBacktestResult[] {
+  let perData = templateCache.get(priceData);
+  if (!perData) {
+    perData = new Map();
+    templateCache.set(priceData, perData);
+  }
+  const key = [...constraints].sort().join("|");
+  let hit = perData.get(key);
+  if (!hit) {
+    hit = runTemplateBacktests(priceData, constraints);
+    perData.set(key, hit);
+  }
+  return hit;
+}
+
+/** Ràng buộc hợp lệ = tập mọi optionConstraints của bảng hỏi J1. */
+const ALLOWED_CONSTRAINTS = new Set(
+  INVESTOR_QUESTIONS.flatMap((q) => Object.values(q.optionConstraints ?? {}).flat()),
+);
+
+function authUserId(request: FastifyRequest): string | null {
+  return (request as FastifyRequest & { authUserId?: string }).authUserId ?? null;
+}
+
+function bandRange(bandId: string): { min: number; max: number; label: string } | null {
+  const b = INVESTOR_PROFILE_BANDS.find((x) => x.id === bandId);
+  return b ? { min: b.min, max: b.max, label: b.label } : null;
+}
+
+function profileResponse(row: InvestorProfileRow): InvestorProfileResponse | null {
+  const band = bandRange(row.bandId);
+  if (!band) return null;
+  return {
+    band: { id: row.bandId, label: band.label },
+    score: row.score,
+    scoreRange: { min: band.min, max: band.max },
+    answers: row.answers,
+    constraints: row.constraints,
+    griTiltEnabled: row.griTiltEnabled,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    disclaimer: INVESTOR_PROFILE_DISCLAIMER,
+  };
+}
+
+const pct = (x: number): string => (x * 100).toFixed(2) + "%";
+
+export function registerInvestorProfileRoutes(
+  app: FastifyInstance,
+  db: Db,
+  deps: InvestorProfileDeps = {},
+): void {
+  const getPriceData = deps.priceData ?? defaultPriceData;
+  const getGri = deps.griSnapshot ?? (() => readGriSnapshot());
+
+  app.get("/api/investor-profile/questions", async () => ({
+    questions: INVESTOR_QUESTIONS,
+    bands: INVESTOR_PROFILE_BANDS,
+    disclaimer: INVESTOR_PROFILE_DISCLAIMER,
+  }));
+
+  app.get("/api/investor-profile", async (request, reply) => {
+    const userId = authUserId(request);
+    if (!userId) return reply.status(401).send({ error: "Cần đăng nhập (Bearer token)" });
+    const row = await getInvestorProfile(db, userId);
+    if (!row) {
+      return reply.status(404).send({
+        error: "Chưa có hồ sơ nhà đầu tư",
+        hint: "GET /api/investor-profile/questions rồi PUT /api/investor-profile",
+      });
+    }
+    const body = profileResponse(row);
+    if (!body) return reply.status(500).send({ error: "Hồ sơ lưu bậc không hợp lệ" });
+    return body;
+  });
+
+  app.put("/api/investor-profile", async (request, reply) => {
+    const userId = authUserId(request);
+    if (!userId) return reply.status(401).send({ error: "Cần đăng nhập (Bearer token)" });
+
+    const parsed = InvestorProfileUpsertSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(400).send({ error: "Body không hợp lệ", issues: parsed.error.issues });
+    }
+    const { answers, constraints: extra = [], griTiltEnabled = true } = parsed.data;
+
+    // Đáp án phải đúng bộ câu hỏi: đủ câu, không câu lạ, option có thật.
+    const problems: string[] = [];
+    const known = new Set(INVESTOR_QUESTIONS.map((q) => q.id));
+    for (const key of Object.keys(answers)) {
+      if (!known.has(key)) problems.push(`Câu hỏi không tồn tại: ${key}`);
+    }
+    for (const q of INVESTOR_QUESTIONS) {
+      const a = answers[q.id];
+      if (a === undefined) problems.push(`Thiếu câu trả lời: ${q.id}`);
+      else if (!q.options.some((o) => o.id === a)) {
+        problems.push(`Lựa chọn không hợp lệ cho "${q.id}": ${a}`);
+      }
+    }
+    for (const c of extra) {
+      if (!ALLOWED_CONSTRAINTS.has(c)) problems.push(`Ràng buộc không hợp lệ: ${c}`);
+    }
+    if (problems.length > 0) {
+      return reply.status(400).send({ error: "Đáp án không hợp lệ", problems });
+    }
+
+    const scored = scoreProfile(answers);
+    const constraints = [...new Set([...scored.constraints, ...extra])];
+    const row = await upsertInvestorProfile(db, {
+      userId,
+      answers,
+      bandId: scored.band.id,
+      score: scored.totalScore,
+      constraints,
+      griTiltEnabled,
+    });
+    const body = profileResponse(row);
+    if (!body) return reply.status(500).send({ error: "Hồ sơ lưu bậc không hợp lệ" });
+    return body;
+  });
+
+  app.delete("/api/investor-profile", async (request, reply) => {
+    const userId = authUserId(request);
+    if (!userId) return reply.status(401).send({ error: "Cần đăng nhập (Bearer token)" });
+    const deleted = await deleteInvestorProfile(db, userId);
+    if (!deleted) return reply.status(404).send({ error: "Không có hồ sơ để xoá" });
+    return { deleted: true };
+  });
+
+  app.get("/api/my-allocation", async (request, reply) => {
+    const userId = authUserId(request);
+    if (!userId) return reply.status(401).send({ error: "Cần đăng nhập (Bearer token)" });
+    const row = await getInvestorProfile(db, userId);
+    if (!row) {
+      return reply.status(404).send({
+        error: "Chưa có hồ sơ nhà đầu tư nên chưa tính được phân bổ",
+        hint: "Làm bảng hỏi: GET /api/investor-profile/questions rồi PUT /api/investor-profile",
+      });
+    }
+    const band = bandRange(row.bandId);
+    const template = ALLOCATION_TEMPLATES.find((t) => t.bandId === row.bandId);
+    if (!band || !template) return reply.status(500).send({ error: "Hồ sơ lưu bậc không hợp lệ" });
+    const bandId = row.bandId as InvestorBandId;
+
+    try {
+      const priceData = await getPriceData();
+      const tpl = templatesFor(priceData, row.constraints).find((t) => t.bandId === bandId);
+      if (!tpl) return reply.status(500).send({ error: "Không dựng được template cho bậc này" });
+
+      // GRI hiện tại — null (không có dữ liệu) coi như stale để KHÔNG nghiêng.
+      const snap = await getGri();
+      const griKnown = snap.gri !== null && snap.gri !== undefined;
+      const griBandInfo = griKnown ? griBand(snap.gri as number) : null;
+      const stale = !griKnown || snap.stale === true;
+      const tilt = runGriTilt({
+        bandId,
+        griBandId: griBandInfo?.id ?? "canh_giac",
+        stale,
+        enabled: row.griTiltEnabled,
+        constraints: row.constraints,
+        priceData,
+      });
+
+      const labelOf = (ac: string): string =>
+        template.ranges.find((r) => r.assetClass === ac)?.label ?? ac;
+      const withLabel = (w: Array<{ assetClass: string; weight: number }>) =>
+        w.map((x) => ({ assetClass: x.assetClass, label: labelOf(x.assetClass), weight: x.weight }));
+
+      const adjustments = tilt.applied
+        ? GRI_TILT_RULES.filter(
+            (r) =>
+              r.bandId === tilt.griBandId &&
+              tilt.adjustedWeights.some((w) => w.assetClass === r.assetClass),
+          ).map((r) => ({
+            assetClass: r.assetClass,
+            label: labelOf(r.assetClass),
+            delta: r.delta,
+            reason: r.reason,
+          }))
+        : [];
+
+      const why: Array<{ subject: string; text: string }> = [
+        {
+          subject: "Bậc hồ sơ",
+          text: `Tổng điểm tự đánh giá ${row.score} nằm trong dải [${band.min}, ${band.max}] của bậc ${band.label} (bảng hỏi J1, mỗi câu 1–5 điểm minh bạch).`,
+        },
+        ...tpl.ranges.map((r) => ({
+          subject: `Dải ${r.label}`,
+          text: `${r.min}–${r.max}%: dải cấu trúc của template "${tpl.name}" cho bậc ${band.label}; mang tính tham khảo, cần cân đối hoàn cảnh cá nhân.`,
+        })),
+        {
+          subject: "Trọng số template",
+          text:
+            "Mỗi trọng số = trung điểm dải (min+max)/2, loại lớp bị ràng buộc rồi chuẩn hoá lại để tổng = 100%." +
+            (tpl.excludedClasses.length > 0
+              ? ` Lớp bị loại do ràng buộc của bạn: ${tpl.excludedClasses.map(labelOf).join(", ")}.`
+              : " Hồ sơ của bạn không loại lớp nào."),
+        },
+        {
+          subject: "CAGR / biến động / sụt giảm tối đa / Sharpe",
+          text: `Backtest thật ${J2_BACKTEST_PERIOD.startDate} → ${J2_BACKTEST_PERIOD.endDate} trên dữ liệu hiện có, cân bằng lại hằng năm, phí 0,15%: CAGR ${pct(tpl.metrics.cagr)}, biến động ${pct(tpl.metrics.volatility)}, sụt giảm tối đa ${pct(tpl.metrics.maxDrawdown)}, Sharpe ${tpl.metrics.sharpe.toFixed(2)}. ${tpl.pastLabel}`,
+        },
+        {
+          subject: "Số phiên hồi phục",
+          text:
+            tpl.metrics.recoveryDays === null
+              ? "Chưa hồi phục về đỉnh cũ trong cửa sổ backtest."
+              : `${tpl.metrics.recoveryDays} phiên từ đáy sụt giảm tối đa tới khi vượt lại đỉnh cũ trong cửa sổ backtest.`,
+        },
+        {
+          subject: "Chỉ số từng lớp",
+          text: "Mỗi lớp được backtest riêng 100% cùng cửa sổ để thấy đóng góp rủi ro/lợi nhuận của lớp đó.",
+        },
+        {
+          subject: "Nghiêng theo GRI",
+          text: tilt.applied
+            ? `GRI hiện tại ${snap.gri} (${griBandInfo?.label}) vào band có quy tắc nghiêng; mỗi điều chỉnh có lý do riêng ở mục adjustments. Tổng trọng số vẫn = 100%.`
+            : tilt.reasons.join(" "),
+        },
+        {
+          subject: "So sánh có/không nghiêng",
+          text: `Backtest cùng cửa sổ: không nghiêng CAGR ${pct(tilt.backtestWithout.cagr)} / sụt giảm tối đa ${pct(tilt.backtestWithout.maxDrawdown)}; có nghiêng CAGR ${pct(tilt.backtestWith.cagr)} / sụt giảm tối đa ${pct(tilt.backtestWith.maxDrawdown)}. ${tilt.pastLabel}`,
+        },
+      ];
+
+      const body: MyAllocationResponse = {
+        profile: {
+          band: { id: row.bandId, label: band.label },
+          score: row.score,
+          constraints: row.constraints,
+          griTiltEnabled: row.griTiltEnabled,
+          updatedAt: row.updatedAt.toISOString(),
+        },
+        template: {
+          name: tpl.name,
+          ranges: tpl.ranges,
+          weights: tpl.weights,
+          metrics: tpl.metrics,
+          perClass: tpl.perClass.map((c) => ({
+            assetClass: c.assetClass,
+            label: c.label,
+            metrics: c.metrics,
+          })),
+          period: J2_BACKTEST_PERIOD,
+          assumptions: tpl.assumptions,
+          limitations: tpl.limitations,
+          pastLabel: tpl.pastLabel,
+        },
+        tilt: {
+          enabled: row.griTiltEnabled,
+          applied: tilt.applied,
+          gri: {
+            value: griKnown ? (snap.gri as number) : null,
+            date: snap.date ?? null,
+            stale,
+            bandId: griBandInfo?.id ?? null,
+            bandLabel: griBandInfo?.label ?? null,
+          },
+          originalWeights: withLabel(tilt.originalWeights),
+          adjustedWeights: withLabel(tilt.adjustedWeights),
+          adjustments,
+          reasons: tilt.reasons,
+          backtestWithout: tilt.backtestWithout,
+          backtestWith: tilt.backtestWith,
+        },
+        excludedClasses: tpl.excludedClasses,
+        constraintNotes: tpl.constraintNotes,
+        why,
+        disclaimer: `${J2_DISCLAIMER} ${INVESTOR_PROFILE_DISCLAIMER}`,
+      };
+      return body;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      request.log.error({ err: msg }, "my-allocation failed");
+      return reply.status(500).send({ error: "Không tính được phân bổ" });
+    }
+  });
+}
