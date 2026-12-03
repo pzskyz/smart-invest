@@ -40,3 +40,21 @@
 
 ## 4. Việc cần sếp quyết
 1. Cấp FIREANT_TOKEN + bot Telegram. 2. Duyệt prune volume Docker & bật AutoStart. 3. Duyệt J4/J5 + K1–K4 (pháp lý). 4. Chốt deploy target (self-host Linux? cloud?). 5. Cập nhật plan lên v0.9 (đính chính mục 1 & 4.2).
+
+## Cập nhật 03/12 tối — tiến độ
+
+| Việc | Trạng thái | Commit |
+|---|---|---|
+| K3 lọc VN30 theo hồ sơ (`#/stock-screen`) | Xong; trang đổi theo khẩu vị (Bảo thủ/Thận trọng/0 mã trong ngưỡng → thu gọn) | `0f9084d`, `8437527` |
+| Nghiên cứu chỉ báo + danh mục theo khẩu vị | Xong — `docs/research-chi-bao-va-danh-muc-theo-khau-vi-2026-12-03.md` | `968dad8` |
+| Sửa J3: nghiêng GRI kẹp vào dải bậc; hồ sơ mới mặc định TẮT nghiêng | Xong (13/20 tổ hợp từng ra ngoài dải) | `170467e` |
+| 3 chỉ báo bối cảnh (VIX > 25, VN-Index < MA200, USD/VND +2%/6 tháng) | Hiển thị + xem trước trong `#/my-allocation`; **chưa áp** vào phân bổ | (commit này) |
+
+**Còn lại (theo thứ tự):**
+1. Công tắc "áp chỉ báo bối cảnh" trong hồ sơ (cột mới `context_tilt_enabled`, mặc định tắt) — khi bật thì phân bổ dùng `previewWeights`.
+2. Thời hạn làm trần bậc (< 1 năm → tối đa Thận trọng; 1–2 năm → tối đa Cân bằng) — WP trong tài liệu nghiên cứu.
+3. Nhắc cân bằng lại theo quý / khi lệch ≥ 3–5 điểm % (đưa vào chuông F4).
+4. K2 xem chi tiết 1 mã; K4 danh sách theo dõi + chuông.
+5. Thu hẹp dải Bảo thủ (góc rủi ro cao sụt 5,3% > ngưỡng 5%).
+
+**Nợ kiểm thử (dồn sang 04/12 theo chỉ đạo build/test tối thiểu):** commit chỉ báo bối cảnh mới chạy tsc (backtest/api/web) + smoke API trên dev server; CHƯA có unit test cho `context-indicators.ts`, chưa chạy full gate + e2e.

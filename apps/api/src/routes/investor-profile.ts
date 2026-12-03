@@ -18,6 +18,9 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import {
   ALLOCATION_TEMPLATES,
   CHANNELS_STATIC_UPDATED_AT,
+  CONTEXT_DISCLAIMER,
+  applyContextTilts,
+  computeContextIndicators,
   K1_PRICE_FILES,
   fitChannels,
   fitProfileFromJ1,
@@ -106,6 +109,20 @@ function channelsFor(priceData: Map<string, PriceSeries>): ChannelMeasure[] {
   if (!hit) {
     hit = measureChannels(priceData);
     channelMeasureCache.set(priceData, hit);
+  }
+  return hit;
+}
+
+// Chỉ báo bối cảnh: VIX + VN-Index + USD/VND (đọc lại khi file đổi mtime — rẻ, 3 file nhỏ)
+const contextDataCache = new Map<string, Map<string, PriceSeries>>();
+async function contextData(dataDir?: string): Promise<Map<string, PriceSeries>> {
+  const dir = dataDir ?? (await findResearchDataDir(fileURLToPath(import.meta.url)));
+  const key = dir + "|" + new Date().toISOString().slice(0, 10);
+  let hit = contextDataCache.get(key);
+  if (!hit) {
+    hit = await loadCsvDir(dir, ["vix.csv", "vnindex.csv", "usdvnd.csv"]);
+    contextDataCache.clear();
+    contextDataCache.set(key, hit);
   }
   return hit;
 }
@@ -374,6 +391,20 @@ export function registerInvestorProfileRoutes(
         backtestWithout: tilt.backtestWithout,
         backtestWith: tilt.backtestWith,
       },
+      context: await (async () => {
+        try {
+          const indicators = computeContextIndicators(await contextData(deps.dataDir));
+          const preview = applyContextTilts(tilt.adjustedWeights, indicators, template.ranges);
+          return {
+            indicators: indicators.map(({ deltas: _d, ...i }) => i),
+            previewWeights: withLabel(preview),
+            activeCount: indicators.filter((i) => i.active).length,
+            disclaimer: CONTEXT_DISCLAIMER,
+          };
+        } catch {
+          return undefined; // thiếu file dữ liệu → bỏ phần bối cảnh, không chặn phân bổ
+        }
+      })(),
       excludedClasses: tpl.excludedClasses,
       constraintNotes: tpl.constraintNotes,
       why,

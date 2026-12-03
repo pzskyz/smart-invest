@@ -301,6 +301,8 @@ function Allocation({ d, openAll, onToggleAll }: { d: MyAllocationResponse; open
         )}
       </div>
 
+      {d.context && <ContextSection d={d} />}
+
       {/* J4 — so với tài sản hiện có */}
       <AllocationGapSection />
 
@@ -334,6 +336,58 @@ function Metric({ label, value }: { label: string; value: React.ReactNode }) {
     <div className="rounded bg-slate-800 p-3">
       <dt className="text-xs text-slate-400">{label}</dt>
       <dd className="mt-1 text-lg font-semibold tabular-nums">{value}</dd>
+    </div>
+  );
+}
+
+/** Chỉ báo bối cảnh theo lớp — chỉ HIỂN THỊ + xem trước (chưa áp vào phân bổ). */
+function ContextSection({ d }: { d: MyAllocationResponse }) {
+  const c = d.context!;
+  const base = d.tilt.adjustedWeights;
+  return (
+    <div className="rounded-lg bg-slate-900 p-4 text-slate-100" data-testid="allocation-context">
+      <h2 className="text-lg font-semibold">Chỉ báo bối cảnh theo lớp tài sản</h2>
+      <p className="mt-1 text-xs text-slate-400">
+        {c.activeCount === 0 ? "Hiện không chỉ báo nào vượt ngưỡng." : `${c.activeCount} chỉ báo đang vượt ngưỡng.`} Phần này chỉ để tham khảo,
+        chưa thay đổi phân bổ ở trên.
+      </p>
+      <ul className="mt-3 space-y-2 text-sm">
+        {c.indicators.map((i) => (
+          <li key={i.id} className="rounded bg-slate-800 p-2" data-testid={`context-${i.id}`} data-active={i.active}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-medium">{i.label}</span>
+              <span
+                className={`rounded border px-2 py-0.5 text-xs ${i.active ? "border-amber-700 bg-amber-900/40 text-amber-200" : "border-slate-600 text-slate-300"}`}
+              >
+                {i.stale ? "Dữ liệu cũ" : i.active ? "Vượt ngưỡng" : "Trong ngưỡng"}
+              </span>
+            </div>
+            <p className="mt-1 text-slate-300">{i.text}</p>
+            <p className="mt-1 text-xs text-slate-500">{i.evidence}</p>
+          </li>
+        ))}
+      </ul>
+      {c.activeCount > 0 && (
+        <table className="mt-3 w-full text-sm" data-testid="context-preview">
+          <thead className="text-left text-xs text-slate-400">
+            <tr>
+              <th className="py-1">Lớp</th>
+              <th className="py-1 text-right">Hiện tại</th>
+              <th className="py-1 text-right">Nếu áp chỉ báo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {c.previewWeights.map((w) => (
+              <tr key={w.assetClass} className="border-t border-slate-800">
+                <td className="py-1">{w.label}</td>
+                <td className="py-1 text-right tabular-nums">{pct((base.find((b) => b.assetClass === w.assetClass)?.weight ?? 0) / 100)}</td>
+                <td className="py-1 text-right tabular-nums">{pct(w.weight / 100)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p className="mt-2 text-xs text-slate-500">{c.disclaimer}</p>
     </div>
   );
 }

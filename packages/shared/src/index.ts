@@ -491,6 +491,8 @@ const BacktestMetricsSchema = z.object({
 });
 
 export const MyAllocationResponseSchema = z.object({
+  /** Chỉ báo bối cảnh (tuỳ chọn — thiếu dữ liệu thì không có) */
+  context: z.lazy(() => ContextIndicatorsSchema).optional(),
   profile: z.object({
     band: z.object({ id: z.string(), label: z.string() }),
     score: z.number().int(),
@@ -544,6 +546,28 @@ export const MyAllocationResponseSchema = z.object({
   disclaimer: z.string(),
 });
 export type MyAllocationResponse = z.infer<typeof MyAllocationResponseSchema>;
+
+/** Chỉ báo bối cảnh theo lớp (nghiên cứu 03/12) — hiển thị + xem trước, CHƯA áp vào phân bổ. */
+export const ContextIndicatorsSchema = z.object({
+  indicators: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      value: z.number().nullable(),
+      threshold: z.number(),
+      asOf: z.string().nullable(),
+      active: z.boolean(),
+      stale: z.boolean(),
+      text: z.string(),
+      evidence: z.string(),
+    }),
+  ),
+  /** Trọng số nếu áp các chỉ báo đang bật lên phân bổ hiện tại (đã kẹp vào dải bậc) */
+  previewWeights: z.array(AllocationWeightSchema),
+  activeCount: z.number().int(),
+  disclaimer: z.string(),
+});
+export type ContextIndicators = z.infer<typeof ContextIndicatorsSchema>;
 
 /** A7 — GET /api/me/audit: nhật ký thao tác của chính user (mới → cũ, phân trang theo id). */
 export const AuditLogResponseSchema = z.object({
