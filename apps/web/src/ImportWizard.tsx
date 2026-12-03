@@ -390,7 +390,7 @@ export default function ImportWizard() {
           </p>
           <p className="mt-2 text-xs text-slate-500">{commitResult.disclaimer}</p>
           <a
-            href="#dashboard"
+            href="#/dashboard"
             className="mt-3 inline-block rounded bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700"
           >
             → Xem Dashboard

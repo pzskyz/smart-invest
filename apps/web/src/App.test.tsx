@@ -55,7 +55,7 @@ describe("App — điều hướng Dashboard↔Assets", () => {
     // Nút 'Tài sản' trong nav; getAllByText vì có thể có nhiều match (nav + trang)
     fireEvent.click(screen.getAllByText("Tài sản")[0]);
     await waitFor(() => expect(screen.getByText("Thêm nhóm tài sản")).toBeTruthy());
-    expect(window.location.hash).toBe("#assets");
+    expect(window.location.hash).toBe("#/assets");
   });
 
   it("B2-N16: gọi API gắn header Bearer từ si_token", async () => {
