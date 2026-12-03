@@ -8,6 +8,7 @@ import type { StoredUser } from "./api.js";
 const Dashboard = lazy(() => import("./Dashboard"));
 const Assets = lazy(() => import("./Assets"));
 const ModelLab = lazy(() => import("./ModelLab"));
+const StockScreenPage = lazy(() => import("./StockScreenPage"));
 const GoalPlanner = lazy(() => import("./GoalPlanner"));
 const GriPage = lazy(() => import("./GriPage"));
 const TaxPage = lazy(() => import("./TaxPage"));
@@ -43,6 +44,7 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "profile", label: "Hồ sơ", render: page(InvestorProfilePage) },
   { id: "my-allocation", label: "Phân bổ", render: page(MyAllocationPage) },
   { id: "channels", label: "Kênh", render: page(ChannelsPage) },
+  { id: "stock-screen", label: "Lọc mã", render: page(StockScreenPage) },
   { id: "privacy", label: "Dữ liệu", render: ({ logout }) => <PrivacyPage onDeleted={logout} /> },
 ];
 

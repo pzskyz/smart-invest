@@ -21,6 +21,14 @@ describe("barrel exports dùng bởi scripts (B3-N43b)", () => {
     expect(Array.isArray(barrel.K1_PRICE_FILES)).toBe(true);
   });
 
+  it("K3: stock-screen export qua barrel (API + script dùng)", () => {
+    expect(typeof barrel.screenStocks).toBe("function");
+    expect(typeof barrel.parseUniverseCsv).toBe("function");
+    expect(typeof barrel.parseStocksCsv).toBe("function");
+    expect(typeof barrel.parseIndexCsv).toBe("function");
+    expect(barrel.BETA_LIMITS.chu_dong).toBe(1.5);
+  });
+
   it("refreshProgressWarning là hàm", () => {
     expect(typeof barrel.refreshProgressWarning).toBe("function");
   });

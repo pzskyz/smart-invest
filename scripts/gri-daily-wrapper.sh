@@ -103,6 +103,8 @@ FETCH_TIMEOUT=120
   fi
   if [ -n "${FIREANT_TOKEN:-}" ]; then
     run_fetch "fireant (fetch-fireant.ts — VN-Index/VN30)" npx tsx scripts/fetch-fireant.ts
+    # K3: danh sách VN30 + giá từng mã cho bộ lọc theo hồ sơ (#/stock-screen); lỗi → giữ file cũ
+    run_fetch "fireant (fetch-vn30-universe.ts — 30 mã VN30)" npx tsx scripts/fetch-vn30-universe.ts
   else
     echo "    WARN: FIREANT_TOKEN không set — bỏ qua refresh VN-Index/VN30 (GRI chấm với dataset VN hiện có)"
     FETCH_FAIL=$((FETCH_FAIL + 1))

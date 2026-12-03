@@ -4,6 +4,7 @@ import type {
   ChannelFitResponse,
   MyAllocationGapResponse,
   MyAllocationResponse,
+  StockScreenResponse,
 } from "@smart-invest/shared";
 import { API_BASE_URL, HttpError, http } from "./api.js";
 
@@ -52,6 +53,15 @@ export const investorApi = {
   channelFit: async (): Promise<ChannelFitResponse | null> => {
     try {
       return await http<ChannelFitResponse>(`${API_BASE_URL}/api/channel-fit`);
+    } catch (e) {
+      if (e instanceof HttpError && e.status === 404) return null;
+      throw e;
+    }
+  },
+  /** K3 — lọc VN30 theo hồ sơ. null khi chưa có hồ sơ (404); 503 (chưa dữ liệu) ném HttpError. */
+  stockScreen: async (): Promise<StockScreenResponse | null> => {
+    try {
+      return await http<StockScreenResponse>(`${API_BASE_URL}/api/stock-screen`);
     } catch (e) {
       if (e instanceof HttpError && e.status === 404) return null;
       throw e;
