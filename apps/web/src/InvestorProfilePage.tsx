@@ -110,18 +110,18 @@ export default function InvestorProfilePage() {
 
       {mode === "loading" && <p className="text-sm text-slate-400">Đang tải…</p>}
       {error && (
-        <p role="alert" className="rounded bg-rose-900/40 px-3 py-2 text-rose-300">
+        <p role="alert" className="rounded bg-rose-900 px-3 py-2 text-rose-300">
           Lỗi: {error}
         </p>
       )}
       {notice && (
-        <p role="status" className="rounded bg-emerald-900/40 px-3 py-2 text-emerald-300">
+        <p role="status" className="rounded bg-emerald-900 px-3 py-2 text-emerald-300">
           {notice}
         </p>
       )}
 
       {mode === "wizard" && questions && qs.length > 0 && (
-        <section aria-label="Bảng hỏi" className="space-y-4 rounded-lg bg-slate-900 p-4">
+        <section aria-label="Bảng hỏi" className="space-y-4 rounded-lg bg-slate-900 text-slate-100 p-4">
           {step < reviewStep ? (
             <QuestionStep
               q={qs[step]!}
@@ -168,7 +168,7 @@ export default function InvestorProfilePage() {
 
       {questions && (
         <p
-          className="rounded-lg border border-amber-700/50 bg-amber-900/30 p-3 text-sm text-amber-200"
+          className="rounded-lg border border-amber-700/50 bg-amber-900 p-3 text-sm text-amber-200"
           data-testid="profile-disclaimer"
         >
           ⚠️ {profile?.disclaimer ?? questions.disclaimer}
@@ -209,7 +209,7 @@ function QuestionStep(props: {
             <label
               key={o.id}
               className={`flex cursor-pointer items-center gap-2 rounded border px-3 py-2 text-sm ${
-                value === o.id ? "border-emerald-500 bg-emerald-900/30" : "border-slate-700 hover:bg-slate-800"
+                value === o.id ? "border-emerald-500 bg-emerald-900" : "border-slate-700 hover:bg-slate-800"
               }`}
             >
               <input
@@ -306,7 +306,7 @@ function ResultView(props: {
   const { profile, qs } = props;
   return (
     <section aria-label="Hồ sơ hiện tại" className="space-y-4">
-      <div className="rounded-lg bg-slate-900 p-6" data-testid="profile-result">
+      <div className="rounded-lg bg-slate-900 text-slate-100 p-6" data-testid="profile-result">
         <p className="text-sm text-slate-400">Bậc hồ sơ theo tự đánh giá</p>
         <p className="mt-1 text-4xl font-bold text-emerald-300" data-testid="profile-band">
           {profile.band.label}
@@ -327,7 +327,7 @@ function ResultView(props: {
         </p>
       </div>
 
-      <div className="rounded-lg bg-slate-900 p-4">
+      <div className="rounded-lg bg-slate-900 text-slate-100 p-4">
         <h2 className="mb-2 text-lg font-semibold">Điểm từng câu</h2>
         <table className="w-full text-sm" data-testid="score-table">
           <thead className="text-left text-slate-400">
@@ -352,7 +352,7 @@ function ResultView(props: {
         </table>
       </div>
 
-      <div className="flex items-center justify-between rounded-lg bg-slate-900 p-4">
+      <div className="flex items-center justify-between rounded-lg bg-slate-900 text-slate-100 p-4">
         <div>
           <p className="font-medium">Nghiêng theo GRI</p>
           <p className="text-xs text-slate-400">
@@ -382,7 +382,7 @@ function ResultView(props: {
         </button>
         {!props.confirmingDelete ? (
           <button
-            className="rounded bg-rose-900/60 px-3 py-1.5 text-sm text-rose-200 hover:bg-rose-900"
+            className="rounded bg-rose-900 px-3 py-1.5 text-sm text-rose-200 hover:bg-rose-900"
             onClick={props.onAskDelete}
           >
             Xoá hồ sơ
@@ -391,7 +391,7 @@ function ResultView(props: {
           <div
             role="alertdialog"
             aria-label="Xác nhận xoá hồ sơ"
-            className="flex flex-wrap items-center gap-2 rounded border border-rose-700 bg-rose-950/60 px-3 py-2 text-sm"
+            className="flex flex-wrap items-center gap-2 rounded border border-rose-700 bg-rose-950 px-3 py-2 text-sm"
           >
             <span>Xoá hồ sơ và toàn bộ đáp án của bạn? Không thể hoàn tác.</span>
             <button

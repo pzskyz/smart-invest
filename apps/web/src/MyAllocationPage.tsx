@@ -56,13 +56,13 @@ export default function MyAllocationPage() {
 
       {loading && <p className="text-sm text-slate-400">Đang tải…</p>}
       {error && (
-        <p role="alert" className="rounded bg-rose-900/40 px-3 py-2 text-rose-300">
+        <p role="alert" className="rounded bg-rose-900 px-3 py-2 text-rose-300">
           Lỗi: {error}
         </p>
       )}
 
       {noProfile && (
-        <div className="rounded-lg bg-slate-900 p-6" data-testid="allocation-no-profile">
+        <div className="rounded-lg bg-slate-900 text-slate-100 p-6" data-testid="allocation-no-profile">
           <p className="text-slate-300">Bạn chưa có hồ sơ nhà đầu tư, vì vậy chưa tính được phân bổ.</p>
           <a
             href="#/profile"
@@ -76,7 +76,7 @@ export default function MyAllocationPage() {
       {data && <Allocation d={data} openAll={openAll} onToggleAll={() => setOpenAll((v) => !v)} />}
 
       <p
-        className="rounded-lg border border-amber-700/50 bg-amber-900/30 p-3 text-sm text-amber-200"
+        className="rounded-lg border border-amber-700/50 bg-amber-900 p-3 text-sm text-amber-200"
         data-testid="allocation-disclaimer"
       >
         ⚠️ {data?.disclaimer ?? FALLBACK_DISCLAIMER}
@@ -94,7 +94,7 @@ function Allocation({ d, openAll, onToggleAll }: { d: MyAllocationResponse; open
   return (
     <>
       {/* Hồ sơ */}
-      <div className="rounded-lg bg-slate-900 p-6" data-testid="allocation-profile">
+      <div className="rounded-lg bg-slate-900 text-slate-100 p-6" data-testid="allocation-profile">
         <p className="text-sm text-slate-400">Bậc hồ sơ của bạn</p>
         <p className="mt-1 text-3xl font-bold text-emerald-300">{d.profile.band.label}</p>
         <p className="mt-1 text-sm text-slate-400">
@@ -106,7 +106,7 @@ function Allocation({ d, openAll, onToggleAll }: { d: MyAllocationResponse; open
       </div>
 
       {/* Template J2 */}
-      <div className="rounded-lg bg-slate-900 p-4">
+      <div className="rounded-lg bg-slate-900 text-slate-100 p-4">
         <h2 className="mb-1 text-lg font-semibold">Dải phân bổ theo loại tài sản</h2>
         <p className="mb-3 text-xs text-slate-400">
           Tỷ trọng giữa dải là trung điểm của dải, sau khi loại lớp bị ràng buộc và chuẩn hoá tổng về 100%.
@@ -157,13 +157,13 @@ function Allocation({ d, openAll, onToggleAll }: { d: MyAllocationResponse; open
       </div>
 
       {/* Backtest */}
-      <div className="rounded-lg bg-slate-900 p-4">
+      <div className="rounded-lg bg-slate-900 text-slate-100 p-4">
         <h2 className="mb-1 text-lg font-semibold">Chỉ số backtest của mẫu này</h2>
         <p className="mb-3 text-xs text-slate-400">
           {t.period.startDate} → {t.period.endDate}
         </p>
         <p
-          className="mb-3 rounded bg-amber-900/30 px-3 py-2 text-sm font-medium text-amber-200"
+          className="mb-3 rounded bg-amber-900 px-3 py-2 text-sm font-medium text-amber-200"
           data-testid="allocation-past-label"
         >
           {t.pastLabel}
@@ -207,7 +207,7 @@ function Allocation({ d, openAll, onToggleAll }: { d: MyAllocationResponse; open
 
       {/* Giả định / giới hạn */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-lg bg-slate-900 p-4" data-testid="allocation-assumptions">
+        <div className="rounded-lg bg-slate-900 text-slate-100 p-4" data-testid="allocation-assumptions">
           <h2 className="mb-2 text-lg font-semibold">Giả định</h2>
           <ul className="list-disc space-y-1 pl-5 text-sm text-slate-300">
             {t.assumptions.map((a) => (
@@ -215,7 +215,7 @@ function Allocation({ d, openAll, onToggleAll }: { d: MyAllocationResponse; open
             ))}
           </ul>
         </div>
-        <div className="rounded-lg bg-slate-900 p-4" data-testid="allocation-limitations">
+        <div className="rounded-lg bg-slate-900 text-slate-100 p-4" data-testid="allocation-limitations">
           <h2 className="mb-2 text-lg font-semibold">Giới hạn</h2>
           <ul className="list-disc space-y-1 pl-5 text-sm text-slate-300">
             {t.limitations.map((a) => (
@@ -226,7 +226,7 @@ function Allocation({ d, openAll, onToggleAll }: { d: MyAllocationResponse; open
       </div>
 
       {/* Nghiêng GRI */}
-      <div className="rounded-lg bg-slate-900 p-4" data-testid="allocation-tilt">
+      <div className="rounded-lg bg-slate-900 text-slate-100 p-4" data-testid="allocation-tilt">
         <h2 className="mb-2 text-lg font-semibold">Nghiêng theo GRI</h2>
         <p className="text-sm text-slate-400" data-testid="allocation-gri">
           {tilt.gri.value === null
@@ -234,8 +234,9 @@ function Allocation({ d, openAll, onToggleAll }: { d: MyAllocationResponse; open
             : `GRI hiện tại ${tilt.gri.value.toFixed(1)}${tilt.gri.bandLabel ? ` (${tilt.gri.bandLabel})` : ""}${
                 tilt.gri.date ? ` · phiên ${tilt.gri.date}` : ""
               }`}
+          {tilt.gri.stale && " "}
           {tilt.gri.stale && (
-            <span className="ml-2 rounded bg-amber-900/60 px-2 py-0.5 text-xs text-amber-300">dữ liệu cũ</span>
+            <span className="ml-2 rounded bg-amber-900 px-2 py-0.5 text-xs text-amber-300">dữ liệu cũ</span>
           )}
         </p>
         {!tilt.enabled ? (
@@ -297,7 +298,7 @@ function Allocation({ d, openAll, onToggleAll }: { d: MyAllocationResponse; open
       </div>
 
       {/* Vì sao */}
-      <div className="rounded-lg bg-slate-900 p-4" data-testid="allocation-why">
+      <div className="rounded-lg bg-slate-900 text-slate-100 p-4" data-testid="allocation-why">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Vì sao ra các con số này</h2>
           <button className="text-xs text-emerald-400 underline" onClick={onToggleAll}>

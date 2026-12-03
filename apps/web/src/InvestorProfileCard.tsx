@@ -25,7 +25,7 @@ export default function InvestorProfileCard() {
 
   if (state === "loading") return null;
   return (
-    <div className="rounded-lg bg-slate-900 p-4" data-testid="investor-profile-card">
+    <div className="rounded-lg bg-slate-900 text-slate-100 p-4" data-testid="investor-profile-card">
       {state === "none" ? (
         <>
           <h2 className="text-lg font-semibold">Hồ sơ đầu tư của bạn</h2>
