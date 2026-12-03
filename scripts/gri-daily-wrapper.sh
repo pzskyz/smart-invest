@@ -97,6 +97,9 @@ FETCH_TIMEOUT=120
   # sếp echo 1 lần, KHÔNG commit credential; đọc file giữ token khỏi plist/launchd env)
   if [ -z "${FIREANT_TOKEN:-}" ] && [ -f "$HOME/.config/smart-invest/fireant-token" ]; then
     FIREANT_TOKEN="$(tr -d '[:space:]' < "$HOME/.config/smart-invest/fireant-token")"
+    # PHẢI export: npx tsx là tiến trình con — biến shell thường không truyền xuống
+    # (launchd đặt env sẵn nên trước đây không lộ; systemd đọc từ file thì lộ — 03/12)
+    export FIREANT_TOKEN
   fi
   if [ -n "${FIREANT_TOKEN:-}" ]; then
     run_fetch "fireant (fetch-fireant.ts — VN-Index/VN30)" npx tsx scripts/fetch-fireant.ts
