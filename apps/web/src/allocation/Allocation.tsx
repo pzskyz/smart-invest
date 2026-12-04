@@ -1,6 +1,6 @@
 import type { MyAllocationResponse } from "@smart-invest/shared";
 import { Card } from "../ui";
-import { ContextSection, Metric } from "./AllocationParts";
+import { ContextSection, Metric, NotInvestableNote } from "./AllocationParts";
 import WhySection from "./WhySection";
 import AllocationGapSection from "../AllocationGapSection";
 
@@ -59,7 +59,9 @@ export default function Allocation({ d, openAll, onToggleAll }: { d: MyAllocatio
             </tr>
           </thead>
           <tbody>
-            {t.ranges.map((r) => {
+            {t.ranges
+              .filter((r) => r.max > 0)
+              .map((r) => {
               const w = weightOf(r.assetClass);
               const excluded = d.excludedClasses.includes(r.assetClass);
               return (
@@ -81,6 +83,7 @@ export default function Allocation({ d, openAll, onToggleAll }: { d: MyAllocatio
             })}
           </tbody>
         </table>
+        <NotInvestableNote ranges={t.ranges} />
         {d.excludedClasses.length > 0 && (
           <div className="mt-3 rounded bg-raised p-3 text-sm" data-testid="allocation-excluded">
             Lớp bị loại do ràng buộc của bạn:{" "}

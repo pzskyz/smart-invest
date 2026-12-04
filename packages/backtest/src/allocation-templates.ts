@@ -43,18 +43,19 @@ export interface J2Template {
 }
 
 /** 5 template — dải % theo lớp; sum biên phủ 100 (test khẳng định) */
+// 04/12: BỎ cổ phiếu Mỹ khỏi phân bổ (min=max=0) — nhà đầu tư cá nhân tại VN không đầu tư trực tiếp được.
+// Trọng số của lớp này dồn sang cổ phiếu VN (và giữ nguyên tiền gửi/vàng); dải đã đo lại sụt giảm tối đa (test chặn hồi quy).
+// Bảo thủ/Thận trọng đã thu hẹp 04/12 sáng vì góc rủi ro cao vượt ngưỡng sụt giảm.
 export const ALLOCATION_TEMPLATES: J2Template[] = [
   {
     bandId: "bao_thu",
     bandLabel: "Bảo thủ",
     name: "Giữ giá trị",
     ranges: [
-      // 04/12: thu hẹp (trước 70–90/8–20/0–8/0–8/0–2) vì góc rủi ro cao của dải có maxDD 6,4% > ngưỡng 5%
-      // (docs/research-chi-bao-va-danh-muc-theo-khau-vi-2026-12-03.md); nay góc xấu nhất 4,7% — test chặn hồi quy
       { assetClass: "tien_gui", label: "tiền gửi", min: 75, max: 90 },
       { assetClass: "vang", label: "vàng", min: 8, max: 15 },
-      { assetClass: "co_phieu_vn", label: "cổ phiếu VN", min: 0, max: 6 },
-      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 0, max: 6 },
+      { assetClass: "co_phieu_vn", label: "cổ phiếu VN", min: 0, max: 8 },
+      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 0, max: 0 },
       { assetClass: "crypto", label: "crypto", min: 0, max: 1 },
     ],
   },
@@ -65,9 +66,8 @@ export const ALLOCATION_TEMPLATES: J2Template[] = [
     ranges: [
       { assetClass: "tien_gui", label: "tiền gửi", min: 55, max: 70 },
       { assetClass: "vang", label: "vàng", min: 15, max: 25 },
-      { assetClass: "co_phieu_vn", label: "cổ phiếu VN", min: 5, max: 15 },
-      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 5, max: 11 },
-      // 04/12: trần crypto 5→3 và cổ phiếu Mỹ 12→11 (góc rủi ro cao của dải 10,4% > ngưỡng 10% → 9,8%)
+      { assetClass: "co_phieu_vn", label: "cổ phiếu VN", min: 8, max: 18 },
+      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 0, max: 0 },
       { assetClass: "crypto", label: "crypto", min: 0, max: 3 },
     ],
   },
@@ -78,8 +78,8 @@ export const ALLOCATION_TEMPLATES: J2Template[] = [
     ranges: [
       { assetClass: "tien_gui", label: "tiền gửi", min: 40, max: 55 },
       { assetClass: "vang", label: "vàng", min: 10, max: 20 },
-      { assetClass: "co_phieu_vn", label: "cổ phiếu VN", min: 15, max: 30 },
-      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 10, max: 20 },
+      { assetClass: "co_phieu_vn", label: "cổ phiếu VN", min: 25, max: 40 },
+      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 0, max: 0 },
       { assetClass: "crypto", label: "crypto", min: 0, max: 5 },
     ],
   },
@@ -90,8 +90,8 @@ export const ALLOCATION_TEMPLATES: J2Template[] = [
     ranges: [
       { assetClass: "tien_gui", label: "tiền gửi", min: 20, max: 35 },
       { assetClass: "vang", label: "vàng", min: 5, max: 15 },
-      { assetClass: "co_phieu_vn", label: "cổ phiếu VN", min: 25, max: 40 },
-      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 15, max: 30 },
+      { assetClass: "co_phieu_vn", label: "cổ phiếu VN", min: 40, max: 60 },
+      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 0, max: 0 },
       { assetClass: "crypto", label: "crypto", min: 0, max: 10 },
     ],
   },
@@ -102,8 +102,8 @@ export const ALLOCATION_TEMPLATES: J2Template[] = [
     ranges: [
       { assetClass: "tien_gui", label: "tiền gửi", min: 5, max: 15 },
       { assetClass: "vang", label: "vàng", min: 5, max: 15 },
-      { assetClass: "co_phieu_vn", label: "cổ phiếu VN", min: 30, max: 45 },
-      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 25, max: 40 },
+      { assetClass: "co_phieu_vn", label: "cổ phiếu VN", min: 55, max: 75 },
+      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 0, max: 0 },
       { assetClass: "crypto", label: "crypto", min: 5, max: 15 },
     ],
   },

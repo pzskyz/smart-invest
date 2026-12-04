@@ -3,7 +3,7 @@
  * 3 chỉ báo qua kiểm tra ngoài mẫu; mỗi cái chỉ dịch tối đa 5 điểm % GIỮA lớp liên quan và tiền gửi,
  * rồi kẹp vào dải bậc (clampToRanges). KHÔNG tín hiệu mua/bán; mặc định chỉ HIỂN THỊ (xem trước).
  *
- *   vix_cao      VIX > 25                      → cổ phiếu VN −2,5, cổ phiếu Mỹ −2,5, tiền gửi +5
+ *   vix_cao      VIX > 25                      → cổ phiếu VN −5, tiền gửi +5
  *   vn_duoi_ma200 VN-Index < trung bình 200 phiên → cổ phiếu VN −5, tiền gửi +5 (chỉ chiều phòng thủ)
  *   usd_tang     USD/VND tăng > 2% trong ~6 tháng (126 phiên) → vàng +5, tiền gửi −5
  * Chỉ dùng dữ liệu đến phiên gần nhất có sẵn (không nhìn trước). PURE.
@@ -67,8 +67,7 @@ export function computeContextIndicators(priceData: Map<string, PriceSeries>, no
       active,
       stale,
       deltas: [
-        { assetClass: "co_phieu_vn", delta: -2.5 },
-        { assetClass: "co_phieu_my", delta: -2.5 },
+        { assetClass: "co_phieu_vn", delta: -5 },
         { assetClass: "tien_gui", delta: 5 },
       ],
       text: v

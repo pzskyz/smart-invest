@@ -41,12 +41,12 @@ describe("GRI_TILT_RULES + applyGriTilt (B3-N50 J3 — AC1)", () => {
     expect(Math.abs(cphiSum("khung_hoang"))).toBeGreaterThan(Math.abs(cphiSum("nguy_co_cao")));
   });
 
-  it("applyGriTilt: delta đúng lớp (VN −6, Mỹ −4, TG +6, vàng +4) + sum 100; band không quy tắc → nguyên vẹn", () => {
+  it("applyGriTilt: delta đúng lớp (VN −10, TG +6, vàng +4; cổ phiếu Mỹ không còn trong phân bổ) + sum 100; band không quy tắc → nguyên vẹn", () => {
     const { weights: adj, rules } = applyGriTilt(CB_WEIGHTS, "nguy_co_cao");
-    expect(rules).toHaveLength(4);
+    expect(rules).toHaveLength(3);
     const get = (ac: string) => adj.find((w) => w.assetClass === ac)!.weight;
-    expect(get("co_phieu_vn")).toBeCloseTo(16.5, 4);
-    expect(get("co_phieu_my")).toBeCloseTo(11, 4);
+    expect(get("co_phieu_vn")).toBeCloseTo(12.5, 4);
+    expect(get("co_phieu_my")).toBeCloseTo(15, 4); // không bị tilt (04/12: bỏ cổ phiếu Mỹ khỏi quy tắc)
     expect(get("tien_gui")).toBeCloseTo(53.5, 4);
     expect(get("vang")).toBeCloseTo(19, 4);
     expect(Math.abs(adj.reduce((s, w) => s + w.weight, 0) - 100)).toBeLessThan(0.01);
@@ -107,11 +107,12 @@ describe("runGriTilt — guard + backtest có/không (dataset thật)", () => {
     }
   });
 
-  it("AC3/AC4: Nguy cơ cao → áp dụng — 4 reasons; backtest có/không hữu hạn; sum 100", () => {
+  it("AC3/AC4: Nguy cơ cao → áp dụng — 3 reasons quy tắc (+ lý do kẹp dải nếu có); backtest có/không hữu hạn; sum 100", () => {
     const r = runGriTilt({ bandId: "can_bang", griBandId: "nguy_co_cao", priceData: serieses });
     expect(r.applied).toBe(true);
-    expect(r.reasons).toHaveLength(4);
-    for (const reason of r.reasons) {
+    const tiltReasons = r.reasons.filter((x) => !x.startsWith("Kẹp vào dải"));
+    expect(tiltReasons).toHaveLength(3);
+    for (const reason of tiltReasons) {
       expect(reason).toContain("Nguy cơ cao");
     }
     expect(r.adjustedWeights).not.toEqual(r.originalWeights);

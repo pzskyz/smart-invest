@@ -83,13 +83,13 @@ function Body({ d }: { d: MyAllocationGapResponse }) {
       </p>
       {d.state === "no_in_scope" ? (
         <p data-testid="gap-no-scope" className="mb-3 text-sm text-ink">
-          Chưa có tài sản thuộc 5 loại trong phạm vi phân bổ (tiền gửi, vàng, cổ phiếu VN, cổ phiếu Mỹ, crypto) nên
+          Chưa có tài sản thuộc các loại trong phạm vi phân bổ (tiền gửi, vàng, cổ phiếu VN, crypto) nên
           chưa so sánh được. Các khoản bên dưới nằm ngoài phạm vi và được hiển thị riêng.
         </p>
       ) : (
         <>
           <p className="mb-2 text-sm text-ink" data-testid="gap-summary">
-            Mẫu số (tổng 5 loại trong phạm vi): <span className="font-semibold tabular-nums">{vnd(d.denominatorVND)}</span>
+            Mẫu số (tổng các loại trong phạm vi): <span className="font-semibold tabular-nums">{vnd(d.denominatorVND)}</span>
             {flaggedText}
           </p>
           {d.tiltApplied && (
@@ -109,7 +109,9 @@ function Body({ d }: { d: MyAllocationGapResponse }) {
               </tr>
             </thead>
             <tbody>
-              {d.layers.map((l) => (
+              {d.layers
+                .filter((l) => !(l.range.max === 0 && l.amountVND === 0))
+                .map((l) => (
                 <tr key={l.assetClass} className="border-t border-line" data-testid={"gap-row-" + l.assetClass}>
                   <td className="py-1.5">{l.label}</td>
                   <td className="py-1.5 text-right tabular-nums">{vnd(l.amountVND)}</td>

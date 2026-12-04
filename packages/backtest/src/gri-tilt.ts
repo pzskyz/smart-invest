@@ -43,16 +43,9 @@ export const GRI_TILT_RULES: GriTiltRule[] = [
   {
     bandId: "nguy_co_cao",
     assetClass: "co_phieu_vn",
-    delta: -6,
+    delta: -10,
     reason:
-      "GRI band Nguy cơ cao [51,76): giảm cổ phiếu VN 6 điểm % — giảm phần tài sản nhạy cảm rủi ro toàn cầu khi chỉ số rủi ro ở vùng cao.",
-  },
-  {
-    bandId: "nguy_co_cao",
-    assetClass: "co_phieu_my",
-    delta: -4,
-    reason:
-      "GRI band Nguy cơ cao [51,76): giảm cổ phiếu Mỹ 4 điểm % — cùng lý do giảm mức nhạy cảm thị trường.",
+      "GRI band Nguy cơ cao [51,76): giảm cổ phiếu VN 10 điểm % — giảm phần tài sản nhạy cảm rủi ro toàn cầu khi chỉ số rủi ro ở vùng cao.",
   },
   {
     bandId: "nguy_co_cao",
@@ -71,16 +64,9 @@ export const GRI_TILT_RULES: GriTiltRule[] = [
   {
     bandId: "khung_hoang",
     assetClass: "co_phieu_vn",
-    delta: -10,
+    delta: -20,
     reason:
-      "GRI band Khủng hoảng [76,100]: giảm cổ phiếu VN 10 điểm % — phòng thủ mạnh hơn khi rủi ro ở mức khủng hoảng.",
-  },
-  {
-    bandId: "khung_hoang",
-    assetClass: "co_phieu_my",
-    delta: -10,
-    reason:
-      "GRI band Khủng hoảng [76,100]: giảm cổ phiếu Mỹ 10 điểm % — phòng thủ mạnh hơn trên cả 2 trụ cổ phiếu.",
+      "GRI band Khủng hoảng [76,100]: giảm cổ phiếu VN 20 điểm % — phòng thủ mạnh hơn khi rủi ro ở mức khủng hoảng.",
   },
   {
     bandId: "khung_hoang",

@@ -3,6 +3,17 @@ import type { MyAllocationResponse } from "@smart-invest/shared";
 const pct = (x: number): string => (x * 100).toFixed(1) + "%";
 
 
+/** Lớp có dải 0–0 (vd cổ phiếu Mỹ): nhà đầu tư cá nhân tại VN không đầu tư trực tiếp được → ghi chú thay vì hiện dòng 0% */
+export function NotInvestableNote({ ranges }: { ranges: Array<{ label: string; max: number }> }) {
+  const none = ranges.filter((r) => r.max === 0);
+  if (none.length === 0) return null;
+  return (
+    <p className="mt-2 text-xs text-ink-muted" data-testid="allocation-not-investable">
+      Không có trong phân bổ: {none.map((r) => r.label).join(", ")} — nhà đầu tư cá nhân tại Việt Nam không đầu tư trực tiếp được loại tài sản này.
+    </p>
+  );
+}
+
 export function Metric({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded bg-raised p-3">
