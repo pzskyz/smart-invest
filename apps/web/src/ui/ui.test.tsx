@@ -145,6 +145,20 @@ describe("ui/Field + Input", () => {
     expect(described).toContain("ten5-hint");
     expect(described).toContain("ten5-error");
   });
+
+  it("checkbox/range KHÔNG bị áp viền + w-full của ô nhập chữ", () => {
+    render(
+      <>
+        <Input type="checkbox" aria-label="tu chon" />
+        <Input type="range" aria-label="muc" className="flex-1" />
+      </>,
+    );
+    const cb = screen.getByLabelText("tu chon");
+    expect(cb.className).not.toContain("w-full");
+    expect(cb.className).not.toContain("rounded-control");
+    // range giữ class riêng do người dùng truyền vào
+    expect(screen.getByLabelText("muc").className).toContain("flex-1");
+  });
 });
 
 describe("ui/Select", () => {

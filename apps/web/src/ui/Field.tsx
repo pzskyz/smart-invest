@@ -83,11 +83,21 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
 }
 
+/**
+ * Các kiểu control KHÔNG phải ô nhập chữ — trình duyệt tự vẽ (checkbox, radio,
+ * range). Không được áp viền/nền/padding của ô nhập và không chiếm hết bề rộng.
+ */
+const NON_TEXT_TYPES = new Set(["checkbox", "radio", "range"]);
+
 /** Ô nhập chuẩn — dùng kèm `Field` để có nhãn + gợi ý + lỗi. */
-export function Input({ invalid, className = "", ...rest }: InputProps) {
+export function Input({ invalid, className = "", type, ...rest }: InputProps) {
+  if (type && NON_TEXT_TYPES.has(type)) {
+    return <input {...rest} type={type} className={`accent-accent ${className}`.trim()} />;
+  }
   return (
     <input
       {...rest}
+      type={type}
       aria-invalid={invalid || undefined}
       className={`${CONTROL} ${invalid ? CONTROL_ERR : CONTROL_OK} ${className}`.trim()}
     />
