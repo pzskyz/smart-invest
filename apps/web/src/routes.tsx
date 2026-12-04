@@ -36,7 +36,7 @@ export interface RouteDef {
 
 const page = (C: ComponentType) => () => <C />;
 
-export const ROUTES: readonly RouteDef[] = [
+const BASE_ROUTES: readonly RouteDef[] = [
   { id: "dashboard", label: "Tổng quan", render: ({ user }) => <Dashboard userId={user.userId} username={user.username} /> },
   { id: "assets", label: "Tài sản", render: ({ user }) => <Assets userId={user.userId} /> },
   { id: "model-lab", label: "Model Lab", render: page(ModelLab) },
@@ -53,6 +53,27 @@ export const ROUTES: readonly RouteDef[] = [
   { id: "watchlist", label: "Theo dõi", render: page(WatchlistPage) },
   { id: "privacy", label: "Dữ liệu", render: ({ logout }) => <PrivacyPage onDeleted={logout} /> },
 ];
+
+/**
+ * Trang demo bộ UI (#/ui) — CHỈ đăng ký ở bản dev.
+ * Ở bản build `import.meta.env.DEV` = false nên nhánh này bị loại hoàn toàn:
+ * route không tồn tại và chunk trang demo không được đóng gói.
+ */
+const DEV_ROUTES: readonly RouteDef[] = import.meta.env.DEV
+  ? [
+      {
+        id: "ui",
+        label: "Bộ UI",
+        hidden: true,
+        render: () => {
+          const Demo = lazy(() => import("./ui/UiDemoPage"));
+          return <Demo />;
+        },
+      },
+    ]
+  : [];
+
+export const ROUTES: readonly RouteDef[] = [...BASE_ROUTES, ...DEV_ROUTES];
 
 export const DEFAULT_ROUTE = "dashboard";
 

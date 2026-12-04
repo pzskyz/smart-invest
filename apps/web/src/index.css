@@ -1,1 +1,44 @@
 @import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Token thiết kế (si-ui-0) — bộ dùng chung cho MỌI trang web.
+
+   Nguyên tắc (ràng buộc BẮT BUỘC của plan refactor UI):
+   • Màu TRUNG TÍNH: nền / chữ / viền đều nằm trên thang xám (slate).
+   • Đúng MỘT màu nhấn (indigo) cho thao tác chính + vòng focus.
+     Đổi màu nhấn = sửa 2 dòng dưới đây, không phải sửa từng trang.
+   • KHÔNG dùng đỏ / xanh lá để ám chỉ tốt-xấu hay lãi-lỗ.
+     Thay bằng dấu (+/−), mũi tên (▲▼) và nhãn chữ.
+   • Cảnh báo dùng amber — không phải đỏ.
+───────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Nền & bề mặt */
+  --color-canvas: #020617; /* nền app (slate-950) */
+  --color-panel: #0f172a; /* thẻ, khối nội dung (slate-900) */
+  --color-raised: #1e293b; /* nút thứ cấp, ô nhập (slate-800) */
+  --color-raised-hover: #334155; /* trạng thái hover (slate-700) */
+
+  /* Viền */
+  --color-line: #1e293b; /* viền mảnh (slate-800) */
+  --color-line-strong: #334155; /* viền đậm (slate-700) */
+
+  /* Chữ */
+  --color-ink: #e2e8f0; /* chữ chính (slate-200) */
+  --color-ink-muted: #94a3b8; /* chữ phụ (slate-400) */
+  --color-ink-subtle: #64748b; /* chữ mờ, ghi chú (slate-500) */
+
+  /* Một màu nhấn duy nhất */
+  --color-accent: #a5b4fc; /* dấu nhấn chữ (indigo-300) */
+  --color-accent-strong: #6366f1; /* nền thao tác chính (indigo-500) */
+  --color-accent-hover: #818cf8; /* hover nút chính (indigo-400) */
+  --color-accent-ink: #0f172a; /* chữ đặt trên nền nhấn */
+
+  /* Cảnh báo — amber, không phải đỏ */
+  --color-caution: #fcd34d; /* chữ cảnh báo (amber-300) */
+  --color-caution-panel: #422006; /* nền cảnh báo (amber-950) */
+  --color-caution-line: #78350f; /* viền cảnh báo (amber-800) */
+
+  /* Bo góc */
+  --radius-panel: 0.75rem;
+  --radius-control: 0.5rem;
+}
