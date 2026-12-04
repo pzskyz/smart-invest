@@ -2,21 +2,10 @@
 import type { AssetItemWithPrice, Transaction } from "../api";
 
 // B3-N45 L4: nhãn band GRI lấy MỘT NGUỒN từ packages/shared (griBand theo
-// plan 4.2 — An toàn/Cảnh giác/Nguy cơ cao/Khủng hoảng). Trước đây Dashboard
-// hardcode 3 thang lệch biên 51 với GriPage/Telegram/chuông (E5).
-// Dashboard dark-theme giữ class riêng — map theo band.ID (ngưỡng vẫn 1 nguồn).
-export const DARK_TEXT: Record<string, string> = {
-  an_toan: "text-emerald-300",
-  canh_giac: "text-amber-300",
-  nguy_co_cao: "text-orange-300",
-  khung_hoang: "text-rose-300",
-};
-export const DARK_BADGE: Record<string, string> = {
-  an_toan: "bg-emerald-900/60 text-emerald-300",
-  canh_giac: "bg-amber-900/60 text-amber-300",
-  nguy_co_cao: "bg-orange-900/60 text-orange-300",
-  khung_hoang: "bg-rose-900/60 text-rose-300",
-};
+// plan 4.2 — An toàn/Cảnh giác/Nguy cơ cao/Khủng hoảng).
+// MÀU band: dùng chung `../gri-band` (một nguồn duy nhất cho cả web —
+// GriPage + GriCard + chuông), KHÔNG hardcode thêm ở đây nữa.
+export { BAND_STYLE, bandBadge, bandText } from "../gri-band";
 
 export const FORMAT_NUM = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 
@@ -80,6 +69,13 @@ export function emergencyFundMonths(
   return liquidityBalance / monthlySpend;
 }
 
+/**
+ * Lớp cho vòng "quỹ dự phòng" — TRUNG TÍNH.
+ *
+ * Trước đây: emerald = đủ, amber = trung bình, rose = thiếu → màu đỏ/xanh ám
+ * chỉ "tốt/xấu". Nay mức độ nói bằng ĐỘ ĐẬM + nhãn chữ (luôn hiện cạnh),
+ * màu chỉ dùng token caution (amber) cho mức thiếu.
+ */
 export function fundRingClass(months: number): {
   ring: string;
   text: string;
@@ -87,21 +83,21 @@ export function fundRingClass(months: number): {
 } {
   if (months >= 6) {
     return {
-      ring: "text-emerald-400",
-      text: "text-emerald-300",
+      ring: "text-ink-muted",
+      text: "text-ink",
       label: "Đủ nguyên tắc 6 tháng",
     };
   }
   if (months >= 3) {
     return {
-      ring: "text-amber-400",
-      text: "text-amber-300",
+      ring: "text-caution",
+      text: "text-caution",
       label: "Trung bình — nên tích thêm lên 6 tháng",
     };
   }
   return {
-    ring: "text-rose-400",
-    text: "text-rose-300",
+    ring: "text-caution",
+    text: "text-caution font-bold",
     label: "Thiếu — dưới 3 tháng chi tiêu",
   };
 }

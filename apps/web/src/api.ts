@@ -104,6 +104,15 @@ export const privacyApi = {
   /** Xoá tài khoản + toàn bộ dữ liệu — phải gõ lại mật khẩu. */
   deleteAccount: (password: string) =>
     http<{ deleted: boolean }>(`${API_BASE_URL}/api/me`, { method: "DELETE", body: JSON.stringify({ password }) }),
+  /**
+   * Đổi mật khẩu (POST /api/me/password).
+   * Mật khẩu KHÔNG bao giờ lưu ở localStorage hay state sau khi gửi.
+   */
+  changePassword: (currentPassword: string, newPassword: string) =>
+    http<{ changed: boolean }>(`${API_BASE_URL}/api/me/password`, {
+      method: "POST",
+      body: JSON.stringify({ currentPassword, newPassword }),
+    }),
 };
 
 /** Lỗi HTTP có mã trạng thái — để trang phân biệt 404 (chưa có hồ sơ) với lỗi khác. */

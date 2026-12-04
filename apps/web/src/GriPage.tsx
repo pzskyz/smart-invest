@@ -3,6 +3,8 @@ import { API_BASE_URL, http } from "./api.js";
 // B3-N45 L4: band MỘT NGUỒN từ packages/shared (plan 4.2) — hết thang local
 // lệch biên 51 với Dashboard/Telegram (E5).
 import { griBand } from "@smart-invest/shared";
+import { bandText } from "./gri-band";
+import { Card, Disclaimer, PageHeader } from "./ui";
 
 // ── Types (CONTRACT /api/gri/current + /api/gri/history — B3-N12/B3-N13) ──
 
@@ -31,7 +33,8 @@ interface GriHistory {
   contract?: string;
 }
 
-// ── Band màu — dùng griBand() MỘT NGUỒN từ @smart-invest/shared (L4) ──────
+// ── Band màu: nhãn + mức từ `griBand()` (packages/shared, L4);
+//    MÀU thì lấy từ `./gri-band` — MỘT nguồn duy nhất cho toàn web ──────
 
 // ── Sparkline SVG inline (không dependency) ──────────────────
 
@@ -54,7 +57,7 @@ function Sparkline({ rows }: { rows: GriHistoryRow[] }) {
     <svg
       data-testid="gri-sparkline"
       viewBox={`0 0 ${w} ${h}`}
-      className="w-full h-30"
+      className="w-full h-30 text-accent"
       role="img"
       aria-label="Sparkline lịch sử GRI"
     >
@@ -65,7 +68,7 @@ function Sparkline({ rows }: { rows: GriHistoryRow[] }) {
           x2={w - pad}
           y1={y(t)}
           y2={y(t)}
-          stroke="#cbd5e1"
+          stroke="currentColor" className="text-ink-subtle"
           strokeDasharray="4 4"
         />
       ))}
@@ -73,12 +76,12 @@ function Sparkline({ rows }: { rows: GriHistoryRow[] }) {
         <polyline
           points={rows.map((r, i) => `${x(i)},${y(r.gri)}`).join(" ")}
           fill="none"
-          stroke="#2563eb"
+          stroke="currentColor" className="text-accent"
           strokeWidth="2"
         />
       )}
       {rows.map((r, i) => (
-        <circle key={r.date} cx={x(i)} cy={y(r.gri)} r="3" fill="#2563eb">
+        <circle key={r.date} cx={x(i)} cy={y(r.gri)} r="3" fill="currentColor" className="text-accent">
           <title>{`${r.date}: ${r.gri.toFixed(1)}`}</title>
         </circle>
       ))}
@@ -127,23 +130,19 @@ export default function GriPage() {
 
   return (
     <div className="max-w-4xl mx-auto p-4 space-y-6">
-      <h1 className="text-2xl font-bold">
-        GRI — Chỉ số Rủi ro Toàn cầu (drill-down)
-      </h1>
+      <PageHeader title="GRI — Chỉ số Rủi ro Toàn cầu (drill-down)" />
 
       {/* ── Điểm lớn + band ── */}
-      <div className="border rounded-lg p-6 text-center">
+      <Card className="p-6 text-center">
         {gri !== null && gri !== undefined && band ? (
           <>
             <p className="text-sm text-slate-500 mb-1">Điểm GRI phiên mới nhất</p>
-            <p className={`text-6xl font-bold tabular-nums ${band.textClass}`}>
+            <p className={`text-6xl font-bold tabular-nums ${bandText(band.id)}`}>
               {gri.toFixed(1)}
             </p>
-            <p className={`text-sm font-medium mt-1 ${band.textClass}`}>
-              {band.label}
-            </p>
+            <p className={`text-sm font-medium mt-1 ${bandText(band.id)}`}>{band.label}</p>
             {current?.date && (
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-ink-subtle mt-1">
                 Ngày chấm: {current.date}
               </p>
             )}
@@ -155,66 +154,66 @@ export default function GriPage() {
             )}
           </>
         ) : (
-          <p className="text-sm text-slate-500" data-testid="gri-empty">
+          <p className="text-sm text-ink-muted" data-testid="gri-empty">
             Chưa có dữ liệu GRI — chạy script <code>npx tsx scripts/gri-daily.ts</code>.
           </p>
         )}
-      </div>
+      </Card>
 
       {/* ── Sparkline lịch sử ── */}
-      <div className="border rounded-lg p-4">
+      <Card className="p-4">
         <h2 className="text-lg font-semibold mb-3">Lịch sử GRI</h2>
         {history === null ? (
-          <p className="text-sm text-slate-400">Đang tải…</p>
+          <p className="text-sm text-ink-subtle">Đang tải…</p>
         ) : history.length === 0 ? (
-          <p className="text-sm text-slate-500" data-testid="history-empty">
+          <p className="text-sm text-ink-muted" data-testid="history-empty">
             Chưa có lịch sử — dataset gri_daily.csv trống.
           </p>
         ) : (
           <>
             <Sparkline rows={history} />
-            <p className="text-xs text-slate-400 mt-2">
+            <p className="text-xs text-ink-subtle mt-2">
               Đường mờ: ngưỡng cảnh báo R16 26/51/76. {history.length} phiên chấm.
             </p>
           </>
         )}
-      </div>
+      </Card>
 
       {/* ── 3 trụ cột ── */}
-      <div className="border rounded-lg p-4">
+      <Card className="p-4">
         <h2 className="text-lg font-semibold mb-3">Trọng số 3 trụ (MVP)</h2>
         <div className="space-y-3">
           {PILLARS.map((p) => (
             <div key={p.name}>
               <div className="flex justify-between text-sm mb-1">
                 <span>{p.name}</span>
-                <span className="tabular-nums text-slate-500">{p.weight}%</span>
+                <span className="tabular-nums text-ink-muted">{p.weight}%</span>
               </div>
-              <div className="h-2 rounded bg-slate-100">
+              <div className="h-2 rounded bg-raised">
                 <div
-                  className="h-2 rounded bg-blue-500"
+                  className="h-2 rounded bg-accent-strong"
                   style={{ width: `${p.weight}%` }}
                 />
               </div>
             </div>
           ))}
         </div>
-        <p className="text-xs text-slate-400 mt-3">
+        <p className="text-xs text-ink-subtle mt-3">
           Trụ còn lại (Tâm lý + Địa chính trị) = 0 MVP — chờ R17b/R14 tích hợp.
         </p>
-      </div>
+      </Card>
 
       {/* ── Drill-down factors (roadmap) ── */}
-      <div className="border rounded-lg p-4">
+      <Card className="p-4">
         <h2 className="text-lg font-semibold mb-2">Chi tiết yếu tố</h2>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-ink-muted">
           Chi tiết yếu tố từng ngày (factors) — roadmap: contract sẽ trả
           factors[] sau khi pipeline realtime (R16 cron) hoạt động.
         </p>
-      </div>
+      </Card>
 
       {/* ── Nhãn beta bắt buộc — f1 từ API model (B3-N44 L3, KHÔNG gõ tay) ── */}
-      <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-xs text-yellow-800" data-testid="gri-beta-label">
+      <Disclaimer className="text-xs" data-testid="gri-beta-label">
         <p className="font-semibold">
           beta — đã backtest (f1=
           {current?.model ? current.model.f1.toFixed(2) : "?"}, plan v0.6 — CPI
@@ -224,7 +223,7 @@ export default function GriPage() {
           Nguồn: {latestSource ?? "research/data/gri_daily.csv"} · Ngưỡng R16:
           26/51/76 — backtest 2020-2025, không đảm bảo tương lai.
         </p>
-      </div>
+      </Disclaimer>
     </div>
   );
 }

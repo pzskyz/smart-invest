@@ -1,40 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { API_BASE_URL, getAuthHeaders, getStoredUser } from "./api.js";
+import { Button, Card, Notice, PageHeader, Select } from "./ui";
+import TaxTables, { type TaxReportResponse, type TaxYearRow } from "./tax/TaxTables";
 
 // ── B3-N22 — H1 phần 2: trang Thuế (dùng API B3-N21) ─────────
-
-interface TaxItemRow {
-  itemId: number;
-  itemName: string;
-  sellProceeds: number;
-  tax0_1: number;
-  dividends: number;
-  fees: number;
-  realizedPnl: number;
-  /** Chỉ có ở dòng tổng "Tất cả các năm" — năm gốc của byItem */
-  year?: number;
-}
-
-interface TaxYearRow {
-  year: number;
-  sellProceeds: number;
-  tax0_1: number;
-  dividends: number;
-  fees: number;
-  realizedPnl: number;
-  byItem: TaxItemRow[];
-}
-
-interface TaxReportResponse {
-  years: TaxYearRow[];
-  disclaimer: string;
-}
-
-const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
-  style: "currency",
-  currency: "VND",
-  maximumFractionDigits: 0,
-});
 
 // ── Export CSV generator (export cho test) ───────────────────
 
@@ -157,16 +126,16 @@ export default function TaxPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-4">
-      <h1 className="text-2xl font-bold">Thuế — báo cáo FIFO theo năm</h1>
+      <PageHeader title="Thuế — báo cáo FIFO theo năm" />
 
       {/* Chọn năm + export */}
-      <div className="flex flex-wrap items-center gap-4 rounded-lg bg-slate-900 p-4">
-        <label className="flex items-center gap-2 text-sm text-slate-300">
+      <Card className="flex flex-wrap items-center gap-4 p-4">
+        <label className="flex items-center gap-2 text-sm text-ink">
           Năm:
-          <select
+          <Select
             value={selectedYear}
             onChange={(e) => setSelectedYear(e.target.value)}
-            className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-sm text-slate-100"
+            className="w-auto"
             data-testid="year-select"
           >
             <option value="all">Tất cả các năm</option>
@@ -175,105 +144,38 @@ export default function TaxPage() {
                 {y.year}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
-        <button
+        <Button
+          variant="primary"
           onClick={onExport}
           disabled={!selected}
-          className="rounded bg-emerald-600 px-3 py-1.5 text-sm text-white hover:bg-emerald-700 disabled:opacity-50"
           data-testid="export-csv"
         >
           ⬇ Xuất CSV
-        </button>
-      </div>
+        </Button>
+      </Card>
 
-      {loading && <p className="text-sm text-slate-400">Đang tải…</p>}
-      {error && (
-        <p className="rounded bg-rose-900/40 px-3 py-2 text-rose-300">Lỗi: {error}</p>
-      )}
+      {loading && <p className="text-sm text-ink-muted">Đang tải…</p>}
+      {error ? (
+        <Notice tone="caution" role="alert" title="Lỗi:">
+          {error}
+        </Notice>
+      ) : null}
 
       {report && (!selected || report.years.length === 0) && (
-        <p className="text-sm text-slate-500" data-testid="tax-empty">
+        <p className="text-sm text-ink-subtle" data-testid="tax-empty">
           Chưa có giao dịch nào — thêm giao dịch ở trang Tài sản để có báo cáo thuế.
         </p>
       )}
 
       {selected && report && report.years.length > 0 && (
         <>
-          {/* Bảng tổng theo năm */}
-          <div className="rounded-lg bg-slate-900 p-4">
-            <h2 className="mb-3 text-lg font-semibold">{yearLabel}</h2>
-            <table className="w-full text-sm" data-testid="tax-table">
-              <thead className="text-left text-slate-400">
-                <tr>
-                  <th className="py-2">Chỉ tiêu</th>
-                  <th className="py-2 text-right">Giá trị</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-t border-slate-800">
-                  <td className="py-2">Giá trị bán</td>
-                  <td className="py-2 text-right tabular-nums">{FORMAT_VND.format(selected.sellProceeds)}</td>
-                </tr>
-                <tr className="border-t border-slate-800">
-                  <td className="py-2">Thuế GTGD 0,1%</td>
-                  <td className="py-2 text-right tabular-nums">{FORMAT_VND.format(selected.tax0_1)}</td>
-                </tr>
-                <tr className="border-t border-slate-800">
-                  <td className="py-2">Cổ tức</td>
-                  <td className="py-2 text-right tabular-nums">{FORMAT_VND.format(selected.dividends)}</td>
-                </tr>
-                <tr className="border-t border-slate-800">
-                  <td className="py-2">Phí</td>
-                  <td className="py-2 text-right tabular-nums">{FORMAT_VND.format(selected.fees)}</td>
-                </tr>
-                <tr className="border-t border-slate-800">
-                  <td className="py-2 font-medium">Lãi/lỗ FIFO (tham khảo)</td>
-                  <td className={`py-2 text-right font-medium tabular-nums ${selected.realizedPnl >= 0 ? "text-emerald-300" : "text-rose-300"}`}>
-                    {FORMAT_VND.format(selected.realizedPnl)}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          {/* Expand byItem */}
-          {selected.byItem.length > 0 && (
-            <div className="rounded-lg bg-slate-900 p-4">
-              <h3 className="mb-3 text-sm font-semibold text-slate-300">Chi tiết theo tài sản</h3>
-              <table className="w-full text-sm" data-testid="tax-byitem">
-                <thead className="text-left text-slate-400">
-                  <tr>
-                    <th className="py-2">Tài sản</th>
-                    <th className="py-2 text-right">Giá trị bán</th>
-                    <th className="py-2 text-right">Thuế 0,1%</th>
-                    <th className="py-2 text-right">Cổ tức</th>
-                    <th className="py-2 text-right">Phí</th>
-                    <th className="py-2 text-right">Lãi/lỗ</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {selected.byItem.map((it) => (
-                    <tr key={`${it.itemId}-${it.itemName}`} className="border-t border-slate-800">
-                      <td className="py-2">{it.itemName}</td>
-                      <td className="py-2 text-right tabular-nums">{FORMAT_VND.format(it.sellProceeds)}</td>
-                      <td className="py-2 text-right tabular-nums">{FORMAT_VND.format(it.tax0_1)}</td>
-                      <td className="py-2 text-right tabular-nums">{FORMAT_VND.format(it.dividends)}</td>
-                      <td className="py-2 text-right tabular-nums">{FORMAT_VND.format(it.fees)}</td>
-                      <td className={`py-2 text-right tabular-nums ${it.realizedPnl >= 0 ? "text-emerald-300" : "text-rose-300"}`}>
-                        {FORMAT_VND.format(it.realizedPnl)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {/* Disclaimer bắt buộc — render từ response, KHÔNG hardcode */}
-          <div className="rounded-lg border border-amber-700/50 bg-amber-900/30 p-4 text-sm text-amber-200" data-testid="tax-disclaimer">
-            ⚠️ {report.disclaimer}
-          </div>
+          <TaxTables
+            selected={selected}
+            yearLabel={yearLabel}
+            disclaimer={report.disclaimer}
+          />
         </>
       )}
     </div>

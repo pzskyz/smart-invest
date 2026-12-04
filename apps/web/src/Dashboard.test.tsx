@@ -216,7 +216,9 @@ describe("Dashboard — card GRI (B2-N14)", () => {
     await waitFor(() => expect(card.textContent).toContain("38.0"));
     const badge = card.querySelector("span.rounded");
     expect(badge?.textContent).toContain("Cảnh giác");
-    expect(badge?.className).toContain("text-amber-300"); // dark-theme badge theo band.id
+    // si-ui-4: band TRUNG TINH (một nguồn apps/web/src/gri-band.ts) — không còn
+    // text-amber-300; nhãn chữ "Cảnh giác" mới là thông tin chính.
+    expect(badge?.className).toContain("text-ink");
     expect(card.textContent).toContain("Ngưỡng R16");
   });
 
@@ -225,14 +227,16 @@ describe("Dashboard — card GRI (B2-N14)", () => {
     const { unmount } = render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
     const card = await waitFor(() => screen.getByTestId("gri-card"));
     await waitFor(() => expect(card.textContent).toContain("76.0"));
-    expect(card.querySelector("span.rounded")?.className).toContain("text-rose-300"); // dark-theme
+    // si-ui-4: band cao dùng token caution (amber), không dùng đỏ.
+    expect(card.querySelector("span.rounded")?.className).toContain("text-caution");
     unmount();
 
     mockWithGri({ gri: 12 });
     render(<Dashboard userId="00000000-0000-0000-0000-000000000001" />);
     const card2 = await waitFor(() => screen.getByTestId("gri-card"));
     await waitFor(() => expect(card2.textContent).toContain("12.0"));
-    expect(card2.querySelector("span.rounded")?.className).toContain("text-emerald-300"); // dark-theme
+    // si-ui-4: band thấp dùng màu trung tính (ink), không dùng xanh lá.
+    expect(card2.querySelector("span.rounded")?.className).toContain("text-ink");
   });
 
   it("gri null → graceful 'Chưa có dữ liệu GRI', không crash, phần còn lại vẫn render", async () => {
@@ -252,7 +256,8 @@ describe("Dashboard — card GRI (B2-N14)", () => {
     await waitFor(() => expect(card.textContent).toContain("51.0"));
     // B3-N45 L4: 51 rơi band NGUY CƠ CAO [51,76) theo plan 4.2 — biên cũ
     // lệch (E5: Dashboard coi ≤51 là vàng) đã hết nhờ một nguồn griBand.
-    expect(card.querySelector("span.rounded")?.className).toContain("text-orange-300"); // dark-theme
+    // si-ui-4: band "Nguy cơ cao" dùng token caution, không dùng cam.
+    expect(card.querySelector("span.rounded")?.className).toContain("text-caution");
     expect(card.textContent).toContain("Nguy cơ cao");
     expect(card.textContent).toContain("cập nhật");
   });
@@ -261,15 +266,17 @@ describe("Dashboard — card GRI (B2-N14)", () => {
   it("G4: đủ ≥6 tháng → ring xanh; thiếu <3 tháng → đỏ + tooltip cách tính", async () => {
     const { emergencyFundMonths, fundRingClass } = await import("./Dashboard");
 
-    // Helper logic: 120M thanh khoản / 10M chi TB = 12 tháng → xanh
+    // Helper logic: 120M thanh khoản / 10M chi TB = 12 tháng → đủ
     expect(emergencyFundMonths(10_000_000, 120_000_000)).toBeCloseTo(12);
     expect(fundRingClass(12).label).toContain("Đủ nguyên tắc 6 tháng");
-    expect(fundRingClass(12).ring).toContain("emerald");
+    // si-ui-4: vòng quỹ dự phòng TRUNG TÍNH — mức độ nói bằng nhãn chữ +
+    // độ đậm, không xanh/đỏ.
+    expect(fundRingClass(12).ring).not.toMatch(/emerald|rose|red/);
 
-    // 20M / 10M = 2 tháng → đỏ
+    // 20M / 10M = 2 tháng → thiếu
     expect(emergencyFundMonths(10_000_000, 20_000_000)).toBeCloseTo(2);
     expect(fundRingClass(2).label).toContain("Thiếu");
-    expect(fundRingClass(2).ring).toContain("rose");
+    expect(fundRingClass(2).ring).not.toMatch(/emerald|rose|red/);
   });
 
   it("G4: UI ring hiển thị số tháng + màu theo số dư cash vs chi withdraw/fee", async () => {

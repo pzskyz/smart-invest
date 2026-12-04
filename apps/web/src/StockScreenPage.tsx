@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { StockScreenResponse } from "@smart-invest/shared";
 import { investorApi } from "./investorProfileApi.js";
+import { Card, Disclaimer, LinkButton, Notice, PageHeader } from "./ui";
 
 // ── K3 — Trang #/stock-screen: so từng mã VN30 với ngưỡng hồ sơ của TÔI ──
 // Mọi số/nhãn/lý do RENDER TỪ GET /api/stock-screen. Thứ tự = thứ tự API (mã A→Z) — KHÔNG xếp hạng,
@@ -15,10 +16,10 @@ const num = (x: number | null): string => (x === null ? "—" : x.toFixed(2).rep
 const ty = (v: number | null): string => (v === null ? "—" : (v / 1e9).toFixed(0) + " tỷ");
 
 const LABEL_CLASS: Record<Item["label"], string> = {
-  trong_nguong: "border-slate-400 bg-slate-700 text-slate-100",
-  vuot_nguong: "border-amber-700 bg-amber-900/40 text-amber-200",
-  chua_du_du_lieu: "border-dashed border-slate-500 bg-slate-800 text-slate-300",
-  loai_theo_rang_buoc: "border-slate-700 bg-slate-900 text-slate-500",
+  trong_nguong: "border-line-strong bg-raised-hover text-ink",
+  vuot_nguong: "border-caution-line bg-caution-panel text-caution",
+  chua_du_du_lieu: "border-dashed border-line-strong bg-raised text-ink",
+  loai_theo_rang_buoc: "border-line-strong bg-panel text-ink-subtle",
 };
 const FILTERS: Array<{ id: Filter; text: string }> = [
   { id: "all", text: "Tất cả" },
@@ -56,25 +57,25 @@ export default function StockScreenPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4">
-      <h1 className="text-2xl font-bold">Mã VN30 so với hồ sơ của TÔI</h1>
-      {loading && <p className="text-sm text-slate-400">Đang tải…</p>}
-      {error && (
-        <p role="alert" className="rounded bg-slate-800 px-3 py-2 text-amber-200">
-          Lỗi: {error}
-        </p>
-      )}
+      <PageHeader title="Mã VN30 so với hồ sơ của TÔI" />
+      {loading && <p className="text-sm text-ink-muted">Đang tải…</p>}
+      {error ? (
+        <Notice tone="caution" role="alert" title="Lỗi:">
+          {error}
+        </Notice>
+      ) : null}
       {noProfile && (
-        <div className="rounded-lg bg-slate-900 p-6 text-slate-100" data-testid="screen-no-profile">
-          <p className="text-slate-300">Bạn chưa có hồ sơ nhà đầu tư, vì vậy chưa so được từng mã với ngưỡng của bạn.</p>
-          <a href="#/profile" className="mt-3 inline-block rounded bg-slate-600 px-4 py-2 text-sm font-medium text-slate-100">
+        <Card className="p-6 text-ink" data-testid="screen-no-profile">
+          <p className="text-ink">Bạn chưa có hồ sơ nhà đầu tư, vì vậy chưa so được từng mã với ngưỡng của bạn.</p>
+          <LinkButton href="#/profile" variant="primary" className="mt-3">
             Làm bảng hỏi 10 câu
-          </a>
-        </div>
+          </LinkButton>
+        </Card>
       )}
       {data && <Screen d={data} />}
-      <p className="rounded-lg border border-amber-700/50 bg-amber-900 p-3 text-sm text-amber-200" data-testid="screen-disclaimer">
-        ⚠️ {data?.disclaimer ?? FALLBACK_DISCLAIMER}
-      </p>
+      <Disclaimer data-testid="screen-disclaimer">
+        {data?.disclaimer ?? FALLBACK_DISCLAIMER}
+      </Disclaimer>
     </div>
   );
 }
@@ -86,7 +87,7 @@ function WithChannelsLink({ text }: { text: string }) {
   return (
     <>
       {a}
-      <a className="text-sky-300 underline" href="#/channels">
+      <a className="text-accent underline" href="#/channels">
         #/channels
       </a>
       {b}
@@ -100,10 +101,10 @@ function Screen({ d }: { d: StockScreenResponse }) {
   const t = d.thresholds;
   return (
     <>
-      <div className="rounded-lg bg-slate-900 p-4 text-slate-100" data-testid="screen-profile">
-        <p className="text-sm text-slate-400">Hồ sơ của bạn</p>
+      <Card className="p-4 text-ink" data-testid="screen-profile">
+        <p className="text-sm text-ink-muted">Hồ sơ của bạn</p>
         <p className="mt-1 text-2xl font-bold">{d.profile.band.label}</p>
-        <ul className="mt-2 grid gap-1 text-sm text-slate-300 sm:grid-cols-2" data-testid="screen-thresholds">
+        <ul className="mt-2 grid gap-1 text-sm text-ink sm:grid-cols-2" data-testid="screen-thresholds">
           <li>Sụt giảm sâu nhất ≤ {pct(t.drawdownLimit, 0)}</li>
           <li>Biến động/năm ≤ {t.volLimit === null ? "không có số cụ thể (bỏ qua)" : pct(t.volLimit, 0)}</li>
           <li>Beta so với VN30 ≤ {num(t.betaLimit)}</li>
@@ -111,25 +112,25 @@ function Screen({ d }: { d: StockScreenResponse }) {
           {t.shortHorizon && <li>Thời hạn dưới 1 năm: 12 tháng tệ nhất ≥ −10%</li>}
         </ul>
         {d.mySectorShares.length > 0 && (
-          <p className="mt-2 text-xs text-slate-400" data-testid="screen-my-sectors">
+          <p className="mt-2 text-xs text-ink-muted" data-testid="screen-my-sectors">
             Phần cổ phiếu bạn đang có theo ngành: {d.mySectorShares.map((s) => `${s.sector} ${pct(s.share, 0)}`).join(" · ")}
           </p>
         )}
-        <p className="mt-2 text-xs text-slate-500" data-testid="screen-data">
+        <p className="mt-2 text-xs text-ink-subtle" data-testid="screen-data">
           Dữ liệu giá đến phiên {d.data.lastDate ?? "—"} · {d.data.universeSize} mã
           {d.data.listSource ? ` · danh sách từ ${d.data.listSource}` : ""}
           {d.data.stale ? " · dữ liệu đã cũ, số đo có thể lệch" : ""}
         </p>
-        <a className="mt-2 inline-block text-sm text-sky-300 underline" href="#/profile">
+        <a className="mt-2 inline-block text-sm text-accent underline" href="#/profile">
           Xem / sửa hồ sơ
         </a>
-      </div>
+      </Card>
 
-      <p className="rounded bg-slate-800 p-3 text-sm text-slate-200" data-testid="screen-guide">
+      <p className="rounded bg-raised p-3 text-sm text-ink" data-testid="screen-guide">
         <WithChannelsLink text={d.guide} />
       </p>
       {d.summaryNote && (
-        <p className="rounded bg-slate-800 p-3 text-sm text-slate-200" data-testid="screen-summary">
+        <p className="rounded bg-raised p-3 text-sm text-ink" data-testid="screen-summary">
           <WithChannelsLink text={d.summaryNote} />
         </p>
       )}
@@ -138,7 +139,7 @@ function Screen({ d }: { d: StockScreenResponse }) {
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="rounded border border-slate-600 bg-slate-900 px-4 py-2 text-sm text-slate-200"
+          className="rounded border border-line-strong bg-panel px-4 py-2 text-sm text-ink"
           data-testid="screen-expand"
         >
           Xem đặc tính {d.items.length} mã (tham khảo)
@@ -162,16 +163,16 @@ function ScreenTable({ d, filter, setFilter }: { d: StockScreenResponse; filter:
             type="button"
             onClick={() => setFilter(f.id)}
             aria-pressed={filter === f.id}
-            className={`rounded border px-3 py-1 text-sm ${filter === f.id ? "border-slate-300 bg-slate-600 text-white" : "border-slate-700 bg-slate-900 text-slate-300"}`}
+            className={`rounded border px-3 py-1 text-sm ${filter === f.id ? "border-accent bg-accent-strong/20 text-accent" : "border-line-strong bg-panel text-ink"}`}
           >
             {f.text} ({f.id === "all" ? d.items.length : (d.counts[f.id] ?? 0)})
           </button>
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-lg bg-slate-900 text-slate-100">
+      <div className="overflow-x-auto rounded-lg bg-panel text-ink">
         <table className="w-full text-sm" data-testid="screen-table">
-          <thead className="text-left text-xs text-slate-400">
+          <thead className="text-left text-xs text-ink-muted">
             <tr>
               <th className="p-2">Mã</th>
               <th className="p-2">Ngành</th>
@@ -188,9 +189,9 @@ function ScreenTable({ d, filter, setFilter }: { d: StockScreenResponse; filter:
             ))}
           </tbody>
         </table>
-        {shown.length === 0 && <p className="p-3 text-sm text-slate-400">Không có mã nào với nhãn này.</p>}
+        {shown.length === 0 && <p className="p-3 text-sm text-ink-muted">Không có mã nào với nhãn này.</p>}
       </div>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-ink-subtle">
         Số đo trên giá đã điều chỉnh cổ tức/chia tách, cửa sổ tối đa 3 năm gần nhất. Kết quả quá khứ — không cam kết kết quả tương lai.
       </p>
     </>
@@ -201,17 +202,17 @@ function Row({ i, open, toggle }: { i: Item; open: boolean; toggle: () => void }
   const m = i.measure;
   return (
     <>
-      <tr className="border-t border-slate-800" data-testid={`screen-row-${i.symbol}`}>
+      <tr className="border-t border-line" data-testid={`screen-row-${i.symbol}`}>
         <td className="p-2 font-medium">
           <button type="button" className="underline decoration-dotted" onClick={toggle} aria-expanded={open}>
             {i.symbol}
           </button>
-          {i.inMyPortfolio && <span className="ml-1 text-xs text-slate-400">(đang có)</span>}
-          <a className="ml-2 text-xs text-sky-300 underline" href={`#/stock/${i.symbol}`} aria-label={`Chi tiết ${i.symbol}`}>
+          {i.inMyPortfolio && <span className="ml-1 text-xs text-ink-muted">(đang có)</span>}
+          <a className="ml-2 text-xs text-accent underline" href={`#/stock/${i.symbol}`} aria-label={`Chi tiết ${i.symbol}`}>
             chi tiết
           </a>
         </td>
-        <td className="p-2 text-slate-300">{i.sector}</td>
+        <td className="p-2 text-ink">{i.sector}</td>
         <td className="p-2">
           <span className={`rounded border px-2 py-0.5 text-xs ${LABEL_CLASS[i.label]}`} data-testid={`screen-label-${i.symbol}`} data-label={i.label}>
             {i.labelText}
@@ -224,20 +225,20 @@ function Row({ i, open, toggle }: { i: Item; open: boolean; toggle: () => void }
       </tr>
       {open && (
         <tr data-testid={`screen-why-${i.symbol}`}>
-          <td colSpan={7} className="bg-slate-800 p-3 text-sm">
-            <ul className="list-disc space-y-1 pl-5 text-slate-200">
+          <td colSpan={7} className="bg-raised p-3 text-sm">
+            <ul className="list-disc space-y-1 pl-5 text-ink">
               {i.checks.map((c) => (
                 <li key={c.id}>
                   {c.pass ? "✓" : "✗"} {c.text}
                 </li>
               ))}
               {i.notes.map((n) => (
-                <li key={n} className="text-slate-400">
+                <li key={n} className="text-ink-muted">
                   {n}
                 </li>
               ))}
             </ul>
-            {m.from && <p className="mt-1 text-xs text-slate-500">Kỳ đo {m.from} → {m.to} ({m.sessions} phiên)</p>}
+            {m.from && <p className="mt-1 text-xs text-ink-subtle">Kỳ đo {m.from} → {m.to} ({m.sessions} phiên)</p>}
           </td>
         </tr>
       )}

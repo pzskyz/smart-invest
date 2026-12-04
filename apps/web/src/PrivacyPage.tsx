@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import type { AuditLogResponse } from "@smart-invest/shared";
 import { HttpError, privacyApi } from "./api.js";
+import { Card, PageHeader } from "./ui";
+import ChangePasswordCard from "./privacy/ChangePasswordCard";
 
 // ── A7 — Trang #/privacy "Dữ liệu của TÔI": nhật ký thao tác, xuất JSON, xoá tài khoản ──
 // Nhật ký chỉ ghi TÊN trường đã đổi (không giá trị). Xoá tài khoản = 2 bước (mở khung xác nhận → gõ lại
@@ -103,20 +105,20 @@ export default function PrivacyPage({ onDeleted }: { onDeleted?: () => void }) {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-4">
-      <h1 className="text-2xl font-bold">Dữ liệu của TÔI</h1>
+      <PageHeader title="Dữ liệu của TÔI" />
 
-      <section className="rounded-lg bg-slate-900 p-4 text-slate-100" data-testid="privacy-audit">
+      <Card className="p-4" data-testid="privacy-audit">
         <h2 className="text-lg font-semibold">Nhật ký thao tác</h2>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-ink-muted">
           Mọi thao tác ghi dữ liệu của bạn (và lần đăng nhập) được ghi lại. Nhật ký chỉ lưu tên trường đã đổi, không lưu giá trị.
         </p>
         {error && (
-          <p role="alert" className="mt-2 rounded bg-slate-800 px-3 py-2 text-amber-200">
+          <p role="alert" className="mt-2 rounded-control bg-raised px-3 py-2 text-caution">
             Lỗi: {error}
           </p>
         )}
         <table className="mt-3 w-full text-sm" data-testid="audit-table">
-          <thead className="text-left text-slate-400">
+          <thead className="text-left text-ink-muted">
             <tr>
               <th className="py-1">Thời điểm</th>
               <th className="py-1">Thao tác</th>
@@ -125,58 +127,60 @@ export default function PrivacyPage({ onDeleted }: { onDeleted?: () => void }) {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id} className="border-t border-slate-800" data-testid="audit-row">
-                <td className="py-1.5 pr-3 tabular-nums text-slate-300">{fmtAt(r.at)}</td>
+              <tr key={r.id} className="border-t border-line" data-testid="audit-row">
+                <td className="py-1.5 pr-3 tabular-nums text-ink">{fmtAt(r.at)}</td>
                 <td className="py-1.5 pr-3">{ACTION_LABEL[r.action] ?? r.action}</td>
-                <td className="py-1.5 text-slate-300">{detail(r)}</td>
+                <td className="py-1.5 text-ink">{detail(r)}</td>
               </tr>
             ))}
           </tbody>
         </table>
         {!loading && rows.length === 0 && !error && (
-          <p className="mt-2 text-sm text-slate-400" data-testid="audit-empty">
+          <p className="mt-2 text-sm text-ink-muted" data-testid="audit-empty">
             Chưa có thao tác nào được ghi.
           </p>
         )}
-        {loading && <p className="mt-2 text-sm text-slate-400">Đang tải…</p>}
+        {loading && <p className="mt-2 text-sm text-ink-muted">Đang tải…</p>}
         {cursor !== null && !loading && (
           <button
-            className="mt-3 rounded bg-slate-700 px-3 py-1 text-sm hover:bg-slate-600"
+            className="mt-3 rounded-control bg-raised px-3 py-1 text-sm text-ink hover:bg-raised-hover"
             data-testid="audit-more"
             onClick={() => void load(cursor)}
           >
             Xem thêm
           </button>
         )}
-      </section>
+      </Card>
 
-      <section className="rounded-lg bg-slate-900 p-4 text-slate-100" data-testid="privacy-export">
+      <Card className="p-4" data-testid="privacy-export">
         <h2 className="text-lg font-semibold">Xuất dữ liệu của tôi</h2>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-ink-muted">
           Một tệp JSON gồm nhóm, khoản, giao dịch, hồ sơ nhà đầu tư, lịch sử hồ sơ và nhật ký thao tác (không gồm mật khẩu).
         </p>
-        <button className="mt-3 rounded bg-slate-700 px-3 py-1.5 text-sm hover:bg-slate-600" data-testid="export-btn" onClick={() => void doExport()}>
+        <button className="mt-3 rounded-control bg-raised px-3 py-1.5 text-sm text-ink hover:bg-raised-hover" data-testid="export-btn" onClick={() => void doExport()}>
           Tải dữ liệu (JSON)
         </button>
-        {exportMsg && <p className="mt-2 text-sm text-slate-300" data-testid="export-msg">{exportMsg}</p>}
-      </section>
+        {exportMsg && <p className="mt-2 text-sm text-ink" data-testid="export-msg">{exportMsg}</p>}
+      </Card>
 
-      <section className="rounded-lg border border-amber-700/60 bg-slate-900 p-4 text-slate-100" data-testid="privacy-delete">
+      <ChangePasswordCard />
+
+      <Card className="border-caution-line p-4" data-testid="privacy-delete">
         <h2 className="text-lg font-semibold">Xoá tài khoản</h2>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-ink-muted">
           Xoá vĩnh viễn tài khoản và toàn bộ dữ liệu: nhóm, khoản, giao dịch, hồ sơ, lịch sử và nhật ký. Không thể hoàn tác.
         </p>
         {!confirmOpen ? (
           <button
-            className="mt-3 rounded border border-amber-700 px-3 py-1.5 text-sm text-amber-200 hover:bg-slate-800"
+            className="mt-3 rounded-control border border-caution-line px-3 py-1.5 text-sm text-caution hover:bg-raised"
             data-testid="delete-open"
             onClick={() => setConfirmOpen(true)}
           >
             Xoá tài khoản…
           </button>
         ) : (
-          <div className="mt-3 space-y-3 rounded bg-slate-800 p-3" data-testid="delete-confirm">
-            <p className="text-sm text-amber-200">Bước xác nhận cuối: nhập lại mật khẩu và tick xác nhận.</p>
+          <div className="mt-3 space-y-3 rounded-control bg-raised p-3" data-testid="delete-confirm">
+            <p className="text-sm text-caution">Bước xác nhận cuối: nhập lại mật khẩu và tick xác nhận.</p>
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} data-testid="delete-understood" />
               <span>Tôi hiểu toàn bộ dữ liệu sẽ bị xoá vĩnh viễn và không khôi phục được.</span>
@@ -185,7 +189,7 @@ export default function PrivacyPage({ onDeleted }: { onDeleted?: () => void }) {
               Mật khẩu
               <input
                 type="password"
-                className="mt-1 block w-full rounded bg-slate-900 px-2 py-1"
+                className="mt-1 block w-full rounded-control bg-canvas px-2 py-1"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 data-testid="delete-password"
@@ -193,7 +197,7 @@ export default function PrivacyPage({ onDeleted }: { onDeleted?: () => void }) {
               />
             </label>
             {deleteError && (
-              <p role="alert" className="rounded bg-slate-900 px-3 py-2 text-sm text-amber-200" data-testid="delete-error">
+              <p role="alert" className="rounded-control bg-canvas px-3 py-2 text-sm text-caution" data-testid="delete-error">
                 {deleteError}
               </p>
             )}
@@ -221,7 +225,7 @@ export default function PrivacyPage({ onDeleted }: { onDeleted?: () => void }) {
             </div>
           </div>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

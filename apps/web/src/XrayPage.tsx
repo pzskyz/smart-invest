@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { API_BASE_URL, http, getStoredUser } from "./api.js";
+import { Card, Disclaimer, Notice, PageHeader } from "./ui";
+import StressSection, { type StressResponse } from "./xray/StressSection";
 
 // ── B3-N26 — G2 phần 2: trang X-Ray "Rủi ro của TÔI" ──────────
 // Dùng GET /api/risk-xray (B3-N25). KHÔNG khuyến nghị mua/bán — chỉ mô tả
@@ -16,22 +18,6 @@ interface OverlapWarning {
   factor: string;
   exposure: number;
   message: string;
-}
-
-interface StressScenario {
-  pillar: string;
-  currentScore: number;
-  stressedScore: number;
-  portfolioImpact: number;
-  empirical: boolean;
-  message: string;
-}
-
-interface StressResponse {
-  scenarios: StressScenario[];
-  pillarScores: { market: number; macro: number; sentiment: number };
-  disclaimer: string;
-  valuationBasisLabel?: string;
 }
 
 interface XrayResponse {
@@ -52,15 +38,15 @@ const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
 });
 
 function scoreBadgeClass(score: number): string {
-  if (score >= 70) return "bg-emerald-900/60 text-emerald-300";
-  if (score >= 40) return "bg-amber-900/60 text-amber-300";
-  return "bg-rose-900/60 text-rose-300";
+  if (score >= 70) return "bg-raised text-ink";
+  if (score >= 40) return "bg-caution-panel/60 text-caution";
+  return "bg-caution-panel text-caution";
 }
 
 function scoreTextClass(score: number): string {
-  if (score >= 70) return "text-emerald-300";
-  if (score >= 40) return "text-amber-300";
-  return "text-rose-300";
+  if (score >= 70) return "text-ink";
+  if (score >= 40) return "text-caution";
+  return "text-caution";
 }
 
 const FACTOR_LABELS: Record<string, string> = {
@@ -111,15 +97,17 @@ export default function XrayPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-4">
-      <h1 className="text-2xl font-bold">Rủi ro của TÔI — X-Ray phân bổ</h1>
+      <PageHeader title="Rủi ro của TÔI — X-Ray phân bổ" />
 
-      {loading && <p className="text-sm text-slate-400">Đang tải…</p>}
-      {error && (
-        <p className="rounded bg-rose-900/40 px-3 py-2 text-rose-300">Lỗi: {error}</p>
-      )}
+      {loading && <p className="text-sm text-ink-muted">Đang tải…</p>}
+      {error ? (
+        <Notice tone="caution" role="alert" title="Lỗi:">
+          {error}
+        </Notice>
+      ) : null}
 
       {isEmpty && (
-        <p className="text-sm text-slate-500" data-testid="xray-empty">
+        <p className="text-sm text-ink-subtle" data-testid="xray-empty">
           Chưa có tài sản để phân tích — thêm tài sản ở trang Tài sản.
         </p>
       )}
@@ -127,8 +115,8 @@ export default function XrayPage() {
       {xray && !isEmpty && (
         <>
           {/* DiversificationScore nổi bật */}
-          <div className="rounded-lg bg-slate-900 p-6" data-testid="xray-score-card">
-            <p className="text-sm text-slate-400">Điểm phân tán rủi ro (100 = đều 5 trụ)</p>
+          <Card className="p-6" data-testid="xray-score-card">
+            <p className="text-sm text-ink-muted">Điểm phân tán rủi ro (100 = đều 5 trụ)</p>
             <p className={`mt-1 text-5xl font-bold ${scoreTextClass(xray.diversificationScore)}`}>
               {xray.diversificationScore}
             </p>
@@ -142,27 +130,27 @@ export default function XrayPage() {
                   ? "Tập trung trung bình"
                   : "Tập trung cao"}
             </span>
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-ink-subtle">
               Tổng danh mục: {FORMAT_VND.format(xray.totalAmount)}
             </p>
             {xray.valuationBasisLabel && (
-              <p className="mt-1 text-xs text-slate-500" data-testid="xray-basis">
+              <p className="mt-1 text-xs text-ink-subtle" data-testid="xray-basis">
                 {xray.valuationBasisLabel}
               </p>
             )}
             {xray.warnings && xray.warnings.length > 0 && (
-              <p className="mt-1 text-xs text-amber-300" data-testid="xray-currency-warnings">
+              <p className="mt-1 text-xs text-caution" data-testid="xray-currency-warnings">
                 ⚠️ {xray.warnings.length} khoản có tiền tệ ngoài danh sách hỗ trợ (tạm suy theo loại tài sản):{" "}
                 {xray.warnings.map((w) => w.itemName).join(", ")}.
               </p>
             )}
-          </div>
+          </Card>
 
           {/* Bảng byFactor */}
-          <div className="rounded-lg bg-slate-900 p-4">
+          <Card className="p-4">
             <h2 className="mb-3 text-lg font-semibold">Exposure theo trụ rủi ro</h2>
             <table className="w-full text-sm" data-testid="xray-table">
-              <thead className="text-left text-slate-400">
+              <thead className="text-left text-ink-muted">
                 <tr>
                   <th className="py-2">Trụ</th>
                   <th className="py-2 text-right">Exposure</th>
@@ -171,7 +159,7 @@ export default function XrayPage() {
               </thead>
               <tbody>
                 {xray.byFactor.map((f) => (
-                  <tr key={f.factor} className="border-t border-slate-800">
+                  <tr key={f.factor} className="border-t border-line">
                     <td className="py-2">{FACTOR_LABELS[f.factor] ?? f.factor}</td>
                     <td className="py-2 text-right tabular-nums">
                       {(f.exposure * 100).toFixed(1)}%
@@ -183,92 +171,37 @@ export default function XrayPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Card>
 
           {/* Overlap warnings — message TỪ response */}
           {xray.overlapWarnings.length > 0 && (
-            <div className="rounded-lg bg-slate-900 p-4">
+            <Card className="p-4">
               <h2 className="mb-3 text-lg font-semibold">Cảnh báo chồng lấn</h2>
               <ul className="space-y-2">
                 {xray.overlapWarnings.map((w) => (
                   <li
                     key={w.factor}
-                    className="rounded bg-amber-900/30 px-3 py-2 text-sm text-amber-200"
+                    className="rounded bg-caution-panel px-3 py-2 text-sm text-caution"
                     data-testid="xray-warning"
                   >
                     {w.message}
                   </li>
                 ))}
               </ul>
-            </div>
+            </Card>
           )}
 
           {/* Disclaimer RENDER TỪ response (KHÔNG hardcode nội dung) */}
-          <div
-            className="rounded-lg border border-amber-700/50 bg-amber-900/30 p-4 text-sm text-amber-200"
-            data-testid="xray-disclaimer"
-          >
-            ⚠️ {xray.disclaimer}
-          </div>
+          <Disclaimer className="text-sm" data-testid="xray-disclaimer">
+            {xray.disclaimer}
+          </Disclaimer>
         </>
       )}
       {/* B3-N28 — G3 phần 2: Stress test theo trụ GRI (API B3-N27).
           Lỗi API → ẩn section, không phá trang X-Ray. */}
-      {stress?.scenarios && stress.scenarios.length > 0 && (
-        <div className="rounded-lg bg-slate-900 p-6" data-testid="stress-section">
-          <p className="text-sm text-slate-400">Stress test theo trụ GRI</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Kịch bản: mỗi trụ lên 70 (mức RED sát ngưỡng) — danh mục dự kiến
-            ảnh hưởng bao nhiêu (mô phỏng conservative).
-          </p>
-          {stress.valuationBasisLabel && (
-            <p className="mt-1 text-xs text-slate-500" data-testid="stress-basis">
-              Tỷ trọng tính trên giá trị: {stress.valuationBasisLabel}
-            </p>
-          )}
-          <table className="mt-3 w-full text-sm" data-testid="stress-table">
-            <thead className="text-left text-slate-400">
-              <tr>
-                <th className="py-2">Trụ</th>
-                <th className="py-2 text-right">Điểm</th>
-                <th className="py-2 text-right">Kịch bản</th>
-                <th className="py-2 text-right">Ảnh hưởng</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stress.scenarios.map((s) => (
-                <tr key={s.pillar} className="border-t border-slate-800">
-                  <td className="py-2 capitalize">{s.pillar}</td>
-                  <td className="py-2 text-right tabular-nums">
-                    {s.currentScore.toFixed(1)} → {s.stressedScore}
-                  </td>
-                  <td
-                    className={`py-2 text-right font-medium tabular-nums ${
-                      s.portfolioImpact * 100 <= -10
-                        ? "text-rose-300"
-                        : s.portfolioImpact * 100 <= -5
-                          ? "text-amber-300"
-                          : "text-slate-300"
-                    }`}
-                    data-testid={`stress-impact-${s.pillar}`}
-                  >
-                    {(s.portfolioImpact * 100).toFixed(1)}%
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {stress.scenarios.map((s) => (
-            <p key={`${s.pillar}-msg`} className="mt-2 text-xs text-slate-500">
-              {s.message}
-            </p>
-          ))}
-          {/* Disclaimer render TỪ response — KHÔNG hardcode */}
-          <p className="mt-3 text-xs text-slate-500" data-testid="stress-disclaimer">
-            {stress.disclaimer}
-          </p>
-        </div>
-      )}
+      {stress?.scenarios && stress.scenarios.length > 0 ? (
+        <StressSection stress={stress} />
+      ) : null}
       {/* stressError / scenarios rỗng → ẩn section (không render gì) */}
     </div>
   );

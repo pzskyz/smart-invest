@@ -31,18 +31,18 @@ export default class ErrorBoundary extends Component<Props, State> {
   render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="mx-auto max-w-2xl p-8 text-center">
-          <h1 className="text-xl font-bold text-rose-300">Đã xảy ra lỗi hiển thị</h1>
-          <p className="mt-2 text-sm text-slate-400">
+        <div className="mx-auto max-w-2xl bg-canvas p-8 text-center text-ink">
+          <h1 className="text-xl font-bold text-caution">Đã xảy ra lỗi hiển thị</h1>
+          <p className="mt-2 text-sm text-ink-muted">
             {this.state.message || "Lỗi không xác định"}
           </p>
           <button
-            className="mt-4 rounded bg-emerald-600 px-4 py-2 text-sm text-white hover:bg-emerald-700"
+            className="mt-4 rounded-control bg-accent-strong px-4 py-2 text-sm text-accent-ink hover:bg-accent-hover"
             onClick={() => window.location.reload()}
           >
             Tải lại trang
           </button>
-          <p className="mt-4 text-xs text-slate-500">
+          <p className="mt-4 text-xs text-ink-subtle">
             Thông tin chỉ mang tính tham khảo — KHÔNG phải tư vấn mua/bán đầu tư.
           </p>
         </div>

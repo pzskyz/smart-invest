@@ -141,12 +141,14 @@ describe("XrayPage — Stress test section (B3-N28)", () => {
     // Bảng + dòng scenarios
     expect(screen.getByTestId("stress-table")).toBeTruthy();
     expect(screen.getByText(/32\.4 → 70/)).toBeTruthy();
-    // Màu: market −12.1% → rose; macro −3.1% → slate
-    const rose = screen.getByTestId("stress-impact-market");
-    expect(rose.className).toContain("text-rose-300");
-    expect(rose.textContent).toContain("-12.1%");
-    const slate = screen.getByTestId("stress-impact-macro");
-    expect(slate.className).toContain("text-slate-300");
+    // si-ui-4: mức tác động KHÔNG dùng đỏ/xanh lá — số âm = token caution,
+    // số dương/nhẹ = màu trung tính. Dấu (−) trong số là thông tin chính.
+    const market = screen.getByTestId("stress-impact-market");
+    expect(market.className).toContain("text-caution");
+    expect(market.textContent).toContain("-12.1%");
+    const macro = screen.getByTestId("stress-impact-macro");
+    expect(macro.className).toContain("text-ink");
+    expect(macro.className).not.toMatch(/emerald|rose|red/);
   });
 
   it("AC3: disclaimer render TỪ response stress (không hardcode)", async () => {
