@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, type AssetItemWithPrice, type Transaction } from "../api";
 import { TRANSACTION_TYPES } from "./format";
 import { NumberInput } from "./NumberInput";
+import ValuePreview from "./ValuePreview";
 import { Button, Input, Select } from "../ui";
 
 export function TransactionForm({ item, onCreated }: { item: AssetItemWithPrice; onCreated: () => void }) {
@@ -128,6 +129,9 @@ export function TransactionForm({ item, onCreated }: { item: AssetItemWithPrice;
         <Button variant="primary" size="sm" disabled={saving} type="submit">
           {saving ? "Đang thêm…" : "+ Giao dịch"}
         </Button>
+      </div>
+      <div className="mt-2">
+        <ValuePreview qty={qty} price={price} currency={item.currency} />
       </div>
     </form>
   );

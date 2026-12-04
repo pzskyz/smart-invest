@@ -10,7 +10,7 @@ import {
   type GriCurrent,
   type Transaction,
 } from "../api";
-import { emergencyFundMonths, itemValueFromTx, qtyHeldFromTx, type ItemValuation } from "./calc";
+import { emergencyFundMonths, valueItem, type ItemValuation } from "./calc";
 import type {
   PortfolioSummary,
   SavingsCompareData,
@@ -161,23 +161,11 @@ export function useDashboardData(userId: string) {
     return items.map((item) => {
       const txs = txsByItem[item.id] ?? [];
       const last = txs.length > 0 ? txs[txs.length - 1] : undefined;
-      // latestPrice (B2-N08): nếu có snapshot → định giá theo qty * latestPrice;
-      // nếu null → fallback giá trị tính từ transactions.
-      const latest = item.latestPrice === null ? null : Number(item.latestPrice);
-      let value: number;
-      let autoValued: boolean;
-      if (item.valuationMode === "cashflow") {
-        // Tài sản dòng tiền (cho thuê, cho vay, điện mặt trời...):
-        // không mark-to-market — "giá trị" = vốn gốc + tổng dòng tiền đã thu (semi-honest: capital returned).
-        value = itemValueFromTx(txs);
-        autoValued = false;
-      } else if (latest !== null && Number.isFinite(latest)) {
-        value = qtyHeldFromTx(txs) * latest;
-        autoValued = true;
-      } else {
-        value = itemValueFromTx(txs);
-        autoValued = false;
-      }
+      // Một nguồn số (si-assets-2): có snapshot → SL × giá; có định giá lại → giá trị lần
+      // định giá gần nhất + dòng mua/bán sau đó; chưa có giá → vốn đã bỏ vào.
+      const v = valueItem({ txs, snapshotPrice: item.latestPrice });
+      const value = v.value;
+      const autoValued = v.basis === "price_snapshot";
       return { item, value, lastTx: last, autoValued };
     });
   }, [items, txsByItem]);

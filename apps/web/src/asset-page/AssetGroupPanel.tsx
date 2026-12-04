@@ -1,6 +1,9 @@
+import { valueItem } from "@smart-invest/shared";
 import type { AssetClass, AssetGroup, AssetItemWithPrice, Transaction } from "../api";
 import { api } from "../api";
 import ItemRow from "./ItemRow";
+import type { MarketByItem } from "./market";
+import { formatMoney } from "./ValuePreview";
 import { Button, Card } from "../ui";
 
 export interface ItemWithTransactions {
@@ -28,6 +31,11 @@ export interface AssetGroupPanelProps {
   onError: (msg: string) => void;
   /** Mở hộp thoại "Thêm tài sản" với loại của nhóm này (chỉ nhóm định sẵn). */
   onAdd?: () => void;
+  /**
+   * Định giá thị trường quy đổi VND theo khoản (GET /api/portfolio/summary). Có thì tổng nhóm
+   * và tỷ trọng tính theo VND; chưa tải được thì tạm tính theo tiền tệ gốc nếu nhóm chỉ có 1 loại tiền.
+   */
+  market?: MarketByItem | null;
 }
 
 /**
@@ -37,8 +45,30 @@ export interface AssetGroupPanelProps {
  * hộp thoại ở đầu trang) và KHÔNG còn nút xóa nhóm định sẵn. Nhóm cũ (classCode
  * null) vẫn xóa được như trước.
  */
-export default function AssetGroupPanel({ group, classes, items, onToggle, reload, toast, onError, onAdd }: AssetGroupPanelProps) {
+export default function AssetGroupPanel({ group, classes, items, onToggle, reload, toast, onError, onAdd, market }: AssetGroupPanelProps) {
   const isPreset = group.classCode !== null && group.classCode !== undefined;
+
+  // si-assets-2 (D4): tổng nhóm + tỷ trọng. Giá trị từng khoản = valueItem (cùng nguồn với API).
+  const valued = items.map(({ item, txs }) => ({ item, v: valueItem({ txs, snapshotPrice: item.latestPrice }) }));
+  const sum = (pick: (x: (typeof valued)[number]) => number | null) =>
+    valued.reduce((acc, x) => acc + (pick(x) ?? 0), 0);
+  const totalVND = market ? sum((x) => market.get(x.item.id)?.valueVND ?? null) : null;
+  const investedVND = market ? sum((x) => market.get(x.item.id)?.netInvestedVND ?? null) : null;
+  const currency = valued[0]?.item.currency;
+  const singleCurrency = valued.every((x) => x.item.currency === currency);
+  const totalNative = !market && singleCurrency ? sum((x) => x.v.value) : null;
+  const investedNative = !market && singleCurrency ? sum((x) => x.v.netInvested) : null;
+  const weightOf = (id: number): number | null => {
+    if (market) {
+      const valueVND = market.get(id)?.valueVND;
+      return totalVND && totalVND > 0 && valueVND !== null && valueVND !== undefined ? (valueVND / totalVND) * 100 : null;
+    }
+    if (totalNative && totalNative > 0) {
+      const row = valued.find((x) => x.item.id === id);
+      return row ? (row.v.value / totalNative) * 100 : null;
+    }
+    return null;
+  };
 
   return (
     <Card className="p-4">
@@ -66,6 +96,24 @@ export default function AssetGroupPanel({ group, classes, items, onToggle, reloa
         )}
       </div>
 
+      {items.length > 0 && (totalVND !== null || totalNative !== null) ? (
+        <p className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted" data-testid={`group-total-${group.id}`}>
+          <span>
+            Tổng giá trị:{" "}
+            <span className="font-semibold text-ink">
+              {totalVND !== null ? formatMoney(totalVND, "VND") : formatMoney(totalNative ?? 0, currency ?? "VND")}
+            </span>
+            {totalVND === null && <span className="text-xs text-ink-subtle"> (theo tiền tệ gốc)</span>}
+          </span>
+          <span>
+            Vốn đã bỏ vào:{" "}
+            <span className="font-medium text-ink">
+              {investedVND !== null ? formatMoney(investedVND, "VND") : formatMoney(investedNative ?? 0, currency ?? "VND")}
+            </span>
+          </span>
+        </p>
+      ) : null}
+
       {items.length === 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-panel border border-dashed border-line-strong px-4 py-3 text-sm text-ink-muted">
           <span>Chưa có tài sản trong nhóm này.</span>
@@ -86,6 +134,7 @@ export default function AssetGroupPanel({ group, classes, items, onToggle, reloa
               showTxForm={showTxForm}
               editing={editing}
               editingTxId={editingTxId}
+              weightPct={weightOf(item.id)}
               onToggle={(field, value) => onToggle(item.id, field, value)}
               reload={reload}
               toast={toast}

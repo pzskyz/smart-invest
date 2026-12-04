@@ -2,9 +2,10 @@ import { useState } from "react";
 import { api, type Transaction } from "../api";
 import { TRANSACTION_TYPES } from "./format";
 import { NumberInput } from "./NumberInput";
+import ValuePreview from "./ValuePreview";
 import { Button, Input, Select } from "../ui";
 
-export function TxEditForm({ tx, onDone, onCancel }: { tx: Transaction; onDone: () => void; onCancel: () => void }) {
+export function TxEditForm({ tx, currency, onDone, onCancel }: { tx: Transaction; currency: string; onDone: () => void; onCancel: () => void }) {
   const [type, setType] = useState(tx.type);
   const [price, setPrice] = useState(tx.price ?? "");
   const [qty, setQty] = useState(tx.qty ?? "");
@@ -79,6 +80,9 @@ export function TxEditForm({ tx, onDone, onCancel }: { tx: Transaction; onDone: 
       <Button variant="secondary" size="sm" type="button" onClick={onCancel}>
         Hủy
       </Button>
+      <div className="w-full">
+        <ValuePreview qty={qty} price={price} currency={currency} />
+      </div>
     </form>
   );
 }

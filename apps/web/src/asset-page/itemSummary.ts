@@ -1,3 +1,4 @@
+import { valueItem, type ItemValuation } from "@smart-invest/shared";
 import { type AssetItemWithPrice, type Transaction } from "../api";
 
 // ── IRR (XIRR) cho tài sản dòng tiền ──────────────────────────────────────
@@ -46,20 +47,27 @@ export function computeXIRR(
   return Math.abs(npv(x)) < 1 ? x * 100 : null;
 }
 
-// Tính toán tổng quan cho item từ danh sách giao dịch
-export type ItemSummary = {
-  qtyHeld: number;        // số lượng đang giữ (buy - sell)
-  avgCost: number;        // giá vốn trung bình mỗi đơn vị
-  totalCost: number;      // vốn của phần đang giữ (giá vốn bình quân; bán bớt trừ theo giá vốn TB) + escrow
-  currentPrice: number | null;  // giá hiện tại (latestPrice nếu có)
-  currentValue: number | null;  // giá trị hiện tại = qtyHeld × currentPrice
-  totalPnl: number | null;      // lãi/lỗ = currentValue - totalCost
-  pnlPct: number | null;        // % lãi/lỗ
+/**
+ * Tóm tắt 1 tài sản = định giá từ `valueItem` (packages/shared — CÙNG NGUỒN SỐ với
+ * định giá thị trường của API) + các chỉ số dòng tiền chỉ hiển thị trên web.
+ *
+ * si-assets-2 (D4): qtyHeld / giá vốn / giá hiện tại / giá trị / lãi lỗ lấy từ
+ * valueItem, không tự tính lại ở đây. Tên trường cũ được giữ làm bí danh.
+ */
+export type ItemSummary = ItemValuation & {
+  /** = costBasis (giá vốn phần đang giữ + vốn góp). */
+  totalCost: number;
+  /** = price (giá đơn vị dùng định giá); null khi chưa có giá. */
+  currentPrice: number | null;
+  /** = value theo căn cứ (chưa có giá → tạm tính theo vốn đã bỏ vào). */
+  currentValue: number;
+  /** = pnl (so với giá vốn); null khi chưa có giá hiện tại. */
+  totalPnl: number | null;
   // ── Cashflow-mode fields (cho tài sản dòng tiền: cho thuê, cho vay, điện mặt trời...)
   totalCashflowReceived: number;  // tổng dòng tiền đã thu (interest+dividend+rental_income)
   monthsHeld: number;             // số tháng đã vận hành (từ giao dịch đầu tới nay)
   simpleROIAnnual: number | null;  // ROI năm đơn giản = (cashflow / vốn) × (12 / tháng)
-  irrEstimate: number | null;     // XIRR ước tính trên dòng vốn + dòng tiền dated
+  irrEstimate: number | null;     // XIRR ước tính trên dòng vốn + dòng tiền có ngày
 };
 
 export function calcItemSummary(
@@ -67,36 +75,18 @@ export function calcItemSummary(
   latestPrice: string | null,
   item?: AssetItemWithPrice,
 ): ItemSummary {
-  let qtyHeld = 0;
-  let totalCost = 0;
+  const v = valueItem({ txs, snapshotPrice: latestPrice });
+
   let totalCashflowReceived = 0;
   let firstTxDate: Date | null = null;
-  let lastTxDate: Date | null = null;
   // Cashflow events cho XIRR: dòng vốn ra (âm), dòng tiền thu (dương)
   const cfEvents: { date: Date; amount: number }[] = [];
   for (const t of txs) {
-    const qty = Number(t.qty ?? 0);
-    const price = Number(t.price ?? 0);
-    const amount = qty * price; // có thể 0 cho tx chỉ note
+    const amount = Number(t.qty ?? 0) * Number(t.price ?? 0);
     const d = new Date(t.date);
     if (!firstTxDate || d < firstTxDate) firstTxDate = d;
-    if (!lastTxDate || d > lastTxDate) lastTxDate = d;
-    if (t.type === "buy" || t.type === "deposit") {
-      qtyHeld += qty;
-      totalCost += amount;
-    } else if (t.type === "escrow") {
-      // Vốn góp cho tài sản dòng tiền: không tính qty, chỉ tính vốn
-      totalCost += amount;
+    if (t.type === "escrow") {
       cfEvents.push({ date: d, amount: -amount }); // dòng vốn ra
-    } else if (t.type === "sell" || t.type === "withdraw") {
-      // Giá vốn bình quân: bán/rút trừ vốn theo giá vốn TB hiện tại (trước đây vốn không giảm
-      // → giá vốn TB và lãi/lỗ sai sau khi bán bớt)
-      // Khoản không có số lượng (vd vốn góp escrow của tài sản dòng tiền) giữ nguyên vốn.
-      if (qtyHeld > 0) {
-        const sold = Math.min(qty, qtyHeld);
-        totalCost = sold >= qtyHeld ? 0 : totalCost - (totalCost / qtyHeld) * sold;
-      }
-      qtyHeld -= qty;
     } else if (t.type === "interest" || t.type === "dividend" || t.type === "rental_income") {
       totalCashflowReceived += amount;
       cfEvents.push({ date: d, amount }); // dòng tiền thu
@@ -110,21 +100,20 @@ export function calcItemSummary(
   );
   // ROI năm đơn giản: (dòng tiền / vốn) × (12 / tháng vận hành)
   const simpleROIAnnual =
-    totalCost > 0 && totalCashflowReceived > 0 && monthsHeld > 0
-      ? (totalCashflowReceived / totalCost) * (12 / monthsHeld) * 100
+    v.costBasis > 0 && totalCashflowReceived > 0 && monthsHeld > 0
+      ? (totalCashflowReceived / v.costBasis) * (12 / monthsHeld) * 100
       : null;
   // IRR chỉ tính cho cashflow mode (cần ≥2 cf events và có cả dòng vốn + dòng thu)
   let irrEstimate: number | null = null;
   if (item?.valuationMode === "cashflow" && cfEvents.length >= 2) {
     irrEstimate = computeXIRR(cfEvents);
   }
-  const avgCost = qtyHeld > 0 ? totalCost / qtyHeld : 0;
-  const currentPrice = latestPrice ? Number(latestPrice) : null;
-  const currentValue = currentPrice !== null ? qtyHeld * currentPrice : null;
-  const totalPnl = currentValue !== null ? currentValue - totalCost : null;
-  const pnlPct = totalCost > 0 && totalPnl !== null ? (totalPnl / totalCost) * 100 : null;
   return {
-    qtyHeld, avgCost, totalCost, currentPrice, currentValue, totalPnl, pnlPct,
+    ...v,
+    totalCost: v.costBasis,
+    currentPrice: v.price,
+    currentValue: v.value,
+    totalPnl: v.pnl,
     totalCashflowReceived, monthsHeld, simpleROIAnnual, irrEstimate,
   };
 }

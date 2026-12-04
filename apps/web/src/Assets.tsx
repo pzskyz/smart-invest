@@ -3,6 +3,7 @@ import { LEGACY_GROUP_NAME } from "@smart-invest/shared";
 import { api, type AssetClass, type AssetGroup } from "./api";
 import AssetGroupPanel, { type ItemToggle, type ItemWithTransactions } from "./asset-page/AssetGroupPanel";
 import AddItemDialog from "./asset-page/AddItemDialog";
+import { fetchMarketByItem, type MarketByItem } from "./asset-page/market";
 import { Button, LoadState, Notice, PageHeader } from "./ui";
 
 // si-P0-idor: dữ liệu luôn là của user đăng nhập (server cũng ép theo token) — bỏ ô nhập UUID tay
@@ -16,6 +17,11 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
   const [dialog, setDialog] = useState<{ open: boolean; classCode?: string }>({ open: false });
+  // si-assets-2 (D4): tổng nhóm + tỷ trọng theo định giá thị trường quy đổi VND của API.
+  const [market, setMarket] = useState<MarketByItem | null>(null);
+  // Tăng sau mỗi lần ghi (thêm/sửa/xoá) để nạp lại định giá thị trường.
+  const [version, setVersion] = useState(0);
+  const bump = () => setVersion((v) => v + 1);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -64,6 +70,16 @@ export default function App() {
     });
   }, [groups, loadItems]);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetchMarketByItem().then((m) => {
+      if (!cancelled) setMarket(m);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [version]);
+
   /** Bật/tắt trạng thái UI của 1 tài sản trong 1 nhóm (không gọi API). */
   const toggle = (groupId: number, itemId: number, field: ItemToggle, value: number | boolean | null) => {
     setItems((prev) => ({
@@ -86,9 +102,11 @@ export default function App() {
       onToggle={(itemId, field, value) => toggle(group.id, itemId, field, value)}
       reload={() => {
         void loadItems(group.id);
+        bump();
       }}
       toast={showToast}
       onError={setError}
+      market={market}
       onAdd={group.classCode ? () => setDialog({ open: true, classCode: group.classCode ?? undefined }) : undefined}
     />
   );
@@ -139,6 +157,7 @@ export default function App() {
         onClose={() => setDialog({ open: false })}
         onCreated={() => {
           void loadGroups();
+          bump();
           showToast("Đã thêm tài sản");
         }}
       />

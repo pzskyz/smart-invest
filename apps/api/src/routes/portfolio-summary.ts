@@ -20,6 +20,7 @@ import { promises as fs } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findResearchDataDir } from "@smart-invest/backtest";
+import { valueItem } from "@smart-invest/shared";
 import type { Db } from "../db/repo.js";
 import { resolveUser } from "../ownership.js";
 import { VALUATION_CYCLE_DAYS } from "./valuation-reminders.js";
@@ -277,9 +278,6 @@ function toVND(amount: number, currency: string, usd: { rate: number } | null): 
   return null;
 }
 
-const ADD_TYPES = new Set(["buy", "deposit"]);
-const SUB_TYPES = new Set(["sell", "withdraw"]);
-
 export async function computeMarketValuation(
   db: Db,
   userId: string,
@@ -339,45 +337,25 @@ export async function computeMarketValuation(
     item_id: number; item_name: string; item_currency: string | null; class_code: string;
     symbol: string | null; snap_price: string | null; snap_ts: string | Date | null;
   }>) {
-    const txs = txByItem.get(r.item_id) ?? [];
-    let qtyHeld = 0;
-    let netInvested = 0;
-    let lastReval: { value: number; date: Date } | null = null;
-    let sinceReval = 0;
-    for (const t of txs) {
-      const amt = t.qty * t.price;
-      if (ADD_TYPES.has(t.type)) {
-        qtyHeld += t.qty; netInvested += amt; sinceReval += amt;
-      } else if (SUB_TYPES.has(t.type)) {
-        qtyHeld -= t.qty; netInvested -= amt; sinceReval -= amt;
-      } else if (t.type === "revaluation") {
-        lastReval = { value: amt, date: t.date };
-        sinceReval = 0;
-      }
-    }
-    const snapPrice = r.snap_price !== null ? Number(r.snap_price) : null;
-    const snapTs = r.snap_ts ? new Date(r.snap_ts) : null;
-
-    let basis: MarketBasis;
-    let valueNative: number;
-    let price: number | null = null;
-    let asOf: Date | null = null;
-    let stale = false;
-    if (r.symbol && snapPrice !== null && snapPrice > 0 && snapTs && qtyHeld > 0) {
-      basis = "price_snapshot";
-      price = snapPrice;
-      valueNative = qtyHeld * snapPrice;
-      asOf = snapTs;
-      stale = ageDays(snapTs) > SNAPSHOT_STALE_DAYS;
-    } else if (lastReval) {
-      basis = "revaluation";
-      valueNative = lastReval.value + sinceReval;
-      asOf = lastReval.date;
-      stale = ageDays(lastReval.date) > REVALUATION_STALE_DAYS;
-    } else {
-      basis = "net_invested";
-      valueNative = netInvested;
-    }
+    // si-assets-2 (D4): MỘT NGUỒN SỐ với trang Tài sản — valueItem (packages/shared).
+    const v = valueItem({
+      txs: txByItem.get(r.item_id) ?? [],
+      snapshotPrice: r.symbol ? r.snap_price : null,
+      snapshotAt: r.snap_ts,
+    });
+    const basis: MarketBasis = v.basis;
+    const valueNative = v.value;
+    const netInvested = v.netInvested;
+    const qtyHeld = v.qtyHeld;
+    // `price` của API chỉ là giá snapshot (null với căn cứ khác) — giữ nguyên hợp đồng cũ.
+    const price = basis === "price_snapshot" ? v.price : null;
+    const asOf = v.asOf;
+    const stale =
+      basis === "price_snapshot" && asOf !== null
+        ? ageDays(asOf) > SNAPSHOT_STALE_DAYS
+        : basis === "revaluation" && asOf !== null
+          ? ageDays(asOf) > REVALUATION_STALE_DAYS
+          : false;
     if (valueNative === 0 && netInvested === 0 && qtyHeld === 0) continue;
 
     const stored = (r.item_currency ?? "").trim().toUpperCase();

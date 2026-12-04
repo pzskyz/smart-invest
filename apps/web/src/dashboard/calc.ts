@@ -15,40 +15,10 @@ export const FORMAT_VND = new Intl.NumberFormat("vi-VN", {
   maximumFractionDigits: 0,
 });
 
-// Tính giá trị ước tính của 1 item từ transactions:
-// buy/deposit → cộng qty*price; sell/withdraw → trừ; revaluation → ghi đè giá trị (qty*price).
-// Nếu không có snapshot, hiển thị nhãn "chưa định giá tự động".
-export function itemValueFromTx(txs: Transaction[]): number {
-  let value = 0;
-  for (const t of txs) {
-    const qty = Number(t.qty ?? "0");
-    const price = Number(t.price ?? "0");
-    if (t.type === "revaluation") {
-      value = qty * price; // ghi đè
-    } else if (t.type === "buy" || t.type === "deposit" || t.type === "interest" || t.type === "dividend" || t.type === "rental_income") {
-      value += qty * price - Number(t.fee ?? "0");
-    } else if (t.type === "sell" || t.type === "withdraw" || t.type === "fee") {
-      value -= qty * price + Number(t.fee ?? "0");
-    }
-  }
-  return value;
-}
-
-// Tổng số lượng đang giữ từ transactions (buy/deposit/... +, sell/withdraw/fee -).
-// Dùng để nhân với latestPrice khi có price snapshot (B2-N08).
-export function qtyHeldFromTx(txs: Transaction[]): number {
-  let qty = 0;
-  for (const t of txs) {
-    const n = Number(t.qty ?? "0");
-    if (t.type === "buy" || t.type === "deposit" || t.type === "interest" || t.type === "dividend" || t.type === "rental_income") {
-      qty += n;
-    } else if (t.type === "sell" || t.type === "withdraw" || t.type === "fee") {
-      qty -= n;
-    }
-    // revaluation không đổi qty.
-  }
-  return qty;
-}
+// si-assets-2 (D4): giá trị mỗi tài sản lấy từ `valueItem` (packages/shared) — CÙNG NGUỒN SỐ
+// với trang Tài sản và định giá thị trường của API. Trước đây trang này tự tính
+// (itemValueFromTx/qtyHeldFromTx) nên cùng một khoản có thể lệch số với API.
+export { valueItem } from "@smart-invest/shared";
 
 export type ItemValuation = {
   item: AssetItemWithPrice;

@@ -52,3 +52,51 @@ lại các **quyết định nhỏ worker tự chọn** theo từng task, để 
 - `e2e/smoke.spec.ts`: bước "tạo nhóm + khoản" đổi thành "thêm khoản qua hộp thoại"; bước nhập CSV
   chọn nhóm "Chứng khoán (cổ phiếu/quỹ/ETF)" thay cho "Danh mục E2E".
 - Nhãn nút giao dịch trong dòng tài sản: "+ Giao dịch" → "Ghi giao dịch" (theo cách gọi trong D5).
+
+## si-assets-2 — số lượng × đơn giá (D4)
+
+### Một nguồn số
+- `packages/shared/src/item-valuation.ts` → `valueItem()` là hàm thuần DUY NHẤT tính cho 1 tài sản:
+  `qtyHeld`, `netInvested` (vốn đã bỏ vào), `costBasis` (giá vốn phần đang giữ + escrow),
+  `avgCost`, `basis`, `price`, `value`, `asOf`, `pnl`, `pnlPct`.
+- Định nghĩa giữ nguyên hành vi cũ của `computeMarketValuation` (API):
+  `value` theo thứ tự ưu tiên **snapshot → định giá lại → vốn đã bỏ vào**; phí giao dịch không cộng vào giá trị.
+- Nơi dùng: API `computeMarketValuation`; web `calcItemSummary` (trang Tài sản) và
+  `dashboard/useDashboardData` (Tổng quan). Đã xoá 2 hàm tự tính cũ của Tổng quan
+  (`itemValueFromTx`, `qtyHeldFromTx`).
+- Test chéo: `apps/api/src/routes/market-valuation.test.ts` (DB thật: `market.items` ≡ `valueItem`)
+  và `apps/web/src/asset-page/valuation-cross.test.ts` (web ≡ `valueItem` ≡ hình dạng API).
+
+### Hai cách nói về "lãi/lỗ" — cố ý khác nhau, ghi rõ nhãn
+| Nhãn trên màn hình | Công thức | Ý nghĩa |
+|---|---|---|
+| "Lãi/lỗ so với giá vốn" (dòng tài sản) | `value − costBasis` | Lãi/lỗ **chưa thực hiện** của phần đang giữ |
+| "Chênh lệch so với vốn" (Tổng quan, API `diffVND`) | `value − netInvested` | Gồm cả lãi/lỗ **đã thực hiện** khi bán bớt |
+| "Vốn đã bỏ vào" (tổng nhóm, Tổng quan) | `netInvested` | Tiền đã đưa vào trừ tiền đã rút ra |
+
+Không có lần bán nào thì hai công thức bằng nhau. Có bán bớt thì chúng khác nhau **vì khác
+nghĩa**, không phải vì lệch số. Nếu sau này muốn chỉ còn một con số, phải chọn lại định nghĩa
+"vốn" ở cả API (đang là `net_invested`, dùng chung cho X-Ray/Stress/J4) — việc đó ngoài phạm vi D4.
+
+### Những gì hiển thị
+- Dòng tài sản: **Đang giữ · Giá vốn TB · Giá hiện tại · Giá trị · Lãi/lỗ so với giá vốn · Tỷ trọng nhóm**.
+  Chưa có giá hiện tại → "— (chưa có giá)", giá trị "tạm theo vốn", lãi/lỗ "—".
+  Lãi/lỗ dùng dấu ▲/▼ và +/−, màu trung tính.
+- Tổng nhóm: "Tổng giá trị" + "Vốn đã bỏ vào" lấy từ `GET /api/portfolio/summary → market.items`
+  (quy đổi VND, cùng nguồn với Tổng quan). API lỗi/chưa tải được thì tạm cộng theo tiền tệ gốc
+  **chỉ khi nhóm có đúng một loại tiền** (không cộng chéo VND/USD/SJC).
+- Tỷ trọng trong nhóm = `valueVND` của khoản / tổng `valueVND` của nhóm.
+- Form (hộp thoại thêm tài sản, ghi giao dịch, sửa giao dịch): xem trước **"Giá trị = SL × đơn giá"**
+  ngay khi gõ. Không thêm ô phí: API không cộng phí vào giá trị nên thêm ô phí sẽ tạo số lệch.
+
+### Thay đổi hành vi cần biết
+- Tổng quan: giá trị từng khoản trước đây tự tính (cộng lãi/cổ tức/thu nhập cho thuê vào giá trị, trừ phí).
+  Nay dùng `valueItem` → khớp API. Với khoản **chưa có giá** mà có giao dịch lãi/cổ tức/phí, số trên
+  Tổng quan có thể khác trước (về đúng theo API). Với khoản có giá snapshot/revaluation: không đổi
+  trừ trường hợp giao dịch lãi/cổ tức được ghi kèm `qty > 0` (trước đây bị cộng nhầm vào số lượng).
+- API `price` vẫn chỉ là giá snapshot (null với căn cứ khác) — hợp đồng response không đổi.
+
+### Việc chưa làm (ngoài phạm vi D4) — đã báo leader
+- Tài sản dòng tiền **chỉ có vốn góp (escrow)** đang bị API bỏ qua khỏi định giá thị trường
+  (`netInvested` không tính escrow) ⇒ không vào tổng trên Tổng quan, trong khi trang Tài sản vẫn
+  hiện "Vốn gốc". Sửa sẽ đụng `computePortfolioSummary` (X-Ray/Stress/J4 dùng chung) nên không tự làm.

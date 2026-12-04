@@ -3,6 +3,7 @@ import { PRESET_ASSET_GROUPS } from "@smart-invest/shared";
 import { api, type AssetClass } from "../api";
 import { CLASS_DEFAULTS, CURRENCY_OPTIONS } from "./format";
 import { NumberInput } from "./NumberInput";
+import ValuePreview from "./ValuePreview";
 import { Button, Field, Input, Modal, Notice, Select } from "../ui";
 
 export interface AddItemDialogProps {
@@ -165,6 +166,9 @@ export default function AddItemDialog({ open, classes, initialClassCode, onClose
             <Field label="Ngày" htmlFor="add-item-date" className="w-auto">
               <Input id="add-item-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="transaction date" />
             </Field>
+          </div>
+          <div className="mt-2">
+            <ValuePreview qty={qty} price={price} currency={finalCurrency} />
           </div>
         </div>
 

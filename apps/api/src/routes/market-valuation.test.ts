@@ -11,6 +11,7 @@ import { hashPassword } from "../auth.js";
 import { createDb } from "../db/repo.js";
 import { uniqueTestDbName } from "../test-db.js";
 import type { QuoteFetcher } from "../quotes.js";
+import { valueItem } from "@smart-invest/shared";
 
 const HOST = "127.0.0.1:5533";
 const CREDENTIALS = "si:si_local_dev";
@@ -84,6 +85,9 @@ beforeAll(async () => {
   // 5. Có mã nhưng CHƯA có snapshot → vốn đã bỏ vào
   await item("zzz", "securities", "VND", "auto", "ZZZ");
   await tx("zzz", "buy", 10, 1_000, "2025-01-10");
+  // 6. Tài sản dòng tiền chỉ có vốn góp (escrow) → chưa định giá, không vào tổng (giữ hành vi cũ)
+  await item("thue", "real_estate", "VND", "cashflow");
+  await tx("thue", "escrow", 1, 500_000_000, "2025-01-10");
 
   await pool.query("INSERT INTO price_snapshot (symbol, ts, price, source) VALUES ('AAA', now() - interval '1 day', '15000', 't'), ('AAA', now() - interval '30 day', '9000', 't'), ('BTC', now() - interval '10 day', '80000', 't')");
 
@@ -135,6 +139,48 @@ describe("si-market-valuation — GET /api/portfolio/summary → market", () => 
     expect(m.byBasis.net_invested).toEqual({ count: 2, valueVND: 50_010_000 });
     expect(m.staleCount).toBe(2);
     expect(m.label).toContain("không phải tư vấn đầu tư");
+  });
+});
+
+describe("si-assets-2 — test chéo: API định giá thị trường ≡ valueItem (cùng nguồn số với trang Tài sản)", () => {
+  it("mọi khoản trong market.items khớp valueItem tính từ đúng dữ liệu trong DB", async () => {
+    const res = await app.inject({ method: "GET", url: "/api/portfolio/summary", headers: { authorization: `Bearer ${token}` } });
+    expect(res.statusCode).toBe(200);
+    const m = (res.json() as { market: Market }).market;
+
+    // Đọc lại ĐÚNG dữ liệu mà API đọc: giao dịch theo item + snapshot gần nhất theo mã.
+    const txs = await pool.query(
+      `SELECT t.item_id, t.type, t.qty, t.price, t.date FROM "transaction" t ORDER BY t.date, t.id`,
+    );
+    const snaps = await pool.query(
+      `SELECT DISTINCT ON (symbol) symbol, price, ts FROM price_snapshot ORDER BY symbol, ts DESC`,
+    );
+    const items = await pool.query(
+      `SELECT ai.id, NULLIF(UPPER(TRIM(ai.meta->>'symbol')), '') AS symbol FROM asset_item ai`,
+    );
+    const snapBySymbol = new Map((snaps.rows as Array<{ symbol: string; price: string; ts: string }>).map((r) => [r.symbol, r]));
+
+    const apiById = new Map(m.items.map((i) => [i.itemId, i]));
+    for (const it of items.rows as Array<{ id: number; symbol: string | null }>) {
+      const snap = it.symbol ? snapBySymbol.get(it.symbol) : undefined;
+      const local = valueItem({
+        txs: (txs.rows as Array<{ item_id: number; type: string; qty: string; price: string; date: string }>)
+          .filter((t) => t.item_id === it.id)
+          .map((t) => ({ type: t.type, qty: t.qty, price: t.price, date: t.date })),
+        snapshotPrice: snap?.price ?? null,
+        snapshotAt: snap?.ts ?? null,
+      });
+      const api = apiById.get(it.id);
+      // Khoản chỉ có vốn góp (escrow) chưa định giá → API bỏ qua (giữ hành vi cũ).
+      if (!api) {
+        expect(local).toMatchObject({ value: 0, netInvested: 0, qtyHeld: 0 });
+        continue;
+      }
+      expect({ basis: api.basis, qtyHeld: api.qtyHeld, price: api.price, valueNative: api.valueNative, netInvestedNative: local.netInvested })
+        .toEqual({ basis: local.basis, qtyHeld: local.qtyHeld, price: local.basis === "price_snapshot" ? local.price : null, valueNative: local.value, netInvestedNative: local.netInvested });
+    }
+    // 5 khoản có giá trị + 1 khoản escrow bị bỏ qua
+    expect(m.items).toHaveLength(5);
   });
 });
 

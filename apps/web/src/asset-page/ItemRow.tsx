@@ -1,6 +1,7 @@
 import type { AssetClass, AssetItemWithPrice, Transaction } from "../api";
 import { api } from "../api";
-import { FORMAT_NUM, FORMAT_VND, TRANSACTION_TYPES, formatCompact, formatPrice, formatQty } from "./format";
+import { FORMAT_VND, TRANSACTION_TYPES, formatCompact, formatPrice, formatQty } from "./format";
+import ItemFigures from "./ItemFigures";
 import { calcItemSummary } from "./itemSummary";
 import { EditForm } from "./EditForm";
 import { TransactionForm } from "./TransactionForm";
@@ -14,6 +15,8 @@ export interface ItemRowProps {
   showTxForm: boolean;
   editing: boolean;
   editingTxId: number | null;
+  /** Tỷ trọng trong nhóm (%) theo giá trị quy đổi VND; null = chưa tính được. */
+  weightPct: number | null;
   /** Bật/tắt trạng thái UI của tài sản này (editing / showTxForm / editingTxId). */
   onToggle: (field: "editing" | "showTxForm" | "editingTxId", value: number | boolean | null) => void;
   /** Nạp lại danh sách tài sản của nhóm. */
@@ -26,10 +29,10 @@ export interface ItemRowProps {
 
 /**
  * ItemRow — 1 tài sản trong nhóm: tên/mã/loại, nút Sửa · Xóa · Ghi giao dịch,
- * số liệu tóm tắt, và lịch sử giao dịch (tách từ AssetGroupPanel ở si-assets-1).
+ * dãy số (ItemFigures), và lịch sử giao dịch (tách từ AssetGroupPanel ở si-assets-1).
  * Form chỉ hiện khi người dùng bấm nút tương ứng — không nằm sẵn.
  */
-export default function ItemRow({ item, txs, classes, showTxForm, editing, editingTxId, onToggle, reload, toast, onError }: ItemRowProps) {
+export default function ItemRow({ item, txs, classes, showTxForm, editing, editingTxId, weightPct, onToggle, reload, toast, onError }: ItemRowProps) {
   const summary = calcItemSummary(txs, item.latestPrice, item);
   const className = classes.find((c) => c.id === item.classId)?.name ?? "?";
   const fail = (err: unknown) => onError(err instanceof Error ? err.message : String(err));
@@ -75,72 +78,13 @@ export default function ItemRow({ item, txs, classes, showTxForm, editing, editi
         </div>
       </div>
 
-      {(summary.qtyHeld > 0 || item.valuationMode === "cashflow") && (
-        <div className="mt-2 flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
-          {item.valuationMode !== "cashflow" && (
-            <>
-              <span>
-                Đang giữ:{" "}
-                <span className="font-medium text-ink">
-                  {formatQty(String(summary.qtyHeld))}
-                  {item.unit ? ` ${item.unit}` : ""}
-                </span>
-              </span>
-              <span>
-                Giá vốn TB: <span className="font-medium text-ink">{summary.avgCost > 0 ? FORMAT_NUM.format(summary.avgCost) : "—"}</span>
-              </span>
-              <span>
-                Tổng vốn: <span className="font-medium text-ink">{summary.totalCost > 0 ? formatCompact(summary.totalCost, item.currency, item.unit) : "—"}</span>
-              </span>
-              {summary.currentPrice !== null && (
-                <>
-                  <span>
-                    Giá hiện tại: <span className="font-medium text-ink">{FORMAT_NUM.format(summary.currentPrice)}</span>
-                  </span>
-                  <span>
-                    Giá trị: <span className="font-medium text-ink">{summary.currentValue !== null ? formatCompact(summary.currentValue, item.currency, item.unit) : "—"}</span>
-                  </span>
-                  {summary.totalPnl !== null && (
-                    // Dấu ▲/▼ + dấu +/− nói lên chiều lãi/lỗ;
-                    // màu TRUNG TÍNH (không xanh/đỏ ám chỉ tốt-xấu).
-                    <span className="font-medium text-ink">
-                      {summary.totalPnl >= 0 ? "▲" : "▼"} {formatCompact(Math.abs(summary.totalPnl), item.currency, item.unit)}
-                      {summary.pnlPct !== null && ` (${summary.pnlPct >= 0 ? "+" : ""}${FORMAT_NUM.format(summary.pnlPct)}%)`}
-                    </span>
-                  )}
-                </>
-              )}
-              {summary.currentPrice === null && item.valuationMode === "auto" && (
-                <span className="italic text-ink-subtle">
-                  {item.meta?.symbol ? `chưa có giá snapshot cho mã ${item.meta.symbol as string}` : "chưa có mã CK — bấm Sửa để thêm"}
-                </span>
-              )}
-            </>
-          )}
-          {item.valuationMode === "cashflow" && (
-            <>
-              <span>
-                Vốn gốc: <span className="font-medium text-ink">{summary.totalCost > 0 ? formatCompact(summary.totalCost, item.currency, item.unit) : "—"}</span>
-              </span>
-              <span>
-                Dòng tiền đã thu:{" "}
-                <span className="font-medium text-ink">
-                  {summary.totalCashflowReceived > 0 ? formatCompact(summary.totalCashflowReceived, item.currency, item.unit) : "—"}
-                </span>
-              </span>
-              <span>
-                Số tháng vận hành: <span className="font-medium text-ink">{summary.monthsHeld > 0 ? summary.monthsHeld : "—"}</span>
-              </span>
-              <span title="Tỷ suất sinh lời năm đơn giản = (dòng tiền / vốn) × (12 / tháng)">
-                ROI năm: <span className="font-medium text-ink">{summary.simpleROIAnnual !== null ? `${FORMAT_NUM.format(summary.simpleROIAnnual)}%` : "—"}</span>
-              </span>
-              <span title="Tỷ suất sinh lời nội bộ (XIRR) trên dòng vốn + dòng tiền có ngày">
-                IRR: <span className="font-medium text-ink">{summary.irrEstimate !== null ? `${FORMAT_NUM.format(summary.irrEstimate)}%` : "—"}</span>
-              </span>
-            </>
-          )}
-        </div>
-      )}
+      <ItemFigures
+        summary={summary}
+        currency={item.currency}
+        unit={item.unit}
+        weightPct={weightPct}
+        cashflow={item.valuationMode === "cashflow"}
+      />
 
       {editing && (
         <EditForm
@@ -173,6 +117,7 @@ export default function ItemRow({ item, txs, classes, showTxForm, editing, editi
                   {isEditingTx ? (
                     <TxEditForm
                       tx={t}
+                      currency={item.currency}
                       onDone={() => {
                         reload();
                         toast("Đã sửa giao dịch");

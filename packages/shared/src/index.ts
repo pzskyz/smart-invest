@@ -863,3 +863,12 @@ export type WatchlistResponse = z.infer<typeof WatchlistResponseSchema>;
 
 // si-assets-1 (D1) — nhóm tài sản định sẵn.
 export { PRESET_ASSET_GROUPS, LEGACY_GROUP_NAME, type PresetAssetGroup } from "./asset-groups.js";
+
+// si-assets-2 (D4) — một nguồn số cho "số lượng × đơn giá" (dùng chung API + web).
+export {
+  valueItem,
+  type ItemValuation,
+  type ItemValuationInput,
+  type ValuationBasis,
+  type ValuationTx,
+} from "./item-valuation.js";

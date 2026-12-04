@@ -40,7 +40,7 @@ const ITEMS: Record<number, unknown[]> = {
 
 type Call = { url: string; init?: RequestInit };
 
-function mockApi(overrides: { groups?: unknown[]; items?: Record<number, unknown[]> } = {}) {
+function mockApi(overrides: { groups?: unknown[]; items?: Record<number, unknown[]>; txs?: Record<number, unknown[]>; market?: unknown } = {}) {
   const calls: Call[] = [];
   const fn = vi.fn(async (url: string, init?: RequestInit) => {
     calls.push({ url, init });
@@ -48,7 +48,8 @@ function mockApi(overrides: { groups?: unknown[]; items?: Record<number, unknown
       url.endsWith("/api/asset-classes") ? CLASSES
       : url.endsWith("/api/asset-groups/ensure") ? (overrides.groups ?? GROUPS)
       : url.includes("/api/asset-items?groupId=") ? ((overrides.items ?? ITEMS)[Number(new URL(url, "http://x").searchParams.get("groupId"))] ?? [])
-      : url.includes("/transactions") ? []
+      : url.includes("/transactions") ? (overrides.txs?.[Number(/\/(\d+)\/transactions$/.exec(url)?.[1])] ?? [])
+      : url.endsWith("/api/portfolio/summary") ? (overrides.market ?? { market: { items: [] } })
       : url.endsWith("/api/asset-items/quick") ? { id: 999 }
       : [];
     return { ok: true, status: 200, json: async () => data };
@@ -157,5 +158,101 @@ describe("Assets — hộp thoại Thêm tài sản (D5)", () => {
     const body = JSON.parse(String(post?.init?.body)) as Record<string, unknown>;
     expect(body).not.toHaveProperty("groupId");
     expect(body).toMatchObject({ assetClassCode: "gold", name: "Vàng SJC", qty: "1", price: "8000000" });
+  });
+});
+
+describe("Assets — số lượng × đơn giá (D4)", () => {
+  // Vàng: mua 10 @ 8.000.000, bán 2 @ 8.500.000, giá snapshot 9.000.000.
+  // → giữ 8 · giá vốn TB 8.000.000 · giá trị 72.000.000 · lãi +8.000.000 (+12,5%) · vốn đã bỏ vào 63.000.000.
+  const GOLD = {
+    id: 201, classId: 2, groupId: 11, name: "Vàng SJC", currency: "VND", unit: "chỉ",
+    valuationMode: "auto", meta: { symbol: "SJC" }, createdAt: "2026-12-01T00:00:00Z",
+    groupName: "Vàng", assetClassCode: "gold", assetClassName: "Vàng / kim khí quý", latestPrice: "9000000",
+  };
+  const goldTx = (id: number, type: string, qty: string, price: string, date: string) => ({ id, itemId: 201, type, qty, price, fee: "0", date, note: null });
+  const GOLD_TXS = [
+    goldTx(1, "buy", "10", "8000000", "2026-01-10T00:00:00Z"),
+    goldTx(2, "sell", "2", "8500000", "2026-03-10T00:00:00Z"),
+  ];
+  // Số mà API (GET /api/portfolio/summary → market.items) trả cho CÙNG dữ liệu trên.
+  const MARKET = {
+    market: {
+      items: [
+        { itemId: 201, valueVND: 72_000_000, netInvestedVND: 63_000_000 },
+        { itemId: 101, valueVND: 50_000_000, netInvestedVND: 50_000_000 },
+      ],
+    },
+  };
+  const rowOf = (name: string) => screen.getByText(name).closest("li") as HTMLElement;
+  const norm = (el: HTMLElement) => (el.textContent ?? "").replace(/\s+/g, " ");
+
+  it("dòng tài sản hiện SL · giá vốn TB · giá hiện tại · giá trị · lãi/lỗ · tỷ trọng — khớp số API trả", async () => {
+    mockApi({ items: { 11: [GOLD] }, txs: { 201: GOLD_TXS }, market: MARKET });
+    render(<Assets />);
+    await screen.findByText("Vàng SJC");
+    const row = norm(rowOf("Vàng SJC"));
+    expect(row).toMatch(/Đang giữ: 8 chỉ/);
+    expect(row).toMatch(/Giá vốn TB: 8[.,]000[.,]000/);
+    expect(row).toMatch(/Giá hiện tại: 9[.,]000[.,]000/);
+    expect(row).toMatch(/Giá trị: 72[.,]000[.,]000 ₫/);
+    expect(row).toMatch(/Lãi\/lỗ so với giá vốn: ▲ \+8[.,]000[.,]000 ₫ \(\+12[,.]5%\)/);
+    expect(row).toMatch(/Tỷ trọng nhóm: 100%/);
+  });
+
+  it("tổng nhóm lấy từ định giá thị trường của API (quy đổi VND), không tự cộng chéo tiền tệ", async () => {
+    mockApi({ items: { 11: [GOLD] }, txs: { 201: GOLD_TXS }, market: MARKET });
+    render(<Assets />);
+    await screen.findByText("Vàng SJC");
+    const total = norm(await screen.findByTestId("group-total-11"));
+    expect(total).toMatch(/Tổng giá trị: 72[.,]000[.,]000 ₫/);
+    expect(total).toMatch(/Vốn đã bỏ vào: 63[.,]000[.,]000 ₫/);
+  });
+
+  it("chưa có giá hiện tại: giá trị tạm theo vốn, lãi/lỗ để trống (—)", async () => {
+    mockApi({ txs: { 101: [{ id: 1, itemId: 101, type: "deposit", qty: "1", price: "50000000", fee: "0", date: "2026-01-10T00:00:00Z", note: null }] } });
+    render(<Assets />);
+    await screen.findByText("Sổ tiết kiệm VCB");
+    const row = norm(rowOf("Sổ tiết kiệm VCB"));
+    expect(row).toMatch(/Giá hiện tại: — \(chưa có giá\)/);
+    expect(row).toMatch(/Giá trị: 50[.,]000[.,]000 ₫ \(tạm theo vốn\)/);
+    expect(row).toMatch(/Lãi\/lỗ so với giá vốn: —/);
+  });
+
+  it("lỗ: hiện dấu ▼ và dấu −, không dùng màu đỏ/xanh", async () => {
+    // Giá snapshot 6.000.000 < giá vốn TB 8.000.000 → lỗ 20.000.000 (−25%).
+    mockApi({
+      items: { 11: [{ ...GOLD, latestPrice: "6000000" }] },
+      txs: { 201: [goldTx(1, "buy", "10", "8000000", "2026-01-10T00:00:00Z")] },
+      market: { market: { items: [{ itemId: 201, valueVND: 60_000_000, netInvestedVND: 80_000_000 }] } },
+    });
+    render(<Assets />);
+    await screen.findByText("Vàng SJC");
+    const row = rowOf("Vàng SJC");
+    expect(norm(row)).toMatch(/Lãi\/lỗ so với giá vốn: ▼ −20[.,]000[.,]000 ₫ \(−25%\)/);
+    expect(row.querySelector('[class*="text-red"], [class*="text-green"], [class*="emerald"]')).toBeNull();
+  });
+
+  it("hộp thoại xem trước giá trị = SL × đơn giá ngay khi gõ", async () => {
+    mockApi();
+    render(<Assets />);
+    await waitFor(() => expect(groupHeading("Vàng")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Thêm tài sản" }));
+    const dialog = await screen.findByRole("dialog");
+    const preview = () => norm(within(dialog).getByTestId("value-preview"));
+    expect(preview()).toMatch(/nhập đủ hai ô/);
+
+    fireEvent.change(within(dialog).getByLabelText("quick quantity"), { target: { value: "2" } });
+    fireEvent.change(within(dialog).getByLabelText("quick price"), { target: { value: "50000000" } });
+    expect(preview()).toMatch(/Giá trị = 2 × 50[.,]000[.,]000 = 100[.,]000[.,]000 ₫/);
+  });
+
+  it("ghi giao dịch trong dòng tài sản cũng xem trước giá trị", async () => {
+    mockApi({ items: { 11: [GOLD] }, txs: { 201: GOLD_TXS }, market: MARKET });
+    render(<Assets />);
+    await screen.findByText("Vàng SJC");
+    fireEvent.click(screen.getByTestId("tx-201"));
+    fireEvent.change(screen.getByLabelText("quantity"), { target: { value: "3" } });
+    fireEvent.change(screen.getByLabelText("price"), { target: { value: "9000000" } });
+    expect(norm(screen.getByTestId("value-preview"))).toMatch(/27[.,]000[.,]000 ₫/);
   });
 });
