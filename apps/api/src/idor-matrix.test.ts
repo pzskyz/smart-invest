@@ -39,6 +39,7 @@ type Spec =
 const MATRIX: Record<string, Spec> = {
   "GET /health": { kind: "public" },
   "POST /api/auth/login": { kind: "public" },
+  "POST /api/auth/register": { kind: "public" },
   "GET /api/asset-classes": { kind: "public" },
   "POST /api/backtest/run": { kind: "public" },
   "POST /api/goal-plan/run": { kind: "public" },

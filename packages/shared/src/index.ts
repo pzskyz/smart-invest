@@ -281,6 +281,13 @@ export interface LoginRequest {
   password: string;
 }
 
+/** Body POST /api/auth/register (đăng ký tự phục vụ; chế độ do env REGISTRATION quyết định) */
+export interface RegisterRequest {
+  username: string;
+  password: string;
+  inviteCode?: string;
+}
+
 /** Response login thành công — token dùng cho header Authorization: Bearer */
 export interface LoginResponse {
   token: string;

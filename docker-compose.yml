@@ -1,0 +1,73 @@
+# Smart Invest — chạy cả hệ thống: web (nginx) + api + postgres.
+#   cp .env.docker.example .env   # điền POSTGRES_PASSWORD, APP_TOKEN_SECRET…
+#   docker compose up -d --build
+#   docker compose --profile jobs up -d refresh   # (tuỳ chọn) làm mới dữ liệu GRI/VN30 mỗi ngày
+# Chi tiết: docs/trien-khai.md
+name: smart-invest
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: si
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?đặt POSTGRES_PASSWORD trong .env}
+      POSTGRES_DB: si
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U si -d si"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: { context: ., target: app }
+    image: smart-invest-app
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://si:${POSTGRES_PASSWORD}@db:5432/si
+      APP_TOKEN_SECRET: ${APP_TOKEN_SECRET:?đặt APP_TOKEN_SECRET trong .env (>=32 ký tự ngẫu nhiên)}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
+      TRUST_PROXY: "1"
+      # Đăng ký tự phục vụ: closed (mặc định) | invite (cần SIGNUP_INVITE_CODE) | open
+      REGISTRATION: ${REGISTRATION:-closed}
+      SIGNUP_INVITE_CODE: ${SIGNUP_INVITE_CODE:-}
+      # Admin đầu tiên (seed idempotent khi khởi động; bỏ trống = không seed)
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      - research-data:/app/research/data
+    # không publish cổng: chỉ web (nginx) nói chuyện với api trong mạng nội bộ
+
+  web:
+    build: { context: ., target: web }
+    image: smart-invest-web
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+  # Làm mới dữ liệu nghiên cứu (GRI, VN-Index, VN30, tin) mỗi 24h — chạy khi bật profile "jobs"
+  refresh:
+    profiles: ["jobs"]
+    image: smart-invest-app
+    restart: unless-stopped
+    depends_on:
+      api: { condition: service_healthy }
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - 'while true; do bash scripts/gri-daily-wrapper.sh || true; sleep 86400; done'
+    environment:
+      FIREANT_TOKEN: ${FIREANT_TOKEN:-}
+      DATABASE_URL: postgresql://si:${POSTGRES_PASSWORD}@db:5432/si
+      APP_TOKEN_SECRET: ${APP_TOKEN_SECRET}
+    volumes:
+      - research-data:/app/research/data
+
+volumes:
+  pgdata:
+  research-data:

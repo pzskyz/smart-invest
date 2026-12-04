@@ -42,6 +42,7 @@ export const NON_WRITE_ROUTES = new Set([
   "POST /api/backtest/run",
   // Xác thực/xoá tài khoản tự xử lý (login ghi nhật ký riêng; xoá tài khoản xoá luôn nhật ký)
   "POST /api/auth/login",
+  "POST /api/auth/register",
   "DELETE /api/me",
 ]);
 

@@ -22,6 +22,28 @@ describe("LoginPage — Frontend Login MVP (B2-N16)", () => {
     expect(screen.getByRole("button", { name: "Đăng nhập" })).toBeTruthy();
   });
 
+  it("đăng ký: đổi sang form tạo tài khoản → POST /api/auth/register kèm mã mời, lưu token", async () => {
+    const onLogin = vi.fn();
+    const seen: Array<{ url: string; body: unknown }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+        seen.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+        return { ok: true, status: 201, json: async () => OK_RESPONSE } as unknown as Response;
+      }),
+    );
+    render(<LoginPage onLogin={onLogin} />);
+    fireEvent.click(screen.getByRole("button", { name: "Chưa có tài khoản? Đăng ký" }));
+    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "nguoi.moi" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "mat-khau-dai-123" } });
+    fireEvent.change(screen.getByLabelText("Mã mời (nếu có)"), { target: { value: "ABC" } });
+    fireEvent.click(screen.getByRole("button", { name: "Tạo tài khoản" }));
+    await waitFor(() => expect(onLogin).toHaveBeenCalled());
+    expect(seen[0]!.url).toContain("/api/auth/register");
+    expect(seen[0]!.body).toEqual({ username: "nguoi.moi", password: "mat-khau-dai-123", inviteCode: "ABC" });
+    expect(localStorage.getItem("si_token")).toBe(OK_RESPONSE.token);
+  });
+
   it("login thành công → lưu si_token + si_user + gọi onLogin", async () => {
     const onLogin = vi.fn();
     const fetchFn = vi.fn(async (url: string | URL | Request) => {

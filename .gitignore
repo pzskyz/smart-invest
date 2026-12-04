@@ -5,6 +5,8 @@ dist/
 *.tsbuildinfo
 .env
 .env.*
+!.env.example
+!.env.docker.example
 .DS_Store
 
 # B3-N33 — DB dumps (backup-db.sh); file nhị phân lớn, KHÔNG commit

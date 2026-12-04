@@ -38,7 +38,12 @@ export function buildApp(
     fetchQuote?: QuoteFetcher;
   } = {},
 ): FastifyInstance {
-  const app = Fastify({ logger: true });
+  // TRUST_PROXY=1 (chạy sau nginx/tunnel): rate-limit theo IP thật của từng người dùng, không dồn chung IP của proxy.
+  // Chỉ tin hop riêng tư/loopback — client giả X-Forwarded-For từ ngoài không đổi được IP bị tính.
+  const app = Fastify({
+    logger: true,
+    ...(process.env.TRUST_PROXY === "1" ? { trustProxy: "loopback,linklocal,uniquelocal" } : {}),
+  });
 
   // B3-N34: AUTH_DISABLED=1 → cảnh báo lớn khi khởi động — dev fallback dễ
   // quên unset khi deploy; log cả 2 kênh (pino + stderr) cho khó bỏ lỡ.

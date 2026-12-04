@@ -1,0 +1,17 @@
+.git
+.github
+.team
+.claude
+node_modules
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+.env
+.env.*
+backups
+test-results
+playwright-report
+review
+prompts
+research/*.zip
+apps/web/.env.local
