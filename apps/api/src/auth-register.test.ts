@@ -90,3 +90,24 @@ describe("POST /api/auth/register", () => {
     expect([404, 503, 200]).toContain(list.statusCode);
   });
 });
+
+describe("POST /api/me/password", () => {
+  it("đổi được; sai mật khẩu hiện tại 403; mật khẩu mới yếu/trùng 400; đăng nhập bằng mật khẩu cũ hỏng, mới được; audit không lộ mật khẩu", async () => {
+    process.env.REGISTRATION = "open";
+    const r = await reg({ username: "doi.mat.khau", password: PW });
+    const { token, userId } = r.json() as { token: string; userId: string };
+    const h = { authorization: `Bearer ${token}` };
+    const post = (payload: object) => app.inject({ method: "POST", url: "/api/me/password", headers: h, payload });
+    expect((await app.inject({ method: "POST", url: "/api/me/password", payload: {} })).statusCode).toBe(401);
+    expect((await post({ currentPassword: "sai-sai-sai-sai", newPassword: "mat-khau-moi-12345" })).statusCode).toBe(403);
+    expect((await post({ currentPassword: PW, newPassword: "ngan" })).statusCode).toBe(400);
+    expect((await post({ currentPassword: PW, newPassword: PW })).statusCode).toBe(400);
+    expect((await post({ currentPassword: PW, newPassword: "mat-khau-moi-12345" })).json()).toEqual({ changed: true });
+    const login = (password: string) => app.inject({ method: "POST", url: "/api/auth/login", payload: { username: "doi.mat.khau", password } });
+    expect((await login(PW)).statusCode).toBe(401);
+    expect((await login("mat-khau-moi-12345")).statusCode).toBe(200);
+    const a = await pool.query("SELECT summary::text AS s FROM audit_log WHERE user_id = $1 AND action = 'POST /api/me/password'", [userId]);
+    expect(a.rows.length).toBe(1);
+    expect(a.rows[0].s).not.toContain("mat-khau");
+  });
+});

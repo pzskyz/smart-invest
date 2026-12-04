@@ -11,7 +11,7 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { and, asc, desc, eq, inArray, lt } from "drizzle-orm";
 import { z } from "zod";
-import { verifyPassword } from "../auth.js";
+import { PASSWORD_MAX, PASSWORD_MIN, hashPassword, verifyPassword } from "../auth.js";
 import {
   appUser,
   assetClass,
@@ -181,6 +181,28 @@ export function registerMeRoutes(app: FastifyInstance, db: Db): void {
       .header("Content-Disposition", `attachment; filename="smart-invest-export-${day}.json"`)
       .header("Cache-Control", "no-store")
       .send(JSON.stringify(body, null, 2));
+  });
+
+  // Đổi mật khẩu: cần mật khẩu hiện tại (403 nếu sai — 401 sẽ làm client tự đăng xuất). Token là HMAC không trạng thái
+  // nên token đã cấp vẫn hợp lệ tới hết hạn (≤7 ngày) — giới hạn đã biết, ghi trong docs/trien-khai.md.
+  app.post("/api/me/password", { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } }, async (request, reply) => {
+    const userId = authUserId(request);
+    if (!userId) return reply.status(401).send({ error: "Cần đăng nhập (Bearer token)" });
+    const b = z
+      .object({ currentPassword: z.string().min(1), newPassword: z.string().min(PASSWORD_MIN).max(PASSWORD_MAX) })
+      .strict()
+      .safeParse(request.body);
+    if (!b.success) return reply.status(400).send({ error: `Cần {currentPassword, newPassword}; mật khẩu mới ${PASSWORD_MIN}–${PASSWORD_MAX} ký tự` });
+    const [user] = await db.select().from(appUser).where(eq(appUser.id, userId));
+    if (!user) return reply.status(401).send({ error: "Tài khoản không còn tồn tại" });
+    if (!verifyPassword(b.data.currentPassword, user.passwordHash)) {
+      return reply.status(403).send({ error: "Mật khẩu hiện tại không đúng" });
+    }
+    if (b.data.currentPassword === b.data.newPassword) {
+      return reply.status(400).send({ error: "Mật khẩu mới phải khác mật khẩu hiện tại" });
+    }
+    await db.update(appUser).set({ passwordHash: hashPassword(b.data.newPassword) }).where(eq(appUser.id, userId));
+    return { changed: true };
   });
 
   app.delete("/api/me", async (request, reply) => {

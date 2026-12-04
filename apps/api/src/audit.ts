@@ -30,6 +30,7 @@ export const AUDITED_ROUTES: Record<string, string> = {
   "POST /api/import/commit": "import",
   "PUT /api/investor-profile": "investor_profile",
   "DELETE /api/investor-profile": "investor_profile",
+  "POST /api/me/password": "account",
   "PUT /api/watchlist/:symbol": "watchlist",
   "DELETE /api/watchlist/:symbol": "watchlist",
 };

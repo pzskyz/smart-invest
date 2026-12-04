@@ -44,4 +44,5 @@ Trỏ tunnel (Cloudflare Tunnel, nginx/Caddy phía trước…) tới `web:80` (
 ## Chưa làm / lưu ý
 - Chưa có TLS, chưa có monitor/alert, chưa có CI build image.
 - Tin nhắn Telegram GRI (`scripts/gri-alert-telegram.ts`) chưa nằm trong job `refresh`.
-- Quên mật khẩu: chưa có luồng tự phục vụ (admin đặt lại bằng `scripts/seed-admin.ts` chỉ tạo mới; chưa có lệnh đổi mật khẩu).
+- Đổi mật khẩu: có API `POST /api/me/password` (cần mật khẩu hiện tại; UI sẽ nối ở bước si-ui-4 của plan refactor UI). Token là HMAC không trạng thái nên token đã cấp vẫn dùng được tới hết hạn (≤ 7 ngày) sau khi đổi mật khẩu.
+- Quên mật khẩu (không còn mật khẩu hiện tại): chưa có luồng tự phục vụ; hiện chỉ xoá/tạo lại tài khoản hoặc can thiệp DB.

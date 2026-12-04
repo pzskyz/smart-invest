@@ -81,6 +81,7 @@ const MATRIX: Record<string, Spec> = {
   "GET /api/my-allocation": { kind: "self", probe: { method: "GET", url: (a) => `/api/my-allocation?userId=${a.userId}` } },
   "GET /api/my-allocation/gap": { kind: "self", probe: { method: "GET", url: (a) => `/api/my-allocation/gap?userId=${a.userId}` } },
   "GET /api/channel-fit": { kind: "self", probe: { method: "GET", url: (a) => `/api/channel-fit?userId=${a.userId}` } },
+  "POST /api/me/password": { kind: "self", probe: { method: "POST", url: () => "/api/me/password", payload: () => ({ currentPassword: "sai-mat-khau-hien-tai", newPassword: "mat-khau-moi-12345" }) } },
   "GET /api/watchlist": { kind: "self", probe: { method: "GET", url: () => "/api/watchlist" } },
   "PUT /api/watchlist/:symbol": { kind: "self", probe: { method: "PUT", url: () => "/api/watchlist/FPT", payload: () => ({}) } },
   "DELETE /api/watchlist/:symbol": { kind: "self", probe: { method: "DELETE", url: () => "/api/watchlist/FPT" } },
