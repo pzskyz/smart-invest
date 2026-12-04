@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Token thiết kế (si-ui-0) — bộ dùng chung cho MỌI trang web.
+   Token thiết kế (si-ui-0, chỉnh tương phản ở si-ui-5) — dùng chung cho
+   MỌI trang web.
 
    Nguyên tắc (ràng buộc BẮT BUỘC của plan refactor UI):
    • Màu TRUNG TÍNH: nền / chữ / viền đều nằm trên thang xám (slate).
@@ -10,6 +11,10 @@
    • KHÔNG dùng đỏ / xanh lá để ám chỉ tốt-xấu hay lãi-lỗ.
      Thay bằng dấu (+/−), mũi tên (▲▼) và nhãn chữ.
    • Cảnh báo dùng amber — không phải đỏ.
+
+   TƯƠNG PHẢN (WCAG 2.1 AA — si-ui-5): mọi cặp chữ/nền thật đều ≥ 4.5:1;
+   thanh đồ thị (đối tượng phi chữ) ≥ 3:1. Số đo bằng công thức tương phản
+   tương đối chuẩn — xem docs/ui-design-system.md.
 ───────────────────────────────────────────────────────────────────────── */
 @theme {
   /* Nền & bề mặt */
@@ -22,23 +27,40 @@
   --color-line: #1e293b; /* viền mảnh (slate-800) */
   --color-line-strong: #334155; /* viền đậm (slate-700) */
 
-  /* Chữ */
-  --color-ink: #e2e8f0; /* chữ chính (slate-200) */
-  --color-ink-muted: #94a3b8; /* chữ phụ (slate-400) */
-  --color-ink-subtle: #64748b; /* chữ mờ, ghi chú (slate-500) */
+  /* Chữ — cả 3 sắc đều ≥ 4.5:1 trên cả canvas / panel / raised */
+  --color-ink: #e2e8f0; /* chữ chính (slate-200) — 16.4:1 */
+  --color-ink-muted: #a3b0c2; /* chữ phụ — 6.7:1 (đạt AA trên cả 3 nền) */
+  --color-ink-subtle: #8a97ac; /* chữ mờ, ghi chú — 5.0:1 (đạt AA trên cả 3 nền) */
 
   /* Một màu nhấn duy nhất */
-  --color-accent: #a5b4fc; /* dấu nhấn chữ (indigo-300) */
-  --color-accent-strong: #6366f1; /* nền thao tác chính (indigo-500) */
-  --color-accent-hover: #818cf8; /* hover nút chính (indigo-400) */
-  --color-accent-ink: #0f172a; /* chữ đặt trên nền nhấn */
+  --color-accent: #a5b4fc; /* dấu nhấn chữ (indigo-300) — 9.0:1 trên panel */
+  --color-accent-solid: #4f46e5; /* NỀN thao tác chính (indigo-600) — chữ trắng 6.3:1 */
+  --color-accent-solid-hover: #4338ca; /* hover nút chính (indigo-700) */
+  --color-on-accent: #ffffff; /* chữ đặt trên nền accent-solid */
 
   /* Cảnh báo — amber, không phải đỏ */
-  --color-caution: #fcd34d; /* chữ cảnh báo (amber-300) */
+  --color-caution: #fcd34d; /* chữ cảnh báo (amber-300) — 10.1:1 trên caution-panel */
   --color-caution-panel: #422006; /* nền cảnh báo (amber-950) */
   --color-caution-line: #78350f; /* viền cảnh báo (amber-800) */
 
   /* Bo góc */
   --radius-panel: 0.75rem;
   --radius-control: 0.5rem;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   VÒNG FOCUS cho MỌI control (si-ui-5 — yêu cầu "focus ring mọi control").
+
+   Dùng :where() để độ ưu tiên = 0 → lớp utility riêng của từng thành phần
+   vẫn thắng, còn rule này là lưới an toàn cho mọi <a>/<button>/<input>/
+   <select>/<textarea>/<summary> chưa khai báo vòng focus riêng.
+
+   Màu vòng focus = token accent (#a5b4fc): 10.1:1 trên canvas, 9.0:1 trên
+   panel → vượt ngưỡng 3:1 của WCAG 1.4.11 (độ tương phản phi chữ).
+───────────────────────────────────────────────────────────────────────── */
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }

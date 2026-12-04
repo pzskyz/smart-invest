@@ -105,7 +105,7 @@ export default function NotificationCenter({
         <span className="hidden sm:inline">Thông báo</span>
         {unread.length > 0 ? (
           <span
-            className="absolute -right-1 -top-1 rounded-full bg-accent-strong px-1.5 text-xs font-bold text-accent-ink"
+            className="absolute -right-1 -top-1 rounded-full bg-accent-solid px-1.5 text-xs font-bold text-on-accent"
             data-testid="notif-badge"
           >
             {unread.length}

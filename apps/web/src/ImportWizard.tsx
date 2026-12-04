@@ -122,7 +122,7 @@ export default function ImportWizard() {
             key={label}
             className={`rounded px-2 py-1 ${
               step === i + 1
-                ? "bg-accent-strong text-accent-ink"
+                ? "bg-accent-solid text-on-accent"
                 : step > i + 1
                   ? "bg-raised text-ink"
                   : "bg-raised text-ink-muted"

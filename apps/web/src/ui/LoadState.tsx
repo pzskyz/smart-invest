@@ -17,6 +17,7 @@ export interface LoadStateProps {
   /** Nhãn tải (mặc định "Đang tải…"). */
   loadingText?: string;
   children?: ReactNode;
+  className?: string;
 }
 
 /**
@@ -32,10 +33,11 @@ export function LoadState({
   emptyAction,
   loadingText = "Đang tải…",
   children,
+  className = "",
 }: LoadStateProps) {
   if (loading) {
     return (
-      <div role="status" aria-live="polite" className="space-y-2">
+      <div role="status" aria-live="polite" className={`space-y-2 ${className}`.trim()}>
         <span className="sr-only">{loadingText}</span>
         <div aria-hidden="true" className="h-3 w-40 animate-pulse rounded bg-raised" />
         <div aria-hidden="true" className="h-3 w-64 animate-pulse rounded bg-raised" />

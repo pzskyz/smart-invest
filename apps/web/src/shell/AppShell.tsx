@@ -50,7 +50,7 @@ export function AppShell({ userId, username, onLogout, children, routeId, pageTi
       <div className="min-h-screen bg-canvas text-ink">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-control focus:bg-accent-strong focus:px-3 focus:py-2 focus:text-sm focus:text-accent-ink"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-control focus:bg-accent-solid focus:px-3 focus:py-2 focus:text-sm focus:text-on-accent"
         >
           Bỏ qua tới nội dung chính
         </a>

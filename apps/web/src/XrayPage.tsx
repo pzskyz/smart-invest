@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { API_BASE_URL, http, getStoredUser } from "./api.js";
-import { Card, Disclaimer, Notice, PageHeader } from "./ui";
+import { Card, Disclaimer, LoadState, Notice, PageHeader } from "./ui";
 import StressSection, { type StressResponse } from "./xray/StressSection";
 
 // ── B3-N26 — G2 phần 2: trang X-Ray "Rủi ro của TÔI" ──────────
@@ -99,7 +99,8 @@ export default function XrayPage() {
     <div className="mx-auto max-w-4xl space-y-6 p-4">
       <PageHeader title="Rủi ro của TÔI — X-Ray phân bổ" />
 
-      {loading && <p className="text-sm text-ink-muted">Đang tải…</p>}
+      <LoadState loading={loading} />
+
       {error ? (
         <Notice tone="caution" role="alert" title="Lỗi:">
           {error}

@@ -72,9 +72,9 @@ export function emergencyFundMonths(
 /**
  * Lớp cho vòng "quỹ dự phòng" — TRUNG TÍNH.
  *
- * Trước đây: emerald = đủ, amber = trung bình, rose = thiếu → màu đỏ/xanh ám
- * chỉ "tốt/xấu". Nay mức độ nói bằng ĐỘ ĐẬM + nhãn chữ (luôn hiện cạnh),
- * màu chỉ dùng token caution (amber) cho mức thiếu.
+ * Trước đây mỗi mức dùng một màu khác nhau để ám chỉ "tốt/xấu". Nay mức
+ * độ nói bằng ĐỘ ĐẬM + nhãn chữ (luôn hiện cạnh), màu chỉ dùng token
+ * caution (amber) cho mức thiếu.
  */
 export function fundRingClass(months: number): {
   ring: string;

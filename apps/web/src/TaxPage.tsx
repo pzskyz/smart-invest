@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { API_BASE_URL, getAuthHeaders, getStoredUser } from "./api.js";
-import { Button, Card, Notice, PageHeader, Select } from "./ui";
+import { Button, Card, LoadState, Notice, PageHeader, Select } from "./ui";
 import TaxTables, { type TaxReportResponse, type TaxYearRow } from "./tax/TaxTables";
 
 // ── B3-N22 — H1 phần 2: trang Thuế (dùng API B3-N21) ─────────
@@ -156,7 +156,8 @@ export default function TaxPage() {
         </Button>
       </Card>
 
-      {loading && <p className="text-sm text-ink-muted">Đang tải…</p>}
+      <LoadState loading={loading} />
+
       {error ? (
         <Notice tone="caution" role="alert" title="Lỗi:">
           {error}

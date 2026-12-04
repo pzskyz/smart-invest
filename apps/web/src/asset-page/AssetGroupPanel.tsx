@@ -77,8 +77,8 @@ export default function AssetGroupPanel({
           const summary = calcItemSummary(txs, item.latestPrice, item);
           return (
           <li key={item.id} className="rounded-panel border border-line bg-raised/50 p-4">
-            <div className="flex items-start justify-between">
-              <div className="flex-1">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
                 <span className="text-lg font-medium">{item.name}</span>
                 {item.meta?.symbol != null && (
                   <span className="ml-1.5 rounded-control bg-panel px-1.5 py-0.5 text-xs font-mono text-ink-muted">
@@ -90,7 +90,7 @@ export default function AssetGroupPanel({
                   {className(item.classId)} · {item.currency}
                 </div>
               </div>
-              <div className="flex gap-2 text-sm">
+              <div className="flex flex-wrap gap-2 text-sm">
                 <Button
                   variant="secondary"
                   size="sm"
@@ -127,7 +127,7 @@ export default function AssetGroupPanel({
             </div>
 
             {(summary.qtyHeld > 0 || item.valuationMode === "cashflow") && (
-              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+              <div className="mt-2 flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
                 {item.valuationMode !== "cashflow" && (
                   <>
                     <span>Đang giữ: <span className="font-medium text-ink">{formatQty(String(summary.qtyHeld))}{item.unit ? ` ${item.unit}` : ""}</span></span>
@@ -189,13 +189,13 @@ export default function AssetGroupPanel({
                             onCancel={() => onToggle(item.id, "editingTxId", null)}
                           />
                         ) : (
-                          <div className="flex items-center gap-3">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                             <span className="font-mono text-xs text-ink-subtle">
                               {new Date(t.date).toLocaleDateString("vi-VN")}
                             </span>
                             {/* Nhãn loại giao dịch nói đủ (Mua/Bán/Nhập vốn...);
                                 KHÔNG tô màu xanh/đỏ để ám chỉ tốt-xấu. */}
-                            <span className="min-w-[80px] font-medium text-ink">
+                            <span className="min-w-[80px] break-words font-medium text-ink">
                               {TRANSACTION_TYPES[t.type] ?? t.type}
                             </span>
                             {t.qty && <span className="text-ink-muted">{formatQty(t.qty)}</span>}

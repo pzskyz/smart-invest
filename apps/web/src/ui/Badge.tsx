@@ -11,7 +11,7 @@ export interface BadgeProps {
 
 const TONE: Record<BadgeTone, string> = {
   neutral: "bg-raised text-ink-muted",
-  accent: "bg-accent-strong/20 text-accent",
+  accent: "bg-accent/20 text-accent",
   caution: "bg-caution-panel text-caution",
   outline: "border border-line-strong text-ink-muted",
 };

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { MyAllocationGapResponse } from "@smart-invest/shared";
 import { investorApi } from "./investorProfileApi.js";
-import { Card, LinkButton, Notice } from "./ui";
+import { Card, LinkButton, LoadState, Notice } from "./ui";
 
 // ── J4 — mục "So với tài sản hiện có" trong #/my-allocation ──
 // Mọi con số/câu RENDER TỪ GET /api/my-allocation/gap. Chỉ nói về LOẠI tài sản,
@@ -47,7 +47,8 @@ export default function AllocationGapSection() {
       <p className="mb-3 text-xs text-ink-muted">
         Độ lệch so với phân bổ BẠN chọn — chỉ theo loại tài sản, dựa trên số liệu bạn đã nhập.
       </p>
-      {loading && <p className="text-sm text-ink-muted">Đang tải…</p>}
+      <LoadState loading={loading} />
+
       {error ? (
         <Notice tone="caution" role="alert" title="Lỗi:">
           {error}

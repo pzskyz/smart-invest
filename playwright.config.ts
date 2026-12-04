@@ -33,6 +33,9 @@ export default defineConfig({
         APP_TOKEN_SECRET: "e2e-only-secret-not-for-prod-1234567890",
         APP_ORIGIN: `http://127.0.0.1:${WEB_PORT}`,
         FIREANT_TOKEN: "",
+        // Bộ kiểm thử duyệt nhiều route liên tiếp (contrast + 375px) nên vượt
+        // quota 100 req/phút mặc định của API → 429 giữa chừng.
+        RATE_LIMIT_MAX: "10000",
       },
     },
     {

@@ -56,7 +56,9 @@ export function buildApp(
 
   app.register(rateLimit, {
     global: true,
-    max: 100, // mặc định 100 request/phút mỗi IP
+    // Mặc định 100 request/phút mỗi IP. RATE_LIMIT_MAX chỉ để e2e nới lên
+    // (bộ kiểm thử gọi nhiều route liên tiếp) — mặc định không đổi.
+    max: Number(process.env.RATE_LIMIT_MAX ?? 100),
     timeWindow: "1 minute",
   });
 

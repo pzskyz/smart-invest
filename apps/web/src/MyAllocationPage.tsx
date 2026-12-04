@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { MyAllocationResponse } from "@smart-invest/shared";
 import { investorApi } from "./investorProfileApi.js";
-import { Card, Disclaimer, LinkButton, Notice, PageHeader } from "./ui";
+import { Card, Disclaimer, LinkButton, LoadState, Notice, PageHeader } from "./ui";
 import Allocation from "./allocation/Allocation";
 
 // ── J5b — Trang #/my-allocation: "Phân bổ của TÔI" theo hồ sơ nhà đầu tư ──
@@ -41,7 +41,8 @@ export default function MyAllocationPage() {
     <div className="mx-auto max-w-4xl space-y-6 p-4">
       <PageHeader title="Phân bổ của TÔI" />
 
-      {loading && <p className="text-sm text-ink-muted">Đang tải…</p>}
+      <LoadState loading={loading} />
+
       {error ? (
         <Notice tone="caution" role="alert" title="Lỗi:">
           {error}

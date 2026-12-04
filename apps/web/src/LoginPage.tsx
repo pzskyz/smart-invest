@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { API_BASE_URL } from "./api.js";
-import { Button, Card, Field, Input, PageHeader, Tabs } from "./ui";
+import { Button, Card, Field, Input, Notice, PageHeader, Tabs } from "./ui";
 
 // B2-N16 — Frontend Login MVP: form username/password → POST /api/auth/login
 // → lưu localStorage si_token + si_user (App guard). 401 → xoá token + lỗi.
@@ -98,9 +98,11 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
         {loading ? "Đang xử lý…" : register ? "Tạo tài khoản" : "Đăng nhập"}
       </Button>
       {error ? (
-        <p role="alert" className="rounded-control border border-caution-line bg-caution-panel px-3 py-2 text-sm text-caution">
+        // KHÔNG đặt title "Lỗi:" — thông điệp đã nói rõ nguyên nhân
+        // ("Sai username hoặc password") và test cũ khớp đúng chuỗi này.
+        <Notice tone="caution" role="alert">
           {error}
-        </p>
+        </Notice>
       ) : null}
     </form>
   );

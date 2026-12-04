@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { AuditLogResponse } from "@smart-invest/shared";
 import { HttpError, privacyApi } from "./api.js";
-import { Card, PageHeader } from "./ui";
+import { Card, LoadState, Notice, PageHeader } from "./ui";
 import ChangePasswordCard from "./privacy/ChangePasswordCard";
 
 // ── A7 — Trang #/privacy "Dữ liệu của TÔI": nhật ký thao tác, xuất JSON, xoá tài khoản ──
@@ -113,9 +113,9 @@ export default function PrivacyPage({ onDeleted }: { onDeleted?: () => void }) {
           Mọi thao tác ghi dữ liệu của bạn (và lần đăng nhập) được ghi lại. Nhật ký chỉ lưu tên trường đã đổi, không lưu giá trị.
         </p>
         {error && (
-          <p role="alert" className="mt-2 rounded-control bg-raised px-3 py-2 text-caution">
-            Lỗi: {error}
-          </p>
+          <Notice tone="caution" role="alert" className="mt-2" title="Lỗi:">
+            {error}
+          </Notice>
         )}
         <table className="mt-3 w-full text-sm" data-testid="audit-table">
           <thead className="text-left text-ink-muted">
@@ -135,12 +135,12 @@ export default function PrivacyPage({ onDeleted }: { onDeleted?: () => void }) {
             ))}
           </tbody>
         </table>
+        <LoadState loading={loading} className="mt-2" />
         {!loading && rows.length === 0 && !error && (
           <p className="mt-2 text-sm text-ink-muted" data-testid="audit-empty">
             Chưa có thao tác nào được ghi.
           </p>
         )}
-        {loading && <p className="mt-2 text-sm text-ink-muted">Đang tải…</p>}
         {cursor !== null && !loading && (
           <button
             className="mt-3 rounded-control bg-raised px-3 py-1 text-sm text-ink hover:bg-raised-hover"
@@ -197,13 +197,13 @@ export default function PrivacyPage({ onDeleted }: { onDeleted?: () => void }) {
               />
             </label>
             {deleteError && (
-              <p role="alert" className="rounded-control bg-canvas px-3 py-2 text-sm text-caution" data-testid="delete-error">
+              <Notice tone="caution" role="alert" className="text-sm" data-testid="delete-error">
                 {deleteError}
-              </p>
+              </Notice>
             )}
             <div className="flex gap-2">
               <button
-                className="rounded bg-amber-700 px-3 py-1.5 text-sm font-medium text-slate-100 disabled:opacity-40"
+                className="rounded-control bg-accent-solid px-3 py-1.5 text-sm font-medium text-on-accent disabled:opacity-40"
                 data-testid="delete-submit"
                 disabled={!understood || password.length === 0 || deleting}
                 onClick={() => void doDelete()}
@@ -211,7 +211,7 @@ export default function PrivacyPage({ onDeleted }: { onDeleted?: () => void }) {
                 {deleting ? "Đang xoá…" : "Xoá vĩnh viễn"}
               </button>
               <button
-                className="rounded bg-slate-700 px-3 py-1.5 text-sm"
+                className="rounded-control bg-raised px-3 py-1.5 text-sm text-ink"
                 data-testid="delete-cancel"
                 onClick={() => {
                   setConfirmOpen(false);

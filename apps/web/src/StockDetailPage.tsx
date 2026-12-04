@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { StockDetailResponse } from "@smart-invest/shared";
 import { API_BASE_URL, HttpError, http } from "./api.js";
-import { Card, Disclaimer, Notice, PageHeader } from "./ui";
+import { Card, Disclaimer, LoadState, Notice, PageHeader } from "./ui";
 import WatchBox from "./stock/WatchBox";
 
 // ── K2 — Trang #/stock/<MÃ>: "Mã này trong tài sản của TÔI" ──
@@ -57,7 +57,8 @@ export default function StockDetailPage() {
         ← Lọc mã
       </a>
       <PageHeader title={`${symbol} trong tài sản của TÔI`} />
-      {!data && !error && <p className="text-sm text-ink-muted">Đang tải…</p>}
+      <LoadState loading={!data && !error} />
+
       {error ? (
         <Notice tone="caution" role="alert" title="Lỗi:">
           {error}

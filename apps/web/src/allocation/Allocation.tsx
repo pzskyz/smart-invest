@@ -73,7 +73,7 @@ export default function Allocation({ d, openAll, onToggleAll }: { d: MyAllocatio
                   </td>
                   <td className="w-40 py-1.5 pl-3">
                     <div className="h-2 rounded bg-raised">
-                      <div className="h-2 rounded bg-accent-strong" style={{ width: `${Math.min(100, w ?? 0)}%` }} />
+                      <div className="h-2 rounded bg-accent" style={{ width: `${Math.min(100, w ?? 0)}%` }} />
                     </div>
                   </td>
                 </tr>

@@ -37,7 +37,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             {this.state.message || "Lỗi không xác định"}
           </p>
           <button
-            className="mt-4 rounded-control bg-accent-strong px-4 py-2 text-sm text-accent-ink hover:bg-accent-hover"
+            className="mt-4 rounded-control bg-accent-solid px-4 py-2 text-sm text-on-accent hover:bg-accent-solid-hover"
             onClick={() => window.location.reload()}
           >
             Tải lại trang

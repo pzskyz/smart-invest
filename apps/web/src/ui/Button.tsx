@@ -4,7 +4,7 @@ export type ButtonVariant = "primary" | "secondary" | "ghost";
 export type ButtonSize = "sm" | "md";
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: "bg-accent-strong text-accent-ink hover:bg-accent-hover disabled:hover:bg-accent-strong",
+  primary: "bg-accent-solid text-on-accent hover:bg-accent-solid-hover disabled:hover:bg-accent-solid",
   secondary: "border border-line-strong bg-raised text-ink hover:bg-raised-hover",
   ghost: "text-ink-muted hover:bg-raised hover:text-ink",
 };

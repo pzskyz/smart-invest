@@ -23,7 +23,7 @@ export function QuestionStep(props: {
         aria-valuemax={total}
         aria-valuenow={index + 1}
       >
-        <div className="h-1 rounded bg-accent-strong" style={{ width: `${((index + 1) / total) * 100}%` }} />
+        <div className="h-1 rounded bg-accent" style={{ width: `${((index + 1) / total) * 100}%` }} />
       </div>
       <fieldset className="mt-4">
         <legend className="text-lg font-semibold">{q.question}</legend>
@@ -32,7 +32,7 @@ export function QuestionStep(props: {
             <label
               key={o.id}
               className={`flex cursor-pointer items-center gap-2 rounded border px-3 py-2 text-sm ${
-                value === o.id ? "border-accent bg-accent-strong/20" : "border-line-strong hover:bg-raised"
+                value === o.id ? "border-accent bg-accent/20" : "border-line-strong hover:bg-raised"
               }`}
             >
               <input
@@ -54,7 +54,7 @@ export function QuestionStep(props: {
           </Button>
         )}
         <button
-          className="rounded-control bg-accent-strong px-3 py-1.5 text-sm font-medium text-accent-ink disabled:opacity-40"
+          className="rounded-control bg-accent-solid px-3 py-1.5 text-sm font-medium text-on-accent disabled:opacity-40"
           disabled={value === undefined}
           onClick={props.onNext}
         >
@@ -104,7 +104,7 @@ export function ReviewStep(props: {
           Quay lại
         </button>
         <button
-          className="rounded-control bg-accent-strong px-3 py-1.5 text-sm font-medium text-accent-ink disabled:opacity-40"
+          className="rounded-control bg-accent-solid px-3 py-1.5 text-sm font-medium text-on-accent disabled:opacity-40"
           disabled={!complete || props.saving}
           onClick={props.onSubmit}
         >

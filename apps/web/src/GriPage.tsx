@@ -4,7 +4,7 @@ import { API_BASE_URL, http } from "./api.js";
 // lệch biên 51 với Dashboard/Telegram (E5).
 import { griBand } from "@smart-invest/shared";
 import { bandText } from "./gri-band";
-import { Card, Disclaimer, PageHeader } from "./ui";
+import { Card, Disclaimer, LoadState, PageHeader } from "./ui";
 
 // ── Types (CONTRACT /api/gri/current + /api/gri/history — B3-N12/B3-N13) ──
 
@@ -136,7 +136,7 @@ export default function GriPage() {
       <Card className="p-6 text-center">
         {gri !== null && gri !== undefined && band ? (
           <>
-            <p className="text-sm text-slate-500 mb-1">Điểm GRI phiên mới nhất</p>
+            <p className="text-sm text-ink-muted mb-1">Điểm GRI phiên mới nhất</p>
             <p className={`text-6xl font-bold tabular-nums ${bandText(band.id)}`}>
               {gri.toFixed(1)}
             </p>
@@ -147,7 +147,7 @@ export default function GriPage() {
               </p>
             )}
             {current?.stale === true && (
-              <p className="text-xs text-amber-600 mt-1" data-testid="gri-stale-label">
+              <p className="text-xs text-caution mt-1" data-testid="gri-stale-label">
                 ⚠️ dữ liệu cũ {current.staleDays ?? "?"} phiên —{" "}
                 {(current.stalePillars ?? []).join(", ")}
               </p>
@@ -164,7 +164,7 @@ export default function GriPage() {
       <Card className="p-4">
         <h2 className="text-lg font-semibold mb-3">Lịch sử GRI</h2>
         {history === null ? (
-          <p className="text-sm text-ink-subtle">Đang tải…</p>
+          <LoadState loading />
         ) : history.length === 0 ? (
           <p className="text-sm text-ink-muted" data-testid="history-empty">
             Chưa có lịch sử — dataset gri_daily.csv trống.
@@ -191,7 +191,7 @@ export default function GriPage() {
               </div>
               <div className="h-2 rounded bg-raised">
                 <div
-                  className="h-2 rounded bg-accent-strong"
+                  className="h-2 rounded bg-accent"
                   style={{ width: `${p.weight}%` }}
                 />
               </div>

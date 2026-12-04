@@ -75,7 +75,7 @@ export default function ResultView(props: {
           aria-label="Nghiêng theo GRI"
           onClick={props.onToggleTilt}
           className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-            profile.griTiltEnabled ? "bg-accent-strong" : "bg-raised-hover"
+            profile.griTiltEnabled ? "bg-accent-solid" : "bg-raised-hover"
           }`}
         >
           <span
@@ -99,7 +99,7 @@ export default function ResultView(props: {
           aria-label="Áp chỉ báo bối cảnh"
           onClick={props.onToggleContext}
           className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-            profile.contextTiltEnabled ? "bg-accent-strong" : "bg-raised-hover"
+            profile.contextTiltEnabled ? "bg-accent-solid" : "bg-raised-hover"
           }`}
         >
           <span
@@ -129,7 +129,7 @@ export default function ResultView(props: {
           >
             <span>Xoá hồ sơ và toàn bộ đáp án của bạn? Không thể hoàn tác.</span>
             <button
-              className="rounded-control bg-accent-strong px-3 py-1 font-medium text-accent-ink disabled:opacity-40"
+              className="rounded-control bg-accent-solid px-3 py-1 font-medium text-on-accent disabled:opacity-40"
               disabled={props.deleting}
               onClick={props.onConfirmDelete}
             >

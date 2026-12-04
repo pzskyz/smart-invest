@@ -3,7 +3,7 @@ import WeeklyDigestCard from "./WeeklyDigestCard";
 import SavingsCompareCard from "./SavingsCompareCard";
 import InvestorProfileCard from "./InvestorProfileCard";
 import { http, API_BASE_URL } from "./api";
-import { Card, PageHeader } from "./ui";
+import { Card, Notice, PageHeader } from "./ui";
 import AllocationCard from "./dashboard/AllocationCard";
 import AssetListCard from "./dashboard/AssetListCard";
 import FundCard from "./dashboard/FundCard";
@@ -84,9 +84,9 @@ export default function Dashboard({
           description={`Người dùng: ${username ?? userId.slice(0, 8)} · ${data.groups.length} nhóm · ${data.items.length} tài sản`}
         />
         {data.error ? (
-          <p className="mt-2 rounded-control border border-caution-line bg-caution-panel px-3 py-1 text-caution">
-            Lỗi: {data.error}
-          </p>
+          <Notice tone="caution" role="alert" className="mt-2" title="Lỗi:">
+            {data.error}
+          </Notice>
         ) : null}
       </div>
 

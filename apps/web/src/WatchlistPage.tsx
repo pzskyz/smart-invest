@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { WatchlistResponse } from "@smart-invest/shared";
 import { investorApi } from "./investorProfileApi.js";
-import { Button, Card, Disclaimer, Notice, PageHeader } from "./ui";
+import { Button, Card, Disclaimer, LoadState, Notice, PageHeader } from "./ui";
 
 // ── K4 — Trang #/watchlist: mã đang theo dõi + sự kiện có nguồn + nhật ký luận điểm ──
 // Không tín hiệu mua/bán. Thứ tự mã A→Z. Màu trung tính.
@@ -36,7 +36,8 @@ export default function WatchlistPage() {
           {error}
         </Notice>
       ) : null}
-      {!data && !error && <p className="text-sm text-ink-muted">Đang tải…</p>}
+      <LoadState loading={!data && !error} />
+
       {data && data.items.length === 0 && (
         <Card className="p-4 text-sm text-ink" data-testid="watch-empty">
           Chưa theo dõi mã nào. Mở một mã từ <a className="text-accent underline" href="#/stock-screen">Lọc mã</a> rồi bấm “Theo dõi”.

@@ -59,7 +59,7 @@ export function SideNav({ currentRouteId, onNavigate, id }: SideNavProps) {
                       onClick={onNavigate}
                       className={`block rounded-control px-3 py-1.5 text-sm ${
                         current
-                          ? "bg-accent-strong/20 font-medium text-accent"
+                          ? "bg-accent/20 font-medium text-accent"
                           : "text-ink-muted hover:bg-raised hover:text-ink"
                       }`.trim()}
                     >

@@ -24,7 +24,7 @@ export default function AllocationCard({ allocation }: { allocation: AllocationR
               header: "Phân bổ",
               render: (r) => (
                 <div className="h-2 w-full overflow-hidden rounded bg-raised">
-                  <div className="h-2 rounded bg-accent-strong" style={{ width: `${r.pct}%` }} />
+                  <div className="h-2 rounded bg-accent" style={{ width: `${r.pct}%` }} />
                 </div>
               ),
             },

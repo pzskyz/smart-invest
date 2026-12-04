@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { InvestorProfileResponse } from "@smart-invest/shared";
 import { investorApi, type InvestorQuestion, type QuestionsResponse } from "./investorProfileApi.js";
-import { Card, Notice, PageHeader } from "./ui";
+import { Card, LoadState, Notice, PageHeader } from "./ui";
 import { QuestionStep, ReviewStep } from "./investor/WizardSteps";
 import ResultView from "./investor/ProfileResult";
 
@@ -126,7 +126,8 @@ export default function InvestorProfilePage() {
     <div className="mx-auto max-w-3xl space-y-6 p-4">
       <PageHeader title="Hồ sơ nhà đầu tư của TÔI" />
 
-      {mode === "loading" && <p className="text-sm text-ink-muted">Đang tải…</p>}
+      <LoadState loading={mode === "loading"} />
+
       {error ? (
         <Notice tone="caution" role="alert" title="Lỗi:">
           {error}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, type AssetClass, type AssetGroup } from "./api";
 import AssetGroupPanel, { type ItemToggle, type ItemWithTransactions } from "./asset-page/AssetGroupPanel";
-import { Button, Card, Field, Input, PageHeader } from "./ui";
+import { Button, Card, Field, Input, Notice, PageHeader } from "./ui";
 
 // si-P0-idor: dữ liệu luôn là của user đăng nhập (server cũng ép theo token) — bỏ ô nhập UUID tay
 export default function App({ userId }: { userId: string }) {
@@ -76,9 +76,9 @@ export default function App({ userId }: { userId: string }) {
           description="Dữ liệu tài sản của tài khoản đang đăng nhập."
         />
         {error ? (
-          <p className="mt-2 rounded-control border border-caution-line bg-caution-panel px-3 py-1 text-caution">
-            Lỗi: {error}
-          </p>
+          <Notice tone="caution" role="alert" className="mt-2" title="Lỗi:">
+            {error}
+          </Notice>
         ) : null}
       </div>
 

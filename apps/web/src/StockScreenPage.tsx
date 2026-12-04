@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { StockScreenResponse } from "@smart-invest/shared";
 import { investorApi } from "./investorProfileApi.js";
-import { Card, Disclaimer, LinkButton, Notice, PageHeader } from "./ui";
+import { Card, Disclaimer, LinkButton, LoadState, Notice, PageHeader } from "./ui";
 
 // ── K3 — Trang #/stock-screen: so từng mã VN30 với ngưỡng hồ sơ của TÔI ──
 // Mọi số/nhãn/lý do RENDER TỪ GET /api/stock-screen. Thứ tự = thứ tự API (mã A→Z) — KHÔNG xếp hạng,
@@ -58,7 +58,8 @@ export default function StockScreenPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-4">
       <PageHeader title="Mã VN30 so với hồ sơ của TÔI" />
-      {loading && <p className="text-sm text-ink-muted">Đang tải…</p>}
+      <LoadState loading={loading} />
+
       {error ? (
         <Notice tone="caution" role="alert" title="Lỗi:">
           {error}
@@ -163,7 +164,7 @@ function ScreenTable({ d, filter, setFilter }: { d: StockScreenResponse; filter:
             type="button"
             onClick={() => setFilter(f.id)}
             aria-pressed={filter === f.id}
-            className={`rounded border px-3 py-1 text-sm ${filter === f.id ? "border-accent bg-accent-strong/20 text-accent" : "border-line-strong bg-panel text-ink"}`}
+            className={`rounded border px-3 py-1 text-sm ${filter === f.id ? "border-accent bg-accent/20 text-accent" : "border-line-strong bg-panel text-ink"}`}
           >
             {f.text} ({f.id === "all" ? d.items.length : (d.counts[f.id] ?? 0)})
           </button>
