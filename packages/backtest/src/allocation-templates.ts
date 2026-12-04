@@ -49,11 +49,13 @@ export const ALLOCATION_TEMPLATES: J2Template[] = [
     bandLabel: "Bảo thủ",
     name: "Giữ giá trị",
     ranges: [
-      { assetClass: "tien_gui", label: "tiền gửi", min: 70, max: 90 },
-      { assetClass: "vang", label: "vàng", min: 8, max: 20 },
-      { assetClass: "co_phieu_vn", label: "cổ phiếu VN", min: 0, max: 8 },
-      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 0, max: 8 },
-      { assetClass: "crypto", label: "crypto", min: 0, max: 2 },
+      // 04/12: thu hẹp (trước 70–90/8–20/0–8/0–8/0–2) vì góc rủi ro cao của dải có maxDD 6,4% > ngưỡng 5%
+      // (docs/research-chi-bao-va-danh-muc-theo-khau-vi-2026-12-03.md); nay góc xấu nhất 4,7% — test chặn hồi quy
+      { assetClass: "tien_gui", label: "tiền gửi", min: 75, max: 90 },
+      { assetClass: "vang", label: "vàng", min: 8, max: 15 },
+      { assetClass: "co_phieu_vn", label: "cổ phiếu VN", min: 0, max: 6 },
+      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 0, max: 6 },
+      { assetClass: "crypto", label: "crypto", min: 0, max: 1 },
     ],
   },
   {
@@ -64,8 +66,9 @@ export const ALLOCATION_TEMPLATES: J2Template[] = [
       { assetClass: "tien_gui", label: "tiền gửi", min: 55, max: 70 },
       { assetClass: "vang", label: "vàng", min: 15, max: 25 },
       { assetClass: "co_phieu_vn", label: "cổ phiếu VN", min: 5, max: 15 },
-      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 5, max: 12 },
-      { assetClass: "crypto", label: "crypto", min: 0, max: 5 },
+      { assetClass: "co_phieu_my", label: "cổ phiếu Mỹ", min: 5, max: 11 },
+      // 04/12: trần crypto 5→3 và cổ phiếu Mỹ 12→11 (góc rủi ro cao của dải 10,4% > ngưỡng 10% → 9,8%)
+      { assetClass: "crypto", label: "crypto", min: 0, max: 3 },
     ],
   },
   {

@@ -13,6 +13,8 @@ import {
   J2_GIA_DINH,
   J2_GIOI_HAN,
   classesExcludedByConstraints,
+  prepareJ2Data,
+  runJ2Weights,
   runTemplateBacktests,
   TIEN_GUI_LAI_CO_DINH,
 } from "../src/allocation-templates.js";
@@ -181,4 +183,42 @@ describe("runTemplateBacktests — dataset thật 2020–2025 (B3-N49)", () => {
     expect(tg.metrics.maxDrawdown).toBeLessThan(0.001);
     expect(tg.metrics.cagr).toBeCloseTo(TIEN_GUI_LAI_CO_DINH, 2);
   });
+});
+
+describe("J2 — góc rủi ro cao của mỗi dải không vượt ngưỡng sụt giảm của bậc (04/12)", () => {
+  it("duyệt các điểm trong dải (bước 2 đ%) — maxDD xấu nhất ≤ ngưỡng bậc", async () => {
+    const { DRAWDOWN_LIMITS } = await import("../src/channel-fit.js");
+    const prepared = prepareJ2Data(serieses);
+    const worst: Record<string, number> = {};
+    for (const t of ALLOCATION_TEMPLATES) {
+      const R = Object.fromEntries(t.ranges.map((r) => [r.assetClass, r])) as Record<string, { min: number; max: number }>;
+      let w = 0;
+      // các điểm lưới bước 2 đ% + LUÔN gồm biên trên (góc xấu nhất thường nằm ở biên)
+      const vals = (r: { min: number; max: number }, step: number): number[] => {
+        const v: number[] = [];
+        for (let x = r.min; x <= r.max; x += step) v.push(x);
+        if (v[v.length - 1] !== r.max) v.push(r.max);
+        return v;
+      };
+      for (const g of vals(R.vang!, 2))
+        for (const a of vals(R.co_phieu_vn!, 2))
+          for (const b of vals(R.co_phieu_my!, 2))
+            for (const c of vals(R.crypto!, 1)) {
+              const td = 100 - g - a - b - c;
+              if (td < R.tien_gui!.min || td > R.tien_gui!.max) continue;
+              const rep = runJ2Weights(prepared, [
+                { assetClass: "tien_gui", weight: td },
+                { assetClass: "vang", weight: g },
+                { assetClass: "co_phieu_vn", weight: a },
+                { assetClass: "co_phieu_my", weight: b },
+                { assetClass: "crypto", weight: c },
+              ]);
+              w = Math.max(w, rep.maxDrawdown);
+            }
+      worst[t.bandId] = w;
+    }
+    for (const t of ALLOCATION_TEMPLATES) {
+      expect(worst[t.bandId], `${t.bandId} xấu nhất ${(worst[t.bandId]! * 100).toFixed(1)}%`).toBeLessThanOrEqual(DRAWDOWN_LIMITS[t.bandId]);
+    }
+  }, 120_000);
 });

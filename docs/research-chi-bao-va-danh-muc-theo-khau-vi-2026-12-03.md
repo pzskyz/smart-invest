@@ -13,6 +13,7 @@
 - **Loại** vol-targeting (Sharpe thấp hơn ở 5/5 bậc, cả bản hiệu chỉnh OOS ở 4/5), phanh sụt giảm (không giữ được ngưỡng chặt hơn ở bậc nào — sụt 2020 diễn ra trong 1 tháng), glide tuyến tính (CAGR thấp hơn 0,6–1,5 đ%/năm so tĩnh-quý). Nghịch đảo vol chỉ đáng cân nhắc cho bảo_thủ (Sharpe 2,22 so 2,09; 71% cửa sổ 12 tháng thắng) — tuỳ chọn, không mặc định.
 - **Thời hạn**: dùng làm **trần bậc** thay vì glide: < 1 năm → tối đa Thận trọng (năm tệ nhất −2,8%); 1–2 năm → tối đa Cân bằng (2 năm tệ nhất +0,7%/năm); ≥ 3 năm → không giới hạn (mọi cửa sổ 3 năm dương).
 - **Dải J2**: góc rủi ro cao của dải Bảo thủ (70/18/6/6/0) có maxDD 5,3% > ngưỡng 5% → cân nhắc thu hẹp trần vàng hoặc cổ phiếu của bậc này.
+  - **ĐÃ LÀM 04/12**: đo lại bằng engine hiện hành (rebalance năm, phí 0,15%): góc xấu nhất Bảo thủ 6,4% → thu hẹp dải còn tiền gửi 75–90 / vàng 8–15 / CP VN 0–6 / CP Mỹ 0–6 / crypto 0–1 → **4,7%** (≤ 5%). Thận trọng 10,4% → crypto ≤ 3, CP Mỹ ≤ 11 → **9,8%** (≤ 10%). Test duyệt lưới các điểm trong dải (kèm biên) chặn hồi quy cho cả 5 bậc.
 
 ## 2. Dữ liệu & phương pháp
 
