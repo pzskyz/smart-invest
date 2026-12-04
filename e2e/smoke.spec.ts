@@ -4,8 +4,10 @@ import { expect, test, type Page } from "@playwright/test";
 const USER = "e2e-user";
 const PASS = "e2e-pass-123456";
 
+// Nav đã nhóm (si-ui-1): mục trang là <a href="#/id"> trong <nav aria-label="Điều hướng chính">.
+// Tiêu đề nhóm là <button> (mở/thu gọn) nên phải lấy đúng vai "link" để không bấm nhầm nhóm.
 async function nav(page: Page, label: string) {
-  await page.getByRole("navigation").getByRole("button", { name: label, exact: true }).click();
+  await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: label, exact: true }).click();
 }
 
 test("luồng chính end-to-end", async ({ page }) => {

@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import WeeklyDigestCard from "./WeeklyDigestCard";
 import SavingsCompareCard from "./SavingsCompareCard";
-import NotificationCenter from "./NotificationCenter";
 import InvestorProfileCard from "./InvestorProfileCard";
-import { griBand, type MyAllocationGapResponse, type WatchlistResponse } from "@smart-invest/shared";
-import { investorApi } from "./investorProfileApi.js";
+import { griBand } from "@smart-invest/shared";
 import {
   api,
   fetchGriCurrent,
@@ -35,9 +33,6 @@ export default function Dashboard({
   const [items, setItems] = useState<AssetItemWithPrice[]>([]);
   const [txsByItem, setTxsByItem] = useState<Record<number, Transaction[]>>({});
   const [gri, setGri] = useState<GriCurrent>({ value: null, ts: null });
-  // B3-N45 L5: lịch sử GRI cho chuông theo sự kiện (route /api/gri/history có
-  // sẵn B3-N13 — KHÔNG API mới); fail → undefined, chuông bỏ GRI items.
-  const [griHistory, setGriHistory] = useState<Array<{ date: string; gri: number }> | null>(null);
   const [summary, setSummary] = useState<PortfolioSummary | null>(null);
   // B3-N37: so lãi suất sổ tiết kiệm — chỉ thông tin, KHÔNG khuyến nghị chuyển
   const [savings, setSavings] = useState<{
@@ -74,28 +69,6 @@ export default function Dashboard({
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Nhắc cân bằng lại (chuông F4): so tài sản với phân bổ đã chọn — chưa có hồ sơ / lỗi → không nhắc
-  const [allocGap, setAllocGap] = useState<MyAllocationGapResponse | null>(null);
-  const [watchEvents, setWatchEvents] = useState<WatchlistResponse["events"]>([]);
-  useEffect(() => {
-    let cancelled = false;
-    investorApi
-      .myAllocationGap()
-      .then((g) => {
-        if (!cancelled) setAllocGap(g);
-      })
-      .catch(() => undefined);
-    investorApi
-      .watchlist()
-      .then((w) => {
-        if (!cancelled && w && Array.isArray(w.events)) setWatchEvents(w.events);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [userId]);
-
   useEffect(() => {
     let cancelled = false;
     // GRI fetch song song NGAY từ đầu (promise chia sẻ — weekly-digest await
@@ -105,16 +78,6 @@ export default function Dashboard({
       return g;
     });
     void griPromise.catch(() => undefined);
-    // B3-N45 L5: history cho chuông sự kiện — fail im lặng (chuông bỏ GRI items)
-    http<{ rows?: Array<{ date: string; gri: number }> }>(
-      `${API_BASE_URL}/api/gri/history`,
-    )
-      .then((d) => {
-        if (!cancelled && Array.isArray(d.rows)) setGriHistory(d.rows);
-      })
-      .catch(() => {
-        // history fail → chuông không sinh GRI items (không nhiễu)
-      });
     (async () => {
       try {
         // Lấy items 1 lần qua endpoint ?userId= (B2-N07) thay vì lặp theo group.
@@ -366,25 +329,6 @@ export default function Dashboard({
         {error && (
           <p className="mt-2 rounded bg-rose-900/40 px-3 py-1 text-rose-300">Lỗi: {error}</p>
         )}
-        <div className="mt-3 flex justify-end">
-          <NotificationCenter
-            userId={userId}
-            griHistory={griHistory ?? undefined}
-            griStale={
-              gri.stale === true
-                ? {
-                    stale: gri.stale,
-                    staleDays: gri.staleDays,
-                    stalePillars: gri.stalePillars,
-                  }
-                : undefined
-            }
-            reminders={reminders?.reminders ?? []}
-            digestWeekOf={digest?.weekOf ?? null}
-            allocationGap={allocGap}
-            watchEvents={watchEvents}
-          />
-        </div>
       </header>
 
       <section className="mx-auto max-w-4xl space-y-6">

@@ -52,8 +52,10 @@ describe("App — điều hướng Dashboard↔Assets", () => {
     // Dashboard mặc định
     await waitFor(() => expect(screen.getByText("Tổng quan tài sản")).toBeTruthy());
 
-    // Nút 'Tài sản' trong nav; getAllByText vì có thể có nhiều match (nav + trang)
-    fireEvent.click(screen.getAllByText("Tài sản")[0]);
+    // Nav đã nhóm (si-ui-1): 'Tài sản' là CẢ tên nhóm lẫn nhãn route 'assets',
+    // nên phải bấm đúng LINK trong nav — getByRole("link") không nhầm với
+    // tiêu đề nhóm (button). Nhãn hiển thị của route giữ nguyên "Tài sản".
+    fireEvent.click(screen.getByRole("link", { name: "Tài sản" }));
     await waitFor(() => expect(screen.getByText("Thêm nhóm tài sản")).toBeTruthy());
     expect(window.location.hash).toBe("#/assets");
   });

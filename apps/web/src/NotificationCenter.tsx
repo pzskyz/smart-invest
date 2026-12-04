@@ -202,15 +202,17 @@ export default function NotificationCenter({
     <div className="relative" data-testid="notification-center">
       <button
         type="button"
-        className="relative rounded bg-slate-800 px-3 py-1.5 text-sm hover:bg-slate-700"
+        className="relative rounded-control border border-line-strong bg-raised px-3 py-1.5 text-sm text-ink hover:bg-raised-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         onClick={() => setOpen((o) => !o)}
         data-testid="notif-toggle"
         aria-label="Thông báo"
+        aria-expanded={open}
       >
-        🔔 Thông báo
+        <span aria-hidden="true">🔔</span>
+        <span className="hidden sm:inline">Thông báo</span>
         {unread.length > 0 && (
           <span
-            className="absolute -right-1 -top-1 rounded-full bg-rose-600 px-1.5 text-xs font-bold text-white"
+            className="absolute -right-1 -top-1 rounded-full bg-accent-strong px-1.5 text-xs font-bold text-accent-ink"
             data-testid="notif-badge"
           >
             {unread.length}
@@ -219,11 +221,11 @@ export default function NotificationCenter({
       </button>
       {open && (
         <div
-          className="absolute right-0 z-40 mt-2 w-80 rounded-lg bg-slate-800 p-3 shadow-xl"
+          className="absolute right-0 z-40 mt-2 w-80 rounded-panel border border-line bg-panel p-3 shadow-xl"
           data-testid="notif-panel"
         >
           {items.length === 0 ? (
-            <p className="text-sm text-slate-400" data-testid="notif-empty">
+            <p className="text-sm text-ink-muted" data-testid="notif-empty">
               Không có thông báo mới.
             </p>
           ) : (
@@ -232,19 +234,19 @@ export default function NotificationCenter({
                 {items.map((n) => (
                   <li
                     key={n.id}
-                    className={`rounded px-2 py-1.5 text-sm ${
-                      readIds.includes(n.id) ? "bg-slate-900 text-slate-500" : "bg-slate-900"
+                    className={`rounded-control px-2 py-1.5 text-sm ${
+                      readIds.includes(n.id) ? "bg-canvas text-ink-subtle" : "bg-canvas text-ink"
                     }`}
                     data-testid={`notif-item-${n.id}`}
                   >
                     <p className="font-medium">{n.title}</p>
-                    <p className="text-xs text-slate-400">{n.detail}</p>
+                    <p className="text-xs text-ink-muted">{n.detail}</p>
                   </li>
                 ))}
               </ul>
               <button
                 type="button"
-                className="mt-2 w-full rounded bg-slate-700 px-2 py-1 text-xs hover:bg-slate-600"
+                className="mt-2 w-full rounded-control bg-raised px-2 py-1 text-xs text-ink hover:bg-raised-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={markAllRead}
                 data-testid="notif-mark-read"
               >
@@ -252,7 +254,7 @@ export default function NotificationCenter({
               </button>
             </>
           )}
-          <p className="mt-2 text-[10px] text-slate-500">
+          <p className="mt-2 text-[10px] text-ink-subtle">
             Thông báo in-app — KHÔNG gửi email/push.
           </p>
         </div>
