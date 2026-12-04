@@ -35,6 +35,16 @@ test("luồng chính end-to-end", async ({ page }) => {
     await expect(page.getByText("Sổ E2E")).toBeVisible();
   });
 
+  // si-assets-4 (D2): khối sản phẩm tham khảo dùng dữ liệu thật (research/data) qua API.
+  await test.step("khối sản phẩm đầu tư tham khảo hiện số lịch sử + disclaimer", async () => {
+    const block = page.getByTestId("investment-products");
+    await expect(block.getByRole("heading", { name: "Sản phẩm đầu tư tham khảo" })).toBeVisible();
+    await expect(block.getByRole("note")).toContainText("kết quả quá khứ");
+    await expect(block.getByText("VN-Index")).toBeVisible();
+    await expect(block.getByText(/\+[\d.,]+%\/năm/).first()).toBeVisible();
+    await expect(block.getByText("Chưa có số liệu").first()).toBeVisible();
+  });
+
   await test.step("tổng quan hiện tổng 50 triệu", async () => {
     await nav(page, "Tổng quan");
     await expect(page.getByTestId("total-value")).toHaveText(/50[.,]000[.,]000/);

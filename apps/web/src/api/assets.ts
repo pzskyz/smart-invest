@@ -1,6 +1,7 @@
 // API client — nhóm endpoint tài sản/giao dịch/giá (Module A).
 // Tách từ api.ts ở si-ui-5 để mọi tệp ≤ 250 dòng.
 
+import type { InvestmentProductsResponse } from "@smart-invest/shared";
 import { API_BASE_URL, http, type AssetClass, type AssetGroup, type AssetItem, type AssetItemWithPrice, type Transaction } from "./core.js";
 
 export const api = {
@@ -114,6 +115,12 @@ export const api = {
       refreshed: Array<{ key: string; symbol: string | null; name: string; price: number; source: string; asOf: string }>;
       failed: Array<{ key: string | null; symbol: string | null; name: string; error: string }>;
     }>(`${API_BASE_URL}/api/portfolio/refresh-prices`, { method: "POST", body: JSON.stringify({}) }),
+
+  /**
+   * si-assets-4 (D2): sản phẩm đầu tư tham khảo + lợi suất bình quân năm (dữ kiện lịch sử, có nguồn + kỳ).
+   * Không đủ dữ liệu thì `avgReturnPct: null` + `nullReason` — UI hiện nguyên văn lý do.
+   */
+  investmentProducts: () => http<InvestmentProductsResponse>(`${API_BASE_URL}/api/investment-products`),
 
   // Lấy giá hiện tại từ FireAnt + lưu snapshot (giá thật)
   fetchQuote: (symbol: string) =>

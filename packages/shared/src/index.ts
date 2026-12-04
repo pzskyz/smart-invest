@@ -873,3 +873,12 @@ export {
   type ValuationBasis,
   type ValuationTx,
 } from "./item-valuation.js";
+
+// si-assets-4 (D2) — sản phẩm đầu tư tham khảo (dữ kiện lịch sử có nguồn + kỳ).
+export {
+  INVESTMENT_PRODUCTS_DISCLAIMER,
+  InvestmentProductSchema,
+  InvestmentProductsResponseSchema,
+  type InvestmentProduct,
+  type InvestmentProductsResponse,
+} from "./investment-products.js";

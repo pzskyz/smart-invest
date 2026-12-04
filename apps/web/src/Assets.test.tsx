@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { INVESTMENT_PRODUCTS_DISCLAIMER } from "@smart-invest/shared";
 import Assets from "./Assets";
 
 /**
@@ -40,17 +41,18 @@ const ITEMS: Record<number, unknown[]> = {
 
 type Call = { url: string; init?: RequestInit };
 
-function mockApi(overrides: { groups?: unknown[]; items?: Record<number, unknown[]>; txs?: Record<number, unknown[]>; market?: unknown; refresh?: unknown } = {}) {
+function mockApi(overrides: { groups?: unknown[]; items?: Record<number, unknown[]>; txs?: Record<number, unknown[]>; market?: unknown; refresh?: unknown; products?: unknown; classes?: unknown[] } = {}) {
   const calls: Call[] = [];
   const fn = vi.fn(async (url: string, init?: RequestInit) => {
     calls.push({ url, init });
     const data =
-      url.endsWith("/api/asset-classes") ? CLASSES
+      url.endsWith("/api/asset-classes") ? (overrides.classes ?? CLASSES)
       : url.endsWith("/api/asset-groups/ensure") ? (overrides.groups ?? GROUPS)
       : url.includes("/api/asset-items?groupId=") ? ((overrides.items ?? ITEMS)[Number(new URL(url, "http://x").searchParams.get("groupId"))] ?? [])
       : url.includes("/transactions") ? (overrides.txs?.[Number(/\/(\d+)\/transactions$/.exec(url)?.[1])] ?? [])
       : url.endsWith("/api/portfolio/summary") ? (overrides.market ?? { market: { items: [] } })
       : url.endsWith("/api/portfolio/refresh-prices") ? (overrides.refresh ?? { refreshed: [], failed: [] })
+      : url.endsWith("/api/investment-products") ? (overrides.products ?? { products: [], disclaimer: INVESTMENT_PRODUCTS_DISCLAIMER, generatedAt: "2026-12-05T00:00:00.000Z" })
       : url.endsWith("/api/asset-items/quick") ? { id: 999 }
       : [];
     return { ok: true, status: 200, json: async () => data };
@@ -331,5 +333,95 @@ describe("Assets — định giá tự động: nguồn + thời điểm (D3)", 
     expect(norm(note)).toContain("Đã cập nhật giá 1 khoản.");
     expect(norm(note)).toContain("Bitcoin (BTC) — nguồn giá không có dữ liệu cho mã này");
     expect(calls.some((c) => c.url.endsWith("/api/portfolio/refresh-prices") && c.init?.method === "POST")).toBe(true);
+  });
+});
+
+describe("Assets — sản phẩm đầu tư tham khảo (D2)", () => {
+  const PRODUCT = (over: Record<string, unknown> = {}) => ({
+    id: "vnindex", assetClassCode: "securities", name: "VN-Index", kind: "Chỉ số cổ phiếu niêm yết",
+    avgReturnPct: 8.03, method: "CAGR lịch sử (giá đóng cửa)", period: { from: "2020-01-02", to: "2026-12-03" },
+    source: "research/data/vnindex.csv — giá đóng cửa ngày", asOf: "2026-12-03",
+    volatilityPct: 20.43, maxDrawdownPct: -40.34,
+    riskNote: "Chỉ số thị trường (không phải một cổ phiếu cụ thể); biến động theo thị trường chung.",
+    liquidity: "Cổ phiếu thành phần giao dịch trong phiên trên sàn.",
+    nullReason: null, prefill: { assetClassCode: "securities", name: "Cổ phiếu niêm yết", symbol: null },
+    ...over,
+  });
+  const BTC = PRODUCT({
+    id: "btc", assetClassCode: "crypto", name: "Bitcoin (BTC)", kind: "Tiền mã hoá", avgReturnPct: 33.51,
+    period: { from: "2020-01-01", to: "2026-12-03" }, source: "research/data/btc_usd.csv — giá đóng cửa ngày (USD)",
+    volatilityPct: 60.01, maxDrawdownPct: -76.63, riskNote: "Số theo USD; biến động lịch sử lớn (xem cột biến động và sụt giảm tối đa).",
+    liquidity: "Giao dịch 24/7 trên các sàn; thanh khoản thay đổi theo thời điểm.",
+    prefill: { assetClassCode: "crypto", name: "Bitcoin", symbol: "BTC" },
+  });
+  const FUND = PRODUCT({
+    id: "open-end-fund-etf", name: "Chứng chỉ quỹ mở / ETF", kind: "Quỹ đầu tư", avgReturnPct: null, period: null,
+    source: "Chưa có nguồn dữ liệu", asOf: null, volatilityPct: null, maxDrawdownPct: null,
+    nullReason: "Chưa có dữ liệu lịch sử quỹ mở/ETF trong research/data — không tính số thay thế.",
+  });
+  const card = () => screen.getByTestId("investment-products");
+  const norm = (el: HTMLElement) => (el.textContent ?? "").replace(/\s+/g, " ");
+
+  it("hiện lợi suất bình quân + kỳ + nguồn; sản phẩm thiếu dữ liệu hiện 'Chưa có số liệu' kèm lý do", async () => {
+    mockApi({ products: { products: [PRODUCT(), BTC, FUND], disclaimer: INVESTMENT_PRODUCTS_DISCLAIMER, generatedAt: "2026-12-05T00:00:00.000Z" } });
+    render(<Assets />);
+    await screen.findByText("VN-Index");
+    const text = norm(card());
+    expect(text).toContain("+8,03%/năm");
+    expect(text).toContain("02/01/2020 → 03/12/2026");
+    expect(text).toContain("research/data/vnindex.csv");
+    expect(text).toContain("+33,51%/năm");
+    expect(text).toContain("-40,34%");
+    expect(text).toContain("Chưa có số liệu");
+    expect(text).toContain("Chưa có dữ liệu lịch sử quỹ mở/ETF");
+    expect(text).not.toContain("null");
+  });
+
+  it("disclaimer 'kết quả quá khứ' luôn hiển thị, kể cả khi API lỗi", async () => {
+    const fn = vi.fn(async (url: string) => {
+      if (url.endsWith("/api/investment-products")) return { ok: false, status: 500, json: async () => ({ error: "boom" }) };
+      const data = url.endsWith("/api/asset-classes") ? CLASSES
+        : url.endsWith("/api/asset-groups/ensure") ? GROUPS
+        : url.endsWith("/api/portfolio/summary") ? { market: { items: [] } }
+        : [];
+      return { ok: true, status: 200, json: async () => data };
+    });
+    vi.stubGlobal("fetch", fn);
+    render(<Assets />);
+    await waitFor(() => expect(norm(screen.getByTestId("products-error"))).toContain("Không tải được danh sách sản phẩm"));
+    const notes = within(card()).getAllByRole("note").map(norm);
+    expect(notes.some((n) => /kết quả quá khứ/i.test(n) && /KHÔNG phải khuyến nghị đầu tư/.test(n))).toBe(true);
+  });
+
+  it("lọc theo loại tài sản", async () => {
+    mockApi({ products: { products: [PRODUCT(), BTC, FUND], disclaimer: INVESTMENT_PRODUCTS_DISCLAIMER, generatedAt: "" } });
+    render(<Assets />);
+    await screen.findByText("VN-Index");
+    fireEvent.change(within(card()).getByLabelText("products filter"), { target: { value: "crypto" } });
+    expect(norm(card())).toContain("Bitcoin (BTC)");
+    expect(norm(card())).not.toContain("VN-Index");
+  });
+
+  it("'Thêm vào tài sản của tôi' mở hộp thoại với loại + tên + mã điền sẵn", async () => {
+    // Danh sách loại có thêm crypto (fixture mặc định chỉ có 3 loại).
+    mockApi({
+      classes: [...CLASSES, { id: 4, code: "crypto", name: "Crypto", sortOrder: 3 }],
+      products: { products: [BTC], disclaimer: INVESTMENT_PRODUCTS_DISCLAIMER, generatedAt: "" },
+    });
+    render(<Assets />);
+    await screen.findByText("Bitcoin (BTC)");
+    fireEvent.click(screen.getByRole("button", { name: "Thêm Bitcoin (BTC) vào tài sản của tôi" }));
+    const dialog = await screen.findByRole("dialog");
+    expect((within(dialog).getByLabelText("asset class") as HTMLSelectElement).value).toBe("crypto");
+    expect((within(dialog).getByLabelText("tên tài sản") as HTMLInputElement).value).toBe("Bitcoin");
+    expect((within(dialog).getByLabelText("symbol") as HTMLInputElement).value).toBe("BTC");
+  });
+
+  it("không có từ khuyên (mua/bán/nên/khuyến nghị) trong nội dung sản phẩm", async () => {
+    mockApi({ products: { products: [PRODUCT(), BTC, FUND], disclaimer: INVESTMENT_PRODUCTS_DISCLAIMER, generatedAt: "" } });
+    render(<Assets />);
+    await screen.findByText("VN-Index");
+    const text = norm(card()).replace(INVESTMENT_PRODUCTS_DISCLAIMER, "");
+    expect(text).not.toMatch(/mua|bán|\bnên\b|khuyến nghị|tốt nhất|giá mục tiêu/i);
   });
 });

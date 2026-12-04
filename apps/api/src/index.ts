@@ -12,6 +12,7 @@ import { registerStressTestRoutes } from "./routes/stress-test.js";
 import { registerRiskXrayRoutes } from "./routes/risk-xray.js";
 import { registerPortfolioSummaryRoutes } from "./routes/portfolio-summary.js";
 import { registerSavingsCompareRoutes } from "./routes/savings-compare.js";
+import { registerInvestmentProductsRoutes } from "./routes/investment-products.js";
 import { registerValuationReminderRoutes } from "./routes/valuation-reminders.js";
 import { registerLifeStageRoutes } from "./routes/life-stage.js";
 import { registerWeeklyDigestRoutes } from "./routes/weekly-digest.js";
@@ -109,6 +110,9 @@ export function buildApp(
 
     // B3-N37: H2 so lãi suất sổ tiết kiệm — GET /api/savings-compare
     registerSavingsCompareRoutes(instance, db);
+
+    // si-assets-4 (D2): sản phẩm đầu tư tham khảo + lợi suất bình quân (dữ liệu tham chiếu chung, chỉ đọc)
+    registerInvestmentProductsRoutes(instance, { dataDir: deps.dataDir });
 
     // B3-N38: H3 nhắc định giá lại tài sản manual — GET /api/valuation-reminders
     registerValuationReminderRoutes(instance, db);

@@ -11,6 +11,8 @@ export interface AddItemDialogProps {
   classes: AssetClass[];
   /** Loại tài sản chọn sẵn (khi bấm "Thêm" từ một nhóm). */
   initialClassCode?: string;
+  /** si-assets-4 (D2): điền sẵn tên + mã khi bấm "Thêm vào tài sản của tôi" từ khối sản phẩm tham khảo. */
+  prefill?: { name: string; symbol: string | null };
   onClose: () => void;
   onCreated: () => void;
 }
@@ -36,7 +38,7 @@ function groupNameFor(classCode: string): string {
  * Chỉ hiện khi người dùng bấm nút "Thêm tài sản" — KHÔNG còn ô nhập nằm sẵn
  * trong từng nhóm. Tài sản tự vào nhóm định sẵn theo loại (không có ô chọn nhóm).
  */
-export default function AddItemDialog({ open, classes, initialClassCode, onClose, onCreated }: AddItemDialogProps) {
+export default function AddItemDialog({ open, classes, initialClassCode, prefill, onClose, onCreated }: AddItemDialogProps) {
   const [name, setName] = useState("");
   const [classCode, setClassCode] = useState(initialClassCode ?? "securities");
   const [unit, setUnit] = useState("");
@@ -53,17 +55,17 @@ export default function AddItemDialog({ open, classes, initialClassCode, onClose
   useEffect(() => {
     if (!open) return;
     const code = initialClassCode ?? "securities";
-    setName("");
+    setName(prefill?.name ?? "");
     setClassCode(code);
     setUnit("");
-    setSymbol("");
+    setSymbol(prefill?.symbol ?? "");
     setCurrency(CLASS_DEFAULTS[code]?.currency ?? "VND");
     setCurrencyCustom("");
     setQty("");
     setPrice("");
     setDate(today());
     setError(null);
-  }, [open, initialClassCode]);
+  }, [open, initialClassCode, prefill]);
 
   const finalCurrency = currency === "Khác" ? currencyCustom.trim() || "VND" : currency;
   const defaults = CLASS_DEFAULTS[classCode] ?? { currency: "VND", mode: undefined };

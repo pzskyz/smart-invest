@@ -126,6 +126,11 @@ nghĩa**, không phải vì lệch số. Nếu sau này muốn chỉ còn một 
 - `vang.today/api/prices`: JSON miễn phí, không khoá, có giá SJC/DOJI theo VND/lượng — **hoạt động lúc khảo sát**
   (VD Viettin SJC mua 133.500.000 ₫/lượng), nhưng là bên thứ ba tổng hợp, chưa rõ điều khoản/độ ổn định.
 - VNAppMob: cần API key.
+- **Quyết định của leader (05/12/2026):** KHÔNG dùng `vang.today`.
+  Hạn chế đã biết: giá vàng tự động (thế giới quy đổi) thấp hơn giá SJC trong nước khoảng 15%
+  (11,55 so với ~13,35 triệu ₫/chỉ cùng thời điểm) — luôn có nhãn "chưa gồm chênh lệch giá vàng trong nước".
+  Hướng sau (chưa làm): cho người dùng tự nhập giá vàng trong nước (định giá thủ công cho khoản vàng),
+  thay vì phụ thuộc nguồn bên thứ ba.
 - **Kết luận:** chưa dùng nguồn trong nước. Giá vàng tự động = giá thế giới quy đổi, có nhãn
   "chưa gồm chênh lệch giá vàng trong nước (SJC, DOJI…)" ngay tại dòng giá. Nếu leader đồng ý dùng
   `vang.today` (sau khi xem điều khoản) thì thêm sau — không tự ý đưa phụ thuộc bên thứ ba chưa rà.
@@ -154,3 +159,40 @@ sẽ ra số sai, nên để nguyên: tiền gửi vẫn theo vốn đã bỏ v�
   đổi hàm giả theo chữ ký mới.
 - `market.items[]` thêm `snapshotKey`, `priceSource`; `refresh-prices` trả `refreshed[].key/name/asOf` và
   `failed[].key/name`. `GET /api/asset-items` thêm `latestPriceSource`, `latestPriceAt`.
+
+## si-assets-4 — sản phẩm đầu tư tham khảo + lợi suất bình quân (D2)
+
+### Nguồn số liệu (`apps/api/src/investment-products.ts`, `GET /api/investment-products`)
+| Sản phẩm | Loại | Số liệu | Kỳ (dữ liệu thật 05/12/2026) |
+|---|---|---|---|
+| Tiền gửi tiết kiệm 12 tháng | cash | Lãi suất niêm yết bình quân 6 ngân hàng (bảng `savings-rates.ts`, nhập tay) — **không phải CAGR** | tại 14/11/2026: 5,43%/năm |
+| Vàng (giá thế giới quy đổi VND) | gold | `gold_gc.csv` × `usdvnd.csv` (ngày chung) | 02/01/2020 → 03/12/2026: +15,51%/năm · biến động 20,78% · sụt giảm tối đa −34,69% |
+| VN-Index | securities | `vnindex.csv` | 02/01/2020 → 03/12/2026: +8,03%/năm · 20,43% · −40,34% |
+| VN30 | securities | `vn30.csv` | 02/01/2020 → 03/12/2026: +10,35%/năm · 21,60% · −42,46% |
+| Bitcoin (BTC) | crypto | `btc_usd.csv` (USD) | 01/01/2020 → 03/12/2026: +33,51%/năm · 60,01% · −76,63% |
+| Ethereum (ETH) | crypto | `crypto_eth.csv` (USD) | 04/12/2025 → 03/12/2026: −51,19%/năm · 59,70% · −53,44% |
+| Chứng chỉ quỹ mở / ETF · Trái phiếu · Bất động sản | — | **null + lý do** (chưa có dữ liệu trong `research/data`) | — |
+
+- Công thức: `CAGR = (giá cuối / giá đầu)^(365,25 / số ngày) − 1`; biến động = độ lệch chuẩn mẫu của
+  lợi suất log ngày × √(252 hoặc 365 với crypto); sụt giảm tối đa = đỉnh → đáy trong kỳ.
+- Chuỗi < 90 ngày hoặc thiếu tệp → `avgReturnPct: null` + `nullReason` (không bịa số).
+- Trùng ngày (vd `crypto_btc.csv` có 2 dòng cùng ngày) → lấy dòng cuối; dòng giá không hợp lệ bị bỏ.
+- Kỳ dưới 3 năm (ETH) → `riskNote` ghi rõ "Kỳ dữ liệu ngắn — không so sánh trực tiếp với dòng có kỳ dài hơn".
+- **Không đưa vào:** cổ phiếu Mỹ (S&P 500, Nasdaq, Dow), trái phiếu Mỹ (`t_bill_13w`, `treasury_10y`),
+  dầu/đồng (`brent_bz`, `wti_cl`, `copper_hg`), DXY, VIX — không thuộc phạm vi sản phẩm cho nhà đầu tư cá nhân VN.
+- Nội dung chỉ là dữ kiện lịch sử: không lời khuyên, không giá mục tiêu, không xếp hạng "tốt nhất".
+  Test deny-list kiểm mọi trường nội dung (`mua|bán|nên|khuyến nghị|giá mục tiêu|tốt nhất|sinh lời cao|an toàn nhất|ưu tiên`).
+- Route chỉ đọc, dữ liệu tham chiếu chung (không theo user), cần đăng nhập như mọi route `/api`;
+  đã khai trong IDOR matrix (`kind: "public"`). Không thêm migration.
+
+### Giao diện
+- Khối "Sản phẩm đầu tư tham khảo" cuối trang Tài sản: bảng (sản phẩm · lợi suất bình quân năm + cách tính ·
+  kỳ + nguồn · biến động năm · sụt giảm tối đa · thanh khoản + ghi chú rủi ro), lọc theo loại.
+- Disclaimer "kết quả quá khứ … KHÔNG phải khuyến nghị đầu tư" **luôn hiển thị** (kể cả khi đang tải / lỗi).
+- Màu trung tính cho mọi con số (không xanh/đỏ theo tốt/xấu).
+- "Thêm vào tài sản của tôi" mở hộp thoại Thêm tài sản với loại + tên + mã điền sẵn.
+
+### Thay đổi test (lý do)
+- `apps/web/src/Assets.test.tsx`: `mockApi` thêm 2 tham số tuỳ chọn `products`, `classes` và trả mặc định
+  cho `/api/investment-products` — trang giờ gọi endpoint mới; không sửa khẳng định nào của test cũ.
+- `e2e/smoke.spec.ts`: thêm bước kiểm khối sản phẩm với dữ liệu thật qua API.

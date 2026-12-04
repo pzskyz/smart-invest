@@ -3,6 +3,7 @@ import { LEGACY_GROUP_NAME } from "@smart-invest/shared";
 import { api, type AssetClass, type AssetGroup } from "./api";
 import AssetGroupPanel, { type ItemToggle, type ItemWithTransactions } from "./asset-page/AssetGroupPanel";
 import AddItemDialog from "./asset-page/AddItemDialog";
+import InvestmentProductsCard from "./asset-page/InvestmentProductsCard";
 import { fetchMarketByItem, type MarketByItem } from "./asset-page/market";
 import { Button, LoadState, Notice, PageHeader } from "./ui";
 
@@ -16,7 +17,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
-  const [dialog, setDialog] = useState<{ open: boolean; classCode?: string }>({ open: false });
+  const [dialog, setDialog] = useState<{ open: boolean; classCode?: string; prefill?: { name: string; symbol: string | null } }>({ open: false });
   // si-assets-2 (D4): tổng nhóm + tỷ trọng theo định giá thị trường quy đổi VND của API.
   const [market, setMarket] = useState<MarketByItem | null>(null);
   // Tăng sau mỗi lần ghi (thêm/sửa/xoá) để nạp lại định giá thị trường.
@@ -182,12 +183,18 @@ export default function App() {
             </div>
           ) : null}
         </LoadState>
+
+        {/* si-assets-4 (D2): sản phẩm tham khảo + lợi suất bình quân (dữ kiện lịch sử, không lời khuyên) */}
+        <InvestmentProductsCard
+          onPick={(p) => setDialog({ open: true, classCode: p.prefill.assetClassCode, prefill: { name: p.prefill.name, symbol: p.prefill.symbol } })}
+        />
       </section>
 
       <AddItemDialog
         open={dialog.open}
         classes={classes}
         initialClassCode={dialog.classCode}
+        prefill={dialog.prefill}
         onClose={() => setDialog({ open: false })}
         onCreated={() => {
           void loadGroups();

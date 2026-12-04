@@ -47,6 +47,8 @@ const MATRIX: Record<string, Spec> = {
   "GET /api/gri/history": { kind: "public" },
   "POST /api/weekly-digest": { kind: "public" },
   "GET /api/investor-profile/questions": { kind: "public" },
+  // Dữ liệu tham chiếu chung (không theo user), cần đăng nhập như mọi route /api.
+  "GET /api/investment-products": { kind: "public" },
   "POST /api/import/preview": { kind: "public" },
   "POST /api/price-snapshots": { kind: "public" },
   "GET /api/price-snapshots": { kind: "public" },

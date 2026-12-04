@@ -32,7 +32,7 @@ export const SUMMARY_DISCLAIMER =
 /** Giữ export cũ (stress-test dùng) — implementation chuyển sang `../research-data.js`. */
 export { latestUsdVndRate };
 
-function dataDirFromModule(): Promise<string> {
+export function dataDirFromModule(): Promise<string> {
   // findResearchDataDir đi lên tìm research/data (đúng root repo)
   return Promise.resolve(findResearchDataDir(fileURLToPath(import.meta.url)));
 }
