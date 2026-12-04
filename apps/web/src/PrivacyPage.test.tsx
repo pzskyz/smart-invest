@@ -48,7 +48,7 @@ describe("PrivacyPage — nhật ký", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string | URL | Request) => {
-        const u = new URL(String(url));
+        const u = new URL(String(url), "http://localhost");
         urls.push(u.pathname + u.search);
         const cur = u.searchParams.get("cursor");
         const body = cur ? { items: [row(1)], nextCursor: null } : { items: [row(3), row(2)], nextCursor: 2 };

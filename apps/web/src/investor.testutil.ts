@@ -10,7 +10,7 @@ export type Handler = (method: string, path: string, body: unknown) => Reply | u
 export function mockApi(handler: Handler) {
   const calls: Array<{ method: string; path: string; body: unknown }> = [];
   const fn = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-    const path = new URL(String(url)).pathname;
+    const path = new URL(String(url), "http://localhost").pathname;
     const method = (init?.method ?? "GET").toUpperCase();
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
     calls.push({ method, path, body });

@@ -285,9 +285,9 @@ describe("XrayPage — gửi userId + nhãn vốn đã bỏ vào", () => {
     await screen.findByTestId("xray-table");
     const urls = fn.mock.calls.map((c) => String(c[0]));
     const xr = urls.find((u) => u.includes("/api/risk-xray"))!;
-    expect(new URL(xr).searchParams.get("userId")).toBe("00000000-0000-0000-0000-000000000001");
+    expect(new URL(xr, "http://localhost").searchParams.get("userId")).toBe("00000000-0000-0000-0000-000000000001");
     const st = urls.find((u) => u.includes("/api/stress-test"))!;
-    expect(new URL(st).searchParams.get("userId")).toBe("00000000-0000-0000-0000-000000000001");
+    expect(new URL(st, "http://localhost").searchParams.get("userId")).toBe("00000000-0000-0000-0000-000000000001");
   });
 
   it("hiện nhãn 'vốn đã bỏ vào … chưa theo giá thị trường' từ response + cảnh báo tiền tệ ngoài danh sách", async () => {

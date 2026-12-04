@@ -10,6 +10,7 @@ npm run dev        # build packages/shared rồi chạy song song web + api
 ```
 
 - Web (dev): <http://localhost:5173>
+- Web gọi API **cùng origin** (`/api/...`, `/health`): Vite dev/preview proxy sang backend `127.0.0.1:3001` — trình duyệt không gọi thẳng backend, nên chạy được qua tunnel `si.phipham.dev` (đã có trong `allowedHosts`). Chỉ đặt `VITE_API_BASE_URL` khi cần trỏ origin khác.
 - API (dev): <http://127.0.0.1:3001> — `GET /health` trả `{"ok":true}` *(port 3001 vì cổng 3000 phía IPv6 `::1` đã có dịch vụ khác trên máy)*
 - Web gọi `/health` qua proxy cấu hình sẵn trong `apps/web/vite.config.ts`.
 

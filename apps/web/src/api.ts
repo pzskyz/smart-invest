@@ -1,9 +1,9 @@
 // Client API đơn giản cho Module A — dùng fetch, baseURL từ env hoặc mặc định port 3001.
 // KHÔNG thêm thư viện state management (useState/useEffect đủ cho MVP).
 
-export const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) ??
-  "http://127.0.0.1:3001";
+// Mặc định RỖNG = gọi cùng origin (/api/...) — Vite dev/preview proxy sang backend 127.0.0.1:3001, trình duyệt
+// không bao giờ gọi thẳng backend (chạy được qua tunnel/tên miền). Chỉ đặt VITE_API_BASE_URL khi cần trỏ origin khác.
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "";
 
 // ── Auth token (B2-N16) — localStorage si_token/si_user ─────────
 // http() tự gắn Bearer; 401 → xoá token (token hết hạn/không hợp lệ).
