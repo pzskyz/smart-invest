@@ -14,6 +14,7 @@ import {
   deleteAssetGroup,
   deleteAssetItem,
   deleteTransaction,
+  ensurePresetAssetGroups,
   getAssetClassByCode,
   getAssetItem,
   insertPriceSnapshot,
@@ -81,13 +82,22 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
     return reply.code(201).send(await createAssetGroup(db, { ...b.value, userId: owner.userId }));
   });
 
-  // 3. GET /api/asset-groups?userId=
+  // 3. GET /api/asset-groups?userId=  (chỉ ĐỌC — không tự tạo nhóm; xem 3a)
   app.get("/api/asset-groups", async (req, reply) => {
     const q = parseQuery(ListGroupsQuerySchema, req);
     if (!q.ok) return error400(reply, q.error);
     const owner = resolveUser(req, q.value.userId);
     if (!owner.ok) return reply.code(owner.status).send({ error: owner.error });
     return listAssetGroups(db, owner.userId);
+  });
+
+  // 3a. POST /api/asset-groups/ensure — si-assets-1 (D1): tạo IDEMPOTENT bộ nhóm định sẵn
+  // cho CHÍNH user của token (không nhận groupId, không đụng nhóm của người khác).
+  // Trả về danh sách nhóm đã sắp thứ tự (định sẵn trước, "Nhóm cũ" cuối).
+  app.post("/api/asset-groups/ensure", async (req, reply) => {
+    const owner = resolveUser(req, (req.body as { userId?: unknown } | null)?.userId);
+    if (!owner.ok) return reply.code(owner.status).send({ error: owner.error });
+    return ensurePresetAssetGroups(db, owner.userId);
   });
 
   // 3b. DELETE /api/asset-groups/:id (cascade xóa items + transactions theo FK)
@@ -123,11 +133,15 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
     return reply.code(201).send(item);
   });
 
-  // 4b. POST /api/asset-items/quick — tạo item + giao dịch mua trong 1 bước
+  // 4b. POST /api/asset-items/quick — tạo item + giao dịch mua trong 1 bước.
+  // si-assets-1 (D1): groupId TUỲ CHỌN — không gửi thì server tự đặt item vào nhóm
+  // định sẵn của loại tài sản (đảm bảo nhóm tồn tại). Gửi groupId thì giữ hành vi cũ.
   app.post("/api/asset-items/quick", async (req, reply) => {
     const b = parseBody(
       z.object({
-        groupId: z.number().int().positive(),
+        groupId: z.number().int().positive().optional(),
+        // userId chỉ dùng khi không có token (AUTH_DISABLED) VÀ không gửi groupId.
+        userId: z.string().uuid().optional(),
         assetClassCode: z.string().min(1).max(40),
         name: z.string().min(1).max(200),
         currency: z.string().min(1).max(8).optional(),
@@ -141,15 +155,23 @@ export function registerModuleARoutes(app: FastifyInstance, db: Db): void {
       req,
     );
     if (!b.ok) return error400(reply, b.error);
-    if (!(await canAccessGroup(db, req, b.value.groupId))) {
-      return reply.code(404).send({ error: "nhóm tài sản không tồn tại" });
-    }
     const cls = await getAssetClassByCode(db, b.value.assetClassCode);
     if (!cls) return error400(reply, `asset class code '${b.value.assetClassCode}' không tồn tại`);
+    let groupId = b.value.groupId;
+    if (groupId === undefined) {
+      const owner = resolveUser(req, b.value.userId);
+      if (!owner.ok) return reply.code(owner.status).send({ error: owner.error });
+      const groups = await ensurePresetAssetGroups(db, owner.userId);
+      const preset = groups.find((g) => g.classCode === b.value.assetClassCode);
+      if (!preset) return error400(reply, `chưa có nhóm định sẵn cho loại '${b.value.assetClassCode}'`);
+      groupId = preset.id;
+    } else if (!(await canAccessGroup(db, req, groupId))) {
+      return reply.code(404).send({ error: "nhóm tài sản không tồn tại" });
+    }
     // Tạo item
     const item = await createAssetItem(db, {
       classId: cls.id,
-      groupId: b.value.groupId,
+      groupId,
       name: b.value.name,
       currency: b.value.currency,
       unit: b.value.unit,

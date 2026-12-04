@@ -15,6 +15,7 @@ export {
   type TextareaProps,
 } from "./Field";
 export { LoadState, type LoadStateProps } from "./LoadState";
+export { Modal, type ModalProps } from "./Modal";
 export { Notice, type NoticeProps, type NoticeTone } from "./Notice";
 export { PageHeader, type PageHeaderProps } from "./PageHeader";
 export { Section, type SectionProps } from "./Section";

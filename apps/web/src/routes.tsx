@@ -38,7 +38,8 @@ const page = (C: ComponentType) => () => <C />;
 
 const BASE_ROUTES: readonly RouteDef[] = [
   { id: "dashboard", label: "Tổng quan", render: ({ user }) => <Dashboard userId={user.userId} username={user.username} /> },
-  { id: "assets", label: "Tài sản", render: ({ user }) => <Assets userId={user.userId} /> },
+  // si-assets-1: trang Tài sản không còn nhận userId (server lấy chủ sở hữu từ token).
+  { id: "assets", label: "Tài sản", render: page(Assets) },
   { id: "model-lab", label: "Model Lab", render: page(ModelLab) },
   { id: "goal-planner", label: "Goal Planner", render: ({ user }) => <GoalPlanner userId={user.userId} /> },
   { id: "gri", label: "GRI", render: page(GriPage) },

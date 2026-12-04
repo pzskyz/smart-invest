@@ -55,6 +55,8 @@ const MATRIX: Record<string, Spec> = {
 
   "POST /api/asset-groups": { kind: "scoped", probe: { method: "POST", url: () => "/api/asset-groups", payload: (a) => ({ userId: a.userId, name: "chen" }) } },
   "GET /api/asset-groups": { kind: "scoped", probe: { method: "GET", url: (a) => `/api/asset-groups?userId=${a.userId}` } },
+  // ensure chỉ tạo nhóm cho CHÍNH token (không nhận groupId/userId của A) → không lộ dữ liệu A.
+  "POST /api/asset-groups/ensure": { kind: "self", probe: { method: "POST", url: () => "/api/asset-groups/ensure" } },
   "DELETE /api/asset-groups/:id": { kind: "scoped", probe: { method: "DELETE", url: (a) => `/api/asset-groups/${a.groupId}` } },
   "POST /api/asset-items": { kind: "scoped", probe: { method: "POST", url: () => "/api/asset-items", payload: (a) => ({ groupId: a.groupId, assetClassCode: "cash", name: "chen" }) } },
   "POST /api/asset-items/quick": { kind: "scoped", probe: { method: "POST", url: () => "/api/asset-items/quick", payload: (a) => ({ groupId: a.groupId, assetClassCode: "cash", name: "chen", qty: "1", price: "1" }) } },

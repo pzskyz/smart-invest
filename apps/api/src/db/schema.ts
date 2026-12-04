@@ -31,11 +31,20 @@ export const assetGroup = pgTable(
     id: serial("id").primaryKey(),
     userId: uuid("user_id").notNull(),
     name: text("name").notNull(),
+    /**
+     * si-assets-1 (D1): mã asset_class của NHÓM ĐỊNH SẴN. NULL = nhóm tự tạo
+     * từ trước (hiển thị "Nhóm cũ", giữ nguyên dữ liệu). Unique theo (user, class)
+     * → mỗi người có tối đa 1 nhóm mặc định cho mỗi loại tài sản.
+     */
+    classCode: text("class_code"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
-  (t) => [unique("asset_group_user_name_uq").on(t.userId, t.name)],
+  (t) => [
+    unique("asset_group_user_name_uq").on(t.userId, t.name),
+    unique("asset_group_user_class_uq").on(t.userId, t.classCode),
+  ],
 );
 
 export const assetItem = pgTable(

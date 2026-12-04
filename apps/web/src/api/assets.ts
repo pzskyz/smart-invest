@@ -9,11 +9,12 @@ export const api = {
   listAssetGroups: (userId: string) =>
     http<AssetGroup[]>(`${API_BASE_URL}/api/asset-groups?userId=${encodeURIComponent(userId)}`),
 
-  createAssetGroup: (userId: string, name: string) =>
-    http<AssetGroup>(`${API_BASE_URL}/api/asset-groups`, {
-      method: "POST",
-      body: JSON.stringify({ userId, name }),
-    }),
+  /**
+   * si-assets-1 (D1): tạo IDEMPOTENT bộ nhóm định sẵn cho chính người đăng nhập
+   * và trả về danh sách nhóm đã sắp thứ tự (định sẵn trước, "Nhóm cũ" cuối).
+   */
+  ensureAssetGroups: () =>
+    http<AssetGroup[]>(`${API_BASE_URL}/api/asset-groups/ensure`, { method: "POST" }),
 
   listAssetItems: (groupId: number) =>
     http<AssetItemWithPrice[]>(`${API_BASE_URL}/api/asset-items?groupId=${groupId}`),
@@ -40,7 +41,8 @@ export const api = {
 
   // Tạo item + giao dịch mua trong 1 bước (cho nhập nhanh cổ phiếu)
   createItemQuick: (input: {
-    groupId: number;
+    /** si-assets-1 (D1): bỏ trống → server tự đặt vào nhóm định sẵn theo loại tài sản. */
+    groupId?: number;
     assetClassCode: string;
     name: string;
     currency?: string;

@@ -860,3 +860,6 @@ export const WatchlistResponseSchema = z.object({
   disclaimer: z.string(),
 });
 export type WatchlistResponse = z.infer<typeof WatchlistResponseSchema>;
+
+// si-assets-1 (D1) — nhóm tài sản định sẵn.
+export { PRESET_ASSET_GROUPS, LEGACY_GROUP_NAME, type PresetAssetGroup } from "./asset-groups.js";

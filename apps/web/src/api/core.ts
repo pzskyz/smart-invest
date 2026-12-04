@@ -50,6 +50,8 @@ export type AssetGroup = {
   id: number;
   userId: string;
   name: string;
+  /** si-assets-1 (D1): mã loại tài sản của nhóm định sẵn; null = nhóm tự tạo từ trước ("Nhóm cũ"). */
+  classCode: string | null;
   createdAt: string;
 };
 

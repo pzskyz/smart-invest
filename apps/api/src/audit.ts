@@ -17,6 +17,7 @@ import type { Db } from "./db/repo.js";
 /** Route GHI cần audit: mẫu route Fastify → tên thực thể. */
 export const AUDITED_ROUTES: Record<string, string> = {
   "POST /api/asset-groups": "asset_group",
+  "POST /api/asset-groups/ensure": "asset_group",
   "DELETE /api/asset-groups/:id": "asset_group",
   "POST /api/asset-items": "asset_item",
   "POST /api/asset-items/quick": "asset_item",

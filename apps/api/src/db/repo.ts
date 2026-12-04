@@ -1,6 +1,7 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { PRESET_ASSET_GROUPS } from "@smart-invest/shared";
 import {
   assetClass,
   assetGroup,
@@ -66,12 +67,50 @@ export async function createAssetGroup(
   return row;
 }
 
-export function listAssetGroups(db: Db, userId: string): Promise<AssetGroup[]> {
-  return db
+/** Thứ tự hiển thị nhóm: nhóm định sẵn theo PRESET_ASSET_GROUPS, "Nhóm cũ" (class_code NULL) cuối cùng. */
+const PRESET_ORDER = new Map(PRESET_ASSET_GROUPS.map((p, i) => [p.classCode, i]));
+const LEGACY_RANK = PRESET_ASSET_GROUPS.length;
+
+export async function listAssetGroups(db: Db, userId: string): Promise<AssetGroup[]> {
+  const rows = await db
     .select()
     .from(assetGroup)
     .where(eq(assetGroup.userId, userId))
     .orderBy(assetGroup.createdAt);
+  // sort ổn định: trong cùng hạng vẫn giữ thứ tự createdAt (nhóm cũ theo đúng thứ tự cũ).
+  const rank = (g: AssetGroup) => (g.classCode ? PRESET_ORDER.get(g.classCode) ?? LEGACY_RANK : LEGACY_RANK);
+  return rows.sort((a, b) => rank(a) - rank(b));
+}
+
+/**
+ * si-assets-1 (D1) — tạo IDEMPOTENT bộ nhóm định sẵn cho 1 user.
+ *
+ * - Nhóm theo loại (class_code) đã có → bỏ qua.
+ * - Nhóm cũ trùng TÊN với một nhóm định sẵn (vd user từng tự tạo "Vàng") → được
+ *   nhận làm nhóm của loại đó (không tạo bản sao, không mất dữ liệu).
+ * - Còn thiếu → tạo mới. Mọi xung đột unique khác → bỏ qua (không ném lỗi).
+ *
+ * KHÔNG xoá và KHÔNG đổi tên nhóm cũ.
+ */
+export async function ensurePresetAssetGroups(db: Db, userId: string): Promise<AssetGroup[]> {
+  await db.transaction(async (tx) => {
+    const existing = await tx.select().from(assetGroup).where(eq(assetGroup.userId, userId));
+    const byClass = new Set(existing.map((g) => g.classCode).filter((c): c is string => c !== null));
+    const byName = new Map(existing.map((g) => [g.name, g]));
+    for (const preset of PRESET_ASSET_GROUPS) {
+      if (byClass.has(preset.classCode)) continue;
+      const adopt = byName.get(preset.name);
+      if (adopt && adopt.classCode === null) {
+        await tx.update(assetGroup).set({ classCode: preset.classCode }).where(eq(assetGroup.id, adopt.id));
+        continue;
+      }
+      await tx
+        .insert(assetGroup)
+        .values({ userId, name: preset.name, classCode: preset.classCode })
+        .onConflictDoNothing();
+    }
+  });
+  return listAssetGroups(db, userId);
 }
 
 export async function createAssetItem(
