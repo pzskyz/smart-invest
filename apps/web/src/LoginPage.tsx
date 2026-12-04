@@ -1,8 +1,13 @@
 import { useState } from "react";
 import { API_BASE_URL } from "./api.js";
+import { Button, Card, Field, Input, PageHeader, Tabs } from "./ui";
 
 // B2-N16 — Frontend Login MVP: form username/password → POST /api/auth/login
 // → lưu localStorage si_token + si_user (App guard). 401 → xoá token + lỗi.
+//
+// si-ui-2: dùng bộ ui/ — nền tối thống nhất với app, màu nhấn duy nhất
+// (accent), lỗi hiện bằng màu cảnh báo trung tính (KHÔNG đỏ).
+// Tab "Đăng nhập" / "Đăng ký" rõ ràng; ô "Mã mời (nếu có)" giữ nguyên.
 
 interface LoginPageProps {
   onLogin: (auth: { token: string; userId: string; username: string }) => void;
@@ -51,73 +56,117 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
     }
   };
 
+  const form = (
+    <form onSubmit={submit} className="space-y-4" aria-label="login form">
+      <Field label="Username" htmlFor="login-username">
+        <Input
+          id="login-username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          autoComplete="username"
+        />
+      </Field>
+      <Field
+        label="Password"
+        htmlFor="login-password"
+        hint={register ? "Username: chữ thường/số/. _ - (3–32 ký tự). Mật khẩu từ 10 ký tự." : undefined}
+      >
+        <Input
+          id="login-password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete={register ? "new-password" : "current-password"}
+        />
+      </Field>
+      {register ? (
+        <Field label="Mã mời (nếu có)" htmlFor="login-invite">
+          <Input
+            id="login-invite"
+            value={inviteCode}
+            onChange={(e) => setInviteCode(e.target.value)}
+            autoComplete="off"
+          />
+        </Field>
+      ) : null}
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={loading || !username || !password}
+        className="w-full"
+      >
+        {loading ? "Đang xử lý…" : register ? "Tạo tài khoản" : "Đăng nhập"}
+      </Button>
+      {error ? (
+        <p role="alert" className="rounded-control border border-caution-line bg-caution-panel px-3 py-2 text-sm text-caution">
+          {error}
+        </p>
+      ) : null}
+    </form>
+  );
+
   return (
-    <div className="mx-auto max-w-sm p-6">
-      <h1 className="mb-4 text-2xl font-bold">{register ? "Tạo tài khoản" : "Đăng nhập"}</h1>
-      <form onSubmit={submit} className="space-y-3" aria-label="login form">
-        <div>
-          <label className="mb-1 block text-sm font-medium" htmlFor="login-username">
-            Username
-          </label>
-          <input
-            id="login-username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            className="w-full rounded border px-2 py-1 text-sm"
-            autoComplete="username"
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-4 text-ink">
+      <Card className="w-full max-w-sm p-6">
+        <PageHeader
+          title={register ? "Tạo tài khoản" : "Đăng nhập"}
+          description="Smart Invest — công cụ tự đánh giá danh mục tài sản."
+        />
+        <div className="mt-5">
+          <Tabs
+            label="Đăng nhập hoặc đăng ký"
+            activeId={register ? "register" : "login"}
+            onChange={(id) => {
+              setRegister(id === "register");
+              setError(null);
+            }}
+            items={[
+              {
+                id: "login",
+                label: "Đăng nhập",
+                content: (
+                  <div className="space-y-4">
+                    {form}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => {
+                        setRegister(true);
+                        setError(null);
+                      }}
+                    >
+                      Chưa có tài khoản? Đăng ký
+                    </Button>
+                  </div>
+                ),
+              },
+              {
+                id: "register",
+                label: "Đăng ký",
+                content: (
+                  <div className="space-y-4">
+                    {form}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => {
+                        setRegister(false);
+                        setError(null);
+                      }}
+                    >
+                      Đã có tài khoản? Quay lại đăng nhập
+                    </Button>
+                  </div>
+                ),
+              },
+            ]}
           />
         </div>
-        <div>
-          <label className="mb-1 block text-sm font-medium" htmlFor="login-password">
-            Password
-          </label>
-          <input
-            id="login-password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded border px-2 py-1 text-sm"
-            autoComplete={register ? "new-password" : "current-password"}
-          />
-          {register && <p className="mt-1 text-xs text-slate-500">Username: chữ thường/số/. _ - (3–32 ký tự). Mật khẩu từ 10 ký tự.</p>}
-        </div>
-        {register && (
-          <div>
-            <label className="mb-1 block text-sm font-medium" htmlFor="login-invite">
-              Mã mời (nếu có)
-            </label>
-            <input
-              id="login-invite"
-              value={inviteCode}
-              onChange={(e) => setInviteCode(e.target.value)}
-              className="w-full rounded border px-2 py-1 text-sm"
-              autoComplete="off"
-            />
-          </div>
-        )}
-        <button
-          type="submit"
-          disabled={loading || !username || !password}
-          className="w-full rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
-        >
-          {loading ? "Đang xử lý…" : register ? "Tạo tài khoản" : "Đăng nhập"}
-        </button>
-        <button
-          type="button"
-          className="w-full text-center text-xs text-slate-500 underline"
-          onClick={() => {
-            setRegister(!register);
-            setError(null);
-          }}
-        >
-          {register ? "Đã có tài khoản? Quay lại đăng nhập" : "Chưa có tài khoản? Đăng ký"}
-        </button>
-        {error && (
-          <p className="text-sm text-red-600" role="alert">
-            {error}
-          </p>
-        )}
-      </form>
+      </Card>
     </div>
   );
 }

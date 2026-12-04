@@ -90,7 +90,6 @@ export default function UiDemoPage() {
               id="demo-name"
               value={name}
               invalid={Boolean(err)}
-              describedBy={err ? "demo-name-error" : "demo-name-hint"}
               onChange={(e) => {
                 setName(e.target.value);
                 setErr(null);

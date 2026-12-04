@@ -11,6 +11,8 @@ export interface DataTableColumn<T> {
   render: (row: T, index: number) => ReactNode;
   /** Bề rộng cột (vd "w-32"). */
   className?: string;
+  /** Lớp CSS thêm cho Ô của hàng này (vd đậm hơn để nhấn mạnh). */
+  cellClassName?: (row: T, index: number) => string | undefined;
 }
 
 export interface DataTableProps<T> {
@@ -64,7 +66,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey, empty, className 
                     key={c.key}
                     className={`px-3 py-2 text-ink ${c.numeric ? "text-right tabular-nums" : "text-left"} ${
                       c.className ?? ""
-                    }`.trim()}
+                    } ${c.cellClassName?.(row, i) ?? ""}`.trim()}
                   >
                     {c.render(row, i)}
                   </td>

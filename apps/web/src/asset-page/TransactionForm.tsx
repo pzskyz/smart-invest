@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, type AssetItemWithPrice, type Transaction } from "../api";
 import { TRANSACTION_TYPES } from "./format";
 import { NumberInput } from "./NumberInput";
+import { Button, Input, Select } from "../ui";
 
 export function TransactionForm({ item, onCreated }: { item: AssetItemWithPrice; onCreated: () => void }) {
   // Cashflow item: giao dịch đầu nên là "Vốn góp" (escrow); auto/manual giữ "buy"
@@ -25,7 +26,7 @@ export function TransactionForm({ item, onCreated }: { item: AssetItemWithPrice;
 
   return (
     <form
-      className="mt-3 rounded-lg bg-slate-700/50 p-3 text-sm"
+      className="mt-3 rounded-panel border border-line bg-panel/60 p-3 text-sm"
       onSubmit={async (e) => {
         e.preventDefault();
         setSaving(true);
@@ -51,8 +52,8 @@ export function TransactionForm({ item, onCreated }: { item: AssetItemWithPrice;
       }}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <select
-          className="rounded bg-slate-800 px-2 py-1"
+        <Select
+          className="w-auto"
           value={type}
           onChange={(e) => setType(e.target.value)}
           aria-label="transaction type"
@@ -62,10 +63,10 @@ export function TransactionForm({ item, onCreated }: { item: AssetItemWithPrice;
               {label}
             </option>
           ))}
-        </select>
-        <input
+        </Select>
+        <Input
           type="date"
-          className="rounded bg-slate-800 px-2 py-1"
+          className="w-auto"
           value={date}
           onChange={(e) => setDate(e.target.value)}
           aria-label="transaction date"
@@ -74,21 +75,22 @@ export function TransactionForm({ item, onCreated }: { item: AssetItemWithPrice;
           value={qty}
           onChange={setQty}
           placeholder="Số lượng"
-          className="w-28 rounded bg-slate-800 px-2 py-1"
+          className="w-28"
           ariaLabel="quantity"
         />
-        <span className="text-slate-500">×</span>
+        <span className="text-ink-subtle">×</span>
         <NumberInput
           value={price}
           onChange={setPrice}
           placeholder="Đơn giá"
-          className="w-36 rounded bg-slate-800 px-2 py-1"
+          className="w-36"
           ariaLabel="price"
         />
         {item.valuationMode === "auto" && (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             type="button"
-            className="rounded bg-slate-600 px-2 py-1 text-xs hover:bg-slate-500"
             onClick={async () => {
               setFetchingPrice(true);
               try {
@@ -115,19 +117,18 @@ export function TransactionForm({ item, onCreated }: { item: AssetItemWithPrice;
             }}
           >
             {fetchingPrice ? "…" : "↻ Giá"}
-          </button>
+          </Button>
         )}
-        <input
-          className="flex-1 rounded bg-slate-800 px-2 py-1"
+        <Input
+          className="flex-1"
           placeholder="Ghi chú (tuỳ chọn)"
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
-        <button disabled={saving} className="rounded bg-indigo-600 px-3 py-1 disabled:opacity-50">
+        <Button variant="primary" size="sm" disabled={saving} type="submit">
           {saving ? "Đang thêm…" : "+ Giao dịch"}
-        </button>
+        </Button>
       </div>
     </form>
   );
 }
-

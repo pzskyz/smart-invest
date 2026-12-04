@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api, type AssetClass } from "../api";
 import { CLASS_DEFAULTS, CURRENCY_OPTIONS } from "./format";
 import { NumberInput } from "./NumberInput";
+import { Button, Input, Select } from "../ui";
 
 export function ItemForm({
   groupId,
@@ -35,7 +36,7 @@ export function ItemForm({
     if (d.currency !== "Khác") setCurrencyCustom("");
   }
 
-  // Mode tuyệt quyết: có symbol → auto; không → dùng defaults của class
+  // Mode tuyệt đối: có symbol → auto; không → dùng defaults của class
   const mode = symbol.trim() ? "auto" : defaults.mode;
 
   return (
@@ -75,8 +76,8 @@ export function ItemForm({
       }}
     >
       <div className="flex flex-wrap gap-2">
-        <select
-          className="rounded bg-slate-800 px-2 py-1.5"
+        <Select
+          className="w-auto"
           value={classCode}
           onChange={(e) => onClassChange(e.target.value)}
           aria-label="asset class"
@@ -86,30 +87,30 @@ export function ItemForm({
               {c.name}
             </option>
           ))}
-        </select>
-        <input
-          className="flex-1 rounded bg-slate-800 px-3 py-1.5"
+        </Select>
+        <Input
+          className="flex-1"
           placeholder="Tên (vd: VCB, FPT, SJC vàng, Điện mặt trời...)"
           value={name}
           onChange={(e) => setName(e.target.value)}
           aria-label="tên tài sản"
         />
-        <input
-          className="w-28 rounded bg-slate-800 px-3 py-1.5"
+        <Input
+          className="w-28"
           placeholder="Mã CK (vd: VCB)"
           value={symbol}
           onChange={(e) => setSymbol(e.target.value)}
           aria-label="symbol"
         />
-        <input
-          className="w-24 rounded bg-slate-800 px-3 py-1.5"
+        <Input
+          className="w-24"
           placeholder="Đơn vị"
           value={unit}
           onChange={(e) => setUnit(e.target.value)}
           aria-label="đơn vị"
         />
-        <select
-          className="rounded bg-slate-800 px-2 py-1.5"
+        <Select
+          className="w-auto"
           value={CURRENCY_OPTIONS.some((c) => c.code === currency) ? currency : "Khác"}
           onChange={(e) => setCurrency(e.target.value)}
           aria-label="currency"
@@ -117,21 +118,21 @@ export function ItemForm({
           {CURRENCY_OPTIONS.map((c) => (
             <option key={c.code} value={c.code}>{c.label}</option>
           ))}
-        </select>
+        </Select>
         {currency === "Khác" && (
-          <input
-            className="w-20 rounded bg-slate-800 px-3 py-1.5"
+          <Input
+            className="w-20"
             placeholder="mã khác"
             value={currencyCustom}
             onChange={(e) => setCurrencyCustom(e.target.value)}
             aria-label="currency custom"
           />
         )}
-        <button disabled={saving} className="rounded bg-emerald-600 px-4 py-1.5 hover:bg-emerald-500 disabled:opacity-50">
+        <Button variant="primary" disabled={saving} type="submit">
           {saving ? "Đang thêm…" : "+ Tài sản"}
-        </button>
+        </Button>
       </div>
-      <div className="flex flex-wrap items-center gap-2 text-sm text-slate-400">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
         <span className="text-xs">
           {mode === "auto" ? "Định giá tự động (theo mã CK)" : mode === "cashflow" ? "Dòng tiền (IRR)" : "Định giá thủ công"} · Giao dịch{mode === "cashflow" ? " vốn góp" : " mua"}:
         </span>
@@ -139,7 +140,7 @@ export function ItemForm({
           value={qty}
           onChange={setQty}
           placeholder="Số lượng"
-          className="w-28 rounded bg-slate-800 px-2 py-1"
+          className="w-28"
           ariaLabel="quick quantity"
         />
         <span>×</span>
@@ -147,12 +148,12 @@ export function ItemForm({
           value={price}
           onChange={setPrice}
           placeholder="Đơn giá"
-          className="w-36 rounded bg-slate-800 px-2 py-1"
+          className="w-36"
           ariaLabel="quick price"
         />
-        <input
+        <Input
           type="date"
-          className="rounded bg-slate-800 px-2 py-1"
+          className="w-auto"
           value={date}
           onChange={(e) => setDate(e.target.value)}
           aria-label="transaction date"
@@ -162,4 +163,3 @@ export function ItemForm({
     </form>
   );
 }
-

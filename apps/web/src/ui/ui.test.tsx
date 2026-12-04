@@ -119,7 +119,7 @@ describe("ui/Field + Input", () => {
   it("lỗi hiện role=alert và control được aria-invalid", () => {
     render(
       <Field label="Tên" htmlFor="ten3" error="Cần nhập.">
-        <Input id="ten3" invalid describedBy="ten3-error" />
+        <Input id="ten3" invalid />
       </Field>,
     );
     expect(screen.getByRole("alert").textContent).toContain("Cần nhập.");
@@ -129,10 +129,21 @@ describe("ui/Field + Input", () => {
   it("gợi ý được gắn qua aria-describedby", () => {
     render(
       <Field label="Tên" htmlFor="ten4" hint="gợi ý">
-        <Input id="ten4" describedBy="ten4-hint" />
+        <Input id="ten4" />
       </Field>,
     );
     expect(screen.getByRole("textbox").getAttribute("aria-describedby")).toBe("ten4-hint");
+  });
+
+  it("gợi ý + lỗi cùng lúc → aria-describedby trỏ cả hai", () => {
+    render(
+      <Field label="Tên" htmlFor="ten5" hint="gợi ý" error="Cần nhập.">
+        <Input id="ten5" invalid />
+      </Field>,
+    );
+    const described = screen.getByRole("textbox").getAttribute("aria-describedby");
+    expect(described).toContain("ten5-hint");
+    expect(described).toContain("ten5-error");
   });
 });
 

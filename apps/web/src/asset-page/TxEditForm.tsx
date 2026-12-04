@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api, type Transaction } from "../api";
 import { TRANSACTION_TYPES } from "./format";
 import { NumberInput } from "./NumberInput";
+import { Button, Input, Select } from "../ui";
 
 export function TxEditForm({ tx, onDone, onCancel }: { tx: Transaction; onDone: () => void; onCancel: () => void }) {
   const [type, setType] = useState(tx.type);
@@ -12,7 +13,7 @@ export function TxEditForm({ tx, onDone, onCancel }: { tx: Transaction; onDone: 
   const [saving, setSaving] = useState(false);
   return (
     <form
-      className="flex flex-wrap items-center gap-2 rounded bg-slate-800/60 p-2"
+      className="flex flex-wrap items-center gap-2 rounded-control bg-panel/60 p-2"
       onSubmit={async (e) => {
         e.preventDefault();
         setSaving(true);
@@ -32,8 +33,8 @@ export function TxEditForm({ tx, onDone, onCancel }: { tx: Transaction; onDone: 
         }
       }}
     >
-      <select
-        className="rounded bg-slate-800 px-2 py-1"
+      <Select
+        className="w-auto"
         value={type}
         onChange={(e) => setType(e.target.value)}
         aria-label="transaction type"
@@ -43,10 +44,10 @@ export function TxEditForm({ tx, onDone, onCancel }: { tx: Transaction; onDone: 
             {label}
           </option>
         ))}
-      </select>
-      <input
+      </Select>
+      <Input
         type="date"
-        className="rounded bg-slate-800 px-2 py-1"
+        className="w-auto"
         value={date}
         onChange={(e) => setDate(e.target.value)}
         aria-label="transaction date"
@@ -55,29 +56,29 @@ export function TxEditForm({ tx, onDone, onCancel }: { tx: Transaction; onDone: 
         value={qty}
         onChange={setQty}
         placeholder="Số lượng"
-        className="w-28 rounded bg-slate-800 px-2 py-1"
+        className="w-28"
         ariaLabel="quantity"
       />
-      <span className="text-slate-500">×</span>
+      <span className="text-ink-subtle">×</span>
       <NumberInput
         value={price}
         onChange={setPrice}
         placeholder="Đơn giá"
-        className="w-32 rounded bg-slate-800 px-2 py-1"
+        className="w-32"
         ariaLabel="price"
       />
-      <input
-        className="flex-1 rounded bg-slate-800 px-2 py-1"
+      <Input
+        className="flex-1"
         placeholder="Ghi chú"
         value={note}
         onChange={(e) => setNote(e.target.value)}
       />
-      <button disabled={saving} className="rounded bg-emerald-600 px-3 py-1 text-sm disabled:opacity-50">
+      <Button variant="primary" size="sm" disabled={saving} type="submit">
         {saving ? "Đang lưu…" : "Lưu"}
-      </button>
-      <button type="button" onClick={onCancel} className="rounded bg-slate-700 px-3 py-1 text-sm hover:bg-slate-600">
+      </Button>
+      <Button variant="secondary" size="sm" type="button" onClick={onCancel}>
         Hủy
-      </button>
+      </Button>
     </form>
   );
 }

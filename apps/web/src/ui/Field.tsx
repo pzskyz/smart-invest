@@ -1,4 +1,13 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useId,
+  type InputHTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from "react";
 
 const CONTROL =
   "w-full rounded-control border bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-subtle " +
@@ -19,16 +28,32 @@ export interface FieldProps {
   error?: ReactNode;
   /** Bắt buộc nhập — hiển thị dấu * và set required. */
   required?: boolean;
+  /** Control (Input/Select/Textarea) — Field tự gắn aria-describedby + aria-invalid. */
   children: ReactNode;
   className?: string;
 }
 
 /**
  * Field — bọc label + control + gợi ý/lỗi.
- * Giữ đúng hợp đồng a11y: label gắn control, lỗi gắn qua aria-describedby
- * (control tự sinh id lỗi qua `ariaDescribedById` nếu cần).
+ *
+ * Tự gắn vào control: `aria-describedby` (trỏ tới gợi ý và/hoặc lỗi),
+ * `aria-invalid` và `required` — để không phải lặp lại ở mọi nơi.
  */
 export function Field({ label, htmlFor, hint, error, required, children, className = "" }: FieldProps) {
+  const hintId = `${htmlFor}-hint`;
+  const errorId = `${htmlFor}-error`;
+  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined;
+
+  // Gắn thuộc tính a11y vào control duy nhất bên trong Field.
+  const control =
+    isValidElement(children) && describedBy
+      ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+          "aria-describedby": describedBy,
+          ...(error ? { "aria-invalid": true } : {}),
+          ...(required ? { required: true } : {}),
+        })
+      : children;
+
   return (
     <div className={`space-y-1 ${className}`.trim()}>
       <label htmlFor={htmlFor} className="block text-sm font-medium text-ink">
@@ -39,14 +64,14 @@ export function Field({ label, htmlFor, hint, error, required, children, classNa
           </span>
         ) : null}
       </label>
-      {children}
+      {control}
       {hint ? (
-        <p id={`${htmlFor}-hint`} className="text-xs text-ink-subtle">
+        <p id={hintId} className="text-xs text-ink-subtle">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={`${htmlFor}-error`} role="alert" className="text-xs text-caution">
+        <p id={errorId} role="alert" className="text-xs text-caution">
           Lỗi: {error}
         </p>
       ) : null}
@@ -56,17 +81,14 @@ export function Field({ label, htmlFor, hint, error, required, children, classNa
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
-  /** id của phần gợi ý/lỗi để gắn aria-describedby. */
-  describedBy?: string;
 }
 
 /** Ô nhập chuẩn — dùng kèm `Field` để có nhãn + gợi ý + lỗi. */
-export function Input({ invalid, describedBy, className = "", ...rest }: InputProps) {
+export function Input({ invalid, className = "", ...rest }: InputProps) {
   return (
     <input
       {...rest}
       aria-invalid={invalid || undefined}
-      aria-describedby={describedBy}
       className={`${CONTROL} ${invalid ? CONTROL_ERR : CONTROL_OK} ${className}`.trim()}
     />
   );
@@ -74,16 +96,14 @@ export function Input({ invalid, describedBy, className = "", ...rest }: InputPr
 
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   invalid?: boolean;
-  describedBy?: string;
 }
 
 /** Ô chọn chuẩn — dùng kèm `Field`. */
-export function Select({ invalid, describedBy, className = "", children, ...rest }: SelectProps) {
+export function Select({ invalid, className = "", children, ...rest }: SelectProps) {
   return (
     <select
       {...rest}
       aria-invalid={invalid || undefined}
-      aria-describedby={describedBy}
       className={`${CONTROL} ${invalid ? CONTROL_ERR : CONTROL_OK} ${className}`.trim()}
     >
       {children}
@@ -93,16 +113,14 @@ export function Select({ invalid, describedBy, className = "", children, ...rest
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   invalid?: boolean;
-  describedBy?: string;
 }
 
 /** Ô nhập nhiều dòng chuẩn — dùng kèm `Field`. */
-export function Textarea({ invalid, describedBy, className = "", ...rest }: TextareaProps) {
+export function Textarea({ invalid, className = "", ...rest }: TextareaProps) {
   return (
     <textarea
       {...rest}
       aria-invalid={invalid || undefined}
-      aria-describedby={describedBy}
       className={`${CONTROL} ${invalid ? CONTROL_ERR : CONTROL_OK} ${className}`.trim()}
     />
   );
