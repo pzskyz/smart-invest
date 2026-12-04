@@ -1,5 +1,7 @@
 # Plan refactor UI — Smart Invest web (04/12/2026)
 
+> **TRẠNG THÁI: XONG 04/12** — si-ui-0..5 đã merge `develop` (đến `f9361a0`), full gate xanh (build, typecheck, lint, test 253+8+206+214, e2e 4/4, tương phản thật 616 màu đạt AA, 16 route không tràn ở 375px). Tài liệu dùng: `docs/ui-design-system.md`. Còn lại: `packages/shared` còn bảng màu band nền sáng (`textClass/badgeClass/barClass`, dùng cho Telegram/bot — web không dùng nữa).
+
 Người giao: phil-si-leader@smart-invest · Người làm: m3f-si-worker-1 · Phạm vi: `apps/web` (không đụng `apps/api`, `packages/*` trừ khi nêu rõ).
 
 ## 1. Hiện trạng (đã khảo sát)
