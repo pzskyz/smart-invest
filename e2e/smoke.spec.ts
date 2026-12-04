@@ -20,16 +20,18 @@ test("luồng chính end-to-end", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Tổng quan tài sản" })).toBeVisible();
   });
 
-  await test.step("tạo nhóm + khoản tài sản có giao dịch", async () => {
+  // si-assets-1 (D1/D5): không tạo nhóm thủ công; nhóm định sẵn, thêm tài sản qua hộp thoại.
+  await test.step("thêm khoản tài sản có giao dịch qua hộp thoại", async () => {
     await nav(page, "Tài sản");
-    await page.getByLabel("tên nhóm").fill("Danh mục E2E");
-    await page.getByRole("button", { name: "Thêm nhóm" }).click();
-    await expect(page.getByRole("heading", { name: "Danh mục E2E" })).toBeVisible();
-    await page.getByLabel("asset class").first().selectOption("cash");
-    await page.getByLabel("tên tài sản").first().fill("Sổ E2E");
-    await page.getByLabel("quick quantity").first().fill("1");
-    await page.getByLabel("quick price").first().fill("50000000");
-    await page.getByRole("button", { name: "+ Tài sản" }).first().click();
+    await expect(page.getByRole("heading", { name: /Tiền gửi & tiết kiệm/ })).toBeVisible();
+    await page.getByRole("button", { name: "Thêm tài sản" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("asset class").selectOption("cash");
+    await dialog.getByLabel("tên tài sản").fill("Sổ E2E");
+    await dialog.getByLabel("quick quantity").fill("1");
+    await dialog.getByLabel("quick price").fill("50000000");
+    await dialog.getByRole("button", { name: "Thêm tài sản" }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
     await expect(page.getByText("Sổ E2E")).toBeVisible();
   });
 
@@ -46,7 +48,8 @@ test("luồng chính end-to-end", async ({ page }) => {
     await page.getByTestId("btn-preview").click();
     await expect(page.getByTestId("preview-table")).toBeVisible();
     await page.getByTestId("btn-goto-step3").click();
-    await page.getByTestId("group-select").selectOption({ label: "Danh mục E2E" });
+    // CSV CTCK là chứng khoán → nhóm định sẵn "Chứng khoán" (wizard đã chọn sẵn, chọn lại cho chắc).
+    await page.getByTestId("group-select").selectOption({ label: "Chứng khoán (cổ phiếu/quỹ/ETF)" });
     await page.getByTestId("btn-commit").click();
     await expect(page.getByTestId("commit-summary")).toHaveText(/Imported: 3 · Skipped: 0 · Lỗi dòng: 0/);
   });

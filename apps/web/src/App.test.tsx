@@ -20,7 +20,7 @@ const SAMPLE_CLASSES = [
 ];
 
 const SAMPLE_GROUPS = [
-  { id: 10, userId: "00000000-0000-0000-0000-000000000001", name: "Danh mục CK", createdAt: "2026-10-29T03:00:00Z" },
+  { id: 10, userId: "00000000-0000-0000-0000-000000000001", name: "Danh mục CK", classCode: null, createdAt: "2026-10-29T03:00:00Z" },
 ];
 
 describe("App — điều hướng Dashboard↔Assets", () => {
@@ -56,7 +56,9 @@ describe("App — điều hướng Dashboard↔Assets", () => {
     // nên phải bấm đúng LINK trong nav — getByRole("link") không nhầm với
     // tiêu đề nhóm (button). Nhãn hiển thị của route giữ nguyên "Tài sản".
     fireEvent.click(screen.getByRole("link", { name: "Tài sản" }));
-    await waitFor(() => expect(screen.getByText("Thêm nhóm tài sản")).toBeTruthy());
+    // si-assets-1 (D1/D5): trang Tài sản không còn form "Thêm nhóm tài sản" — nhóm định sẵn,
+    // thêm tài sản qua hộp thoại. Đổi mốc nhận diện trang sang nút "Thêm tài sản".
+    await waitFor(() => expect(screen.getByRole("button", { name: "Thêm tài sản" })).toBeTruthy());
     expect(window.location.hash).toBe("#/assets");
   });
 

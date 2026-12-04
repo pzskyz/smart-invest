@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { API_BASE_URL, http, getAuthHeaders, getStoredUser } from "./api.js";
+import { API_BASE_URL, api, http, getAuthHeaders, getStoredUser } from "./api.js";
 import { PageHeader } from "./ui";
 import CommitResult from "./import/CommitResult";
 import Step1Source from "./import/Step1Source";
@@ -70,11 +70,12 @@ export default function ImportWizard() {
   const loadGroups = async () => {
     if (!user) return;
     try {
-      const data = await http<AssetGroup[]>(
-        `${API_BASE_URL}/api/asset-groups?userId=${encodeURIComponent(user.userId)}`,
-      );
+      // si-assets-1 (D1): đảm bảo có bộ nhóm định sẵn (user mới chưa vào trang Tài sản
+      // lần nào vẫn có nhóm để chọn). CSV CTCK là chứng khoán → chọn sẵn nhóm "Chứng khoán".
+      const data = await api.ensureAssetGroups();
       setGroups(data);
-      if (data.length > 0) setGroupId(String(data[0].id));
+      const securities = data.find((g) => g.classCode === "securities") ?? data[0];
+      if (securities) setGroupId(String(securities.id));
     } catch {
       // lỗi load group — user vẫn nhập tay
     }

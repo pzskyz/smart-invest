@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { FORMAT_NUM } from "./format";
+import { Input } from "../ui";
 
 // Ô input có format số khi rời ô (onBlur) — gõ thoải mái, lưu raw
 // Hỗ trợ cả số thập phân nhỏ (0.09 BTC) và số lớn (2.500.000 VND)
@@ -9,12 +10,15 @@ export function NumberInput({
   placeholder,
   className,
   ariaLabel,
+  id,
 }: {
   value: string;
   onChange: (raw: string) => void;
   placeholder?: string;
   className?: string;
   ariaLabel?: string;
+  /** id để Field gắn label (htmlFor). */
+  id?: string;
 }) {
   // display: hiện có dấu phân cách khi không focus, raw khi đang focus
   const [focused, setFocused] = useState(false);
@@ -31,7 +35,8 @@ export function NumberInput({
   }, [value, focused]);
 
   return (
-    <input
+    <Input
+      id={id}
       className={className}
       placeholder={placeholder}
       value={display}
