@@ -19,6 +19,8 @@ export interface NotificationItem {
   kind: "gri" | "reminder" | "digest" | "stale" | "rebalance" | "watch";
   title: string;
   detail: string;
+  /** Nơi chứa nội dung liên quan — bấm thông báo thì điều hướng tới đây (hash route) */
+  href: string;
 }
 
 /** Nhắc xem lại phân bổ đầu mỗi quý: 14 ngày đầu quý (nghiên cứu 03/12 — cân bằng lại theo quý giữ được ngưỡng sụt giảm). */
@@ -56,7 +58,8 @@ export function buildNotifications({
       id: e.id,
       kind: "watch",
       title: `${e.symbol}: ${e.kind === "gia" ? "biến động giá" : "tin mới có nhắc mã"}`,
-      detail: `${e.text} Xem #/watchlist.`,
+      detail: e.text,
+      href: `#/stock/${encodeURIComponent(e.symbol)}`,
     });
   }
 
@@ -71,7 +74,8 @@ export function buildNotifications({
         id: `rebalance-gap-${ym}-${flagged.map((l) => l.label).join("|")}`,
         kind: "rebalance",
         title: `Phân bổ lệch dải ở ${flagged.length} loại tài sản`,
-        detail: `${flagged.map((l) => `${l.label} lệch ${fmt(l.gapPoints)} điểm %`).join("; ")} (ngưỡng ${allocationGap.threshold} điểm %). Xem #/my-allocation.`,
+        detail: `${flagged.map((l) => `${l.label} lệch ${fmt(l.gapPoints)} điểm %`).join("; ")} (ngưỡng ${allocationGap.threshold} điểm %).`,
+        href: "#/my-allocation",
       });
     }
     const m = today.getUTCMonth();
@@ -84,6 +88,7 @@ export function buildNotifications({
         kind: "rebalance",
         title: `Đầu quý ${q}: xem lại phân bổ`,
         detail: "Kiểm tra định kỳ theo quý giúp tỷ trọng các loại tài sản không trôi xa dải bạn đã chọn.",
+        href: "#/my-allocation",
       });
     }
   }
@@ -101,7 +106,8 @@ export function buildNotifications({
       id: e.id,
       kind: "gri",
       title: e.label,
-      detail: `${e.detail} Xem chi tiết ở card GRI trên Dashboard.`,
+      detail: e.detail,
+      href: "#/gri",
     });
   }
 
@@ -115,6 +121,7 @@ export function buildNotifications({
       detail: `dữ liệu cũ ${griStale.staleDays ?? "?"} phiên — ${(
         griStale.stalePillars ?? []
       ).join(", ")}.`,
+      href: "#/gri",
     });
   }
 
@@ -124,7 +131,8 @@ export function buildNotifications({
         id: `reminder-${r.itemId}`,
         kind: "reminder",
         title: `${r.name} quá hạn định giá`,
-        detail: `${r.daysSince ?? "?"} ngày chưa định giá lại — bấm "Định giá lại" ở section Nhắc định giá.`,
+        detail: `${r.daysSince ?? "?"} ngày chưa định giá lại.`,
+        href: "#/dashboard",
       });
     }
   }
@@ -133,7 +141,8 @@ export function buildNotifications({
       id: `digest-${digestWeekOf}`,
       kind: "digest",
       title: `Tổng hợp tuần ${digestWeekOf} sẵn sàng`,
-      detail: 'Card "Tổng hợp tuần" trên Dashboard — mở rộng để xem.',
+      detail: "Mở Tổng quan để xem bản tổng hợp.",
+      href: "#/dashboard",
     });
   }
   return items;

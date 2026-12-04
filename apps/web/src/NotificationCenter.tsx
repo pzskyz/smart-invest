@@ -81,6 +81,23 @@ export default function NotificationCenter({
 
   const unread = items.filter((i) => !readIds.includes(i.id));
 
+  // Bấm một thông báo → đánh dấu đã đọc, đóng bảng, đi tới trang chứa nội dung liên quan (hash route)
+  const openItem = useCallback(
+    (n: { id: string; href: string }) => {
+      setReadIds((prev) => {
+        const next = prev.includes(n.id) ? prev : [...prev, n.id];
+        try {
+          window.localStorage.setItem(notifReadKey(userId), JSON.stringify(next));
+        } catch {
+          // localStorage đầy/tắt → vẫn đánh dấu trong phiên này
+        }
+        return next;
+      });
+      setOpen(false);
+    },
+    [userId],
+  );
+
   const markAllRead = useCallback(() => {
     const all = items.map((i) => i.id);
     setReadIds(all);
@@ -132,8 +149,16 @@ export default function NotificationCenter({
                     }`}
                     data-testid={`notif-item-${n.id}`}
                   >
-                    <p className="font-medium">{n.title}</p>
-                    <p className="text-xs text-ink-muted">{n.detail}</p>
+                    <a
+                      href={n.href}
+                      onClick={() => openItem(n)}
+                      className="block rounded-control focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                      data-testid={`notif-link-${n.id}`}
+                    >
+                      <p className="font-medium">{n.title}</p>
+                      <p className="text-xs text-ink-muted">{n.detail}</p>
+                      <p className="mt-0.5 text-xs text-accent">Xem chi tiết →</p>
+                    </a>
                   </li>
                 ))}
               </ul>

@@ -230,3 +230,40 @@ describe("nhắc cân bằng lại (03/12)", () => {
     expect(buildNotifications({ ...base, allocationGap: null, today: q1 }).some((i) => i.kind === "rebalance")).toBe(false);
   });
 });
+
+describe("Thông báo bấm được → điều hướng tới nơi chứa nội dung liên quan (04/12)", () => {
+  it("mỗi loại thông báo có href đúng trang; bấm → đánh dấu đã đọc + đóng bảng", () => {
+    const items = buildNotifications({
+      reminders: [{ itemId: 7, name: "Căn hộ", daysSince: 200, overdue: true }],
+      digestWeekOf: "2026-12-01",
+      griStale: { stale: true, staleDays: 4, stalePillars: ["Vĩ mô"] },
+      allocationGap: { state: "ok", flaggedCount: 1, threshold: 5, layers: [{ label: "Vàng", flagged: true, gapPoints: 8 }] },
+      today: new Date("2026-12-20T00:00:00Z"),
+      watchEvents: [{ id: "w1", symbol: "FPT", kind: "tin", text: "tin mới" }],
+    });
+    const hrefOf = (kind: string) => items.filter((i) => i.kind === kind).map((i) => i.href);
+    expect(hrefOf("watch")).toEqual(["#/stock/FPT"]);
+    expect(hrefOf("rebalance")).toEqual(["#/my-allocation"]);
+    expect(hrefOf("stale")).toEqual(["#/gri"]);
+    expect(hrefOf("reminder")).toEqual(["#/dashboard"]);
+    expect(hrefOf("digest")).toEqual(["#/dashboard"]);
+    expect(items.every((i) => i.href.startsWith("#/"))).toBe(true);
+  });
+
+  it("bấm một thông báo: link có href, thông báo thành đã đọc, bảng đóng lại", () => {
+    render(
+      <NotificationCenter
+        userId="u1"
+        reminders={[]}
+        digestWeekOf={null}
+        watchEvents={[{ id: "w1", symbol: "FPT", kind: "tin", text: "tin mới" }]}
+      />,
+    );
+    fireEvent.click(screen.getByTestId("notif-toggle"));
+    const link = screen.getByTestId("notif-link-w1");
+    expect(link.getAttribute("href")).toBe("#/stock/FPT");
+    fireEvent.click(link);
+    expect(screen.queryByTestId("notif-panel")).toBeNull();
+    expect(JSON.parse(window.localStorage.getItem("si_notif_read_u1") ?? "[]")).toContain("w1");
+  });
+});
