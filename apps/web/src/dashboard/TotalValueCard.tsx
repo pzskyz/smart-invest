@@ -64,14 +64,17 @@ export default function TotalValueCard({
               setRefreshing(true);
               setRefreshNote(null);
               try {
-                const r = await http<{ refreshed: Array<{ symbol: string }>; failed: Array<{ symbol: string; error: string }>; market?: MarketValuationSummary }>(
+                const r = await http<{ refreshed: Array<{ symbol: string | null }>; failed: Array<{ symbol: string | null; name?: string; error: string }>; market?: MarketValuationSummary }>(
                   `${API_BASE_URL}/api/portfolio/refresh-prices`,
                   { method: "POST", body: JSON.stringify({}) },
                 );
                 if (r.market) onMarket(r.market);
                 setRefreshNote(
-                  `Đã cập nhật ${r.refreshed.length} mã` +
-                    (r.failed.length > 0 ? ` · chưa lấy được: ${r.failed.map((f) => f.symbol).join(", ")}` : ""),
+                  `Đã cập nhật ${r.refreshed.length} khoản` +
+                    // si-assets-3 (D3): nêu rõ lý do từng khoản chưa lấy được (không chỉ liệt kê mã).
+                    (r.failed.length > 0
+                      ? ` · chưa lấy được: ${r.failed.map((f) => `${f.name ?? f.symbol ?? "khoản"}${f.symbol && f.name ? ` (${f.symbol})` : ""} — ${f.error}`).join("; ")}`
+                      : ""),
                 );
               } catch (err) {
                 setRefreshNote(err instanceof Error ? err.message : String(err));

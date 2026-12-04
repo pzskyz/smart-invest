@@ -74,6 +74,10 @@ export type AssetItemWithPrice = AssetItem & {
   assetClassCode: string;
   assetClassName: string;
   latestPrice: string | null;
+  /** si-assets-3 (D3): nguồn + ngày dữ liệu của giá snapshot (vd "coingecko×usdvnd@2026-12-03"). */
+  latestPriceSource?: string | null;
+  /** Thời điểm của giá snapshot (ISO). */
+  latestPriceAt?: string | null;
 };
 
 export type Transaction = {

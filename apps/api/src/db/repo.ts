@@ -2,6 +2,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { PRESET_ASSET_GROUPS } from "@smart-invest/shared";
+import { snapshotKeyFor } from "../snapshot-key.js";
 import {
   assetClass,
   assetGroup,
@@ -151,84 +152,87 @@ export function listAssetItems(db: Db, groupId?: number): Promise<AssetItem[]> {
   return query.orderBy(assetItem.id);
 }
 
-// Item mở rộng cho Dashboard: kèm group name, asset class name/code, và latestPrice
-// (price snapshot gần nhất theo symbol trong meta). B2-N07.
+// Item mở rộng cho Dashboard / trang Tài sản: kèm group name, asset class name/code, và giá
+// snapshot gần nhất (B2-N07). si-assets-3 (D3): khoá snapshot theo loại (mã, hoặc GOLD_<tiền tệ>_<đơn vị>
+// cho vàng) + kèm NGUỒN và THỜI ĐIỂM của giá để hiển thị.
 export type AssetItemWithMeta = AssetItem & {
   groupName: string;
   assetClassCode: string;
   assetClassName: string;
   latestPrice: string | null;
+  latestPriceSource: string | null;
+  latestPriceAt: string | null;
 };
 
-// Lấy tất cả asset items theo user (thuộc mọi group của user), kèm group + class
-// + giá snapshot gần nhất (NULL nếu chưa có). Route gọi hàm này, không SQL trực tiếp.
-export async function listAssetItemsByUser(
-  db: Db,
-  userId: string,
-): Promise<AssetItemWithMeta[]> {
-  const latestPriceSq = db
-    .select({ price: priceSnapshot.price })
-    .from(priceSnapshot)
-    .where(sql`${priceSnapshot.symbol} = ${assetItem.meta}->>'symbol'`)
-    .orderBy(desc(priceSnapshot.ts))
-    .limit(1);
+type ItemRow = { item: AssetItem; groupName: string; assetClassCode: string; assetClassName: string };
 
+const keyOf = (r: ItemRow) =>
+  snapshotKeyFor({
+    symbol: typeof r.item.meta?.symbol === "string" ? r.item.meta.symbol : null,
+    classCode: r.assetClassCode,
+    currency: r.item.currency,
+    unit: r.item.unit,
+  });
+
+/** Gắn giá snapshot gần nhất (theo khoá của từng loại) vào danh sách item. */
+async function withLatestSnapshots(db: Db, rows: ItemRow[]): Promise<AssetItemWithMeta[]> {
+  const keys = [...new Set(rows.map(keyOf).filter((k): k is string => k !== null))];
+  const snaps = new Map<string, { price: string; ts: Date; source: string }>();
+  if (keys.length > 0) {
+    const res = await db.execute(sql`
+      SELECT DISTINCT ON (symbol) symbol, price, ts, source
+      FROM price_snapshot
+      WHERE symbol IN (${sql.join(keys.map((k) => sql`${k}`), sql`, `)})
+      ORDER BY symbol, ts DESC
+    `);
+    for (const r of res.rows as unknown as Array<{ symbol: string; price: string; ts: string | Date; source: string }>) {
+      snaps.set(r.symbol, { price: r.price, ts: new Date(r.ts), source: r.source });
+    }
+  }
+  return rows.map((r) => {
+    const key = keyOf(r);
+    const snap = key ? snaps.get(key) : undefined;
+    return {
+      ...r.item,
+      groupName: r.groupName,
+      assetClassCode: r.assetClassCode,
+      assetClassName: r.assetClassName,
+      latestPrice: snap?.price ?? null,
+      latestPriceSource: snap?.source ?? null,
+      latestPriceAt: snap?.ts.toISOString() ?? null,
+    };
+  });
+}
+
+const ITEM_WITH_META_COLUMNS = {
+  item: assetItem,
+  groupName: assetGroup.name,
+  assetClassCode: assetClass.code,
+  assetClassName: assetClass.name,
+};
+
+/** Lấy tất cả asset items theo user (thuộc mọi group của user), kèm group + class + giá snapshot gần nhất. */
+export async function listAssetItemsByUser(db: Db, userId: string): Promise<AssetItemWithMeta[]> {
   const rows = await db
-    .select({
-      item: assetItem,
-      groupName: assetGroup.name,
-      assetClassCode: assetClass.code,
-      assetClassName: assetClass.name,
-      latestPrice: sql<string | null>`${latestPriceSq}`,
-    })
+    .select(ITEM_WITH_META_COLUMNS)
     .from(assetItem)
     .innerJoin(assetGroup, eq(assetItem.groupId, assetGroup.id))
     .innerJoin(assetClass, eq(assetItem.classId, assetClass.id))
     .where(eq(assetGroup.userId, userId))
     .orderBy(assetItem.id);
-
-  return rows.map((r) => ({
-    ...r.item,
-    groupName: r.groupName,
-    assetClassCode: r.assetClassCode,
-    assetClassName: r.assetClassName,
-    latestPrice: r.latestPrice,
-  }));
+  return withLatestSnapshots(db, rows);
 }
 
-// Lấy items theo group, cũng kèm group + class + latestPrice (cho Dashboard theo group nếu cần).
-export async function listAssetItemsByGroup(
-  db: Db,
-  groupId: number,
-): Promise<AssetItemWithMeta[]> {
-  const latestPriceSq = db
-    .select({ price: priceSnapshot.price })
-    .from(priceSnapshot)
-    .where(sql`${priceSnapshot.symbol} = ${assetItem.meta}->>'symbol'`)
-    .orderBy(desc(priceSnapshot.ts))
-    .limit(1);
-
+/** Lấy items theo group, cũng kèm group + class + giá snapshot gần nhất. */
+export async function listAssetItemsByGroup(db: Db, groupId: number): Promise<AssetItemWithMeta[]> {
   const rows = await db
-    .select({
-      item: assetItem,
-      groupName: assetGroup.name,
-      assetClassCode: assetClass.code,
-      assetClassName: assetClass.name,
-      latestPrice: sql<string | null>`${latestPriceSq}`,
-    })
+    .select(ITEM_WITH_META_COLUMNS)
     .from(assetItem)
     .innerJoin(assetGroup, eq(assetItem.groupId, assetGroup.id))
     .innerJoin(assetClass, eq(assetItem.classId, assetClass.id))
     .where(eq(assetItem.groupId, groupId))
     .orderBy(assetItem.id);
-
-  return rows.map((r) => ({
-    ...r.item,
-    groupName: r.groupName,
-    assetClassCode: r.assetClassCode,
-    assetClassName: r.assetClassName,
-    latestPrice: r.latestPrice,
-  }));
+  return withLatestSnapshots(db, rows);
 }
 
 export async function updateAssetItem(

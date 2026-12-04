@@ -17,6 +17,14 @@ export interface AddItemDialogProps {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+/** Gợi ý ô "Mã" theo loại — nói rõ loại nào định giá tự động được và nguồn nào (si-assets-3). */
+const SYMBOL_HINT: Record<string, string> = {
+  securities: "Mã chứng khoán (vd VCB, FPT) → định giá tự động theo giá thị trường",
+  crypto: "Mã coin (vd BTC, ETH) → định giá tự động theo CoinGecko, quy đổi sang tiền tệ của khoản",
+  gold: "Vàng không cần mã — định giá tự động theo giá vàng thế giới quy đổi (chưa gồm chênh lệch trong nước)",
+  other: "Loại này chưa định giá tự động — nhập tay, định giá lại sau",
+};
+
 /** Tên nhóm định sẵn mà tài sản sẽ rơi vào (theo loại) — cho người dùng thấy trước. */
 function groupNameFor(classCode: string): string {
   return PRESET_ASSET_GROUPS.find((p) => p.classCode === classCode)?.name ?? "Khác";
@@ -120,7 +128,7 @@ export default function AddItemDialog({ open, classes, initialClassCode, onClose
         </Field>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Mã (nếu có)" htmlFor="add-item-symbol" hint="Có mã → định giá tự động">
+          <Field label="Mã (nếu có)" htmlFor="add-item-symbol" hint={SYMBOL_HINT[classCode] ?? SYMBOL_HINT.other}>
             <Input id="add-item-symbol" placeholder="vd: VCB, BTC" value={symbol} onChange={(e) => setSymbol(e.target.value)} aria-label="symbol" />
           </Field>
           <Field label="Đơn vị" htmlFor="add-item-unit">

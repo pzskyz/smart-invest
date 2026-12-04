@@ -22,6 +22,22 @@ export default function App() {
   // Tăng sau mỗi lần ghi (thêm/sửa/xoá) để nạp lại định giá thị trường.
   const [version, setVersion] = useState(0);
   const bump = () => setVersion((v) => v + 1);
+  // si-assets-3 (D3): kết quả làm mới giá — mọi thất bại đều hiện lý do, không im lặng.
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshNote, setRefreshNote] = useState<{ ok: number; failed: Array<{ name: string; symbol: string | null; error: string }> } | null>(null);
+
+  const refreshPrices = async () => {
+    setRefreshing(true);
+    try {
+      const r = await api.refreshPrices();
+      setRefreshNote({ ok: r.refreshed.length, failed: r.failed });
+      bump();
+    } catch (e: unknown) {
+      setError(String(e));
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -123,14 +139,32 @@ export default function App() {
           title="Quản lý tài sản — Module A"
           description="Tài sản được xếp vào nhóm định sẵn theo loại. Dữ liệu của tài khoản đang đăng nhập."
           actions={
-            <Button variant="primary" onClick={() => setDialog({ open: true })}>
-              Thêm tài sản
-            </Button>
+            <>
+              <Button variant="secondary" onClick={() => void refreshPrices()} disabled={refreshing} data-testid="refresh-prices">
+                {refreshing ? "Đang lấy giá…" : "↻ Làm mới giá"}
+              </Button>
+              <Button variant="primary" onClick={() => setDialog({ open: true })}>
+                Thêm tài sản
+              </Button>
+            </>
           }
         />
         {error ? (
           <Notice tone="caution" role="alert" className="mt-2" title="Lỗi:">
             {error}
+          </Notice>
+        ) : null}
+        {refreshNote ? (
+          <Notice
+            tone={refreshNote.failed.length > 0 ? "caution" : "info"}
+            role={refreshNote.failed.length > 0 ? "alert" : "note"}
+            className="mt-2"
+            data-testid="refresh-note"
+          >
+            Đã cập nhật giá {refreshNote.ok} khoản.
+            {refreshNote.failed.length > 0
+              ? ` Chưa cập nhật được: ${refreshNote.failed.map((f) => `${f.name}${f.symbol ? ` (${f.symbol})` : ""} — ${f.error}`).join("; ")}`
+              : ""}
           </Notice>
         ) : null}
       </div>

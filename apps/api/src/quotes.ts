@@ -111,7 +111,7 @@ const COINGECKO_IDS: Record<string, string> = {
 // Giá crypto theo USD (item crypto có qty theo coin, price theo USD theo
 // CLASS_DEFAULTS — KHÔNG tự quy VND). Endpoint free:
 // GET /api/v3/simple/price?ids={id}&vs_currencies=usd
-async function fetchCoinGeckoQuote(symbol: string): Promise<{ price: string; source: string } | null> {
+export async function fetchCoinGeckoQuote(symbol: string): Promise<{ price: string; source: string } | null> {
   const id = COINGECKO_IDS[symbol.toUpperCase()];
   if (!id) return null;
   const url = `https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(id)}&vs_currencies=usd`;

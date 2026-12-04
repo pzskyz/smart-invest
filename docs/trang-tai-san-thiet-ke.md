@@ -100,3 +100,57 @@ nghĩa**, không phải vì lệch số. Nếu sau này muốn chỉ còn một 
 - Tài sản dòng tiền **chỉ có vốn góp (escrow)** đang bị API bỏ qua khỏi định giá thị trường
   (`netInvested` không tính escrow) ⇒ không vào tổng trên Tổng quan, trong khi trang Tài sản vẫn
   hiện "Vốn gốc". Sửa sẽ đụng `computePortfolioSummary` (X-Ray/Stress/J4 dùng chung) nên không tự làm.
+
+## si-assets-3 — định giá tự động crypto + vàng (D3)
+
+### Nguồn giá theo loại (`apps/api/src/auto-price.ts`)
+| Loại | Nguồn | Giá trả về | `source` lưu kèm |
+|---|---|---|---|
+| Chứng khoán (mã VN) | FireAnt → CafeF | VND | `fireant` / `cafef` |
+| Crypto (BTC, ETH…) | CoinGecko (USD) | USD nếu khoản để USD; × tỷ giá `usdvnd.csv` nếu khoản để VND | `coingecko` / `coingecko×usdvnd@<ngày tỷ giá>` |
+| Vàng (không cần mã) | `gold_gc.csv` (GC=F, USD/troy ounce) × `usdvnd.csv` | VND hoặc USD theo đơn vị của khoản (chỉ 3,75 g · lượng 37,5 g · gram) | `gc-futures×usdvnd@<ngày vàng>/<ngày tỷ giá>` / `gc-futures@<ngày vàng>` |
+| Loại khác | — | Không định giá tự động (nhập tay / định giá lại) | — |
+
+- Khoá `price_snapshot`: mã (chứng khoán/coin) hoặc `GOLD_<VND|USD>_<CHI|LUONG|GRAM>` — một hàm thuần
+  `snapshotKeyFor` dùng chung cho cả 3 nơi (làm mới giá, định giá thị trường, danh sách tài sản).
+- Chỉ làm mới cho khoản có `valuation_mode = 'auto'`. Mỗi khoá chỉ gọi nguồn 1 lần.
+- **Thời điểm của giá** (`asOf`): nguồn sống (CoinGecko/CafeF/FireAnt) = lúc lấy; dữ liệu CSV = ngày dữ liệu
+  (vàng: ngày cũ hơn giữa ngày vàng và ngày tỷ giá). Giá cũ hơn 7 ngày được đánh dấu "cũ" ở cả API lẫn web.
+- Tỷ giá USD/VND cũ hơn 7 ngày → **báo lỗi** (không quy đổi ra số sai).
+- Mọi thất bại trả lý do cụ thể theo từng khoản (`failed: [{ key, symbol, name, error }]`): thiếu mã, nguồn
+  không có dữ liệu, tỷ giá quá cũ, loại chưa hỗ trợ. UI hiện nguyên văn.
+- Không thêm migration: `price_snapshot` đã đủ cột (`symbol`, `ts`, `price`, `source`).
+
+### Khảo sát nguồn giá vàng trong nước (theo yêu cầu D3 — "khảo sát, không bịa")
+- `sjc.com.vn`: không có tài liệu API công khai; endpoint nội bộ `PriceService.ashx` trả **HTTP 403** từ máy này.
+- `vang.today/api/prices`: JSON miễn phí, không khoá, có giá SJC/DOJI theo VND/lượng — **hoạt động lúc khảo sát**
+  (VD Viettin SJC mua 133.500.000 ₫/lượng), nhưng là bên thứ ba tổng hợp, chưa rõ điều khoản/độ ổn định.
+- VNAppMob: cần API key.
+- **Kết luận:** chưa dùng nguồn trong nước. Giá vàng tự động = giá thế giới quy đổi, có nhãn
+  "chưa gồm chênh lệch giá vàng trong nước (SJC, DOJI…)" ngay tại dòng giá. Nếu leader đồng ý dùng
+  `vang.today` (sau khi xem điều khoản) thì thêm sau — không tự ý đưa phụ thuộc bên thứ ba chưa rà.
+
+### Chạy thật 1 lần với dữ liệu thật (05/12/2026, DB tạm, nguồn thật)
+`POST /api/portfolio/refresh-prices` → HTTP 200 sau ~2,1 s:
+- BTC (khoản VND): 1.313.619.705 ₫ — `coingecko×usdvnd@2026-12-03`
+- ETH (khoản USD): 1.550,19 USD — `coingecko`
+- Vàng chỉ (VND): 11.547.516 ₫/chỉ — `gc-futures×usdvnd@2026-12-03/2026-12-03`
+- Vàng lượng (USD): 4.443,9163 USD/lượng — `gc-futures@2026-12-03`
+- FPT: 46.800 ₫ — `cafef`
+- Thất bại có lý do: "Cổ phiếu chưa có mã — chưa có mã — bấm Sửa để thêm mã".
+- Đối chiếu: giá vàng thế giới quy đổi 11,55 triệu ₫/chỉ, thấp hơn giá SJC trong nước (~13,35 triệu ₫/chỉ
+  theo `vang.today` cùng thời điểm) ⇒ nhãn "chưa gồm chênh lệch" là bắt buộc.
+
+### Tiền gửi / tiết kiệm — CHƯA làm (theo plan: "nếu chưa có thì ghi docs là việc sau")
+Chưa có logic tính lãi dồn theo lãi suất + kỳ hạn, và chưa có ô nhập lãi suất/kỳ hạn trên UI. Làm nửa vời
+sẽ ra số sai, nên để nguyên: tiền gửi vẫn theo vốn đã bỏ vào (hoặc định giá lại tay). Việc sau:
+1. thêm `meta.ratePct`, `meta.termMonths`, `meta.startDate` cho khoản tiền gửi;
+2. `valueItem` nhận thêm căn cứ "tiền gửi" (gốc + lãi dồn) và API trả về cùng nguồn số;
+3. UI: ô lãi suất/kỳ hạn trong hộp thoại + hiển thị "lãi dự kiến" (dữ kiện người dùng nhập, không phải lời khuyên).
+
+### Thay đổi hợp đồng API (cần biết khi review)
+- `buildApp`/route: `fetchQuote` → `fetchAutoPrice` (nhận `{ symbol, classCode, currency, unit }`, trả
+  `{ price, source, asOf }`) — chữ ký cũ chỉ nhận mã nên không dùng được cho vàng. `market-valuation.test.ts`
+  đổi hàm giả theo chữ ký mới.
+- `market.items[]` thêm `snapshotKey`, `priceSource`; `refresh-prices` trả `refreshed[].key/name/asOf` và
+  `failed[].key/name`. `GET /api/asset-items` thêm `latestPriceSource`, `latestPriceAt`.

@@ -867,6 +867,7 @@ export { PRESET_ASSET_GROUPS, LEGACY_GROUP_NAME, type PresetAssetGroup } from ".
 // si-assets-2 (D4) — một nguồn số cho "số lượng × đơn giá" (dùng chung API + web).
 export {
   valueItem,
+  SNAPSHOT_STALE_DAYS,
   type ItemValuation,
   type ItemValuationInput,
   type ValuationBasis,

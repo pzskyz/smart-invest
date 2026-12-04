@@ -40,7 +40,7 @@ const ITEMS: Record<number, unknown[]> = {
 
 type Call = { url: string; init?: RequestInit };
 
-function mockApi(overrides: { groups?: unknown[]; items?: Record<number, unknown[]>; txs?: Record<number, unknown[]>; market?: unknown } = {}) {
+function mockApi(overrides: { groups?: unknown[]; items?: Record<number, unknown[]>; txs?: Record<number, unknown[]>; market?: unknown; refresh?: unknown } = {}) {
   const calls: Call[] = [];
   const fn = vi.fn(async (url: string, init?: RequestInit) => {
     calls.push({ url, init });
@@ -50,6 +50,7 @@ function mockApi(overrides: { groups?: unknown[]; items?: Record<number, unknown
       : url.includes("/api/asset-items?groupId=") ? ((overrides.items ?? ITEMS)[Number(new URL(url, "http://x").searchParams.get("groupId"))] ?? [])
       : url.includes("/transactions") ? (overrides.txs?.[Number(/\/(\d+)\/transactions$/.exec(url)?.[1])] ?? [])
       : url.endsWith("/api/portfolio/summary") ? (overrides.market ?? { market: { items: [] } })
+      : url.endsWith("/api/portfolio/refresh-prices") ? (overrides.refresh ?? { refreshed: [], failed: [] })
       : url.endsWith("/api/asset-items/quick") ? { id: 999 }
       : [];
     return { ok: true, status: 200, json: async () => data };
@@ -254,5 +255,81 @@ describe("Assets — số lượng × đơn giá (D4)", () => {
     fireEvent.change(screen.getByLabelText("quantity"), { target: { value: "3" } });
     fireEvent.change(screen.getByLabelText("price"), { target: { value: "9000000" } });
     expect(norm(screen.getByTestId("value-preview"))).toMatch(/27[.,]000[.,]000 ₫/);
+  });
+});
+
+describe("Assets — định giá tự động: nguồn + thời điểm (D3)", () => {
+  const BTC = {
+    id: 301, classId: 3, groupId: 13, name: "Bitcoin", currency: "VND", unit: null,
+    valuationMode: "auto", meta: { symbol: "BTC" }, createdAt: "2026-12-01T00:00:00Z",
+    groupName: "Crypto", assetClassCode: "crypto", assetClassName: "Crypto", latestPrice: "1310000000",
+    latestPriceSource: "coingecko×usdvnd@2026-12-03", latestPriceAt: "2026-12-05T02:00:00.000Z",
+  };
+  const GOLD_ITEM = {
+    id: 302, classId: 2, groupId: 11, name: "Vàng SJC", currency: "VND", unit: "chỉ",
+    valuationMode: "auto", meta: null, createdAt: "2026-12-01T00:00:00Z",
+    groupName: "Vàng", assetClassCode: "gold", assetClassName: "Vàng / kim khí quý", latestPrice: "11545000",
+    latestPriceSource: "gc-futures×usdvnd@2026-12-03/2026-12-03", latestPriceAt: "2026-12-03T00:00:00.000Z",
+  };
+  const buy = (itemId: number, qty: string, price: string) => ({ id: itemId, itemId, type: "buy", qty, price, fee: "0", date: "2026-01-10T00:00:00Z", note: null });
+  const CRYPTO_GROUP = { id: 13, userId: "u1", name: "Crypto", classCode: "crypto", createdAt: "2026-12-01T00:00:00Z" };
+  const norm = (el: HTMLElement) => (el.textContent ?? "").replace(/\s+/g, " ");
+
+  it("dòng crypto hiện nguồn + ngày của giá tự động", async () => {
+    mockApi({ groups: [CRYPTO_GROUP], items: { 13: [BTC] }, txs: { 301: [buy(301, "0.5", "1000000000")] } });
+    render(<Assets />);
+    await screen.findByText("Bitcoin");
+    const note = norm(screen.getByTestId("price-source"));
+    expect(note).toContain("nguồn: CoinGecko × tỷ giá USD/VND (2026/12/03)");
+    expect(note).toContain("giá ngày 05/12/2026");
+    expect(note).not.toContain("giá đã cũ");
+  });
+
+  it("dòng vàng nhắc 'chưa gồm chênh lệch giá vàng trong nước'", async () => {
+    mockApi({ items: { 11: [GOLD_ITEM] }, txs: { 302: [buy(302, "2", "11000000")] } });
+    render(<Assets />);
+    await screen.findByText("Vàng SJC");
+    const note = norm(screen.getByTestId("price-source"));
+    expect(note).toContain("Vàng kỳ hạn thế giới GC=F (2026/12/03) × tỷ giá USD/VND (2026/12/03)");
+    expect(note).toContain("chưa gồm chênh lệch giá vàng trong nước");
+  });
+
+  it("giá cũ hơn 7 ngày → nhắc 'giá đã cũ'", async () => {
+    mockApi({ items: { 11: [{ ...GOLD_ITEM, latestPriceAt: "2026-11-01T00:00:00.000Z" }] }, txs: { 302: [buy(302, "2", "11000000")] } });
+    render(<Assets />);
+    await screen.findByText("Vàng SJC");
+    expect(norm(screen.getByTestId("price-source"))).toContain("giá đã cũ");
+  });
+
+  it("hộp thoại: gợi ý ô Mã theo loại tài sản", async () => {
+    mockApi();
+    render(<Assets />);
+    await waitFor(() => expect(groupHeading("Vàng")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Thêm tài sản" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.textContent).toContain("Mã chứng khoán");
+    fireEvent.change(within(dialog).getByLabelText("asset class"), { target: { value: "gold" } });
+    expect(dialog.textContent).toContain("Vàng không cần mã");
+    fireEvent.change(within(dialog).getByLabelText("asset class"), { target: { value: "cash" } });
+    expect(dialog.textContent).toContain("chưa định giá tự động");
+  });
+
+  it("'Làm mới giá' gọi API và hiện lý do cụ thể từng khoản chưa cập nhật được", async () => {
+    const calls = mockApi({
+      items: { 11: [GOLD_ITEM] },
+      txs: { 302: [buy(302, "2", "11000000")] },
+      refresh: {
+        refreshed: [{ key: "GOLD_VND_CHI", symbol: null, name: "Vàng SJC", price: 11_545_000, source: "gc-futures×usdvnd@2026-12-03/2026-12-03", asOf: "2026-12-03T00:00:00.000Z" }],
+        failed: [{ key: "BTC", symbol: "BTC", name: "Bitcoin", error: "nguồn giá không có dữ liệu cho mã này" }],
+      },
+    });
+    render(<Assets />);
+    await screen.findByText("Vàng SJC");
+    fireEvent.click(screen.getByTestId("refresh-prices"));
+    const note = await screen.findByTestId("refresh-note");
+    expect(note.getAttribute("role")).toBe("alert");
+    expect(norm(note)).toContain("Đã cập nhật giá 1 khoản.");
+    expect(norm(note)).toContain("Bitcoin (BTC) — nguồn giá không có dữ liệu cho mã này");
+    expect(calls.some((c) => c.url.endsWith("/api/portfolio/refresh-prices") && c.init?.method === "POST")).toBe(true);
   });
 });

@@ -10,7 +10,7 @@ import { buildApp } from "../index.js";
 import { hashPassword } from "../auth.js";
 import { createDb } from "../db/repo.js";
 import { uniqueTestDbName } from "../test-db.js";
-import type { QuoteFetcher } from "../quotes.js";
+import type { AutoPriceFetcher } from "../auto-price.js";
 import { valueItem } from "@smart-invest/shared";
 
 const HOST = "127.0.0.1:5533";
@@ -28,10 +28,16 @@ let token = "";
 const ids: Record<string, number> = {};
 const quoteCalls: string[] = [];
 
-const fakeQuote: QuoteFetcher = async (symbol) => {
-  quoteCalls.push(symbol);
-  if (symbol === "AAA") return { price: "20000", source: "gia-test" };
+// si-assets-3 (D3): nguồn giá giả theo LOẠI tài sản (chữ ký cũ nhận mỗi mã — đổi vì vàng không có mã).
+const fakeQuote: AutoPriceFetcher = async ({ symbol, classCode, currency }) => {
+  quoteCalls.push(symbol ?? classCode);
+  if (symbol === "AAA") return { price: "20000", source: "gia-test", asOf: new Date("2026-12-04T03:00:00Z") };
   if (symbol === "ZZZ") throw new Error("nguồn giá lỗi");
+  if (classCode === "gold") {
+    return currency === "USD"
+      ? { price: "444.2000", source: "gc-futures@2026-12-03", asOf: new Date("2026-12-03T00:00:00Z") }
+      : { price: "11545000", source: "gc-futures×usdvnd@2026-12-03/2026-11-30", asOf: new Date("2026-11-30T00:00:00Z") };
+  }
   return null; // BTC: không có giá
 };
 
@@ -91,7 +97,18 @@ beforeAll(async () => {
 
   await pool.query("INSERT INTO price_snapshot (symbol, ts, price, source) VALUES ('AAA', now() - interval '1 day', '15000', 't'), ('AAA', now() - interval '30 day', '9000', 't'), ('BTC', now() - interval '10 day', '80000', 't')");
 
-  app = buildApp(created.db, { dataDir: tmpData, fetchQuote: fakeQuote });
+  // Vàng: 2 chỉ (đơn vị "chỉ") để kiểm khoá GOLD_VND_CHI; 1 khoản vàng USD để kiểm khoá GOLD_USD_CHI.
+  await item("vang", "gold", "VND", "auto");
+  await pool.query("UPDATE asset_item SET unit = 'chỉ' WHERE id = $1", [ids.vang]);
+  await tx("vang", "buy", 2, 11_000_000, "2025-01-10");
+  await item("vangusd", "gold", "USD", "auto");
+  await pool.query("UPDATE asset_item SET unit = 'chỉ' WHERE id = $1", [ids.vangusd]);
+  await tx("vangusd", "buy", 1, 400, "2025-01-10");
+  // Crypto để VND (không phải USD) → giá USD × tỷ giá.
+  await item("eth", "crypto", "VND", "auto", "ETH");
+  await tx("eth", "buy", 1, 40_000_000, "2025-01-10");
+
+  app = buildApp(created.db, { dataDir: tmpData, fetchAutoPrice: fakeQuote });
   const login = await app.inject({ method: "POST", url: "/api/auth/login", payload: { username: "mvuser", password: "mv-pass-123" } });
   token = (login.json() as { token: string }).token;
 }, 60_000);
@@ -126,8 +143,13 @@ describe("si-market-valuation — GET /api/portfolio/summary → market", () => 
     expect(byId(m, "cash")).toMatchObject({ basis: "net_invested", asOf: null, stale: false, valueVND: 50_000_000 });
     expect(byId(m, "zzz")).toMatchObject({ basis: "net_invested", price: null, valueVND: 10_000 });
 
-    const total = 1_200_000 + 40_000 * RATE + 2_600_000_000 + 50_000_000 + 10_000;
-    const invested = 760_000 + 30_000 * RATE + 2_100_000_000 + 50_000_000 + 10_000;
+    // si-assets-3: vàng/crypto chưa có snapshot → vẫn theo vốn (làm mới giá ở test dưới mới có).
+    expect(byId(m, "vang")).toMatchObject({ basis: "net_invested", snapshotKey: "GOLD_VND_CHI", valueVND: 22_000_000 });
+    expect(byId(m, "vangusd")).toMatchObject({ basis: "net_invested", snapshotKey: "GOLD_USD_CHI", valueNative: 400 });
+    expect(byId(m, "eth")).toMatchObject({ basis: "net_invested", snapshotKey: "ETH", valueVND: 40_000_000 });
+
+    const total = 1_200_000 + 40_000 * RATE + 2_600_000_000 + 50_000_000 + 10_000 + 22_000_000 + 400 * RATE + 40_000_000;
+    const invested = 760_000 + 30_000 * RATE + 2_100_000_000 + 50_000_000 + 10_000 + 22_000_000 + 400 * RATE + 40_000_000;
     expect(m.totalVND).toBe(total);
     expect(m.netInvestedVND).toBe(invested);
     expect(m.diffVND).toBe(total - invested);
@@ -136,7 +158,7 @@ describe("si-market-valuation — GET /api/portfolio/summary → market", () => 
     expect(body.meta.valuationBasis).toBe("net_invested");
     expect(m.byBasis.price_snapshot).toEqual({ count: 2, valueVND: 1_200_000 + 40_000 * RATE });
     expect(m.byBasis.revaluation).toEqual({ count: 1, valueVND: 2_600_000_000 });
-    expect(m.byBasis.net_invested).toEqual({ count: 2, valueVND: 50_010_000 });
+    expect(m.byBasis.net_invested).toEqual({ count: 5, valueVND: 50_010_000 + 22_000_000 + 400 * RATE + 40_000_000 });
     expect(m.staleCount).toBe(2);
     expect(m.label).toContain("không phải tư vấn đầu tư");
   });
@@ -179,8 +201,8 @@ describe("si-assets-2 — test chéo: API định giá thị trường ≡ value
       expect({ basis: api.basis, qtyHeld: api.qtyHeld, price: api.price, valueNative: api.valueNative, netInvestedNative: local.netInvested })
         .toEqual({ basis: local.basis, qtyHeld: local.qtyHeld, price: local.basis === "price_snapshot" ? local.price : null, valueNative: local.value, netInvestedNative: local.netInvested });
     }
-    // 5 khoản có giá trị + 1 khoản escrow bị bỏ qua
-    expect(m.items).toHaveLength(5);
+    // 8 khoản có giá trị + 1 khoản escrow bị bỏ qua
+    expect(m.items).toHaveLength(8);
   });
 });
 
@@ -193,13 +215,36 @@ describe("si-market-valuation — POST /api/portfolio/refresh-prices", () => {
   it("lấy giá các mã CỦA user, lưu snapshot, trả định giá mới; mã lỗi/không giá vào failed", async () => {
     const res = await app.inject({ method: "POST", url: "/api/portfolio/refresh-prices", headers: { authorization: `Bearer ${token}` }, payload: {} });
     expect(res.statusCode).toBe(200);
-    const body = res.json() as { refreshed: Array<{ symbol: string; price: number }>; failed: Array<{ symbol: string; error: string }>; market: Market };
-    expect([...quoteCalls].sort()).toEqual(["AAA", "BTC", "ZZZ"]);
-    expect(body.refreshed).toEqual([{ symbol: "AAA", price: 20_000, source: "gia-test" }]);
-    expect(body.failed.map((f) => f.symbol).sort()).toEqual(["BTC", "ZZZ"]);
-    expect(body.failed.find((f) => f.symbol === "ZZZ")?.error).toContain("nguồn giá lỗi");
+    const body = res.json() as {
+      refreshed: Array<{ key: string; symbol: string | null; name: string; price: number; source: string; asOf: string }>;
+      failed: Array<{ key: string | null; symbol: string | null; name: string; error: string }>;
+      market: Market;
+    };
+    // si-assets-3: làm mới theo loại — chứng khoán theo mã, vàng theo khoá tổng hợp (không cần mã).
+    expect([...quoteCalls].sort()).toEqual(["AAA", "BTC", "ETH", "ZZZ", "gold", "gold"]);
+    expect(body.refreshed.map((r) => r.key).sort()).toEqual(["AAA", "GOLD_USD_CHI", "GOLD_VND_CHI"]);
+    const aaa = body.refreshed.find((r) => r.key === "AAA")!;
+    expect(aaa).toMatchObject({ symbol: "AAA", price: 20_000, source: "gia-test", asOf: "2026-12-04T03:00:00.000Z" });
+    const goldVnd = body.refreshed.find((r) => r.key === "GOLD_VND_CHI")!;
+    expect(goldVnd).toMatchObject({ symbol: null, price: 11_545_000, source: "gc-futures×usdvnd@2026-12-03/2026-11-30", asOf: "2026-11-30T00:00:00.000Z" });
+    // Thất bại: lý do cụ thể từng khoản (không im lặng).
+    expect(body.failed.map((f) => f.key).sort()).toEqual(["BTC", "ETH", "ZZZ"]);
+    expect(body.failed.find((f) => f.key === "ZZZ")?.error).toContain("nguồn giá lỗi");
+    expect(body.failed.find((f) => f.key === "BTC")?.error).toContain("không có dữ liệu");
     const ck = byId(body.market, "ck");
-    expect(ck).toMatchObject({ basis: "price_snapshot", price: 20_000, stale: false, valueVND: 1_600_000 });
+    expect(ck).toMatchObject({ basis: "price_snapshot", price: 20_000, stale: false, valueVND: 1_600_000, priceSource: "gia-test" });
+    // Vàng VND: 2 chỉ × 11.545.000 = 23.090.000; nguồn + ngày của giá đi kèm (30/11, còn trong 7 ngày → chưa cũ).
+    expect(byId(body.market, "vang")).toMatchObject({
+      basis: "price_snapshot", snapshotKey: "GOLD_VND_CHI", price: 11_545_000, qtyHeld: 2, valueVND: 23_090_000,
+      priceSource: "gc-futures×usdvnd@2026-12-03/2026-11-30", asOf: "2026-11-30", stale: false,
+    });
+    // Vàng USD: giá theo USD/chỉ, quy đổi VND khi cộng tổng.
+    expect(byId(body.market, "vangusd")).toMatchObject({ basis: "price_snapshot", snapshotKey: "GOLD_USD_CHI", price: 444.2, valueNative: 444.2, valueVND: 444.2 * RATE });
+    // Danh sách tài sản (repo) cũng thấy giá vàng theo khoá tổng hợp + nguồn + thời điểm.
+    const list = await app.inject({ method: "GET", url: "/api/asset-items?userId=" + (await pool.query("SELECT user_id FROM asset_group WHERE id = (SELECT group_id FROM asset_item WHERE id = $1)", [ids.vang])).rows[0]!.user_id, headers: { authorization: `Bearer ${token}` } });
+    const vangItem = (list.json() as Array<{ id: number; latestPrice: string | null; latestPriceSource: string | null; latestPriceAt: string | null }>).find((i) => i.id === ids.vang)!;
+    expect(vangItem).toMatchObject({ latestPriceSource: "gc-futures×usdvnd@2026-12-03/2026-11-30", latestPriceAt: "2026-11-30T00:00:00.000Z" });
+    expect(Number(vangItem.latestPrice)).toBe(11_545_000);
     const snaps = await pool.query("SELECT count(*)::int n FROM price_snapshot WHERE symbol = 'AAA'");
     expect((snaps.rows[0] as { n: number }).n).toBe(3);
     // A7: thao tác làm mới giá vào nhật ký đúng 1 dòng

@@ -23,6 +23,9 @@
 
 export type ValuationBasis = "price_snapshot" | "revaluation" | "net_invested";
 
+/** Giá snapshot cũ hơn mức này (ngày) thì coi là cũ — dùng chung cho API và web. */
+export const SNAPSHOT_STALE_DAYS = 7;
+
 export interface ValuationTx {
   type: string;
   qty: string | number | null;

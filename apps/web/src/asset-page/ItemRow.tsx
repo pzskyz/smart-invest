@@ -84,6 +84,9 @@ export default function ItemRow({ item, txs, classes, showTxForm, editing, editi
         unit={item.unit}
         weightPct={weightPct}
         cashflow={item.valuationMode === "cashflow"}
+        priceSource={item.latestPriceSource}
+        priceAt={item.latestPriceAt}
+        assetClassCode={item.assetClassCode}
       />
 
       {editing && (

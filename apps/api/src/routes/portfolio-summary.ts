@@ -16,42 +16,21 @@
 
 import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
-import { promises as fs } from "node:fs";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findResearchDataDir } from "@smart-invest/backtest";
-import { valueItem } from "@smart-invest/shared";
+import { SNAPSHOT_STALE_DAYS as SHARED_SNAPSHOT_STALE_DAYS, valueItem } from "@smart-invest/shared";
 import type { Db } from "../db/repo.js";
 import { resolveUser } from "../ownership.js";
 import { VALUATION_CYCLE_DAYS } from "./valuation-reminders.js";
-import { fetchQuoteMultiSource, type QuoteFetcher } from "../quotes.js";
+import { createAutoPriceFetcher, loadAutoPriceData, type AutoPriceFetcher, type AutoPriceInput } from "../auto-price.js";
+import { latestUsdVndRate } from "../research-data.js";
+import { snapshotKeyFor } from "../snapshot-key.js";
 
 export const SUMMARY_DISCLAIMER =
   "Tổng quy đổi VND chỉ mang tính tham khảo — KHÔNG phải khuyến nghị đầu tư.";
 
-const USDVND_CSV = "usdvnd.csv";
-
-/** Đọc tỷ giá USD/VND gần nhất từ usdvnd.csv → {rate, date} hoặc null */
-export async function latestUsdVndRate(
-  dataDir: string,
-): Promise<{ rate: number; date: string } | null> {
-  try {
-    const raw = await fs.readFile(join(dataDir, USDVND_CSV), "utf-8");
-    const lines = raw.trim().split("\n");
-    let latest: { rate: number; date: string } | null = null;
-    for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(",");
-      const date = cols[0]?.trim();
-      const rate = Number(cols[2]);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(rate) && rate > 0) {
-        if (!latest || date >= latest.date) latest = { rate, date };
-      }
-    }
-    return latest;
-  } catch {
-    return null;
-  }
-}
+/** Giữ export cũ (stress-test dùng) — implementation chuyển sang `../research-data.js`. */
+export { latestUsdVndRate };
 
 function dataDirFromModule(): Promise<string> {
   // findResearchDataDir đi lên tìm research/data (đúng root repo)
@@ -232,7 +211,7 @@ export async function computePortfolioSummary(
 //   3. net_invested — không có cả hai: dùng vốn đã bỏ vào.
 // Mỗi căn cứ có ngày "asOf" và cờ cũ (stale) để người dùng biết số đã lỗi thời.
 
-export const SNAPSHOT_STALE_DAYS = 7;
+export const SNAPSHOT_STALE_DAYS = SHARED_SNAPSHOT_STALE_DAYS;
 /** Giới hạn số mã mỗi lần làm mới (tránh dội nguồn giá). */
 export const MAX_REFRESH_SYMBOLS = 30;
 export const REVALUATION_STALE_DAYS = VALUATION_CYCLE_DAYS;
@@ -248,9 +227,13 @@ export interface MarketItem {
   currency: string;
   basis: MarketBasis;
   symbol: string | null;
+  /** si-assets-3: khoá tra cứu price_snapshot (mã, hoặc GOLD_VND_CHI… cho vàng); null = không định giá tự động. */
+  snapshotKey: string | null;
   qtyHeld: number;
   /** Giá dùng định giá (snapshot) — null nếu căn cứ khác */
   price: number | null;
+  /** Nguồn + ngày dữ liệu của giá snapshot (vd "coingecko×usdvnd@2026-12-03"); null nếu căn cứ khác. */
+  priceSource: string | null;
   /** Ngày của căn cứ (snapshot / định giá lại) — null nếu net_invested */
   asOf: string | null;
   stale: boolean;
@@ -285,20 +268,34 @@ export async function computeMarketValuation(
   now: Date = new Date(),
 ): Promise<MarketValuation> {
   const itemsRes = await db.execute(sql`
-    SELECT ai.id AS item_id, ai.name AS item_name, ai.currency AS item_currency,
-           ac.code AS class_code, NULLIF(UPPER(TRIM(ai.meta->>'symbol')), '') AS symbol,
-           ps.price AS snap_price, ps.ts AS snap_ts
+    SELECT ai.id AS item_id, ai.name AS item_name, ai.currency AS item_currency, ai.unit AS item_unit,
+           ac.code AS class_code, NULLIF(UPPER(TRIM(ai.meta->>'symbol')), '') AS symbol
     FROM asset_item ai
     JOIN asset_class ac ON ac.id = ai.class_id
     JOIN asset_group ag ON ag.id = ai.group_id
-    LEFT JOIN LATERAL (
-      SELECT p.price, p.ts FROM price_snapshot p
-      WHERE p.symbol = NULLIF(UPPER(TRIM(ai.meta->>'symbol')), '')
-      ORDER BY p.ts DESC LIMIT 1
-    ) ps ON TRUE
     WHERE ag.user_id = ${userId}
     ORDER BY ai.id
   `);
+  // si-assets-3 (D3): khoá snapshot theo loại (mã chứng khoán/coin, hoặc GOLD_<tiền tệ>_<đơn vị> cho vàng).
+  const itemRows = itemsRes.rows as unknown as Array<{
+    item_id: number; item_name: string; item_currency: string | null; item_unit: string | null;
+    class_code: string; symbol: string | null;
+  }>;
+  const keyOf = (r: (typeof itemRows)[number]) =>
+    snapshotKeyFor({ symbol: r.symbol, classCode: r.class_code, currency: r.item_currency, unit: r.item_unit });
+  const keys = [...new Set(itemRows.map(keyOf).filter((k): k is string => k !== null))];
+  const snapByKey = new Map<string, { price: string; ts: Date; source: string }>();
+  if (keys.length > 0) {
+    const snapRes = await db.execute(sql`
+      SELECT DISTINCT ON (symbol) symbol, price, ts, source
+      FROM price_snapshot
+      WHERE symbol IN (${sql.join(keys.map((k) => sql`${k}`), sql`, `)})
+      ORDER BY symbol, ts DESC
+    `);
+    for (const r of snapRes.rows as unknown as Array<{ symbol: string; price: string; ts: string | Date; source: string }>) {
+      snapByKey.set(r.symbol, { price: r.price, ts: new Date(r.ts), source: r.source });
+    }
+  }
   const txRes = await db.execute(sql`
     SELECT t.item_id, t.type, t.qty, t.price, t.date
     FROM "transaction" t
@@ -333,15 +330,14 @@ export async function computeMarketValuation(
     label: MARKET_VALUATION_LABEL,
   };
 
-  for (const r of itemsRes.rows as unknown as Array<{
-    item_id: number; item_name: string; item_currency: string | null; class_code: string;
-    symbol: string | null; snap_price: string | null; snap_ts: string | Date | null;
-  }>) {
+  for (const r of itemRows) {
+    const snapshotKey = keyOf(r);
+    const snap = snapshotKey ? snapByKey.get(snapshotKey) : undefined;
     // si-assets-2 (D4): MỘT NGUỒN SỐ với trang Tài sản — valueItem (packages/shared).
     const v = valueItem({
       txs: txByItem.get(r.item_id) ?? [],
-      snapshotPrice: r.symbol ? r.snap_price : null,
-      snapshotAt: r.snap_ts,
+      snapshotPrice: snap?.price ?? null,
+      snapshotAt: snap?.ts ?? null,
     });
     const basis: MarketBasis = v.basis;
     const valueNative = v.value;
@@ -370,8 +366,10 @@ export async function computeMarketValuation(
       currency,
       basis,
       symbol: r.symbol,
+      snapshotKey,
       qtyHeld,
       price,
+      priceSource: basis === "price_snapshot" ? (snap?.source ?? null) : null,
       asOf: asOf ? asOf.toISOString().slice(0, 10) : null,
       stale,
       valueNative,
@@ -394,43 +392,59 @@ export async function computeMarketValuation(
 export function registerPortfolioSummaryRoutes(
   app: FastifyInstance,
   db: Db,
-  opts: { dataDir?: string; fetchQuote?: QuoteFetcher } = {},
+  opts: { dataDir?: string; fetchAutoPrice?: AutoPriceFetcher } = {},
 ): void {
-  const fetchQuote = opts.fetchQuote ?? fetchQuoteMultiSource;
-
-  // si-market-valuation: POST /api/portfolio/refresh-prices — lấy giá mới cho các mã của CHÍNH
-  // user (token), lưu price_snapshot, trả lại định giá thị trường đã cập nhật. Không nhận userId.
+  // si-market-valuation + si-assets-3 (D3): POST /api/portfolio/refresh-prices — lấy giá mới cho các
+  // khoản định giá TỰ ĐỘNG của CHÍNH user (token): chứng khoán (mã), crypto (mã), vàng (không cần mã).
+  // Lưu price_snapshot (kèm nguồn + thời điểm của giá), trả định giá thị trường đã cập nhật.
+  // Mọi thất bại đều trả lý do cụ thể theo từng khoản — không im lặng. Không nhận userId.
   app.post("/api/portfolio/refresh-prices", {
     config: { rateLimit: { max: 6, timeWindow: "1 minute" } },
   }, async (request, reply) => {
     const owner = resolveUser(request, (request.body as { userId?: unknown } | null)?.userId);
     if (!owner.ok) return reply.status(owner.status).send({ error: owner.error });
     const userId = owner.userId;
-    const symRes = await db.execute(sql`
-      SELECT DISTINCT NULLIF(UPPER(TRIM(ai.meta->>'symbol')), '') AS symbol
-      FROM asset_item ai JOIN asset_group ag ON ag.id = ai.group_id
-      WHERE ag.user_id = ${userId} AND NULLIF(TRIM(ai.meta->>'symbol'), '') IS NOT NULL
-      ORDER BY 1 LIMIT ${MAX_REFRESH_SYMBOLS}
+    const itemRes = await db.execute(sql`
+      SELECT ai.name AS item_name, ai.currency AS item_currency, ai.unit AS item_unit,
+             ac.code AS class_code, NULLIF(UPPER(TRIM(ai.meta->>'symbol')), '') AS symbol
+      FROM asset_item ai
+      JOIN asset_class ac ON ac.id = ai.class_id
+      JOIN asset_group ag ON ag.id = ai.group_id
+      WHERE ag.user_id = ${userId} AND ai.valuation_mode = 'auto'
+      ORDER BY ai.id
     `);
-    const symbols = (symRes.rows as Array<{ symbol: string }>).map((r) => r.symbol);
-    const refreshed: Array<{ symbol: string; price: number; source: string }> = [];
-    const failed: Array<{ symbol: string; error: string }> = [];
-    const now = new Date();
-    for (const symbol of symbols) {
+    type Row = { item_name: string; item_currency: string | null; item_unit: string | null; class_code: string; symbol: string | null };
+    const rows = itemRes.rows as unknown as Row[];
+    // Gộp theo khoá snapshot: 2 khoản cùng mã (hoặc cùng đơn vị vàng) chỉ gọi nguồn 1 lần.
+    const targets = new Map<string, { input: AutoPriceInput; name: string }>();
+    const refreshed: Array<{ key: string; symbol: string | null; name: string; price: number; source: string; asOf: string }> = [];
+    const failed: Array<{ key: string | null; symbol: string | null; name: string; error: string }> = [];
+    for (const r of rows) {
+      const input: AutoPriceInput = { symbol: r.symbol ?? null, classCode: r.class_code, currency: r.item_currency ?? "VND", unit: r.item_unit };
+      const key = snapshotKeyFor(input);
+      if (!key) {
+        failed.push({ key: null, symbol: r.symbol, name: r.item_name, error: r.class_code === "securities" || r.class_code === "crypto" ? "chưa có mã — bấm Sửa để thêm mã" : "loại tài sản này chưa định giá tự động" });
+        continue;
+      }
+      if (!targets.has(key)) targets.set(key, { input, name: r.item_name });
+    }
+    const dir = opts.dataDir ?? (await dataDirFromModule());
+    const fetchAutoPrice = opts.fetchAutoPrice ?? createAutoPriceFetcher(await loadAutoPriceData(dir));
+    for (const [key, { input, name }] of [...targets.entries()].slice(0, MAX_REFRESH_SYMBOLS)) {
       try {
-        const q = await fetchQuote(symbol);
+        const q = await fetchAutoPrice(input);
         const price = q ? Number(q.price) : NaN;
         if (!q || !Number.isFinite(price) || price <= 0) {
-          failed.push({ symbol, error: "không tìm thấy giá" });
+          failed.push({ key, symbol: input.symbol ?? null, name, error: "nguồn giá không có dữ liệu cho mã này" });
           continue;
         }
         await db.execute(sql`
-          INSERT INTO price_snapshot (symbol, ts, price, source) VALUES (${symbol}, ${now}, ${q.price}, ${q.source})
+          INSERT INTO price_snapshot (symbol, ts, price, source) VALUES (${key}, ${q.asOf}, ${q.price}, ${q.source})
           ON CONFLICT (symbol, ts) DO NOTHING
         `);
-        refreshed.push({ symbol, price, source: q.source });
+        refreshed.push({ key, symbol: input.symbol ?? null, name, price, source: q.source, asOf: q.asOf.toISOString() });
       } catch (err) {
-        failed.push({ symbol, error: err instanceof Error ? err.message : String(err) });
+        failed.push({ key, symbol: input.symbol ?? null, name, error: err instanceof Error ? err.message : String(err) });
       }
     }
     const market = await computeMarketValuation(db, userId, opts.dataDir);

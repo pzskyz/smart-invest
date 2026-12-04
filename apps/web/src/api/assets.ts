@@ -105,6 +105,16 @@ export const api = {
   deleteTransaction: (id: number) =>
     http<void>(`${API_BASE_URL}/api/transactions/${id}`, { method: "DELETE" }),
 
+  /**
+   * si-assets-3 (D3): làm mới giá cho các khoản định giá tự động (chứng khoán / crypto / vàng).
+   * `failed` luôn kèm lý do cụ thể từng khoản — UI hiển thị nguyên văn, không im lặng.
+   */
+  refreshPrices: () =>
+    http<{
+      refreshed: Array<{ key: string; symbol: string | null; name: string; price: number; source: string; asOf: string }>;
+      failed: Array<{ key: string | null; symbol: string | null; name: string; error: string }>;
+    }>(`${API_BASE_URL}/api/portfolio/refresh-prices`, { method: "POST", body: JSON.stringify({}) }),
+
   // Lấy giá hiện tại từ FireAnt + lưu snapshot (giá thật)
   fetchQuote: (symbol: string) =>
     http<{ symbol: string; price: string; snapshot: unknown }>(

@@ -1,5 +1,7 @@
+import { SNAPSHOT_STALE_DAYS } from "@smart-invest/shared";
 import { FORMAT_NUM, formatCompact, formatQty } from "./format";
 import type { ItemSummary } from "./itemSummary";
+import { GOLD_CAVEAT, formatDateVi, priceSourceLabel } from "./priceSource";
 import { formatMoney } from "./ValuePreview";
 
 export interface ItemFiguresProps {
@@ -10,7 +12,20 @@ export interface ItemFiguresProps {
   weightPct: number | null;
   /** Chế độ dòng tiền (escrow/IRR) — hiện bộ chỉ số khác. */
   cashflow: boolean;
+  /** Nguồn + ngày dữ liệu của giá tự động (price_snapshot.source). */
+  priceSource?: string | null;
+  /** Thời điểm của giá tự động (ISO). */
+  priceAt?: string | null;
+  /** Mã loại tài sản — vàng cần nhắc "chưa gồm chênh lệch trong nước". */
+  assetClassCode?: string;
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const isStale = (iso: string | null | undefined) => {
+  if (!iso) return false;
+  const t = new Date(iso).getTime();
+  return Number.isFinite(t) && (Date.now() - t) / DAY_MS > SNAPSHOT_STALE_DAYS;
+};
 
 const BASIS_NOTE: Record<ItemSummary["basis"], string> = {
   price_snapshot: "giá thị trường đã lưu",
@@ -39,10 +54,23 @@ export function formatPnl(pnl: number, pct: number | null, currency: string): st
  * SL · giá vốn bình quân · giá hiện tại · giá trị · lãi/lỗ so với giá vốn · tỷ trọng trong nhóm.
  * Mọi con số lấy từ `valueItem` (packages/shared) — cùng nguồn với API.
  */
-export default function ItemFigures({ summary, currency, unit, weightPct, cashflow }: ItemFiguresProps) {
+export default function ItemFigures({ summary, currency, unit, weightPct, cashflow, priceSource, priceAt, assetClassCode }: ItemFiguresProps) {
   const s = summary;
   const weight = weightPct !== null ? `${FORMAT_NUM.format(weightPct)}%` : "—";
   const hasPrice = s.basis !== "net_invested";
+  const auto = s.basis === "price_snapshot";
+  const priceNote = auto
+    ? [
+        priceSource ? `nguồn: ${priceSourceLabel(priceSource)}` : null,
+        priceAt ? `giá ngày ${formatDateVi(priceAt)}` : null,
+        isStale(priceAt) ? "⚠ giá đã cũ — bấm Làm mới giá" : null,
+        assetClassCode === "gold" ? GOLD_CAVEAT : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : s.basis === "revaluation" && s.asOf
+      ? `định giá lại ngày ${formatDateVi(s.asOf.toISOString())}`
+      : "";
 
   if (cashflow) {
     return (
@@ -66,6 +94,11 @@ export default function ItemFigures({ summary, currency, unit, weightPct, cashfl
 
   return (
     <div className="mt-2 flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+      {priceNote ? (
+        <span className="w-full text-ink-subtle" data-testid="price-source">
+          Giá hiện tại: {priceNote}
+        </span>
+      ) : null}
       <Figure label="Đang giữ">
         {formatQty(String(s.qtyHeld))}
         {unit ? ` ${unit}` : ""}
